@@ -2,7 +2,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { getArtistInfo, getArtistAlbums, AlbumSearchResult, ArtistInfo } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
-import AlbumGrid from "@/components/AlbumGrid";
+import AlbumCard from "@/components/AlbumCard";
 import { useToast } from "@/hooks/use-toast";
 
 const Artist = () => {
@@ -43,10 +43,7 @@ const Artist = () => {
     }
   };
 
-  const handleAlbumClick = async (albumId: string) => {
-    const album = albums.find(a => a.appleId === albumId);
-    if (!album) return;
-    
+  const handleAlbumClick = async (album: AlbumSearchResult) => {
     try {
       // Upsert album to database
       const { data, error } = await supabase
@@ -120,16 +117,19 @@ const Artist = () => {
             No albums available
           </div>
         ) : (
-          <AlbumGrid 
-            albums={albums.map(album => ({
-              id: album.appleId,
-              album_title: album.albumTitle,
-              artist_name: album.artistName,
-              year: album.year,
-              artwork_url: album.artworkUrl,
-            }))}
-            onAlbumClick={handleAlbumClick}
-          />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {albums.map((album) => (
+              <AlbumCard
+                key={album.appleId}
+                id={album.appleId}
+                title={album.albumTitle}
+                artistName={album.artistName}
+                year={album.year}
+                coverUrl={album.artworkUrl}
+                onClick={() => handleAlbumClick(album)}
+              />
+            ))}
+          </div>
         )}
       </div>
     </div>
