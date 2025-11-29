@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import ReviewForm from "@/components/ReviewForm";
 import ReviewList from "@/components/ReviewList";
 import AddToListDialog from "@/components/AddToListDialog";
 import { toast as sonnerToast } from "sonner";
+import { searchArtists } from "@/lib/apple-music";
 
 interface Album {
   id: string;
@@ -28,6 +29,7 @@ interface Review {
 
 const Album = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { toast } = useToast();
   const [album, setAlbum] = useState<Album | null>(null);
   const [loading, setLoading] = useState(true);
@@ -249,6 +251,19 @@ const Album = () => {
     }
   };
 
+  const handleArtistClick = async () => {
+    if (!album) return;
+    
+    try {
+      const artists = await searchArtists(album.artist_name);
+      if (artists.length > 0) {
+        navigate(`/artist/${artists[0].artistId}`);
+      }
+    } catch (error) {
+      console.error("Error navigating to artist:", error);
+    }
+  };
+
   if (loading) {
     return (
       <div className="p-8">
@@ -284,7 +299,12 @@ const Album = () => {
           </div>
 
           <div className="flex-1 space-y-2">
-            <p className="text-muted-foreground">{album.artist_name}</p>
+            <p 
+              className="text-muted-foreground cursor-pointer hover:underline"
+              onClick={handleArtistClick}
+            >
+              {album.artist_name}
+            </p>
             <h1 className="text-2xl font-bold">{album.album_title}</h1>
             <p className="text-muted-foreground">{album.year || "—"}</p>
 
