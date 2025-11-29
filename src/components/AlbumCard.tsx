@@ -10,7 +10,7 @@ interface AlbumCardProps {
 const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCardProps) => {
   return (
     <div 
-      className="cursor-pointer hover:opacity-80 transition-opacity border border-border"
+      className="cursor-pointer hover:opacity-80 transition-opacity border-r border-b border-border"
       onClick={onClick}
     >
       <div className="py-16 px-10 flex flex-col items-center text-center space-y-2">
