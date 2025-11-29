@@ -22,21 +22,35 @@ const AlbumGrid = ({ albums, onAlbumClick }: AlbumGridProps) => {
     );
   }
 
+  // Group albums into rows based on screen size
+  const groupIntoRows = (items: Album[], perRow: number) => {
+    const rows = [];
+    for (let i = 0; i < items.length; i += perRow) {
+      rows.push(items.slice(i, i + perRow));
+    }
+    return rows;
+  };
+
+  const rows = groupIntoRows(albums, 4);
+
   return (
-    <div className="border border-border inline-block">
-      <div className="grid grid-cols-2 md:grid-cols-4">
-        {albums.map((album) => (
-          <AlbumCard
-            key={album.id}
-            id={album.id}
-            title={album.album_title}
-            artistName={album.artist_name}
-            year={album.year || undefined}
-            coverUrl={album.artwork_url || undefined}
-            onClick={() => onAlbumClick?.(album.id)}
-          />
-        ))}
-      </div>
+    <div className="border-collapse" style={{ display: 'table', borderCollapse: 'collapse', width: '100%' }}>
+      {rows.map((row, rowIndex) => (
+        <div key={rowIndex} style={{ display: 'table-row' }}>
+          {row.map((album) => (
+            <div key={album.id} style={{ display: 'table-cell', border: '1px solid hsl(var(--border))' }}>
+              <AlbumCard
+                id={album.id}
+                title={album.album_title}
+                artistName={album.artist_name}
+                year={album.year || undefined}
+                coverUrl={album.artwork_url || undefined}
+                onClick={() => onAlbumClick?.(album.id)}
+              />
+            </div>
+          ))}
+        </div>
+      ))}
     </div>
   );
 };
