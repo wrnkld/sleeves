@@ -1,15 +1,17 @@
 import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { searchAlbums, AlbumSearchResult } from "@/lib/apple-music";
+import { searchAlbums, searchArtists, AlbumSearchResult, ArtistSearchResult } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
 import AlbumCard from "@/components/AlbumCard";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 
 const Search = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [results, setResults] = useState<AlbumSearchResult[]>([]);
+  const [albumResults, setAlbumResults] = useState<AlbumSearchResult[]>([]);
+  const [artistResults, setArtistResults] = useState<ArtistSearchResult[]>([]);
   const [loading, setLoading] = useState(false);
   const query = searchParams.get("q") || "";
 
@@ -17,20 +19,25 @@ const Search = () => {
     if (query.trim()) {
       performSearch(query);
     } else {
-      setResults([]);
+      setAlbumResults([]);
+      setArtistResults([]);
     }
   }, [query]);
 
   const performSearch = async (term: string) => {
     setLoading(true);
     try {
-      const searchResults = await searchAlbums(term);
-      setResults(searchResults);
+      const [albums, artists] = await Promise.all([
+        searchAlbums(term),
+        searchArtists(term),
+      ]);
+      setAlbumResults(albums);
+      setArtistResults(artists);
     } catch (error) {
       console.error("Search error:", error);
       toast({
         title: "Search failed",
-        description: "Could not search albums. Please try again.",
+        description: "Could not perform search. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -73,37 +80,85 @@ const Search = () => {
     }
   };
 
-  return (
-    <div className="p-8">
-      <h1 className="text-2xl font-bold mb-6">Search Albums</h1>
+  const handleArtistClick = (artistId: string) => {
+    navigate(`/artist/${artistId}`);
+  };
 
-      {!query.trim() ? (
+  if (!query.trim()) {
+    return (
+      <div className="p-8">
+        <h1 className="text-2xl font-bold mb-6">Search</h1>
         <div className="text-center text-muted-foreground py-8">
           Search for albums you love
         </div>
-      ) : loading ? (
-        <div className="text-center text-muted-foreground py-8">
-          Searching...
-        </div>
-      ) : results.length === 0 ? (
-        <div className="text-center text-muted-foreground py-8">
-          No results found for "{query}"
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {results.map((album) => (
-            <AlbumCard
-              key={album.appleId}
-              id={album.appleId}
-              title={album.albumTitle}
-              artistName={album.artistName}
-              year={album.year}
-              coverUrl={album.artworkUrl}
-              onClick={() => handleAlbumClick(album)}
-            />
-          ))}
-        </div>
-      )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-8">
+      <h1 className="text-2xl font-bold mb-6">Search Results</h1>
+
+      <Tabs defaultValue="albums">
+        <TabsList>
+          <TabsTrigger value="albums">Albums</TabsTrigger>
+          <TabsTrigger value="artists">Artists</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="albums" className="mt-6">
+          {loading ? (
+            <div className="text-center text-muted-foreground py-8">
+              Searching...
+            </div>
+          ) : albumResults.length === 0 ? (
+            <div className="text-center text-muted-foreground py-8">
+              No albums found for "{query}"
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {albumResults.map((album) => (
+                <AlbumCard
+                  key={album.appleId}
+                  id={album.appleId}
+                  title={album.albumTitle}
+                  artistName={album.artistName}
+                  year={album.year}
+                  coverUrl={album.artworkUrl}
+                  onClick={() => handleAlbumClick(album)}
+                />
+              ))}
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="artists" className="mt-6">
+          {loading ? (
+            <div className="text-center text-muted-foreground py-8">
+              Searching...
+            </div>
+          ) : artistResults.length === 0 ? (
+            <div className="text-center text-muted-foreground py-8">
+              No artists found for "{query}"
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {artistResults.map((artist) => (
+                <div
+                  key={artist.artistId}
+                  onClick={() => handleArtistClick(artist.artistId)}
+                  className="p-4 border rounded-lg cursor-pointer hover:bg-accent transition-colors"
+                >
+                  <p className="font-bold">{artist.name}</p>
+                  {artist.genre && (
+                    <p className="text-sm text-muted-foreground">{artist.genre}</p>
+                  )}
+                  <p className="text-sm text-muted-foreground">Tap to view albums</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
