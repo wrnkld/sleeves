@@ -3,6 +3,10 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import ReviewForm from "@/components/ReviewForm";
+import ReviewList from "@/components/ReviewList";
+import AddToListDialog from "@/components/AddToListDialog";
+import { toast as sonnerToast } from "sonner";
 
 interface Album {
   id: string;
@@ -10,6 +14,16 @@ interface Album {
   artist_name: string;
   year?: number;
   artwork_url?: string;
+}
+
+interface Review {
+  id: string;
+  rating: number;
+  body: string | null;
+  created_at: string;
+  profiles: {
+    username: string;
+  };
 }
 
 const Album = () => {
@@ -20,10 +34,13 @@ const Album = () => {
   const [isFavorite, setIsFavorite] = useState(false);
   const [isCurrent, setIsCurrent] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [userReview, setUserReview] = useState<Review | null>(null);
 
   useEffect(() => {
     loadAlbum();
     checkAuthAndStatuses();
+    loadReviews();
   }, [id]);
 
   const loadAlbum = async () => {
@@ -75,6 +92,32 @@ const Album = () => {
       .maybeSingle();
 
     setIsCurrent(!!currentData);
+
+    // Load user's review
+    const { data: reviewData } = await supabase
+      .from("reviews")
+      .select("*, profiles(username)")
+      .eq("user_id", user.id)
+      .eq("album_id", id)
+      .maybeSingle();
+
+    if (reviewData) {
+      setUserReview(reviewData as Review);
+    }
+  };
+
+  const loadReviews = async () => {
+    if (!id) return;
+
+    const { data: reviewsData } = await supabase
+      .from("reviews")
+      .select("*, profiles(username)")
+      .eq("album_id", id)
+      .order("created_at", { ascending: false });
+
+    if (reviewsData) {
+      setReviews(reviewsData as Review[]);
+    }
   };
 
   const toggleFavorite = async () => {
@@ -101,6 +144,13 @@ const Album = () => {
             album_id: id,
             type: "favorite",
           });
+
+        // Log activity
+        await supabase.from("activities").insert({
+          user_id: userId,
+          type: "favorite",
+          album_id: id,
+        });
         
         setIsFavorite(true);
         toast({ title: "Added to favorites" });
@@ -139,6 +189,13 @@ const Album = () => {
             album_id: id,
             type: "current",
           });
+
+        // Log activity
+        await supabase.from("activities").insert({
+          user_id: userId,
+          type: "current",
+          album_id: id,
+        });
         
         setIsCurrent(true);
         toast({ title: "Added to current" });
@@ -150,6 +207,45 @@ const Album = () => {
         description: "Could not update current status",
         variant: "destructive",
       });
+    }
+  };
+
+  const handleReviewSubmit = async (rating: number, body: string) => {
+    if (!userId || !id) return;
+
+    try {
+      const { data, error } = await supabase
+        .from("reviews")
+        .upsert({
+          user_id: userId,
+          album_id: id,
+          rating,
+          body: body || null,
+        }, {
+          onConflict: "user_id,album_id",
+        })
+        .select("*, profiles(username)")
+        .single();
+
+      if (error) throw error;
+
+      // Log activity
+      await supabase.from("activities").insert({
+        user_id: userId,
+        type: "review",
+        album_id: id,
+      });
+
+      sonnerToast.success("Review saved");
+      
+      // Update user review
+      setUserReview(data as Review);
+      
+      // Reload all reviews
+      loadReviews();
+    } catch (error) {
+      console.error("Error saving review:", error);
+      sonnerToast.error("Failed to save review");
     }
   };
 
@@ -206,8 +302,30 @@ const Album = () => {
                 >
                   {isCurrent ? "Current" : "Mark Current"}
                 </Button>
+                <AddToListDialog albumId={id!} userId={userId} />
               </div>
             )}
+          </div>
+        </div>
+
+        {/* Reviews Section */}
+        <div className="mt-12">
+          {userId ? (
+            <div className="mb-8">
+              <h2 className="text-xl font-semibold mb-4">Your Review</h2>
+              <ReviewForm
+                initialRating={userReview?.rating}
+                initialBody={userReview?.body || ""}
+                onSubmit={handleReviewSubmit}
+              />
+            </div>
+          ) : (
+            <p className="text-muted-foreground mb-8">Sign in to review this album.</p>
+          )}
+
+          <div>
+            <h2 className="text-xl font-semibold mb-4">All Reviews</h2>
+            <ReviewList reviews={reviews} />
           </div>
         </div>
       </div>

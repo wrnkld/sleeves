@@ -14,6 +14,55 @@ export type Database = {
   }
   public: {
     Tables: {
+      activities: {
+        Row: {
+          album_id: string | null
+          created_at: string
+          id: string
+          list_id: string | null
+          type: string
+          user_id: string
+        }
+        Insert: {
+          album_id?: string | null
+          created_at?: string
+          id?: string
+          list_id?: string | null
+          type: string
+          user_id: string
+        }
+        Update: {
+          album_id?: string | null
+          created_at?: string
+          id?: string
+          list_id?: string | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activities_album_id_fkey"
+            columns: ["album_id"]
+            isOneToOne: false
+            referencedRelation: "albums"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "activities_list_id_fkey"
+            columns: ["list_id"]
+            isOneToOne: false
+            referencedRelation: "lists"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "activities_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       albums: {
         Row: {
           album_title: string
