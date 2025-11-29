@@ -2,7 +2,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { getArtistInfo, getArtistAlbums, AlbumSearchResult, ArtistInfo } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
-import AlbumCard from "@/components/AlbumCard";
+import AlbumGrid from "@/components/AlbumGrid";
 import { useToast } from "@/hooks/use-toast";
 
 const Artist = () => {
@@ -11,6 +11,7 @@ const Artist = () => {
   const { toast } = useToast();
   const [artist, setArtist] = useState<ArtistInfo | null>(null);
   const [albums, setAlbums] = useState<AlbumSearchResult[]>([]);
+  const [dbAlbums, setDbAlbums] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -31,6 +32,29 @@ const Artist = () => {
 
       setArtist(artistInfo);
       setAlbums(artistAlbums);
+      
+      // Save albums to DB and get their IDs
+      const savedAlbums = await Promise.all(
+        artistAlbums.map(async (album) => {
+          const { data } = await supabase
+            .from("albums")
+            .upsert(
+              {
+                apple_music_id: album.appleId,
+                artist_name: album.artistName,
+                album_title: album.albumTitle,
+                year: album.year,
+                artwork_url: album.artworkUrl,
+              },
+              { onConflict: "apple_music_id" }
+            )
+            .select()
+            .single();
+          return data;
+        })
+      );
+      
+      setDbAlbums(savedAlbums.filter(Boolean));
     } catch (error) {
       console.error("Error loading artist:", error);
       toast({
@@ -43,40 +67,6 @@ const Artist = () => {
     }
   };
 
-  const handleAlbumClick = async (album: AlbumSearchResult) => {
-    try {
-      // Upsert album to database
-      const { data, error } = await supabase
-        .from("albums")
-        .upsert(
-          {
-            apple_music_id: album.appleId,
-            artist_name: album.artistName,
-            album_title: album.albumTitle,
-            year: album.year,
-            artwork_url: album.artworkUrl,
-          },
-          {
-            onConflict: "apple_music_id",
-          }
-        )
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      if (data) {
-        navigate(`/album/${data.id}`);
-      }
-    } catch (error) {
-      console.error("Error saving album:", error);
-      toast({
-        title: "Error",
-        description: "Could not save album. Please try again.",
-        variant: "destructive",
-      });
-    }
-  };
 
   if (loading) {
     return (
@@ -112,25 +102,10 @@ const Artist = () => {
 
       <div>
         <h2 className="text-xl font-semibold mb-4">Albums</h2>
-        {albums.length === 0 ? (
-          <div className="text-center text-muted-foreground py-8">
-            No albums available
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {albums.map((album) => (
-              <AlbumCard
-                key={album.appleId}
-                id={album.appleId}
-                title={album.albumTitle}
-                artistName={album.artistName}
-                year={album.year}
-                coverUrl={album.artworkUrl}
-                onClick={() => handleAlbumClick(album)}
-              />
-            ))}
-          </div>
-        )}
+        <AlbumGrid 
+          albums={dbAlbums}
+          onAlbumClick={(albumId) => navigate(`/album/${albumId}`)}
+        />
       </div>
     </div>
   );
