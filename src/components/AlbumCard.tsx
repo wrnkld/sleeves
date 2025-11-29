@@ -10,11 +10,17 @@ interface AlbumCardProps {
 const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCardProps) => {
   return (
     <div 
-      className="cursor-pointer hover:bg-accent transition-colors bg-card text-card-foreground border-r border-b border-border"
-      style={{ margin: 0, padding: 0, boxSizing: 'border-box' }}
+      className="cursor-pointer hover:bg-accent transition-colors bg-card text-card-foreground"
+      style={{ 
+        border: '1px solid hsl(var(--border))',
+        marginLeft: '-1px',
+        marginTop: '-1px',
+        padding: 0,
+        boxSizing: 'border-box'
+      }}
       onClick={onClick}
     >
-      <div className="p-6 flex flex-col items-center" style={{ margin: 0 }}>
+      <div className="p-6 flex flex-col items-center">
         <div className="w-3/4 aspect-square bg-muted mb-4">
           {coverUrl ? (
             <img 
