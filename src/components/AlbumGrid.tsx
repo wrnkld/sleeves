@@ -23,20 +23,18 @@ const AlbumGrid = ({ albums, onAlbumClick }: AlbumGridProps) => {
   }
 
   return (
-    <div className="border border-border overflow-hidden">
-      <div className="grid grid-cols-2 md:grid-cols-4" style={{ gap: 0, margin: 0, padding: 0 }}>
-        {albums.map((album) => (
-          <AlbumCard
-            key={album.id}
-            id={album.id}
-            title={album.album_title}
-            artistName={album.artist_name}
-            year={album.year || undefined}
-            coverUrl={album.artwork_url || undefined}
-            onClick={() => onAlbumClick?.(album.id)}
-          />
-        ))}
-      </div>
+    <div className="w-full" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 0 }}>
+      {albums.map((album) => (
+        <AlbumCard
+          key={album.id}
+          id={album.id}
+          title={album.album_title}
+          artistName={album.artist_name}
+          year={album.year || undefined}
+          coverUrl={album.artwork_url || undefined}
+          onClick={() => onAlbumClick?.(album.id)}
+        />
+      ))}
     </div>
   );
 };
