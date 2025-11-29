@@ -12,10 +12,10 @@ interface AlbumCardProps {
 const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCardProps) => {
   return (
     <Card 
-      className="cursor-pointer hover:bg-accent transition-colors overflow-hidden"
+      className="cursor-pointer hover:bg-accent transition-colors overflow-hidden border-border py-16 px-10"
       onClick={onClick}
     >
-      <div className="aspect-square bg-muted">
+      <div className="w-40 h-40 bg-muted mx-auto mb-4">
         {coverUrl ? (
           <img 
             src={coverUrl} 
@@ -28,7 +28,7 @@ const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCard
           </div>
         )}
       </div>
-      <div className="p-3 space-y-1">
+      <div className="space-y-1 text-center">
         <p className="text-sm text-muted-foreground truncate">{artistName}</p>
         <p className="font-medium truncate">{title}</p>
         <p className="text-sm text-muted-foreground">{year || '—'}</p>
