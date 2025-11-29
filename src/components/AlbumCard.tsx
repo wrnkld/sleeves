@@ -10,11 +10,7 @@ interface AlbumCardProps {
 const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCardProps) => {
   return (
     <div 
-      className="cursor-pointer hover:bg-accent transition-colors bg-background border border-border"
-      style={{
-        marginTop: '-1px',
-        marginLeft: '-1px',
-      }}
+      className="cursor-pointer hover:bg-accent transition-colors bg-background"
       onClick={onClick}
     >
       <div className="aspect-square bg-muted">
