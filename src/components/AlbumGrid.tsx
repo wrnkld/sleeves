@@ -22,30 +22,33 @@ const AlbumGrid = ({ albums, onAlbumClick }: AlbumGridProps) => {
     );
   }
 
+  // Split into rows of 4
+  const rows: Album[][] = [];
+  for (let i = 0; i < albums.length; i += 4) {
+    rows.push(albums.slice(i, i + 4));
+  }
+
   return (
-    <div 
-      style={{ 
-        display: 'grid', 
-        gridTemplateColumns: 'repeat(4, 1fr)',
-        borderLeft: '1px solid hsl(var(--border))',
-        borderTop: '1px solid hsl(var(--border))',
-        gap: 0,
-        margin: 0,
-        padding: 0
-      }}
-    >
-      {albums.map((album) => (
-        <AlbumCard
-          key={album.id}
-          id={album.id}
-          title={album.album_title}
-          artistName={album.artist_name}
-          year={album.year || undefined}
-          coverUrl={album.artwork_url || undefined}
-          onClick={() => onAlbumClick?.(album.id)}
-        />
-      ))}
-    </div>
+    <table style={{ width: '100%', borderCollapse: 'collapse', border: '1px solid hsl(var(--border))' }}>
+      <tbody>
+        {rows.map((row, rowIndex) => (
+          <tr key={rowIndex}>
+            {row.map((album) => (
+              <td key={album.id} style={{ border: '1px solid hsl(var(--border))', padding: 0, margin: 0, width: '25%' }}>
+                <AlbumCard
+                  id={album.id}
+                  title={album.album_title}
+                  artistName={album.artist_name}
+                  year={album.year || undefined}
+                  coverUrl={album.artwork_url || undefined}
+                  onClick={() => onAlbumClick?.(album.id)}
+                />
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 };
 
