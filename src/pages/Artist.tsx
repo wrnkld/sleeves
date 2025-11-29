@@ -100,22 +100,10 @@ const Artist = () => {
   return (
     <div className="p-8">
       <div className="mb-8">
-        <div className="flex gap-6 items-start">
-          <div className="w-48 h-48 bg-muted flex-shrink-0 flex items-center justify-center text-muted-foreground">
-            Artist Image
-          </div>
-          <div>
-            <h1 className="text-3xl font-bold mb-2">{artist.name}</h1>
-            {artist.genre && (
-              <p className="text-muted-foreground">{artist.genre}</p>
-            )}
-          </div>
-        </div>
+        <h1 className="text-3xl font-bold mb-2">{artist.name}</h1>
       </div>
 
-      <div>
-        <h2 className="text-xl font-semibold mb-4">Albums</h2>
-        <AlbumGrid
+      <AlbumGrid
           albums={albums.map(album => ({
             id: album.appleId,
             album_title: album.albumTitle,
@@ -124,8 +112,7 @@ const Artist = () => {
             artwork_url: album.artworkUrl,
           }))}
           onAlbumClick={handleAlbumClick}
-        />
-      </div>
+      />
     </div>
   );
 };
