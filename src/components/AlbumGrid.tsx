@@ -23,7 +23,7 @@ const AlbumGrid = ({ albums, onAlbumClick }: AlbumGridProps) => {
   }
 
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-px bg-border">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-[1px] bg-border">
       {albums.map((album) => (
         <AlbumCard
           key={album.id}
