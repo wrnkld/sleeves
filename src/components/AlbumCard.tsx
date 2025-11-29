@@ -1,3 +1,5 @@
+import { Card } from "@/components/ui/card";
+
 interface AlbumCardProps {
   id: string;
   title: string;
@@ -10,7 +12,7 @@ interface AlbumCardProps {
 const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCardProps) => {
   return (
     <div 
-      className="cursor-pointer hover:bg-accent transition-colors overflow-hidden py-16 px-10"
+      className="cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border-0 border-r border-b border-border py-16 px-10 shadow-none"
       onClick={onClick}
     >
       <div className="w-40 h-40 bg-muted mx-auto mb-4">
