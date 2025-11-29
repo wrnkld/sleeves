@@ -23,8 +23,8 @@ const AlbumGrid = ({ albums, onAlbumClick }: AlbumGridProps) => {
   }
 
   return (
-    <div className="inline-grid grid-cols-2 md:grid-cols-4">
-      {albums.map((album, index) => (
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border">
+      {albums.map((album) => (
         <AlbumCard
           key={album.id}
           id={album.id}
@@ -33,8 +33,6 @@ const AlbumGrid = ({ albums, onAlbumClick }: AlbumGridProps) => {
           year={album.year || undefined}
           coverUrl={album.artwork_url || undefined}
           onClick={() => onAlbumClick?.(album.id)}
-          isFirstColumn={index % 2 === 0}
-          isFirstRow={index < 2}
         />
       ))}
     </div>
