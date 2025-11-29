@@ -12,7 +12,7 @@ const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCard
     <button
       type="button"
       onClick={onClick}
-      className="w-full h-full flex flex-col items-center justify-center p-10 md:p-12 text-center bg-transparent hover:bg-accent/60 transition-colors"
+      className="w-full h-full flex flex-col items-center justify-center p-10 md:p-12 text-center bg-background hover:bg-accent transition-colors"
     >
       <div className="w-40 md:w-48 aspect-square mb-6 bg-muted">
         {coverUrl ? (
