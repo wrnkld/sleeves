@@ -11,6 +11,12 @@ const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCard
   return (
     <div 
       className="cursor-pointer hover:bg-accent transition-colors bg-background"
+      style={{
+        borderRight: '1px solid hsl(var(--border))',
+        borderBottom: '1px solid hsl(var(--border))',
+        marginRight: '-1px',
+        marginBottom: '-1px',
+      }}
       onClick={onClick}
     >
       <div className="aspect-square bg-muted">
