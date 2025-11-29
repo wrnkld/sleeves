@@ -12,7 +12,7 @@ interface AlbumCardProps {
 const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCardProps) => {
   return (
     <Card 
-      className="cursor-pointer hover:bg-accent transition-colors overflow-hidden"
+      className="w-full h-full cursor-pointer hover:bg-accent transition-colors overflow-hidden p-10 md:p-12"
       onClick={onClick}
     >
       <div className="aspect-square bg-muted">
@@ -28,7 +28,7 @@ const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCard
           </div>
         )}
       </div>
-      <div className="p-3 space-y-1">
+      <div className="mt-4 space-y-1">
         <p className="text-sm text-muted-foreground truncate">{artistName}</p>
         <p className="font-medium truncate">{title}</p>
         <p className="text-sm text-muted-foreground">{year || '—'}</p>
