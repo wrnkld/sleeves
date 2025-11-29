@@ -5,12 +5,14 @@ interface AlbumCardProps {
   year?: number;
   coverUrl?: string;
   onClick?: () => void;
+  isFirstColumn?: boolean;
+  isFirstRow?: boolean;
 }
 
-const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCardProps) => {
+const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick, isFirstColumn, isFirstRow }: AlbumCardProps) => {
   return (
     <div 
-      className="cursor-pointer hover:bg-accent transition-colors border-r border-b border-border bg-background"
+      className={`cursor-pointer hover:bg-accent transition-colors bg-background border border-border ${isFirstColumn ? '' : '-ml-px'} ${isFirstRow ? '' : '-mt-px'}`}
       onClick={onClick}
     >
       <div className="aspect-square bg-muted">
