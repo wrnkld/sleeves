@@ -1,5 +1,3 @@
-import { Card } from "@/components/ui/card";
-
 interface AlbumCardProps {
   id: string;
   title: string;
@@ -11,11 +9,12 @@ interface AlbumCardProps {
 
 const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCardProps) => {
   return (
-    <Card 
-      className="w-full h-full cursor-pointer hover:bg-accent transition-colors overflow-hidden p-10 md:p-12"
+    <button
+      type="button"
       onClick={onClick}
+      className="w-full h-full flex flex-col items-center justify-center p-10 md:p-12 text-center bg-transparent hover:bg-accent/60 transition-colors"
     >
-      <div className="aspect-square bg-muted">
+      <div className="w-40 md:w-48 aspect-square mb-6 bg-muted">
         {coverUrl ? (
           <img 
             src={coverUrl} 
@@ -23,17 +22,18 @@ const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCard
             className="w-full h-full object-cover"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+          <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs">
             No cover
           </div>
         )}
       </div>
-      <div className="mt-4 space-y-1">
-        <p className="text-sm text-muted-foreground truncate">{artistName}</p>
-        <p className="font-medium truncate">{title}</p>
-        <p className="text-sm text-muted-foreground">{year || '—'}</p>
+      
+      <div className="space-y-1">
+        <p className="text-sm text-muted-foreground">{artistName}</p>
+        <p className="text-base font-semibold">{title}</p>
+        {year && <p className="text-xs text-muted-foreground">{year}</p>}
       </div>
-    </Card>
+    </button>
   );
 };
 
