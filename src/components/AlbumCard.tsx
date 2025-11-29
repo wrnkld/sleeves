@@ -12,32 +12,33 @@ const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCard
     <div 
       className="cursor-pointer hover:bg-accent transition-colors bg-card text-card-foreground"
       style={{ 
-        border: '1px solid hsl(var(--border))',
-        marginLeft: '-1px',
-        marginTop: '-1px',
-        padding: 0,
-        boxSizing: 'border-box'
+        borderRight: '1px solid hsl(var(--border))',
+        borderBottom: '1px solid hsl(var(--border))',
+        borderTop: '1px solid hsl(var(--border))',
+        borderLeft: '1px solid hsl(var(--border))',
+        margin: 0,
+        padding: 0
       }}
       onClick={onClick}
     >
-      <div className="p-6 flex flex-col items-center">
-        <div className="w-3/4 aspect-square bg-muted mb-4">
+      <div style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <div style={{ width: '75%', aspectRatio: '1/1', backgroundColor: 'hsl(var(--muted))', marginBottom: '1rem' }}>
           {coverUrl ? (
             <img 
               src={coverUrl} 
               alt={`${title} by ${artistName}`}
-              className="w-full h-full object-cover"
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+            <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'hsl(var(--muted-foreground))' }}>
               No cover
             </div>
           )}
         </div>
-        <div className="space-y-1 text-center w-full">
-          <p className="text-sm text-muted-foreground truncate">{artistName}</p>
-          <p className="font-medium truncate">{title}</p>
-          <p className="text-sm text-muted-foreground">{year || '—'}</p>
+        <div style={{ textAlign: 'center', width: '100%' }}>
+          <p style={{ fontSize: '0.875rem', color: 'hsl(var(--muted-foreground))', marginBottom: '0.25rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{artistName}</p>
+          <p style={{ fontWeight: 500, marginBottom: '0.25rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</p>
+          <p style={{ fontSize: '0.875rem', color: 'hsl(var(--muted-foreground))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{year || '—'}</p>
         </div>
       </div>
     </div>
