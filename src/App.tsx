@@ -3,7 +3,14 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
+import Auth from "./pages/Auth";
+import Feed from "./pages/Feed";
+import Search from "./pages/Search";
+import Album from "./pages/Album";
+import Artist from "./pages/Artist";
+import Profile from "./pages/Profile";
+import List from "./pages/List";
+import Layout from "./components/Layout";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -15,7 +22,13 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Index />} />
+          <Route path="/" element={<Auth />} />
+          <Route path="/feed" element={<Layout><Feed /></Layout>} />
+          <Route path="/search" element={<Layout><Search /></Layout>} />
+          <Route path="/album/:id" element={<Layout><Album /></Layout>} />
+          <Route path="/artist/:id" element={<Layout><Artist /></Layout>} />
+          <Route path="/u/:username" element={<Layout><Profile /></Layout>} />
+          <Route path="/list/:id" element={<Layout><List /></Layout>} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
