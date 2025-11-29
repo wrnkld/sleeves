@@ -1,3 +1,5 @@
+import { Card } from "@/components/ui/card";
+
 interface AlbumCardProps {
   id: string;
   title: string;
@@ -9,38 +11,29 @@ interface AlbumCardProps {
 
 const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCardProps) => {
   return (
-    <div 
-      className="cursor-pointer hover:bg-accent transition-colors bg-card text-card-foreground"
-      style={{ 
-        padding: '1.5rem',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        width: '100%',
-        height: '100%',
-        boxSizing: 'border-box'
-      }}
+    <Card 
+      className="cursor-pointer hover:bg-accent transition-colors overflow-hidden"
       onClick={onClick}
     >
-      <div style={{ width: '75%', aspectRatio: '1/1', backgroundColor: 'hsl(var(--muted))', marginBottom: '1rem' }}>
+      <div className="aspect-square bg-muted">
         {coverUrl ? (
           <img 
             src={coverUrl} 
             alt={`${title} by ${artistName}`}
-            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            className="w-full h-full object-cover"
           />
         ) : (
-          <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'hsl(var(--muted-foreground))' }}>
+          <div className="w-full h-full flex items-center justify-center text-muted-foreground">
             No cover
           </div>
         )}
       </div>
-      <div style={{ textAlign: 'center', width: '100%' }}>
-        <p style={{ fontSize: '0.875rem', color: 'hsl(var(--muted-foreground))', marginBottom: '0.25rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{artistName}</p>
-        <p style={{ fontWeight: 500, marginBottom: '0.25rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</p>
-        <p style={{ fontSize: '0.875rem', color: 'hsl(var(--muted-foreground))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{year || '—'}</p>
+      <div className="p-3 space-y-1">
+        <p className="text-sm text-muted-foreground truncate">{artistName}</p>
+        <p className="font-medium truncate">{title}</p>
+        <p className="text-sm text-muted-foreground">{year || '—'}</p>
       </div>
-    </div>
+    </Card>
   );
 };
 
