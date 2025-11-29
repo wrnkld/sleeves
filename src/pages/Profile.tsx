@@ -28,6 +28,19 @@ interface List {
   created_at: string;
 }
 
+interface Review {
+  id: string;
+  rating: number;
+  body: string | null;
+  created_at: string;
+  albums: {
+    id: string;
+    album_title: string;
+    artist_name: string;
+    artwork_url: string | null;
+  };
+}
+
 const Profile = () => {
   const { username } = useParams();
   const navigate = useNavigate();
@@ -35,6 +48,7 @@ const Profile = () => {
   const [favorites, setFavorites] = useState<Album[]>([]);
   const [current, setCurrent] = useState<Album[]>([]);
   const [lists, setLists] = useState<List[]>([]);
+  const [reviews, setReviews] = useState<Review[]>([]);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isFollowing, setIsFollowing] = useState(false);
   const [followerCount, setFollowerCount] = useState(0);
@@ -96,6 +110,17 @@ const Profile = () => {
 
       if (listsData) {
         setLists(listsData);
+      }
+
+      // Load reviews
+      const { data: reviewsData } = await supabase
+        .from("reviews")
+        .select("*, albums(id, album_title, artist_name, artwork_url)")
+        .eq("user_id", profileData.id)
+        .order("created_at", { ascending: false });
+
+      if (reviewsData) {
+        setReviews(reviewsData as Review[]);
       }
 
       // Check if current user follows this profile
@@ -185,6 +210,7 @@ const Profile = () => {
           <TabsTrigger value="favorites">Favorites</TabsTrigger>
           <TabsTrigger value="current">Current</TabsTrigger>
           <TabsTrigger value="lists">Lists</TabsTrigger>
+          <TabsTrigger value="reviews">Reviews</TabsTrigger>
         </TabsList>
         <TabsContent value="favorites" className="mt-6">
           <AlbumGrid 
@@ -220,6 +246,52 @@ const Profile = () => {
                       {list.description}
                     </p>
                   )}
+                </div>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+        <TabsContent value="reviews" className="mt-6">
+          {reviews.length === 0 ? (
+            <p className="text-muted-foreground">No reviews yet.</p>
+          ) : (
+            <div className="space-y-6">
+              {reviews.map((review) => (
+                <div
+                  key={review.id}
+                  className="border p-4 rounded-lg cursor-pointer hover:bg-muted/50"
+                  onClick={() => navigate(`/album/${review.albums.id}`)}
+                >
+                  <div className="flex gap-4">
+                    <div className="w-16 h-16 bg-muted flex-shrink-0">
+                      {review.albums.artwork_url ? (
+                        <img
+                          src={review.albums.artwork_url}
+                          alt={review.albums.album_title}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">
+                          No cover
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="font-semibold">{review.albums.album_title}</h3>
+                      <p className="text-sm text-muted-foreground">{review.albums.artist_name}</p>
+                      <div className="flex items-center gap-2 mt-2">
+                        <span className="text-yellow-500">
+                          {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
+                        </span>
+                        <span className="text-sm text-muted-foreground">
+                          {review.rating}/5
+                        </span>
+                      </div>
+                      {review.body && (
+                        <p className="text-sm mt-2 line-clamp-2">{review.body}</p>
+                      )}
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
