@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -69,6 +69,7 @@ interface Review {
 const Profile = () => {
   const { username } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [favorites, setFavorites] = useState<Album[]>([]);
   const [current, setCurrent] = useState<Album[]>([]);
@@ -422,7 +423,7 @@ const Profile = () => {
         </div>
       </div>
 
-      <Tabs defaultValue="favorites">
+      <Tabs value={searchParams.get("tab") || "favorites"} onValueChange={(value) => setSearchParams({ tab: value })}>
         <div className="flex justify-center">
           <TabsList>
             <TabsTrigger value="favorites">Favorites</TabsTrigger>
