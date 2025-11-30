@@ -48,21 +48,28 @@ const Artist = () => {
     if (!album) return;
 
     try {
-      // Upsert album to database
+      // Check if album already exists
+      const { data: existing } = await supabase
+        .from("albums")
+        .select("id")
+        .eq("apple_music_id", album.appleId)
+        .maybeSingle();
+
+      if (existing) {
+        navigate(`/album/${existing.id}`);
+        return;
+      }
+
+      // Insert new album
       const { data, error } = await supabase
         .from("albums")
-        .upsert(
-          {
-            apple_music_id: album.appleId,
-            artist_name: album.artistName,
-            album_title: album.albumTitle,
-            year: album.year,
-            artwork_url: album.artworkUrl,
-          },
-          {
-            onConflict: "apple_music_id",
-          }
-        )
+        .insert({
+          apple_music_id: album.appleId,
+          artist_name: album.artistName,
+          album_title: album.albumTitle,
+          year: album.year,
+          artwork_url: album.artworkUrl,
+        })
         .select()
         .single();
 
