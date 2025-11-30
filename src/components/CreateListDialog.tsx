@@ -66,11 +66,11 @@ const CreateListDialog = ({ userId, onListCreated, open: externalOpen, onOpenCha
       )}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Create New List</DialogTitle>
+          <DialogTitle>New list</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <Label htmlFor="list-title">Title *</Label>
+            <Label htmlFor="list-title">Title</Label>
             <Input
               id="list-title"
               value={title}
@@ -79,9 +79,14 @@ const CreateListDialog = ({ userId, onListCreated, open: externalOpen, onOpenCha
               required
             />
           </div>
-          <Button type="submit" disabled={loading || !title.trim()}>
-            {loading ? "Creating..." : "Create List"}
-          </Button>
+          <div className="flex gap-2">
+            <Button type="submit" disabled={loading || !title.trim()} size="sm">
+              {loading ? "Saving..." : "Save"}
+            </Button>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)} size="sm">
+              Cancel
+            </Button>
+          </div>
         </form>
       </DialogContent>
     </Dialog>
