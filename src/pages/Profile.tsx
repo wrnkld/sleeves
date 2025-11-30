@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import AlbumGrid from "@/components/AlbumGrid";
 import FollowButton from "@/components/FollowButton";
 import CreateListDialog from "@/components/CreateListDialog";
@@ -218,9 +219,9 @@ const Profile = () => {
           </div>
           <div>
             {currentUserId === profile.id ? (
-              <button className="px-4 py-2 border rounded-lg hover:bg-muted/50">
+              <Button variant="outline">
                 Edit profile
-              </button>
+              </Button>
             ) : currentUserId && (
               <FollowButton
                 profileUserId={profile.id}
