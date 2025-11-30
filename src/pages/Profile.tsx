@@ -121,7 +121,7 @@ const Profile = () => {
               .select("albums(artwork_url)")
               .eq("list_id", list.id)
               .limit(1)
-              .single();
+              .maybeSingle();
             
             const { count } = await supabase
               .from("list_items")
