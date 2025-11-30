@@ -350,6 +350,22 @@ const Profile = () => {
                       <Button
                         variant="outline"
                         size="icon"
+                        onClick={() => setCreateListOpen(true)}
+                        className="h-8 w-8 rounded-lg"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>New list</p>
+                    </TooltipContent>
+                  </Tooltip>
+                  
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="icon"
                         onClick={handleEditProfile}
                         className="h-8 w-8 rounded-lg"
                       >
@@ -428,23 +444,10 @@ const Profile = () => {
           />
         </TabsContent>
         <TabsContent value="lists" className="mt-6">
-          {lists.length === 0 && currentUserId !== profile.id ? (
+          {lists.length === 0 ? (
             <p className="text-muted-foreground">No lists yet.</p>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-4 border">
-              {currentUserId === profile.id && (
-                <div
-                  onClick={() => setCreateListOpen(true)}
-                  className="border-r border-b cursor-pointer hover:bg-muted/50 py-16 px-10"
-                >
-                  <div className="w-40 h-40 bg-muted mx-auto mb-4 flex items-center justify-center">
-                    <Plus size={48} className="text-muted-foreground" />
-                  </div>
-                  <div className="space-y-1 text-center">
-                    <p className="font-medium">New List</p>
-                  </div>
-                </div>
-              )}
               {lists.map((list) => (
                 <div
                   key={list.id}
