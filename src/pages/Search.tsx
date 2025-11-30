@@ -47,30 +47,16 @@ const Search = () => {
       ]);
       setAlbumResults(albums);
       
-      // Use the album search results to get artwork and count per artist
-      const artistsWithDetails = artists.map((artist) => {
-        const artistAlbums = albums.filter(
-          album => album.artistName.toLowerCase() === artist.name.toLowerCase()
-        );
-        return {
-          ...artist,
-          albumCount: artistAlbums.length,
-          artworkUrl: artistAlbums[0]?.artworkUrl,
-        };
-      });
-
-      // Deduplicate artists by name (case-insensitive), keeping the one with most albums
-      const uniqueArtists = artistsWithDetails.reduce((acc, artist) => {
+      // Deduplicate artists by name (case-insensitive)
+      const uniqueArtists = artists.reduce((acc, artist) => {
         const existingIndex = acc.findIndex(
           a => a.name.toLowerCase() === artist.name.toLowerCase()
         );
         if (existingIndex === -1) {
           acc.push(artist);
-        } else if ((artist as any).albumCount > (acc[existingIndex] as any).albumCount) {
-          acc[existingIndex] = artist;
         }
         return acc;
-      }, [] as typeof artistsWithDetails);
+      }, [] as typeof artists);
 
       setArtistResults(uniqueArtists as any);
 
@@ -228,8 +214,6 @@ const Search = () => {
                 id: artist.artistId,
                 name: artist.name,
                 genre: artist.genre,
-                albumCount: (artist as any).albumCount || 0,
-                artworkUrl: (artist as any).artworkUrl,
               }))}
               onArtistClick={handleArtistClick}
             />
