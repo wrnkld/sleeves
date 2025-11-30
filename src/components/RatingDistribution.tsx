@@ -29,47 +29,46 @@ export function RatingDistribution({ reviews }: RatingDistributionProps) {
   if (totalReviews === 0) return null;
 
   return (
-    <div className="flex flex-col gap-2">
-      {/* Average rating */}
-      <div className="flex items-center gap-2">
-        <span className="text-base font-medium">{averageRating}</span>
+    <div className="flex items-end gap-2">
+      {/* Left: Single star */}
+      <Star className="w-4 h-4 fill-foreground text-foreground mb-0.5" />
+      
+      {/* Middle: Chart */}
+      <TooltipProvider delayDuration={0}>
+        <div className="flex items-end gap-0.5" style={{ height: '48px' }}>
+          {distribution.map(({ rating, count }, index) => {
+            const heightPercentage = maxCount > 0 ? (count / maxCount) * 100 : 0;
+            
+            return (
+              <Tooltip key={rating}>
+                <TooltipTrigger asChild>
+                  <button className="flex items-end h-full focus:outline-none w-3">
+                    <div
+                      className="w-full bg-foreground/20 hover:bg-foreground/40 transition-colors"
+                      style={{ 
+                        height: `${heightPercentage}%`, 
+                        minHeight: count > 0 ? '3px' : '0px' 
+                      }}
+                    />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="text-xs">{rating} {rating === 1 ? 'star' : 'stars'} · {count}</p>
+                </TooltipContent>
+              </Tooltip>
+            );
+          })}
+        </div>
+      </TooltipProvider>
+      
+      {/* Right: Score above 5 stars */}
+      <div className="flex flex-col items-start gap-0.5">
+        <span className="text-lg font-medium leading-none">{averageRating}</span>
         <div className="flex gap-0.5">
           {[...Array(5)].map((_, i) => (
             <Star key={i} className="w-3 h-3 fill-foreground text-foreground" />
           ))}
         </div>
-      </div>
-      
-      {/* Chart with labels */}
-      <div className="flex items-end gap-1">
-        <span className="text-xs text-muted-foreground mb-0.5">1 star</span>
-        <TooltipProvider delayDuration={0}>
-          <div className="flex items-end gap-0.5" style={{ height: '48px' }}>
-            {distribution.map(({ rating, count }, index) => {
-              const heightPercentage = maxCount > 0 ? (count / maxCount) * 100 : 0;
-              
-              return (
-                <Tooltip key={rating}>
-                  <TooltipTrigger asChild>
-                    <button className="flex items-end h-full focus:outline-none w-3">
-                      <div
-                        className="w-full bg-foreground/20 hover:bg-foreground/40 transition-colors"
-                        style={{ 
-                          height: `${heightPercentage}%`, 
-                          minHeight: count > 0 ? '3px' : '0px' 
-                        }}
-                      />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p className="text-xs">{rating} {rating === 1 ? 'star' : 'stars'} · {count}</p>
-                  </TooltipContent>
-                </Tooltip>
-              );
-            })}
-          </div>
-        </TooltipProvider>
-        <span className="text-xs text-muted-foreground mb-0.5">5 stars</span>
       </div>
     </div>
   );
