@@ -410,6 +410,7 @@ const Album = () => {
         });
 
         sonnerToast.success("Added to list");
+        loadLists(); // Refresh the lists tab
       }
     } catch (error) {
       console.error("Error adding to list:", error);
