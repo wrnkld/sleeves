@@ -26,6 +26,7 @@ interface List {
   title: string;
   description: string | null;
   created_at: string;
+  artwork_url?: string | null;
 }
 
 interface Review {
@@ -101,7 +102,7 @@ const Profile = () => {
         setCurrent(currentData.map((s: any) => s.albums).filter(Boolean));
       }
 
-      // Load lists
+      // Load lists with first album artwork
       const { data: listsData } = await supabase
         .from("lists")
         .select("*")
@@ -109,7 +110,23 @@ const Profile = () => {
         .order("created_at", { ascending: false });
 
       if (listsData) {
-        setLists(listsData);
+        // Fetch first album artwork for each list
+        const listsWithArtwork = await Promise.all(
+          listsData.map(async (list) => {
+            const { data: listItem } = await supabase
+              .from("list_items")
+              .select("albums(artwork_url)")
+              .eq("list_id", list.id)
+              .limit(1)
+              .single();
+            
+            return {
+              ...list,
+              artwork_url: listItem?.albums?.artwork_url || null,
+            };
+          })
+        );
+        setLists(listsWithArtwork);
       }
 
       // Load reviews
@@ -206,12 +223,14 @@ const Profile = () => {
       </div>
 
       <Tabs defaultValue="favorites">
-        <TabsList className="w-full justify-center">
-          <TabsTrigger value="favorites">Favorites</TabsTrigger>
-          <TabsTrigger value="current">Current</TabsTrigger>
-          <TabsTrigger value="lists">Lists</TabsTrigger>
-          <TabsTrigger value="reviews">Reviews</TabsTrigger>
-        </TabsList>
+        <div className="flex justify-center">
+          <TabsList>
+            <TabsTrigger value="favorites">Favorites</TabsTrigger>
+            <TabsTrigger value="current">Current</TabsTrigger>
+            <TabsTrigger value="lists">Lists</TabsTrigger>
+            <TabsTrigger value="reviews">Reviews</TabsTrigger>
+          </TabsList>
+        </div>
         <TabsContent value="favorites" className="mt-6">
           <AlbumGrid 
             albums={favorites} 
@@ -233,19 +252,34 @@ const Profile = () => {
           {lists.length === 0 ? (
             <p className="text-muted-foreground">No lists yet.</p>
           ) : (
-            <div className="space-y-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 border">
               {lists.map((list) => (
                 <div
                   key={list.id}
                   onClick={() => navigate(`/list/${list.id}`)}
-                  className="border p-4 rounded-lg cursor-pointer hover:bg-muted/50"
+                  className="border-r border-b cursor-pointer hover:bg-muted/50"
                 >
-                  <h3 className="font-semibold">{list.title}</h3>
-                  {list.description && (
-                    <p className="text-sm text-muted-foreground mt-1">
-                      {list.description}
-                    </p>
-                  )}
+                  <div className="px-10 py-16">
+                    <div className="w-40 h-40 bg-muted mb-4">
+                      {list.artwork_url ? (
+                        <img
+                          src={list.artwork_url}
+                          alt={list.title}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">
+                          No cover
+                        </div>
+                      )}
+                    </div>
+                    <h3 className="font-semibold line-clamp-1">{list.title}</h3>
+                    {list.description && (
+                      <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+                        {list.description}
+                      </p>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
@@ -255,15 +289,15 @@ const Profile = () => {
           {reviews.length === 0 ? (
             <p className="text-muted-foreground">No reviews yet.</p>
           ) : (
-            <div className="space-y-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 border">
               {reviews.map((review) => (
                 <div
                   key={review.id}
-                  className="border p-4 rounded-lg cursor-pointer hover:bg-muted/50"
                   onClick={() => navigate(`/album/${review.albums.id}`)}
+                  className="border-r border-b cursor-pointer hover:bg-muted/50"
                 >
-                  <div className="flex gap-4">
-                    <div className="w-16 h-16 bg-muted flex-shrink-0">
+                  <div className="px-10 py-16">
+                    <div className="w-40 h-40 bg-muted mb-4">
                       {review.albums.artwork_url ? (
                         <img
                           src={review.albums.artwork_url}
@@ -276,20 +310,12 @@ const Profile = () => {
                         </div>
                       )}
                     </div>
-                    <div className="flex-1">
-                      <h3 className="font-semibold">{review.albums.album_title}</h3>
-                      <p className="text-sm text-muted-foreground">{review.albums.artist_name}</p>
-                      <div className="flex items-center gap-2 mt-2">
-                        <span className="text-yellow-500">
-                          {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
-                        </span>
-                        <span className="text-sm text-muted-foreground">
-                          {review.rating}/5
-                        </span>
-                      </div>
-                      {review.body && (
-                        <p className="text-sm mt-2 line-clamp-2">{review.body}</p>
-                      )}
+                    <p className="text-sm text-muted-foreground">{review.albums.artist_name}</p>
+                    <h3 className="font-semibold line-clamp-1">{review.albums.album_title}</h3>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="text-yellow-500 text-sm">
+                        {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
+                      </span>
                     </div>
                   </div>
                 </div>
