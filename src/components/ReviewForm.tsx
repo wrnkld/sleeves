@@ -36,7 +36,7 @@ const ReviewForm = ({ initialRating = 0, initialBody = "", onSubmit }: ReviewFor
               key={value}
               type="button"
               onClick={() => setRating(value)}
-              className={`text-2xl ${value <= rating ? "text-yellow-500" : "text-gray-300"}`}
+              className={`text-2xl ${value <= rating ? "" : "text-muted-foreground"}`}
             >
               ★
             </button>

@@ -55,7 +55,7 @@ const ReviewList = ({ reviews, album }: ReviewListProps) => {
           <div className="flex-1 p-8">
             <div className="flex items-center gap-2 mb-4">
               <span className="font-semibold">@{review.profiles.username}</span>
-              <span className="text-yellow-500">
+              <span>
                 {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
               </span>
               <span className="text-sm text-muted-foreground">

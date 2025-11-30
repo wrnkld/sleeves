@@ -576,7 +576,7 @@ const Album = () => {
                           {review.profiles.username}
                         </p>
                         <div className="flex items-center justify-center gap-2">
-                          <span className="text-yellow-500 text-sm">
+                          <span className="text-sm">
                             {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
                           </span>
                         </div>

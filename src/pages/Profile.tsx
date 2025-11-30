@@ -411,7 +411,7 @@ const Profile = () => {
                     <p className="text-sm text-muted-foreground truncate">{review.albums.artist_name}</p>
                     <p className="font-medium truncate">{review.albums.album_title}</p>
                     <div className="flex items-center justify-center gap-2">
-                      <span className="text-yellow-500 text-sm">
+                      <span className="text-sm">
                         {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
                       </span>
                     </div>

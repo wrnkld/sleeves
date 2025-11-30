@@ -75,7 +75,7 @@ export function ReviewDetailSheet({
               </Avatar>
               <span className="text-sm font-medium">{user.username}</span>
             </div>
-            <div className="text-yellow-500">
+            <div>
               {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
             </div>
           </div>
