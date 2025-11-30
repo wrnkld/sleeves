@@ -8,6 +8,7 @@ import ReviewList from "@/components/ReviewList";
 import AddToListDialog from "@/components/AddToListDialog";
 import { toast as sonnerToast } from "sonner";
 import { searchArtists } from "@/lib/apple-music";
+import { Heart, Disc, Check } from "lucide-react";
 
 interface Album {
   id: string;
@@ -313,14 +314,18 @@ const Album = () => {
                 <Button
                   variant={isFavorite ? "default" : "outline"}
                   onClick={toggleFavorite}
+                  className="gap-2"
                 >
-                  {isFavorite ? "Favorited" : "Favorite"}
+                  {isFavorite ? <Check size={16} /> : <Heart size={16} />}
+                  Favorite
                 </Button>
                 <Button
                   variant={isCurrent ? "default" : "outline"}
                   onClick={toggleCurrent}
+                  className="gap-2"
                 >
-                  {isCurrent ? "Current" : "Mark Current"}
+                  {isCurrent ? <Check size={16} /> : <Disc size={16} />}
+                  Current
                 </Button>
                 <AddToListDialog albumId={id!} userId={userId} />
               </div>
