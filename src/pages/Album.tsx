@@ -584,7 +584,7 @@ const Album = () => {
                   {reviews.map((review) => (
                     <div
                       key={review.id}
-                      className="border-r border-b cursor-pointer hover:bg-muted/50 py-16 px-10"
+                      className="border-r border-b cursor-pointer hover:bg-muted/50 py-6 px-6"
                       onClick={() => {
                         setSelectedReview(review);
                         setReviewDetailOpen(true);
