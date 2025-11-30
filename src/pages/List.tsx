@@ -3,6 +3,10 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import AlbumGrid from "@/components/AlbumGrid";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Pencil, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -31,9 +35,10 @@ const List = () => {
   const [list, setList] = useState<List | null>(null);
   const [albums, setAlbums] = useState<Album[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isEditing, setIsEditing] = useState(false);
-  const [editedTitle, setEditedTitle] = useState("");
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [editedTitle, setEditedTitle] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -76,10 +81,10 @@ const List = () => {
     }
   };
 
-  const handleTitleClick = () => {
-    if (currentUserId === list?.user_id) {
+  const handleEditClick = () => {
+    if (list) {
       setEditedTitle(list.title);
-      setIsEditing(true);
+      setIsEditDialogOpen(true);
     }
   };
 
@@ -99,26 +104,56 @@ const List = () => {
       if (error) throw error;
 
       setList({ ...list, title: validatedTitle });
-      setIsEditing(false);
-      toast.success("List renamed");
+      toast.success("List updated");
     } catch (error) {
       if (error instanceof z.ZodError) {
         toast.error(error.errors[0].message);
       } else {
         console.error("Error updating list:", error);
-        toast.error("Failed to rename list");
+        toast.error("Failed to update list");
       }
     } finally {
       setIsSaving(false);
     }
   };
 
-  const handleTitleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      handleTitleSave();
-    } else if (e.key === "Escape") {
-      setIsEditing(false);
-      setEditedTitle("");
+  const handleRemoveAlbum = async (albumId: string) => {
+    if (!list || !currentUserId || currentUserId !== list.user_id) return;
+
+    try {
+      const { error } = await supabase
+        .from("list_items")
+        .delete()
+        .eq("list_id", list.id)
+        .eq("album_id", albumId);
+
+      if (error) throw error;
+
+      setAlbums(albums.filter(album => album.id !== albumId));
+      toast.success("Album removed from list");
+    } catch (error) {
+      console.error("Error removing album:", error);
+      toast.error("Failed to remove album");
+    }
+  };
+
+  const handleDeleteList = async () => {
+    if (!list || !currentUserId || currentUserId !== list.user_id) return;
+
+    try {
+      const { error } = await supabase
+        .from("lists")
+        .delete()
+        .eq("id", list.id)
+        .eq("user_id", currentUserId);
+
+      if (error) throw error;
+
+      toast.success("List deleted");
+      navigate("/profile");
+    } catch (error) {
+      console.error("Error deleting list:", error);
+      toast.error("Failed to delete list");
     }
   };
 
@@ -138,26 +173,22 @@ const List = () => {
     );
   }
 
+  const isOwner = currentUserId === list.user_id;
+
   return (
     <div className="p-8">
-      <div className="mb-8">
-        {isEditing ? (
-          <Input
-            value={editedTitle}
-            onChange={(e) => setEditedTitle(e.target.value)}
-            onBlur={handleTitleSave}
-            onKeyDown={handleTitleKeyDown}
-            disabled={isSaving}
-            autoFocus
-            className="text-2xl font-bold max-w-md"
-          />
-        ) : (
-          <h1 
-            className={`text-2xl font-bold ${currentUserId === list.user_id ? 'cursor-pointer hover:text-muted-foreground transition-colors' : ''}`}
-            onClick={handleTitleClick}
-          >
-            {list.title}
-          </h1>
+      <div className="mb-8 flex items-center justify-between">
+        <h1 className="text-2xl font-bold">{list.title}</h1>
+        
+        {isOwner && (
+          <div className="flex gap-2">
+            <Button variant="outline" size="icon" onClick={handleEditClick}>
+              <Pencil className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon" onClick={() => setIsDeleteDialogOpen(true)}>
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
         )}
       </div>
 
@@ -165,6 +196,80 @@ const List = () => {
         albums={albums}
         onAlbumClick={(albumId) => navigate(`/album/${albumId}`)}
       />
+
+      {/* Edit Dialog */}
+      <Sheet open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <SheetContent side="right">
+          <SheetHeader>
+            <SheetTitle>Edit List</SheetTitle>
+          </SheetHeader>
+          
+          <div className="mt-6 space-y-6">
+            <div>
+              <label className="text-sm font-medium mb-2 block">List Name</label>
+              <Input
+                value={editedTitle}
+                onChange={(e) => setEditedTitle(e.target.value)}
+                placeholder="List name"
+              />
+            </div>
+
+            <div>
+              <label className="text-sm font-medium mb-2 block">Albums</label>
+              <div className="space-y-2">
+                {albums.map((album) => (
+                  <div key={album.id} className="flex items-center gap-2 p-2 border rounded">
+                    {album.artwork_url && (
+                      <img src={album.artwork_url} alt={album.album_title} className="w-10 h-10 object-cover" />
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{album.album_title}</p>
+                      <p className="text-xs text-muted-foreground truncate">{album.artist_name}</p>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleRemoveAlbum(album.id)}
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+                {albums.length === 0 && (
+                  <p className="text-sm text-muted-foreground">No albums in this list</p>
+                )}
+              </div>
+            </div>
+
+            <Button
+              onClick={async () => {
+                await handleTitleSave();
+                setIsEditDialogOpen(false);
+              }}
+              disabled={isSaving}
+              className="w-full"
+            >
+              Save Changes
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      {/* Delete Confirmation */}
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete List</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this list? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteList}>Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
