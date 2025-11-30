@@ -239,12 +239,12 @@ const List = () => {
       <Sheet open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <SheetContent side="right">
           <SheetHeader>
-            <SheetTitle>Edit List</SheetTitle>
+            <SheetTitle>Edit list</SheetTitle>
           </SheetHeader>
           
           <div className="mt-6 space-y-6">
             <div>
-              <label className="text-sm font-medium mb-2 block">List Name</label>
+              <label className="text-sm font-medium mb-2 block">Name</label>
               <Input
                 value={editedTitle}
                 onChange={(e) => setEditedTitle(e.target.value)}
@@ -279,10 +279,7 @@ const List = () => {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
-                Cancel
-              </Button>
+            <div className="flex gap-2">
               <Button
                 onClick={async () => {
                   await handleTitleSave();
@@ -290,7 +287,10 @@ const List = () => {
                 }}
                 disabled={isSaving}
               >
-                Save Changes
+                Save
+              </Button>
+              <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+                Cancel
               </Button>
             </div>
           </div>

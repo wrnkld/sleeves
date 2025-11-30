@@ -543,7 +543,7 @@ const Profile = () => {
       <Sheet open={editSheetOpen} onOpenChange={setEditSheetOpen}>
         <SheetContent side="right">
           <SheetHeader>
-            <SheetTitle>Edit Profile</SheetTitle>
+            <SheetTitle>Edit profile</SheetTitle>
           </SheetHeader>
           
           <div className="mt-6 space-y-6">
@@ -567,22 +567,17 @@ const Profile = () => {
                 onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}
                 className="mt-2"
               />
-              {avatarFile && (
-                <p className="text-sm text-muted-foreground mt-2">
-                  Selected: {avatarFile.name}
-                </p>
-              )}
             </div>
 
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setEditSheetOpen(false)}>
-                Cancel
-              </Button>
+            <div className="flex gap-2">
               <Button
                 onClick={handleSaveProfile}
                 disabled={isSaving || !editedUsername.trim()}
               >
-                {isSaving ? "Saving..." : "Save Changes"}
+                {isSaving ? "Saving..." : "Save"}
+              </Button>
+              <Button variant="outline" onClick={() => setEditSheetOpen(false)}>
+                Cancel
               </Button>
             </div>
           </div>
@@ -593,20 +588,19 @@ const Profile = () => {
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Account</AlertDialogTitle>
+            <AlertDialogTitle>Delete account</AlertDialogTitle>
             <AlertDialogDescription>
               This action cannot be undone. This will permanently delete your account and remove all of your data including reviews, lists, and favorites.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogFooter className="sm:justify-start">
             <AlertDialogAction 
               onClick={handleDeleteAccount}
               disabled={isDeleting}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? "Deleting..." : "Delete Account"}
+              {isDeleting ? "Deleting..." : "Delete"}
             </AlertDialogAction>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

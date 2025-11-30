@@ -675,13 +675,14 @@ const Album = () => {
       <Sheet open={reviewSheetOpen} onOpenChange={setReviewSheetOpen}>
         <SheetContent>
           <SheetHeader>
-            <SheetTitle>Write Review</SheetTitle>
+            <SheetTitle>Write review</SheetTitle>
           </SheetHeader>
           <div className="mt-6">
             <ReviewForm
               initialRating={userReview?.rating}
               initialBody={userReview?.body || ""}
               onSubmit={handleReviewSubmit}
+              onCancel={() => setReviewSheetOpen(false)}
             />
           </div>
         </SheetContent>
