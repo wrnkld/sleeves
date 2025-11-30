@@ -31,7 +31,7 @@ export function RatingDistribution({ reviews }: RatingDistributionProps) {
   return (
     <div className="flex items-end gap-2">
       {/* Left: Single star */}
-      <Star className="w-4 h-4 fill-foreground text-foreground mb-0.5" />
+      <Star className="w-3 h-3 fill-foreground text-foreground mb-0.5" />
       
       {/* Middle: Chart */}
       <TooltipProvider delayDuration={0}>
