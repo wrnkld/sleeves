@@ -11,13 +11,13 @@ import AlbumGrid from "@/components/AlbumGrid";
 import FollowButton from "@/components/FollowButton";
 import CreateListDialog from "@/components/CreateListDialog";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
-import { Music, Plus, MoreHorizontal, UserPen, Trash2, LogOut } from "lucide-react";
+import { Music, Plus, UserPen, Trash2, LogOut } from "lucide-react";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -343,27 +343,57 @@ const Profile = () => {
           </div>
           <div>
             {currentUserId === profile.id ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="icon">
-                    <MoreHorizontal className="w-4 h-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={handleEditProfile}>
-                    <UserPen className="w-4 h-4 mr-2" />
-                    Edit profile
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setDeleteDialogOpen(true)}>
-                    <Trash2 className="w-4 h-4 mr-2" />
-                    Delete account
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={handleSignOut}>
-                    <LogOut className="w-4 h-4 mr-2" />
-                    Sign out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <TooltipProvider>
+                <div className="flex gap-2">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={handleEditProfile}
+                        className="h-8 w-8 rounded-lg"
+                      >
+                        <UserPen className="w-4 h-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Edit profile</p>
+                    </TooltipContent>
+                  </Tooltip>
+                  
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => setDeleteDialogOpen(true)}
+                        className="h-8 w-8 rounded-lg"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Delete account</p>
+                    </TooltipContent>
+                  </Tooltip>
+                  
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={handleSignOut}
+                        className="h-8 w-8 rounded-lg"
+                      >
+                        <LogOut className="w-4 h-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Sign out</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </div>
+              </TooltipProvider>
             ) : currentUserId && (
               <FollowButton
                 profileUserId={profile.id}
