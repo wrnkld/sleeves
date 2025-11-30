@@ -30,9 +30,15 @@ export async function searchAlbums(term: string): Promise<AlbumSearchResult[]> {
     // For year searches, we need to search broadly and filter by year
     // Make multiple searches to get a good pool of results
     if (isYearSearch) {
-      const searchTerms = ['rock', 'pop', 'alternative', 'electronic', 'jazz', 'hip hop'];
+      const searchTerms = [
+        'a', 'the', 'love', 'life', 'time', 'night', 'day', 'world', 'heart', 'soul',
+        'rock', 'pop', 'alternative', 'electronic', 'jazz', 'hip hop', 'indie', 'metal',
+        'country', 'r&b', 'blues', 'folk', 'punk', 'dance', 'reggae', 'soul', 'funk',
+        'best', 'greatest', 'live', 'acoustic', 'remix', 'deluxe'
+      ];
       const allResults: any[] = [];
 
+      // Search with multiple terms in parallel
       await Promise.all(
         searchTerms.map(async (searchTerm) => {
           const response = await fetch(
@@ -57,7 +63,7 @@ export async function searchAlbums(term: string): Promise<AlbumSearchResult[]> {
           }
           return unique;
         }, [])
-        .slice(0, 50); // Limit to 50 results
+        .slice(0, 100); // Limit to 100 results
 
       return yearFilteredResults.map((item: any) => ({
         appleId: String(item.collectionId),
