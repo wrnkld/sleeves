@@ -221,12 +221,12 @@ const Profile = () => {
           <div>
             {currentUserId === profile.id ? (
               <div className="flex gap-2">
-                <Button variant="outline">
-                  Edit profile
-                </Button>
                 <Button variant="outline" onClick={() => setCreateListOpen(true)}>
                   <Plus className="w-4 h-4 mr-2" />
                   List
+                </Button>
+                <Button variant="outline">
+                  Edit profile
                 </Button>
               </div>
             ) : currentUserId && (
