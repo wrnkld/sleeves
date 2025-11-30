@@ -8,31 +8,64 @@ interface Review {
   };
 }
 
-interface ReviewListProps {
-  reviews: Review[];
+interface Album {
+  album_title: string;
+  artist_name: string;
+  year?: number;
+  artwork_url?: string;
 }
 
-const ReviewList = ({ reviews }: ReviewListProps) => {
+interface ReviewListProps {
+  reviews: Review[];
+  album: Album;
+}
+
+const ReviewList = ({ reviews, album }: ReviewListProps) => {
   if (reviews.length === 0) {
     return <p className="text-muted-foreground">No reviews yet.</p>;
   }
 
   return (
-    <div className="space-y-4">
+    <div className="border border-border">
       {reviews.map((review) => (
-        <div key={review.id} className="border-b pb-4">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="font-semibold">@{review.profiles.username}</span>
-            <span className="text-yellow-500">
-              {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
-            </span>
-            <span className="text-sm text-muted-foreground">
-              {review.rating}/5
-            </span>
+        <div key={review.id} className="flex border-b border-border last:border-b-0">
+          {/* Album info cell on left */}
+          <div className="w-64 flex-shrink-0 border-r border-border p-8">
+            <div className="w-40 h-40 bg-muted mx-auto mb-4">
+              {album.artwork_url ? (
+                <img 
+                  src={album.artwork_url} 
+                  alt={`${album.album_title} by ${album.artist_name}`}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                  No cover
+                </div>
+              )}
+            </div>
+            <div className="space-y-1 text-center">
+              <p className="text-sm text-muted-foreground truncate">{album.artist_name}</p>
+              <p className="font-medium truncate">{album.album_title}</p>
+              <p className="text-sm text-muted-foreground">{album.year || '—'}</p>
+            </div>
           </div>
-          {review.body && (
-            <p className="text-sm">{review.body}</p>
-          )}
+
+          {/* Review content on right */}
+          <div className="flex-1 p-8">
+            <div className="flex items-center gap-2 mb-4">
+              <span className="font-semibold">@{review.profiles.username}</span>
+              <span className="text-yellow-500">
+                {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
+              </span>
+              <span className="text-sm text-muted-foreground">
+                {review.rating}/5
+              </span>
+            </div>
+            {review.body && (
+              <p className="text-sm leading-relaxed">{review.body}</p>
+            )}
+          </div>
         </div>
       ))}
     </div>
