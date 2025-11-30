@@ -29,13 +29,23 @@ const Artist = () => {
         getArtistAlbums(id),
       ]);
 
-      setArtist(artistInfo);
-      setAlbums(artistAlbums);
+      if (!artistInfo && artistAlbums.length === 0) {
+        setArtist(null);
+        setAlbums([]);
+        toast({
+          title: "Error",
+          description: "Could not load artist. Please try again.",
+          variant: "destructive",
+        });
+      } else {
+        setArtist(artistInfo);
+        setAlbums(artistAlbums);
+      }
     } catch (error) {
       console.error("Error loading artist:", error);
       toast({
         title: "Error",
-        description: "Could not load artist information",
+        description: "Could not load artist. The service may be temporarily unavailable.",
         variant: "destructive",
       });
     } finally {
