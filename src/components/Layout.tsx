@@ -71,7 +71,7 @@ const Layout = ({ children }: LayoutProps) => {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b h-16">
+      <header className="sticky top-0 z-50 bg-background border-b h-16">
         <div className="flex items-stretch h-full">
           {/* Logo corner */}
           <div className="w-16 h-16 flex items-center justify-center border-r">
