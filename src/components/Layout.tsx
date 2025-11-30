@@ -74,7 +74,7 @@ const Layout = ({ children }: LayoutProps) => {
       <header className="sticky top-0 z-50 bg-background border-b h-16">
         <div className="flex items-stretch h-full">
           {/* Logo corner */}
-          <div className="w-16 h-16 flex items-center justify-center border-r">
+          <div className="w-16 h-16 flex items-center justify-center border-r hover:bg-muted/50 transition-colors">
             <Link to="/feed">
               <Logo />
             </Link>
@@ -95,7 +95,7 @@ const Layout = ({ children }: LayoutProps) => {
           </form>
 
           {/* Avatar corner */}
-          <div className="w-16 h-16 flex items-center justify-center border-l">
+          <div className="w-16 h-16 flex items-center justify-center border-l hover:bg-muted/50 transition-colors">
             <Link to={`/u/${username}`}>
               <Avatar className="w-8 h-8">
                 <AvatarFallback className="text-sm">
