@@ -270,9 +270,9 @@ const Profile = () => {
             </Avatar>
             <div>
               <h1 className="text-2xl font-bold mb-2">{profile.username}</h1>
-              <div className="flex gap-4">
-                <span className="text-base"><strong className="text-lg">{followerCount}</strong> <span className="text-xs uppercase text-muted-foreground">followers</span></span>
-                <span className="text-base"><strong className="text-lg">{followingCount}</strong> <span className="text-xs uppercase text-muted-foreground">following</span></span>
+              <div className="flex gap-4 text-sm text-muted-foreground">
+                <span><strong className="font-semibold text-foreground">{followerCount}</strong> followers</span>
+                <span><strong className="font-semibold text-foreground">{followingCount}</strong> following</span>
               </div>
               {profile.bio && <p className="mt-2">{profile.bio}</p>}
             </div>
