@@ -47,7 +47,7 @@ export function RatingDistribution({ reviews }: RatingDistributionProps) {
                       className="w-full bg-foreground/20 hover:bg-foreground/40 transition-colors"
                       style={{ 
                         height: `${heightPercentage}%`, 
-                        minHeight: count > 0 ? '3px' : '0px' 
+                        minHeight: count > 0 ? '3px' : '2px' 
                       }}
                     />
                   </button>
