@@ -345,7 +345,7 @@ const Album = () => {
 
           <div>
             <h2 className="text-xl font-semibold mb-4">All Reviews</h2>
-            <ReviewList reviews={reviews} />
+            <ReviewList reviews={reviews} album={album} />
           </div>
         </div>
       </div>
