@@ -206,7 +206,7 @@ const Profile = () => {
       </div>
 
       <Tabs defaultValue="favorites">
-        <TabsList>
+        <TabsList className="w-full justify-center">
           <TabsTrigger value="favorites">Favorites</TabsTrigger>
           <TabsTrigger value="current">Current</TabsTrigger>
           <TabsTrigger value="lists">Lists</TabsTrigger>
