@@ -692,11 +692,11 @@ const Album = () => {
       <Dialog open={createListDialogOpen} onOpenChange={setCreateListDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Create New List</DialogTitle>
+            <DialogTitle>New list</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleCreateList} className="space-y-4">
             <div>
-              <Label htmlFor="list-title">Title *</Label>
+              <Label htmlFor="list-title">Name</Label>
               <Input
                 id="list-title"
                 value={newListTitle}
@@ -705,9 +705,14 @@ const Album = () => {
                 required
               />
             </div>
-            <Button type="submit" disabled={creatingList || !newListTitle.trim()}>
-              {creatingList ? "Creating..." : "Create List"}
-            </Button>
+            <div className="flex gap-2">
+              <Button type="submit" disabled={creatingList || !newListTitle.trim()}>
+                {creatingList ? "Saving..." : "Save"}
+              </Button>
+              <Button type="button" variant="outline" onClick={() => setCreateListDialogOpen(false)}>
+                Cancel
+              </Button>
+            </div>
           </form>
         </DialogContent>
       </Dialog>
