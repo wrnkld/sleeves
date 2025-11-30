@@ -6,7 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import ReviewForm from "@/components/ReviewForm";
 import { toast as sonnerToast } from "sonner";
 import { searchArtists } from "@/lib/apple-music";
-import { Heart, Headphones, Check, MoreHorizontal, Music, Plus } from "lucide-react";
+import { Heart, Headphones, Check, Music, Plus, PenLine, List } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,6 +15,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
   Sheet,
   SheetContent,
@@ -486,58 +492,95 @@ const Album = () => {
           </div>
 
           {userId && (
-            <div className="flex gap-2">
-              <Button
-                variant={isFavorite ? "default" : "outline"}
-                onClick={toggleFavorite}
-                className="gap-2"
-              >
-                {isFavorite ? <Check size={16} /> : <Heart size={16} />}
-                Favorite
-              </Button>
-              <Button
-                variant={isCurrent ? "default" : "outline"}
-                onClick={toggleCurrent}
-                className="gap-2"
-              >
-                {isCurrent ? <Check size={16} /> : <Headphones size={16} />}
-                Current
-              </Button>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="icon">
-                    <MoreHorizontal size={16} />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuItem onClick={() => setReviewSheetOpen(true)}>
-                    Write review
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel className="text-muted-foreground font-normal">
-                    Add to list
-                  </DropdownMenuLabel>
-                  <DropdownMenuItem onClick={() => setCreateListDialogOpen(true)}>
-                    <Plus className="mr-2 h-4 w-4" />
-                    New list
-                  </DropdownMenuItem>
-                  {userLists.length === 0 ? (
-                    <DropdownMenuItem disabled>
-                      No lists yet
+            <TooltipProvider>
+              <div className="flex gap-2">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant={isFavorite ? "default" : "outline"}
+                      size="icon"
+                      onClick={toggleFavorite}
+                      className="h-8 w-8 rounded-lg"
+                    >
+                      {isFavorite ? <Check className="w-4 h-4" /> : <Heart className="w-4 h-4" />}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
+                  </TooltipContent>
+                </Tooltip>
+
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant={isCurrent ? "default" : "outline"}
+                      size="icon"
+                      onClick={toggleCurrent}
+                      className="h-8 w-8 rounded-lg"
+                    >
+                      {isCurrent ? <Check className="w-4 h-4" /> : <Headphones className="w-4 h-4" />}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{isCurrent ? "Remove from current" : "Add to current"}</p>
+                  </TooltipContent>
+                </Tooltip>
+
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => setReviewSheetOpen(true)}
+                      className="h-8 w-8 rounded-lg"
+                    >
+                      <PenLine className="w-4 h-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Write review</p>
+                  </TooltipContent>
+                </Tooltip>
+
+                <DropdownMenu>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg">
+                          <List className="w-4 h-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Add to list</p>
+                    </TooltipContent>
+                  </Tooltip>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuLabel className="text-muted-foreground font-normal">
+                      Add to list
+                    </DropdownMenuLabel>
+                    <DropdownMenuItem onClick={() => setCreateListDialogOpen(true)}>
+                      <Plus className="mr-2 h-4 w-4" />
+                      New list
                     </DropdownMenuItem>
-                  ) : (
-                    userLists.map((list) => (
-                      <DropdownMenuItem
-                        key={list.id}
-                        onClick={() => handleAddToList(list.id)}
-                      >
-                        {list.title}
+                    {userLists.length === 0 ? (
+                      <DropdownMenuItem disabled>
+                        No lists yet
                       </DropdownMenuItem>
-                    ))
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
+                    ) : (
+                      userLists.map((list) => (
+                        <DropdownMenuItem
+                          key={list.id}
+                          onClick={() => handleAddToList(list.id)}
+                        >
+                          {list.title}
+                        </DropdownMenuItem>
+                      ))
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </TooltipProvider>
           )}
         </div>
 
