@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -74,6 +74,7 @@ interface List {
 const Album = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [album, setAlbum] = useState<Album | null>(null);
   const [loading, setLoading] = useState(true);
   const [isFavorite, setIsFavorite] = useState(false);
@@ -592,7 +593,10 @@ const Album = () => {
 
         {/* Tabs for Reviews and Lists */}
         <div className="mt-12">
-          <Tabs defaultValue="reviews">
+          <Tabs 
+            value={searchParams.get("tab") || "reviews"}
+            onValueChange={(value) => setSearchParams({ tab: value })}
+          >
             <div className="flex justify-center">
               <TabsList>
                 <TabsTrigger value="reviews">Reviews</TabsTrigger>
