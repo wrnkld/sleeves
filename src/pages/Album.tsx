@@ -6,7 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import ReviewForm from "@/components/ReviewForm";
 import { toast as sonnerToast } from "sonner";
 import { searchArtists } from "@/lib/apple-music";
-import { Heart, Headphones, Check, Music, Plus, PenLine, List } from "lucide-react";
+import { Heart, Headphones, Check, Music, PenLine, List } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -555,14 +555,11 @@ const Album = () => {
                       <p>Add to list</p>
                     </TooltipContent>
                   </Tooltip>
-                  <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuLabel className="text-muted-foreground font-normal">
-                      Add to list
-                    </DropdownMenuLabel>
+                  <DropdownMenuContent align="end" className="w-56 rounded-lg">
                     <DropdownMenuItem onClick={() => setCreateListDialogOpen(true)}>
-                      <Plus className="mr-2 h-4 w-4" />
                       New list
                     </DropdownMenuItem>
+                    <DropdownMenuSeparator />
                     {userLists.length === 0 ? (
                       <DropdownMenuItem disabled>
                         No lists yet
