@@ -29,7 +29,7 @@ const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCard
           </div>
         )}
       </div>
-      <div className="space-y-1 text-center">
+      <div className="space-y-2 text-center">
         <p className="text-sm text-muted-foreground truncate">{artistName}</p>
         <p className="font-medium truncate">{title}</p>
         <p className="text-sm text-muted-foreground">{year || '—'}</p>
