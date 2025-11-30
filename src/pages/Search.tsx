@@ -121,6 +121,12 @@ const Search = () => {
         return;
       }
 
+      // Generate slug
+      const { data: slug } = await supabase.rpc('generate_album_slug', {
+        artist_name: album.artistName,
+        album_title: album.albumTitle
+      });
+
       // Insert new album
       const { data, error } = await supabase
         .from("albums")
@@ -130,6 +136,7 @@ const Search = () => {
           album_title: album.albumTitle,
           year: album.year,
           artwork_url: album.artworkUrl,
+          slug: slug || '',
         })
         .select()
         .single();
