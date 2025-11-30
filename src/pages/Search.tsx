@@ -58,7 +58,21 @@ const Search = () => {
           artworkUrl: artistAlbums[0]?.artworkUrl,
         };
       });
-      setArtistResults(artistsWithDetails as any);
+
+      // Deduplicate artists by name (case-insensitive), keeping the one with most albums
+      const uniqueArtists = artistsWithDetails.reduce((acc, artist) => {
+        const existingIndex = acc.findIndex(
+          a => a.name.toLowerCase() === artist.name.toLowerCase()
+        );
+        if (existingIndex === -1) {
+          acc.push(artist);
+        } else if ((artist as any).albumCount > (acc[existingIndex] as any).albumCount) {
+          acc[existingIndex] = artist;
+        }
+        return acc;
+      }, [] as typeof artistsWithDetails);
+
+      setArtistResults(uniqueArtists as any);
 
       // Search lists in database
       const { data: listsData } = await supabase
