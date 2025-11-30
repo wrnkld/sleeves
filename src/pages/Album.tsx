@@ -6,7 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import ReviewForm from "@/components/ReviewForm";
 import { toast as sonnerToast } from "sonner";
 import { searchArtists } from "@/lib/apple-music";
-import { Heart, Headphones, Check, Music, PenLine, List } from "lucide-react";
+import { Heart, Headphones, Music, PenLine, List } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -502,7 +502,7 @@ const Album = () => {
                       onClick={toggleFavorite}
                       className="h-8 w-8 rounded-lg"
                     >
-                      {isFavorite ? <Check className="w-4 h-4" /> : <Heart className="w-4 h-4" />}
+                      <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
@@ -518,7 +518,7 @@ const Album = () => {
                       onClick={toggleCurrent}
                       className="h-8 w-8 rounded-lg"
                     >
-                      {isCurrent ? <Check className="w-4 h-4" /> : <Headphones className="w-4 h-4" />}
+                      <Headphones className={`w-4 h-4 ${isCurrent ? 'fill-current' : ''}`} />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
