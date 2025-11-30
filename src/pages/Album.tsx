@@ -21,9 +21,17 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import CreateListDialog from "@/components/CreateListDialog";
 
 interface Album {
   id: string;
@@ -68,7 +76,10 @@ const Album = () => {
   const [lists, setLists] = useState<List[]>([]);
   const [userLists, setUserLists] = useState<{ id: string; title: string }[]>([]);
   const [reviewSheetOpen, setReviewSheetOpen] = useState(false);
-  const [createListOpen, setCreateListOpen] = useState(false);
+  const [createListDialogOpen, setCreateListDialogOpen] = useState(false);
+  const [newListTitle, setNewListTitle] = useState("");
+  const [newListDescription, setNewListDescription] = useState("");
+  const [creatingList, setCreatingList] = useState(false);
 
   useEffect(() => {
     loadAlbum();
@@ -403,6 +414,38 @@ const Album = () => {
     }
   };
 
+  const handleCreateList = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!userId || !newListTitle.trim()) return;
+
+    setCreatingList(true);
+    try {
+      const { error } = await supabase.from("lists").insert({
+        user_id: userId,
+        title: newListTitle.trim(),
+        description: newListDescription.trim() || null,
+      });
+
+      if (error) throw error;
+
+      await supabase.from("activities").insert({
+        user_id: userId,
+        type: "list_create",
+      });
+
+      sonnerToast.success("List created");
+      setNewListTitle("");
+      setNewListDescription("");
+      setCreateListDialogOpen(false);
+      loadUserLists();
+    } catch (error) {
+      console.error("Error creating list:", error);
+      sonnerToast.error("Failed to create list");
+    } finally {
+      setCreatingList(false);
+    }
+  };
+
   return (
     <div className="p-8">
       <div>
@@ -479,7 +522,7 @@ const Album = () => {
                     ))
                   )}
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => setCreateListOpen(true)}>
+                  <DropdownMenuItem onClick={() => setCreateListDialogOpen(true)}>
                     New list
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -591,14 +634,38 @@ const Album = () => {
       </Sheet>
 
       {/* Create List Dialog */}
-      {userId && (
-        <CreateListDialog 
-          userId={userId} 
-          open={createListOpen}
-          onOpenChange={setCreateListOpen}
-          onListCreated={loadUserLists}
-        />
-      )}
+      <Dialog open={createListDialogOpen} onOpenChange={setCreateListDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create New List</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleCreateList} className="space-y-4">
+            <div>
+              <Label htmlFor="list-title">Title *</Label>
+              <Input
+                id="list-title"
+                value={newListTitle}
+                onChange={(e) => setNewListTitle(e.target.value)}
+                placeholder="My favorite albums"
+                required
+              />
+            </div>
+            <div>
+              <Label htmlFor="list-description">Description</Label>
+              <Textarea
+                id="list-description"
+                value={newListDescription}
+                onChange={(e) => setNewListDescription(e.target.value)}
+                placeholder="Optional description"
+                rows={3}
+              />
+            </div>
+            <Button type="submit" disabled={creatingList || !newListTitle.trim()}>
+              {creatingList ? "Creating..." : "Create List"}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
