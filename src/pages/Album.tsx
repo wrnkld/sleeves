@@ -36,7 +36,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import { RatingDistribution } from "@/components/RatingDistribution";
 
@@ -56,6 +56,7 @@ interface Review {
   user_id: string;
   profiles: {
     username: string;
+    avatar_url: string | null;
   };
 }
 
@@ -165,7 +166,7 @@ const Album = () => {
     // Load user's review
     const { data: reviewData } = await supabase
       .from("reviews")
-      .select("*, profiles(username)")
+      .select("*, profiles(username, avatar_url)")
       .eq("user_id", user.id)
       .eq("album_id", id)
       .maybeSingle();
@@ -180,7 +181,7 @@ const Album = () => {
 
     const { data: reviewsData } = await supabase
       .from("reviews")
-      .select("*, profiles(username)")
+      .select("*, profiles(username, avatar_url)")
       .eq("album_id", id)
       .order("created_at", { ascending: false });
 
@@ -322,7 +323,7 @@ const Album = () => {
         }, {
           onConflict: "user_id,album_id",
         })
-        .select("*, profiles(username)")
+        .select("*, profiles(username, avatar_url)")
         .single();
 
       if (error) throw error;
@@ -597,6 +598,9 @@ const Album = () => {
                     >
                       <div className="flex items-center justify-center mb-4">
                         <Avatar className="w-8 h-8">
+                          {review.profiles.avatar_url && (
+                            <AvatarImage src={review.profiles.avatar_url} alt={review.profiles.username} />
+                          )}
                           <AvatarFallback className="text-sm">
                             {review.profiles.username[0].toUpperCase()}
                           </AvatarFallback>

@@ -9,7 +9,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Pencil, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Tooltip,
   TooltipContent,
@@ -28,6 +28,7 @@ interface List {
   user_id: string;
   profiles: {
     username: string;
+    avatar_url: string | null;
   };
 }
 
@@ -69,7 +70,7 @@ const List = () => {
       // Load list
       const { data: listData, error: listError } = await supabase
         .from("lists")
-        .select("*, profiles(username)")
+        .select("*, profiles(username, avatar_url)")
         .eq("id", id)
         .single();
 
@@ -202,6 +203,9 @@ const List = () => {
                     className="w-8 h-8 cursor-pointer hover:opacity-80 transition-opacity"
                     onClick={() => navigate(`/u/${list.profiles.username}`)}
                   >
+                    {list.profiles.avatar_url && (
+                      <AvatarImage src={list.profiles.avatar_url} alt={list.profiles.username} />
+                    )}
                     <AvatarFallback className="text-sm">
                       {list.profiles.username[0].toUpperCase()}
                     </AvatarFallback>
