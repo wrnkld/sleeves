@@ -44,7 +44,7 @@ const ArtistGrid = ({ artists, onArtistClick }: ArtistGridProps) => {
           <div className="space-y-1 text-center">
             <p className="text-sm text-muted-foreground truncate">{artist.genre || '—'}</p>
             <p className="font-medium truncate">{artist.name}</p>
-            <p className="text-sm text-muted-foreground">{artist.albumCount > 0 ? `${artist.albumCount} ${artist.albumCount === 1 ? 'album' : 'albums'}` : '—'}</p>
+            <p className="text-sm text-muted-foreground">{artist.albumCount} {artist.albumCount === 1 ? 'album' : 'albums'}</p>
           </div>
         </div>
       ))}

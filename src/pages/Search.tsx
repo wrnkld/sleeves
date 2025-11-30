@@ -33,7 +33,20 @@ const Search = () => {
         searchArtists(term),
       ]);
       setAlbumResults(albums);
-      setArtistResults(artists);
+      
+      // Fetch albums for each artist to get artwork and count
+      const { getArtistAlbums } = await import("@/lib/apple-music");
+      const artistsWithDetails = await Promise.all(
+        artists.map(async (artist) => {
+          const artistAlbums = await getArtistAlbums(artist.artistId);
+          return {
+            ...artist,
+            albumCount: artistAlbums.length,
+            artworkUrl: artistAlbums[0]?.artworkUrl,
+          };
+        })
+      );
+      setArtistResults(artistsWithDetails as any);
     } catch (error) {
       console.error("Search error:", error);
       toast({
@@ -146,8 +159,8 @@ const Search = () => {
                 id: artist.artistId,
                 name: artist.name,
                 genre: artist.genre,
-                albumCount: 0, // Album count not available from search
-                artworkUrl: undefined,
+                albumCount: (artist as any).albumCount || 0,
+                artworkUrl: (artist as any).artworkUrl,
               }))}
               onArtistClick={handleArtistClick}
             />
