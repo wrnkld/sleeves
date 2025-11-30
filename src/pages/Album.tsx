@@ -4,10 +4,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import ReviewForm from "@/components/ReviewForm";
-import ReviewList from "@/components/ReviewList";
 import { toast as sonnerToast } from "sonner";
 import { searchArtists } from "@/lib/apple-music";
-import { Heart, Headphones, Check, MoreHorizontal } from "lucide-react";
+import { Heart, Headphones, Check, MoreHorizontal, Music } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,6 +22,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import CreateListDialog from "@/components/CreateListDialog";
 
 interface Album {
@@ -50,6 +50,8 @@ interface List {
   profiles: {
     username: string;
   };
+  artwork_url?: string | null;
+  album_count?: number;
 }
 
 const Album = () => {
@@ -181,10 +183,31 @@ const Album = () => {
       .eq("album_id", id);
 
     if (listItemsData) {
-      const listsData = listItemsData
-        .map((item: any) => item.lists)
-        .filter(Boolean);
-      setLists(listsData as List[]);
+      const listsWithDetails = await Promise.all(
+        listItemsData
+          .map((item: any) => item.lists)
+          .filter(Boolean)
+          .map(async (list: any) => {
+            const { data: firstItem } = await supabase
+              .from("list_items")
+              .select("albums(artwork_url)")
+              .eq("list_id", list.id)
+              .limit(1)
+              .single();
+
+            const { count } = await supabase
+              .from("list_items")
+              .select("*", { count: "exact", head: true })
+              .eq("list_id", list.id);
+
+            return {
+              ...list,
+              artwork_url: firstItem?.albums?.artwork_url || null,
+              album_count: count || 0,
+            };
+          })
+      );
+      setLists(listsWithDetails);
     }
   };
 
@@ -475,29 +498,70 @@ const Album = () => {
               </TabsList>
             </div>
             <TabsContent value="reviews" className="mt-6">
-              <ReviewList reviews={reviews} album={album} />
+              {reviews.length === 0 ? (
+                <p className="text-muted-foreground text-center">No reviews yet.</p>
+              ) : (
+                <div className="grid grid-cols-2 md:grid-cols-4 border">
+                  {reviews.map((review) => (
+                    <div
+                      key={review.id}
+                      className="border-r border-b cursor-pointer hover:bg-muted/50 py-16 px-10"
+                    >
+                      <div className="w-40 h-40 bg-muted mx-auto mb-4 rounded-full overflow-hidden flex items-center justify-center">
+                        <Avatar className="w-full h-full">
+                          <AvatarFallback className="text-4xl">
+                            {review.profiles.username[0].toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                      </div>
+                      <div className="space-y-1 text-center">
+                        <p className="text-sm text-muted-foreground truncate">
+                          {review.profiles.username}
+                        </p>
+                        <div className="flex items-center justify-center gap-2">
+                          <span className="text-yellow-500 text-sm">
+                            {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
+                          </span>
+                        </div>
+                        {review.body && (
+                          <p className="text-sm mt-2 line-clamp-2">{review.body}</p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </TabsContent>
             <TabsContent value="lists" className="mt-6">
               {lists.length === 0 ? (
                 <p className="text-muted-foreground text-center">Not in any lists yet.</p>
               ) : (
-                <div className="space-y-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 border">
                   {lists.map((list) => (
                     <div
                       key={list.id}
                       onClick={() => navigate(`/list/${list.id}`)}
-                      className="border p-4 rounded-lg cursor-pointer hover:bg-muted/50"
+                      className="border-r border-b cursor-pointer hover:bg-muted/50 py-16 px-10"
                     >
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <h3 className="font-semibold">{list.title}</h3>
-                          {list.description && (
-                            <p className="text-sm text-muted-foreground mt-1">
-                              {list.description}
-                            </p>
-                          )}
-                        </div>
+                      <div className="w-40 h-40 bg-muted mx-auto mb-4">
+                        {list.artwork_url ? (
+                          <img
+                            src={list.artwork_url}
+                            alt={list.title}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                            <Music size={48} />
+                          </div>
+                        )}
+                      </div>
+                      <div className="space-y-1 text-center">
+                        <p className="font-medium truncate">{list.title}</p>
                         <p className="text-sm text-muted-foreground">
+                          {list.album_count || 0} {list.album_count === 1 ? 'album' : 'albums'}
+                        </p>
+                        <p className="text-sm text-muted-foreground truncate">
                           by {list.profiles.username}
                         </p>
                       </div>
