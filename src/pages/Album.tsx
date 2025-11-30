@@ -518,7 +518,7 @@ const Album = () => {
                       onClick={toggleCurrent}
                       className="h-8 w-8 rounded-lg"
                     >
-                      <Headphones className={`w-4 h-4 ${isCurrent ? 'fill-current' : ''}`} />
+                      <Headphones className="w-4 h-4" />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
