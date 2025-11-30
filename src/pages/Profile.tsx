@@ -571,12 +571,13 @@ const Profile = () => {
 
             <div className="flex gap-2">
               <Button
+                size="sm"
                 onClick={handleSaveProfile}
                 disabled={isSaving || !editedUsername.trim()}
               >
                 {isSaving ? "Saving..." : "Save"}
               </Button>
-              <Button variant="outline" onClick={() => setEditSheetOpen(false)}>
+              <Button size="sm" variant="outline" onClick={() => setEditSheetOpen(false)}>
                 Cancel
               </Button>
             </div>

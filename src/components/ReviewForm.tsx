@@ -55,11 +55,11 @@ const ReviewForm = ({ initialRating = 0, initialBody = "", onSubmit, onCancel }:
         />
       </div>
       <div className="flex gap-2">
-        <Button type="submit" disabled={rating === 0 || loading}>
+        <Button type="submit" size="sm" disabled={rating === 0 || loading}>
           {loading ? "Saving..." : "Save"}
         </Button>
         {onCancel && (
-          <Button type="button" variant="outline" onClick={onCancel}>
+          <Button type="button" size="sm" variant="outline" onClick={onCancel}>
             Cancel
           </Button>
         )}
