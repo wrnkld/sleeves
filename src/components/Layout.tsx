@@ -107,11 +107,9 @@ const Layout = ({ children }: LayoutProps) => {
       <header className="sticky top-0 z-50 bg-background border-b h-16">
         <div className="flex items-stretch h-full">
           {/* Logo corner */}
-          <div className="w-16 h-16 flex items-center justify-center border-r hover:bg-muted/50 transition-colors">
-            <Link to="/feed">
-              <Logo />
-            </Link>
-          </div>
+          <Link to="/feed" className="w-16 h-16 flex items-center justify-center border-r hover:bg-muted/50 transition-colors">
+            <Logo />
+          </Link>
           
           {/* Search input */}
           <form onSubmit={handleSearch} className="flex-1 flex items-center px-4">
@@ -128,16 +126,14 @@ const Layout = ({ children }: LayoutProps) => {
           </form>
 
           {/* Avatar corner */}
-          <div className="w-16 h-16 flex items-center justify-center border-l hover:bg-muted/50 transition-colors">
-            <Link to={`/u/${username}`}>
-              <Avatar className="w-8 h-8">
-                {avatarUrl && <AvatarImage src={avatarUrl} />}
-                <AvatarFallback className="text-sm">
-                  {username?.[0]?.toUpperCase() || "U"}
-                </AvatarFallback>
-              </Avatar>
-            </Link>
-          </div>
+          <Link to={`/u/${username}`} className="w-16 h-16 flex items-center justify-center border-l hover:bg-muted/50 transition-colors">
+            <Avatar className="w-8 h-8">
+              {avatarUrl && <AvatarImage src={avatarUrl} />}
+              <AvatarFallback className="text-sm">
+                {username?.[0]?.toUpperCase() || "U"}
+              </AvatarFallback>
+            </Avatar>
+          </Link>
         </div>
       </header>
 
