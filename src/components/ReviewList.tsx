@@ -55,8 +55,15 @@ const ReviewList = ({ reviews, album }: ReviewListProps) => {
           <div className="flex-1 p-8">
             <div className="flex items-center gap-2 mb-4">
               <span className="font-semibold">@{review.profiles.username}</span>
-              <span>
-                {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
+              <span className="flex gap-1">
+                {[1, 2, 3, 4, 5].map((value) => (
+                  <span
+                    key={value}
+                    className={value <= review.rating ? "text-foreground" : "text-muted-foreground/40"}
+                  >
+                    ★
+                  </span>
+                ))}
               </span>
               <span className="text-sm text-muted-foreground">
                 {review.rating}/5

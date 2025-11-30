@@ -75,8 +75,15 @@ export function ReviewDetailSheet({
               </Avatar>
               <span className="text-sm font-medium">{user.username}</span>
             </div>
-            <div>
-              {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
+            <div className="flex gap-1">
+              {[1, 2, 3, 4, 5].map((value) => (
+                <span
+                  key={value}
+                  className={value <= review.rating ? "text-foreground" : "text-muted-foreground/40"}
+                >
+                  ★
+                </span>
+              ))}
             </div>
           </div>
 

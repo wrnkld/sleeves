@@ -505,10 +505,15 @@ const Profile = () => {
                   <div className="space-y-1 text-center">
                     <p className="text-sm text-muted-foreground truncate">{review.albums.artist_name}</p>
                     <p className="font-medium truncate">{review.albums.album_title}</p>
-                    <div className="flex items-center justify-center gap-2">
-                      <span className="text-sm">
-                        {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
-                      </span>
+                    <div className="flex items-center justify-center gap-1">
+                      {[1, 2, 3, 4, 5].map((value) => (
+                        <span
+                          key={value}
+                          className={`text-sm ${value <= review.rating ? "text-foreground" : "text-muted-foreground/40"}`}
+                        >
+                          ★
+                        </span>
+                      ))}
                     </div>
                   </div>
                 </div>
