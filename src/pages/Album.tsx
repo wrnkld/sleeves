@@ -610,10 +610,15 @@ const Album = () => {
                         <p className="text-sm text-muted-foreground truncate">
                           {review.profiles.username}
                         </p>
-                        <div className="flex items-center justify-center gap-2">
-                          <span className="text-sm">
-                            {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
-                          </span>
+                        <div className="flex items-center justify-center gap-1">
+                          {[1, 2, 3, 4, 5].map((value) => (
+                            <span
+                              key={value}
+                              className={`text-sm ${value <= review.rating ? "text-foreground" : "text-muted-foreground/40"}`}
+                            >
+                              ★
+                            </span>
+                          ))}
                         </div>
                         {review.body && (
                           <p className="text-sm mt-2 line-clamp-2">{review.body}</p>
