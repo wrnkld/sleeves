@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import AlbumGrid from "@/components/AlbumGrid";
 import FollowButton from "@/components/FollowButton";
 import CreateListDialog from "@/components/CreateListDialog";
-import { Music } from "lucide-react";
+import { Music, Plus } from "lucide-react";
 
 interface Profile {
   id: string;
@@ -58,6 +58,7 @@ const Profile = () => {
   const [followerCount, setFollowerCount] = useState(0);
   const [followingCount, setFollowingCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [createListOpen, setCreateListOpen] = useState(false);
 
   useEffect(() => {
     loadProfile();
@@ -219,9 +220,15 @@ const Profile = () => {
           </div>
           <div>
             {currentUserId === profile.id ? (
-              <Button variant="outline">
-                Edit profile
-              </Button>
+              <div className="flex gap-2">
+                <Button variant="outline">
+                  Edit profile
+                </Button>
+                <Button variant="outline" onClick={() => setCreateListOpen(true)}>
+                  <Plus className="w-4 h-4 mr-2" />
+                  List
+                </Button>
+              </div>
             ) : currentUserId && (
               <FollowButton
                 profileUserId={profile.id}
@@ -256,11 +263,6 @@ const Profile = () => {
           />
         </TabsContent>
         <TabsContent value="lists" className="mt-6">
-          {currentUserId === profile.id && (
-            <div className="mb-4">
-              <CreateListDialog userId={profile.id} onListCreated={loadProfile} />
-            </div>
-          )}
           {lists.length === 0 ? (
             <p className="text-muted-foreground">No lists yet.</p>
           ) : (
@@ -334,6 +336,19 @@ const Profile = () => {
           )}
         </TabsContent>
       </Tabs>
+
+      {/* Create List Dialog */}
+      {currentUserId === profile.id && (
+        <CreateListDialog 
+          userId={profile.id} 
+          onListCreated={() => {
+            loadProfile();
+            setCreateListOpen(false);
+          }}
+          open={createListOpen}
+          onOpenChange={setCreateListOpen}
+        />
+      )}
     </div>
   );
 };
