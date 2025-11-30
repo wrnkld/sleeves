@@ -47,8 +47,21 @@ const Search = () => {
       ]);
       setAlbumResults(albums);
       
-      // Deduplicate artists by name (case-insensitive)
-      const uniqueArtists = artists.reduce((acc, artist) => {
+      // Fetch album counts for each artist
+      const { getArtistAlbums } = await import("@/lib/apple-music");
+      const artistsWithAlbums = await Promise.all(
+        artists.map(async (artist) => {
+          const artistAlbums = await getArtistAlbums(artist.artistId);
+          return {
+            ...artist,
+            albumCount: artistAlbums.length,
+            artworkUrl: artistAlbums[0]?.artworkUrl,
+          };
+        })
+      );
+      
+      // Deduplicate artists by name (case-insensitive), keeping first occurrence
+      const uniqueArtists = artistsWithAlbums.reduce((acc, artist) => {
         const existingIndex = acc.findIndex(
           a => a.name.toLowerCase() === artist.name.toLowerCase()
         );
@@ -56,7 +69,7 @@ const Search = () => {
           acc.push(artist);
         }
         return acc;
-      }, [] as typeof artists);
+      }, [] as typeof artistsWithAlbums);
 
       setArtistResults(uniqueArtists as any);
 
@@ -214,6 +227,8 @@ const Search = () => {
                 id: artist.artistId,
                 name: artist.name,
                 genre: artist.genre,
+                albumCount: (artist as any).albumCount || 0,
+                artworkUrl: (artist as any).artworkUrl,
               }))}
               onArtistClick={handleArtistClick}
             />
