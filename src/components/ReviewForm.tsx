@@ -7,9 +7,10 @@ interface ReviewFormProps {
   initialRating?: number;
   initialBody?: string;
   onSubmit: (rating: number, body: string) => Promise<void>;
+  onCancel?: () => void;
 }
 
-const ReviewForm = ({ initialRating = 0, initialBody = "", onSubmit }: ReviewFormProps) => {
+const ReviewForm = ({ initialRating = 0, initialBody = "", onSubmit, onCancel }: ReviewFormProps) => {
   const [rating, setRating] = useState(initialRating);
   const [body, setBody] = useState(initialBody);
   const [loading, setLoading] = useState(false);
@@ -29,7 +30,7 @@ const ReviewForm = ({ initialRating = 0, initialBody = "", onSubmit }: ReviewFor
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <Label>Your Rating</Label>
+        <Label>Rating</Label>
         <div className="flex gap-1 mt-2">
           {[1, 2, 3, 4, 5].map((value) => (
             <button
@@ -44,7 +45,7 @@ const ReviewForm = ({ initialRating = 0, initialBody = "", onSubmit }: ReviewFor
         </div>
       </div>
       <div>
-        <Label htmlFor="review-body">Your Review</Label>
+        <Label htmlFor="review-body">Review</Label>
         <Textarea
           id="review-body"
           value={body}
@@ -53,9 +54,16 @@ const ReviewForm = ({ initialRating = 0, initialBody = "", onSubmit }: ReviewFor
           rows={4}
         />
       </div>
-      <Button type="submit" disabled={rating === 0 || loading}>
-        {loading ? "Saving..." : "Save Review"}
-      </Button>
+      <div className="flex gap-2">
+        <Button type="submit" disabled={rating === 0 || loading}>
+          {loading ? "Saving..." : "Save"}
+        </Button>
+        {onCancel && (
+          <Button type="button" variant="outline" onClick={onCancel}>
+            Cancel
+          </Button>
+        )}
+      </div>
     </form>
   );
 };
