@@ -8,7 +8,7 @@ import ReviewList from "@/components/ReviewList";
 import AddToListDialog from "@/components/AddToListDialog";
 import { toast as sonnerToast } from "sonner";
 import { searchArtists } from "@/lib/apple-music";
-import { Heart, Disc, Check } from "lucide-react";
+import { Heart, Headphones, Check } from "lucide-react";
 
 interface Album {
   id: string;
@@ -324,7 +324,7 @@ const Album = () => {
                   onClick={toggleCurrent}
                   className="gap-2"
                 >
-                  {isCurrent ? <Check size={16} /> : <Disc size={16} />}
+                  {isCurrent ? <Check size={16} /> : <Headphones size={16} />}
                   Current
                 </Button>
                 <AddToListDialog albumId={id!} userId={userId} />
