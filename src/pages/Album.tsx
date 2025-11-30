@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import ReviewForm from "@/components/ReviewForm";
 import { toast } from "sonner";
 import { searchArtists } from "@/lib/apple-music";
-import { Heart, Music, PenLine, List, Headphones } from "lucide-react";
+import { Heart, Music, PenLine, List, Headphones, Check } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -82,7 +82,7 @@ const Album = () => {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [userReview, setUserReview] = useState<Review | null>(null);
   const [lists, setLists] = useState<List[]>([]);
-  const [userLists, setUserLists] = useState<{ id: string; title: string }[]>([]);
+  const [userLists, setUserLists] = useState<{ id: string; title: string; containsAlbum: boolean }[]>([]);
   const [reviewSheetOpen, setReviewSheetOpen] = useState(false);
   const [createListDialogOpen, setCreateListDialogOpen] = useState(false);
   const [newListTitle, setNewListTitle] = useState("");
@@ -104,7 +104,7 @@ const Album = () => {
   }, [userId]);
 
   const loadUserLists = async () => {
-    if (!userId) return;
+    if (!userId || !id) return;
 
     const { data } = await supabase
       .from("lists")
@@ -113,7 +113,23 @@ const Album = () => {
       .order("created_at", { ascending: false });
 
     if (data) {
-      setUserLists(data);
+      // Check which lists already contain this album
+      const listsWithStatus = await Promise.all(
+        data.map(async (list) => {
+          const { data: listItems } = await supabase
+            .from("list_items")
+            .select("id")
+            .eq("list_id", list.id)
+            .eq("album_id", id)
+            .maybeSingle();
+
+          return {
+            ...list,
+            containsAlbum: !!listItems,
+          };
+        })
+      );
+      setUserLists(listsWithStatus);
     }
   };
 
@@ -408,6 +424,7 @@ const Album = () => {
 
         toast.success("Added to list");
         loadLists(); // Refresh the lists tab
+        loadUserLists(); // Refresh the menu to show checkmarks
       }
     } catch (error) {
       console.error("Error adding to list:", error);
@@ -557,8 +574,12 @@ const Album = () => {
                         <DropdownMenuItem
                           key={list.id}
                           onClick={() => handleAddToList(list.id)}
+                          className="flex items-center justify-between"
                         >
-                          {list.title}
+                          <span>{list.title}</span>
+                          {list.containsAlbum && (
+                            <Check className="w-4 h-4 text-muted-foreground" />
+                          )}
                         </DropdownMenuItem>
                       ))
                     )}
