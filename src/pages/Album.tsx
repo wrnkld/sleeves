@@ -53,6 +53,7 @@ interface Review {
   rating: number;
   body: string | null;
   created_at: string;
+  user_id: string;
   profiles: {
     username: string;
   };
@@ -524,7 +525,7 @@ const Album = () => {
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
-                    <p>Write review</p>
+                    <p>{userReview ? "Edit review" : "Write review"}</p>
                   </TooltipContent>
                 </Tooltip>
 
@@ -586,8 +587,12 @@ const Album = () => {
                       key={review.id}
                       className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-muted/50 py-16 px-10"
                       onClick={() => {
-                        setSelectedReview(review);
-                        setReviewDetailOpen(true);
+                        if (userId && review.user_id === userId) {
+                          setReviewSheetOpen(true);
+                        } else {
+                          setSelectedReview(review);
+                          setReviewDetailOpen(true);
+                        }
                       }}
                     >
                       <div className="flex items-center justify-center mb-4">
