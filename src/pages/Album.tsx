@@ -79,7 +79,6 @@ const Album = () => {
   const [reviewSheetOpen, setReviewSheetOpen] = useState(false);
   const [createListDialogOpen, setCreateListDialogOpen] = useState(false);
   const [newListTitle, setNewListTitle] = useState("");
-  const [newListDescription, setNewListDescription] = useState("");
   const [creatingList, setCreatingList] = useState(false);
   const [selectedReview, setSelectedReview] = useState<Review | null>(null);
   const [reviewDetailOpen, setReviewDetailOpen] = useState(false);
@@ -430,7 +429,6 @@ const Album = () => {
       const { error } = await supabase.from("lists").insert({
         user_id: userId,
         title: newListTitle.trim(),
-        description: newListDescription.trim() || null,
       });
 
       if (error) throw error;
@@ -442,7 +440,6 @@ const Album = () => {
 
       sonnerToast.success("List created");
       setNewListTitle("");
-      setNewListDescription("");
       setCreateListDialogOpen(false);
       loadUserLists();
     } catch (error) {
@@ -659,16 +656,6 @@ const Album = () => {
                 onChange={(e) => setNewListTitle(e.target.value)}
                 placeholder="My favorite albums"
                 required
-              />
-            </div>
-            <div>
-              <Label htmlFor="list-description">Description</Label>
-              <Textarea
-                id="list-description"
-                value={newListDescription}
-                onChange={(e) => setNewListDescription(e.target.value)}
-                placeholder="Optional description"
-                rows={3}
               />
             </div>
             <Button type="submit" disabled={creatingList || !newListTitle.trim()}>
