@@ -1,0 +1,98 @@
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Music } from "lucide-react";
+
+interface ReviewDetailSheetProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  review: {
+    rating: number;
+    body: string | null;
+    created_at: string;
+  };
+  album: {
+    album_title: string;
+    artist_name: string;
+    artwork_url?: string | null;
+    year?: number;
+  };
+  user: {
+    username: string;
+  };
+}
+
+export function ReviewDetailSheet({
+  open,
+  onOpenChange,
+  review,
+  album,
+  user,
+}: ReviewDetailSheetProps) {
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="w-full sm:max-w-md overflow-y-auto">
+        <SheetHeader>
+          <SheetTitle>Review</SheetTitle>
+        </SheetHeader>
+        
+        <div className="mt-6 space-y-6">
+          {/* Album Info */}
+          <div className="flex gap-4">
+            <div className="w-24 h-24 bg-muted flex-shrink-0">
+              {album.artwork_url ? (
+                <img
+                  src={album.artwork_url}
+                  alt={album.album_title}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                  <Music size={32} />
+                </div>
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm text-muted-foreground truncate">{album.artist_name}</p>
+              <p className="font-medium truncate">{album.album_title}</p>
+              {album.year && (
+                <p className="text-sm text-muted-foreground">{album.year}</p>
+              )}
+            </div>
+          </div>
+
+          {/* User & Rating */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Avatar className="w-8 h-8">
+                <AvatarFallback className="text-xs">
+                  {user.username[0].toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <span className="text-sm font-medium">{user.username}</span>
+            </div>
+            <div className="text-yellow-500">
+              {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
+            </div>
+          </div>
+
+          {/* Review Body */}
+          {review.body && (
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground">Review</p>
+              <p className="text-sm leading-relaxed whitespace-pre-wrap">{review.body}</p>
+            </div>
+          )}
+
+          {!review.body && (
+            <p className="text-sm text-muted-foreground italic">No written review.</p>
+          )}
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

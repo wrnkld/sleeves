@@ -32,6 +32,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 
 interface Album {
   id: string;
@@ -80,6 +81,8 @@ const Album = () => {
   const [newListTitle, setNewListTitle] = useState("");
   const [newListDescription, setNewListDescription] = useState("");
   const [creatingList, setCreatingList] = useState(false);
+  const [selectedReview, setSelectedReview] = useState<Review | null>(null);
+  const [reviewDetailOpen, setReviewDetailOpen] = useState(false);
 
   useEffect(() => {
     loadAlbum();
@@ -553,6 +556,10 @@ const Album = () => {
                     <div
                       key={review.id}
                       className="border-r border-b cursor-pointer hover:bg-muted/50 py-16 px-10"
+                      onClick={() => {
+                        setSelectedReview(review);
+                        setReviewDetailOpen(true);
+                      }}
                     >
                       <div className="flex items-center justify-center mb-4">
                         <Avatar className="w-8 h-8">
@@ -670,6 +677,17 @@ const Album = () => {
           </form>
         </DialogContent>
       </Dialog>
+
+      {/* Review Detail Sheet */}
+      {selectedReview && album && (
+        <ReviewDetailSheet
+          open={reviewDetailOpen}
+          onOpenChange={setReviewDetailOpen}
+          review={selectedReview}
+          album={album}
+          user={{ username: selectedReview.profiles.username }}
+        />
+      )}
     </div>
   );
 };

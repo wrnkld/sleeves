@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import AlbumGrid from "@/components/AlbumGrid";
 import FollowButton from "@/components/FollowButton";
 import CreateListDialog from "@/components/CreateListDialog";
+import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import { Music, Plus } from "lucide-react";
 
 interface Profile {
@@ -58,6 +59,8 @@ const Profile = () => {
   const [followingCount, setFollowingCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [createListOpen, setCreateListOpen] = useState(false);
+  const [selectedReview, setSelectedReview] = useState<Review | null>(null);
+  const [reviewDetailOpen, setReviewDetailOpen] = useState(false);
 
   useEffect(() => {
     loadProfile();
@@ -304,7 +307,10 @@ const Profile = () => {
               {reviews.map((review) => (
                 <div
                   key={review.id}
-                  onClick={() => navigate(`/album/${review.albums.id}`)}
+                  onClick={() => {
+                    setSelectedReview(review);
+                    setReviewDetailOpen(true);
+                  }}
                   className="border-r border-b cursor-pointer hover:bg-muted/50 py-16 px-10"
                 >
                   <div className="w-40 h-40 bg-muted mx-auto mb-4">
@@ -346,6 +352,17 @@ const Profile = () => {
           }}
           open={createListOpen}
           onOpenChange={setCreateListOpen}
+        />
+      )}
+
+      {/* Review Detail Sheet */}
+      {selectedReview && (
+        <ReviewDetailSheet
+          open={reviewDetailOpen}
+          onOpenChange={setReviewDetailOpen}
+          review={selectedReview}
+          album={selectedReview.albums}
+          user={{ username: profile.username }}
         />
       )}
     </div>
