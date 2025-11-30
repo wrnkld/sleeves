@@ -33,6 +33,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
+import { RatingDistribution } from "@/components/RatingDistribution";
 
 interface Album {
   id: string;
@@ -548,7 +549,11 @@ const Album = () => {
               {reviews.length === 0 ? (
                 <p className="text-muted-foreground text-center">No reviews yet.</p>
               ) : (
-                <div className="grid grid-cols-2 md:grid-cols-4 border">
+                <>
+                  <div className="max-w-md mx-auto mb-8">
+                    <RatingDistribution reviews={reviews} />
+                  </div>
+                  <div className="grid grid-cols-2 md:grid-cols-4 border">
                   {reviews.map((review) => (
                     <div
                       key={review.id}
@@ -581,6 +586,7 @@ const Album = () => {
                     </div>
                   ))}
                 </div>
+                </>
               )}
             </TabsContent>
             <TabsContent value="lists" className="mt-6">
