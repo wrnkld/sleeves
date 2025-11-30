@@ -470,7 +470,7 @@ const Album = () => {
 
           <div className="flex-1 space-y-2">
             <p 
-              className="text-muted-foreground cursor-pointer hover:underline"
+              className="text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
               onClick={handleArtistClick}
             >
               {album.artist_name}
