@@ -28,6 +28,7 @@ interface List {
   description: string | null;
   created_at: string;
   artwork_url?: string | null;
+  album_count?: number;
 }
 
 interface Review {
@@ -103,7 +104,7 @@ const Profile = () => {
         setCurrent(currentData.map((s: any) => s.albums).filter(Boolean));
       }
 
-      // Load lists with first album artwork
+      // Load lists with first album artwork and count
       const { data: listsData } = await supabase
         .from("lists")
         .select("*")
@@ -111,8 +112,8 @@ const Profile = () => {
         .order("created_at", { ascending: false });
 
       if (listsData) {
-        // Fetch first album artwork for each list
-        const listsWithArtwork = await Promise.all(
+        // Fetch first album artwork and count for each list
+        const listsWithDetails = await Promise.all(
           listsData.map(async (list) => {
             const { data: listItem } = await supabase
               .from("list_items")
@@ -121,13 +122,19 @@ const Profile = () => {
               .limit(1)
               .single();
             
+            const { count } = await supabase
+              .from("list_items")
+              .select("*", { count: "exact", head: true })
+              .eq("list_id", list.id);
+            
             return {
               ...list,
               artwork_url: listItem?.albums?.artwork_url || null,
+              album_count: count || 0,
             };
           })
         );
-        setLists(listsWithArtwork);
+        setLists(listsWithDetails);
       }
 
       // Load reviews
@@ -275,11 +282,9 @@ const Profile = () => {
                   </div>
                   <div className="space-y-1 text-center">
                     <p className="font-medium truncate">{list.title}</p>
-                    {list.description && (
-                      <p className="text-sm text-muted-foreground line-clamp-2">
-                        {list.description}
-                      </p>
-                    )}
+                    <p className="text-sm text-muted-foreground">
+                      {list.album_count || 0} {list.album_count === 1 ? 'album' : 'albums'}
+                    </p>
                   </div>
                 </div>
               ))}
