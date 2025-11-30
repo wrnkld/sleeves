@@ -216,9 +216,9 @@ const List = () => {
 
             <div>
               <label className="text-sm font-medium mb-2 block">Albums</label>
-              <div className="space-y-2">
+              <div className="border rounded overflow-hidden">
                 {albums.map((album) => (
-                  <div key={album.id} className="flex items-center gap-2 p-2 border rounded">
+                  <div key={album.id} className="flex items-center gap-2 p-2 border-b last:border-b-0">
                     {album.artwork_url && (
                       <img src={album.artwork_url} alt={album.album_title} className="w-10 h-10 object-cover" />
                     )}
@@ -236,7 +236,7 @@ const List = () => {
                   </div>
                 ))}
                 {albums.length === 0 && (
-                  <p className="text-sm text-muted-foreground">No albums in this list</p>
+                  <p className="text-sm text-muted-foreground p-4">No albums in this list</p>
                 )}
               </div>
             </div>
