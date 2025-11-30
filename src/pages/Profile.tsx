@@ -487,7 +487,7 @@ const Profile = () => {
                 <div
                   key={review.id}
                   onClick={() => navigate(`/album/${review.albums.id}`)}
-                  className="border-r border-b cursor-pointer hover:bg-muted/50 py-16 px-10"
+                  className="border-r border-b cursor-pointer hover:bg-muted/50 py-6 px-6"
                 >
                   <div className="w-40 h-40 bg-muted mx-auto mb-4">
                     {review.albums.artwork_url ? (
