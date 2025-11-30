@@ -2,8 +2,11 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import AlbumGrid from "@/components/AlbumGrid";
 import FollowButton from "@/components/FollowButton";
 import CreateListDialog from "@/components/CreateListDialog";
@@ -31,6 +34,7 @@ interface Profile {
   id: string;
   username: string;
   bio?: string;
+  avatar_url?: string;
 }
 
 interface Album {
@@ -80,6 +84,10 @@ const Profile = () => {
   const [reviewDetailOpen, setReviewDetailOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [editSheetOpen, setEditSheetOpen] = useState(false);
+  const [editedUsername, setEditedUsername] = useState("");
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     loadProfile();
@@ -242,6 +250,61 @@ const Profile = () => {
     }
   };
 
+  const handleEditProfile = () => {
+    if (profile) {
+      setEditedUsername(profile.username);
+      setAvatarFile(null);
+      setEditSheetOpen(true);
+    }
+  };
+
+  const handleSaveProfile = async () => {
+    if (!currentUserId || !profile) return;
+
+    setIsSaving(true);
+    try {
+      let avatarUrl = profile.avatar_url;
+
+      // Upload avatar if selected
+      if (avatarFile) {
+        const fileExt = avatarFile.name.split('.').pop();
+        const fileName = `${currentUserId}/${Date.now()}.${fileExt}`;
+        
+        const { error: uploadError } = await supabase.storage
+          .from('avatars')
+          .upload(fileName, avatarFile, { upsert: true });
+
+        if (uploadError) throw uploadError;
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('avatars')
+          .getPublicUrl(fileName);
+        
+        avatarUrl = publicUrl;
+      }
+
+      // Update profile
+      const { error } = await supabase
+        .from('profiles')
+        .update({
+          username: editedUsername.trim(),
+          avatar_url: avatarUrl,
+        })
+        .eq('id', currentUserId);
+
+      if (error) throw error;
+
+      setProfile({ ...profile, username: editedUsername.trim(), avatar_url: avatarUrl });
+      toast.success("Profile updated");
+      setEditSheetOpen(false);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      toast.error("Failed to update profile");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="p-8">
@@ -264,6 +327,7 @@ const Profile = () => {
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-start gap-4">
             <Avatar className="w-20 h-20">
+              {profile.avatar_url && <AvatarImage src={profile.avatar_url} />}
               <AvatarFallback className="text-2xl">
                 {profile.username[0].toUpperCase()}
               </AvatarFallback>
@@ -286,7 +350,7 @@ const Profile = () => {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem>
+                  <DropdownMenuItem onClick={handleEditProfile}>
                     <UserPen className="w-4 h-4 mr-2" />
                     Edit profile
                   </DropdownMenuItem>
@@ -444,6 +508,56 @@ const Profile = () => {
           user={{ username: profile.username }}
         />
       )}
+
+      {/* Edit Profile Sheet */}
+      <Sheet open={editSheetOpen} onOpenChange={setEditSheetOpen}>
+        <SheetContent side="right">
+          <SheetHeader>
+            <SheetTitle>Edit Profile</SheetTitle>
+          </SheetHeader>
+          
+          <div className="mt-6 space-y-6">
+            <div>
+              <Label htmlFor="username">Username</Label>
+              <Input
+                id="username"
+                value={editedUsername}
+                onChange={(e) => setEditedUsername(e.target.value)}
+                placeholder="Username"
+                className="mt-2"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="avatar">Avatar</Label>
+              <Input
+                id="avatar"
+                type="file"
+                accept="image/*"
+                onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}
+                className="mt-2"
+              />
+              {avatarFile && (
+                <p className="text-sm text-muted-foreground mt-2">
+                  Selected: {avatarFile.name}
+                </p>
+              )}
+            </div>
+
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setEditSheetOpen(false)}>
+                Cancel
+              </Button>
+              <Button
+                onClick={handleSaveProfile}
+                disabled={isSaving || !editedUsername.trim()}
+              >
+                {isSaving ? "Saving..." : "Save Changes"}
+              </Button>
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* Delete Account Confirmation */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
