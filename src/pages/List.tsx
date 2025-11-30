@@ -246,16 +246,20 @@ const List = () => {
               </div>
             </div>
 
-            <Button
-              onClick={async () => {
-                await handleTitleSave();
-                setIsEditDialogOpen(false);
-              }}
-              disabled={isSaving}
-              className="w-full"
-            >
-              Save Changes
-            </Button>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button
+                onClick={async () => {
+                  await handleTitleSave();
+                  setIsEditDialogOpen(false);
+                }}
+                disabled={isSaving}
+              >
+                Save Changes
+              </Button>
+            </div>
           </div>
         </SheetContent>
       </Sheet>
@@ -271,7 +275,9 @@ const List = () => {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteList}>Delete</AlertDialogAction>
+            <AlertDialogAction onClick={handleDeleteList} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Delete
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
