@@ -7,11 +7,13 @@ import ReviewForm from "@/components/ReviewForm";
 import ReviewList from "@/components/ReviewList";
 import { toast as sonnerToast } from "sonner";
 import { searchArtists } from "@/lib/apple-music";
-import { Heart, Headphones, Check, MoreVertical } from "lucide-react";
+import { Heart, Headphones, Check, MoreHorizontal } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -19,10 +21,9 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
-  SheetTrigger,
 } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import AddToListDialog from "@/components/AddToListDialog";
+import CreateListDialog from "@/components/CreateListDialog";
 
 interface Album {
   id: string;
@@ -63,8 +64,9 @@ const Album = () => {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [userReview, setUserReview] = useState<Review | null>(null);
   const [lists, setLists] = useState<List[]>([]);
+  const [userLists, setUserLists] = useState<{ id: string; title: string }[]>([]);
   const [reviewSheetOpen, setReviewSheetOpen] = useState(false);
-  const [addToListOpen, setAddToListOpen] = useState(false);
+  const [createListOpen, setCreateListOpen] = useState(false);
 
   useEffect(() => {
     loadAlbum();
@@ -72,6 +74,26 @@ const Album = () => {
     loadReviews();
     loadLists();
   }, [id]);
+
+  useEffect(() => {
+    if (userId) {
+      loadUserLists();
+    }
+  }, [userId]);
+
+  const loadUserLists = async () => {
+    if (!userId) return;
+
+    const { data } = await supabase
+      .from("lists")
+      .select("id, title")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
+
+    if (data) {
+      setUserLists(data);
+    }
+  };
 
   const loadAlbum = async () => {
     try {
@@ -327,9 +349,40 @@ const Album = () => {
     );
   }
 
+  const handleAddToList = async (listId: string) => {
+    if (!userId || !id) return;
+
+    try {
+      const { error } = await supabase.from("list_items").insert({
+        list_id: listId,
+        album_id: id,
+      });
+
+      if (error) {
+        if (error.code === "23505") {
+          sonnerToast.error("Album already in this list");
+        } else {
+          throw error;
+        }
+      } else {
+        await supabase.from("activities").insert({
+          user_id: userId,
+          type: "list_add",
+          album_id: id,
+          list_id: listId,
+        });
+
+        sonnerToast.success("Added to list");
+      }
+    } catch (error) {
+      console.error("Error adding to list:", error);
+      sonnerToast.error("Failed to add to list");
+    }
+  };
+
   return (
     <div className="p-8">
-      <div className="max-w-2xl">
+      <div>
         <div className="flex gap-6 mb-6">
           <div className="w-48 h-48 bg-muted flex-shrink-0">
             {album.artwork_url ? (
@@ -377,16 +430,32 @@ const Album = () => {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="icon">
-                    <MoreVertical size={16} />
+                    <MoreHorizontal size={16} />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuItem onClick={() => setReviewSheetOpen(true)}>
                     Write review
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setAddToListOpen(true)}>
-                    Add to list
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => setCreateListOpen(true)}>
+                    New list
                   </DropdownMenuItem>
+                  <DropdownMenuLabel>Add to list</DropdownMenuLabel>
+                  {userLists.length === 0 ? (
+                    <DropdownMenuItem disabled>
+                      No lists yet
+                    </DropdownMenuItem>
+                  ) : (
+                    userLists.map((list) => (
+                      <DropdownMenuItem
+                        key={list.id}
+                        onClick={() => handleAddToList(list.id)}
+                      >
+                        {list.title}
+                      </DropdownMenuItem>
+                    ))
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -454,13 +523,15 @@ const Album = () => {
         </SheetContent>
       </Sheet>
 
-      {/* Add to List Dialog */}
-      <AddToListDialog 
-        albumId={id!} 
-        userId={userId!} 
-        open={addToListOpen}
-        onOpenChange={setAddToListOpen}
-      />
+      {/* Create List Dialog */}
+      {userId && (
+        <CreateListDialog 
+          userId={userId} 
+          open={createListOpen}
+          onOpenChange={setCreateListOpen}
+          onListCreated={loadUserLists}
+        />
+      )}
     </div>
   );
 };

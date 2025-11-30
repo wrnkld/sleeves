@@ -16,10 +16,14 @@ import { toast } from "sonner";
 interface CreateListDialogProps {
   userId: string;
   onListCreated?: () => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-const CreateListDialog = ({ userId, onListCreated }: CreateListDialogProps) => {
-  const [open, setOpen] = useState(false);
+const CreateListDialog = ({ userId, onListCreated, open: externalOpen, onOpenChange }: CreateListDialogProps) => {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = externalOpen !== undefined ? externalOpen : internalOpen;
+  const setOpen = onOpenChange || setInternalOpen;
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
