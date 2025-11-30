@@ -49,7 +49,7 @@ const FollowButton = ({
       onFollowChange?.();
     } catch (error) {
       console.error("Error toggling follow:", error);
-      toast.error("Failed to update follow status");
+      toast.error("Failed to update");
     } finally {
       setLoading(false);
     }

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -14,7 +14,6 @@ const Auth = () => {
   const [username, setUsername] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const { toast } = useToast();
 
   useEffect(() => {
     // Check if user is already logged in
@@ -47,10 +46,7 @@ const Auth = () => {
 
         if (error) throw error;
 
-        toast({
-          title: "Success",
-          description: "Logged in successfully",
-        });
+        toast.success("Logged in successfully");
       } else {
         const { error } = await supabase.auth.signUp({
           email,
@@ -65,17 +61,10 @@ const Auth = () => {
 
         if (error) throw error;
 
-        toast({
-          title: "Success",
-          description: "Account created successfully",
-        });
+        toast.success("Account created successfully");
       }
     } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
+      toast.error(error.message);
     } finally {
       setLoading(false);
     }
