@@ -1,3 +1,5 @@
+import { Music } from "lucide-react";
+
 interface Artist {
   id: string;
   name: string;
@@ -37,7 +39,7 @@ const ArtistGrid = ({ artists, onArtistClick }: ArtistGridProps) => {
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                No image
+                <Music size={48} />
               </div>
             )}
           </div>
