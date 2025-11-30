@@ -257,25 +257,25 @@ const Profile = () => {
                 <div
                   key={list.id}
                   onClick={() => navigate(`/list/${list.id}`)}
-                  className="border-r border-b cursor-pointer hover:bg-muted/50"
+                  className="border-r border-b cursor-pointer hover:bg-muted/50 py-16 px-10"
                 >
-                  <div className="px-10 py-16">
-                    <div className="w-40 h-40 bg-muted mb-4">
-                      {list.artwork_url ? (
-                        <img
-                          src={list.artwork_url}
-                          alt={list.title}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">
-                          No cover
-                        </div>
-                      )}
-                    </div>
-                    <h3 className="font-semibold line-clamp-1">{list.title}</h3>
+                  <div className="w-40 h-40 bg-muted mx-auto mb-4">
+                    {list.artwork_url ? (
+                      <img
+                        src={list.artwork_url}
+                        alt={list.title}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                        No cover
+                      </div>
+                    )}
+                  </div>
+                  <div className="space-y-1 text-center">
+                    <p className="font-medium truncate">{list.title}</p>
                     {list.description && (
-                      <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+                      <p className="text-sm text-muted-foreground line-clamp-2">
                         {list.description}
                       </p>
                     )}
@@ -294,25 +294,25 @@ const Profile = () => {
                 <div
                   key={review.id}
                   onClick={() => navigate(`/album/${review.albums.id}`)}
-                  className="border-r border-b cursor-pointer hover:bg-muted/50"
+                  className="border-r border-b cursor-pointer hover:bg-muted/50 py-16 px-10"
                 >
-                  <div className="px-10 py-16">
-                    <div className="w-40 h-40 bg-muted mb-4">
-                      {review.albums.artwork_url ? (
-                        <img
-                          src={review.albums.artwork_url}
-                          alt={review.albums.album_title}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">
-                          No cover
-                        </div>
-                      )}
-                    </div>
-                    <p className="text-sm text-muted-foreground">{review.albums.artist_name}</p>
-                    <h3 className="font-semibold line-clamp-1">{review.albums.album_title}</h3>
-                    <div className="flex items-center gap-2 mt-1">
+                  <div className="w-40 h-40 bg-muted mx-auto mb-4">
+                    {review.albums.artwork_url ? (
+                      <img
+                        src={review.albums.artwork_url}
+                        alt={review.albums.album_title}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                        No cover
+                      </div>
+                    )}
+                  </div>
+                  <div className="space-y-1 text-center">
+                    <p className="text-sm text-muted-foreground truncate">{review.albums.artist_name}</p>
+                    <p className="font-medium truncate">{review.albums.album_title}</p>
+                    <div className="flex items-center justify-center gap-2">
                       <span className="text-yellow-500 text-sm">
                         {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
                       </span>
