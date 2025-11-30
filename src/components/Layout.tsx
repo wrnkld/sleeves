@@ -97,8 +97,8 @@ const Layout = ({ children }: LayoutProps) => {
           {/* Avatar corner */}
           <div className="w-16 h-16 flex items-center justify-center border-l">
             <Link to={`/u/${username}`}>
-              <Avatar className="w-8 h-8">
-                <AvatarFallback className="text-sm">
+              <Avatar className="w-12 h-12">
+                <AvatarFallback className="text-base">
                   {username?.[0]?.toUpperCase() || "U"}
                 </AvatarFallback>
               </Avatar>
