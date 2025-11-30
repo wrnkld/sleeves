@@ -71,6 +71,7 @@ export type Database = {
           artwork_url: string | null
           created_at: string
           id: string
+          slug: string
           year: number | null
         }
         Insert: {
@@ -80,6 +81,7 @@ export type Database = {
           artwork_url?: string | null
           created_at?: string
           id?: string
+          slug: string
           year?: number | null
         }
         Update: {
@@ -89,6 +91,7 @@ export type Database = {
           artwork_url?: string | null
           created_at?: string
           id?: string
+          slug?: string
           year?: number | null
         }
         Relationships: []
@@ -307,7 +310,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      generate_album_slug: {
+        Args: { album_title: string; artist_name: string }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
