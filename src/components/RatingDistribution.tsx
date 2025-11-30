@@ -29,9 +29,20 @@ export function RatingDistribution({ reviews }: RatingDistributionProps) {
   if (totalReviews === 0) return null;
 
   return (
-    <div className="flex items-start gap-3">
-      {/* Left label */}
-      <div className="flex flex-col items-center gap-1">
+    <div className="flex flex-col gap-2">
+      {/* Average rating */}
+      <div className="flex items-center gap-2">
+        <span className="text-base font-medium">{averageRating}</span>
+        <div className="flex gap-0.5">
+          {[...Array(5)].map((_, i) => (
+            <Star key={i} className="w-3 h-3 fill-foreground text-foreground" />
+          ))}
+        </div>
+      </div>
+      
+      {/* Chart with labels */}
+      <div className="flex items-end gap-1">
+        <span className="text-xs text-muted-foreground mb-0.5">1 star</span>
         <TooltipProvider delayDuration={0}>
           <div className="flex items-end gap-0.5" style={{ height: '48px' }}>
             {distribution.map(({ rating, count }, index) => {
@@ -58,17 +69,7 @@ export function RatingDistribution({ reviews }: RatingDistributionProps) {
             })}
           </div>
         </TooltipProvider>
-        <Star className="w-3 h-3 fill-foreground text-foreground" />
-      </div>
-
-      {/* Right label with average */}
-      <div className="flex flex-col items-center gap-1">
-        <span className="text-base font-medium">{averageRating}</span>
-        <div className="flex gap-0.5">
-          {[...Array(5)].map((_, i) => (
-            <Star key={i} className="w-3 h-3 fill-foreground text-foreground" />
-          ))}
-        </div>
+        <span className="text-xs text-muted-foreground mb-0.5">5 stars</span>
       </div>
     </div>
   );
