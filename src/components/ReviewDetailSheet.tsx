@@ -82,8 +82,7 @@ export function ReviewDetailSheet({
 
           {/* Review Body */}
           {review.body && (
-            <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">Review</p>
+            <div>
               <p className="text-sm leading-relaxed whitespace-pre-wrap">{review.body}</p>
             </div>
           )}
