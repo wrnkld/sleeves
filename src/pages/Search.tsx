@@ -108,10 +108,7 @@ const Search = () => {
 
   return (
     <div className="p-8">
-      <h1 className="text-2xl font-bold mb-2">Results for "{query}"</h1>
-      <p className="text-muted-foreground mb-6">
-        {albumResults.length} album{albumResults.length !== 1 ? 's' : ''}, {artistResults.length} artist{artistResults.length !== 1 ? 's' : ''}
-      </p>
+      <h1 className="text-2xl font-bold mb-6">Results for "{query}"</h1>
 
       <Tabs defaultValue="albums">
         <TabsList>
