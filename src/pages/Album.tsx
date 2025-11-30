@@ -2,9 +2,8 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { useToast } from "@/hooks/use-toast";
 import ReviewForm from "@/components/ReviewForm";
-import { toast as sonnerToast } from "sonner";
+import { toast } from "sonner";
 import { searchArtists } from "@/lib/apple-music";
 import { Heart, Music, PenLine, List, Headphones } from "lucide-react";
 import {
@@ -73,7 +72,6 @@ interface List {
 const Album = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { toast } = useToast();
   const [album, setAlbum] = useState<Album | null>(null);
   const [loading, setLoading] = useState(true);
   const [isFavorite, setIsFavorite] = useState(false);
@@ -129,11 +127,7 @@ const Album = () => {
       setAlbum(data);
     } catch (error) {
       console.error("Error loading album:", error);
-      toast({
-        title: "Error",
-        description: "Could not load album",
-        variant: "destructive",
-      });
+      toast.error("Could not load album");
     } finally {
       setLoading(false);
     }
@@ -245,7 +239,7 @@ const Album = () => {
           .eq("type", "favorite");
         
         setIsFavorite(false);
-        toast({ title: "Removed from favorites" });
+        toast.success("Removed from favorites");
       } else {
         // Add favorite
         await supabase
@@ -264,15 +258,11 @@ const Album = () => {
         });
         
         setIsFavorite(true);
-        toast({ title: "Added to favorites" });
+        toast.success("Added to favorites");
       }
     } catch (error) {
       console.error("Error toggling favorite:", error);
-      toast({
-        title: "Error",
-        description: "Could not update favorite status",
-        variant: "destructive",
-      });
+      toast.error("Could not update");
     }
   };
 
@@ -290,7 +280,7 @@ const Album = () => {
           .eq("type", "current");
         
         setIsCurrent(false);
-        toast({ title: "Removed from current" });
+        toast.success("Removed from current");
       } else {
         // Add current
         await supabase
@@ -309,15 +299,11 @@ const Album = () => {
         });
         
         setIsCurrent(true);
-        toast({ title: "Added to current" });
+        toast.success("Added to current");
       }
     } catch (error) {
       console.error("Error toggling current:", error);
-      toast({
-        title: "Error",
-        description: "Could not update current status",
-        variant: "destructive",
-      });
+      toast.error("Could not update");
     }
   };
 
@@ -347,7 +333,7 @@ const Album = () => {
         album_id: id,
       });
 
-      sonnerToast.success("Review saved");
+      toast.success("Review saved");
       
       // Update user review
       setUserReview(data as Review);
@@ -359,7 +345,7 @@ const Album = () => {
       setReviewSheetOpen(false);
     } catch (error) {
       console.error("Error saving review:", error);
-      sonnerToast.error("Failed to save review");
+      toast.error("Failed to save review");
     }
   };
 
@@ -371,11 +357,11 @@ const Album = () => {
       if (artists.length > 0) {
         navigate(`/artist/${artists[0].artistId}`);
       } else {
-        sonnerToast.error("Artist not found");
+        toast.error("Artist not found");
       }
     } catch (error) {
       console.error("Error navigating to artist:", error);
-      sonnerToast.error("Could not load artist");
+      toast.error("Could not load artist");
     }
   };
 
@@ -406,7 +392,7 @@ const Album = () => {
 
       if (error) {
         if (error.code === "23505") {
-          sonnerToast.error("Album already in this list");
+          toast.error("Album already in list");
         } else {
           throw error;
         }
@@ -418,12 +404,12 @@ const Album = () => {
           list_id: listId,
         });
 
-        sonnerToast.success("Added to list");
+        toast.success("Added to list");
         loadLists(); // Refresh the lists tab
       }
     } catch (error) {
       console.error("Error adding to list:", error);
-      sonnerToast.error("Failed to add to list");
+      toast.error("Failed to add to list");
     }
   };
 
@@ -445,13 +431,13 @@ const Album = () => {
         type: "list_create",
       });
 
-      sonnerToast.success("List created");
+      toast.success("List created");
       setNewListTitle("");
       setCreateListDialogOpen(false);
       loadUserLists();
     } catch (error) {
       console.error("Error creating list:", error);
-      sonnerToast.error("Failed to create list");
+      toast.error("Failed to create list");
     } finally {
       setCreatingList(false);
     }

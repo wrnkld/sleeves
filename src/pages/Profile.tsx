@@ -239,7 +239,7 @@ const Profile = () => {
         throw new Error(error.error || 'Failed to delete account');
       }
       
-      toast.success("Account deleted successfully");
+      toast.success("Account deleted");
       navigate("/auth");
     } catch (error) {
       console.error("Error deleting account:", error);

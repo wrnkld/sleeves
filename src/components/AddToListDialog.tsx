@@ -59,7 +59,7 @@ const AddToListDialog = ({ albumId, userId, open: externalOpen, onOpenChange }: 
 
       if (error) {
         if (error.code === "23505") {
-          toast.error("Album already in this list");
+          toast.error("Album already in list");
         } else {
           throw error;
         }
@@ -122,7 +122,7 @@ const AddToListDialog = ({ albumId, userId, open: externalOpen, onOpenChange }: 
         },
       ]);
 
-      toast.success("List created and album added");
+      toast.success("List created");
       setNewListTitle("");
       setOpen(false);
     } catch (error) {
