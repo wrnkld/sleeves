@@ -39,6 +39,7 @@ const List = () => {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [editedTitle, setEditedTitle] = useState("");
+  const [editedAlbums, setEditedAlbums] = useState<Album[]>([]);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -84,6 +85,7 @@ const List = () => {
   const handleEditClick = () => {
     if (list) {
       setEditedTitle(list.title);
+      setEditedAlbums([...albums]);
       setIsEditDialogOpen(true);
     }
   };
@@ -95,15 +97,34 @@ const List = () => {
       const validatedTitle = listTitleSchema.parse(editedTitle);
       
       setIsSaving(true);
-      const { error } = await supabase
+      
+      // Update title
+      const { error: titleError } = await supabase
         .from("lists")
         .update({ title: validatedTitle })
         .eq("id", list.id)
         .eq("user_id", currentUserId);
 
-      if (error) throw error;
+      if (titleError) throw titleError;
+
+      // Find albums that were removed
+      const removedAlbums = albums.filter(
+        album => !editedAlbums.find(ea => ea.id === album.id)
+      );
+
+      // Delete removed albums from list_items
+      if (removedAlbums.length > 0) {
+        const { error: deleteError } = await supabase
+          .from("list_items")
+          .delete()
+          .eq("list_id", list.id)
+          .in("album_id", removedAlbums.map(a => a.id));
+
+        if (deleteError) throw deleteError;
+      }
 
       setList({ ...list, title: validatedTitle });
+      setAlbums(editedAlbums);
       toast.success("List updated");
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -117,24 +138,8 @@ const List = () => {
     }
   };
 
-  const handleRemoveAlbum = async (albumId: string) => {
-    if (!list || !currentUserId || currentUserId !== list.user_id) return;
-
-    try {
-      const { error } = await supabase
-        .from("list_items")
-        .delete()
-        .eq("list_id", list.id)
-        .eq("album_id", albumId);
-
-      if (error) throw error;
-
-      setAlbums(albums.filter(album => album.id !== albumId));
-      toast.success("Album removed from list");
-    } catch (error) {
-      console.error("Error removing album:", error);
-      toast.error("Failed to remove album");
-    }
+  const handleRemoveAlbum = (albumId: string) => {
+    setEditedAlbums(editedAlbums.filter(album => album.id !== albumId));
   };
 
   const handleDeleteList = async () => {
@@ -217,7 +222,7 @@ const List = () => {
             <div>
               <label className="text-sm font-medium mb-2 block">Albums</label>
               <div className="border rounded overflow-hidden">
-                {albums.map((album) => (
+                {editedAlbums.map((album) => (
                   <div key={album.id} className="flex items-center gap-2 p-2 border-b last:border-b-0">
                     {album.artwork_url && (
                       <img src={album.artwork_url} alt={album.album_title} className="w-10 h-10 object-cover" />
@@ -235,7 +240,7 @@ const List = () => {
                     </Button>
                   </div>
                 ))}
-                {albums.length === 0 && (
+                {editedAlbums.length === 0 && (
                   <p className="text-sm text-muted-foreground p-4">No albums in this list</p>
                 )}
               </div>
