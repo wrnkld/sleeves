@@ -281,6 +281,7 @@ const List = () => {
 
             <div className="flex gap-2">
               <Button
+                size="sm"
                 onClick={async () => {
                   await handleTitleSave();
                   setIsEditDialogOpen(false);
@@ -289,7 +290,7 @@ const List = () => {
               >
                 Save
               </Button>
-              <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+              <Button size="sm" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
                 Cancel
               </Button>
             </div>

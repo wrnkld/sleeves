@@ -706,10 +706,10 @@ const Album = () => {
               />
             </div>
             <div className="flex gap-2">
-              <Button type="submit" disabled={creatingList || !newListTitle.trim()}>
+              <Button type="submit" size="sm" disabled={creatingList || !newListTitle.trim()}>
                 {creatingList ? "Saving..." : "Save"}
               </Button>
-              <Button type="button" variant="outline" onClick={() => setCreateListDialogOpen(false)}>
+              <Button type="button" size="sm" variant="outline" onClick={() => setCreateListDialogOpen(false)}>
                 Cancel
               </Button>
             </div>
