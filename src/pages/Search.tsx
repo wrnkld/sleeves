@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import { searchAlbums, searchArtists, AlbumSearchResult, ArtistSearchResult } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
 import AlbumGrid from "@/components/AlbumGrid";
+import ArtistGrid from "@/components/ArtistGrid";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 
@@ -50,21 +51,28 @@ const Search = () => {
     if (!album) return;
 
     try {
-      // Upsert album to database
+      // Check if album already exists
+      const { data: existing } = await supabase
+        .from("albums")
+        .select("id")
+        .eq("apple_music_id", album.appleId)
+        .maybeSingle();
+
+      if (existing) {
+        navigate(`/album/${existing.id}`);
+        return;
+      }
+
+      // Insert new album
       const { data, error } = await supabase
         .from("albums")
-        .upsert(
-          {
-            apple_music_id: album.appleId,
-            artist_name: album.artistName,
-            album_title: album.albumTitle,
-            year: album.year,
-            artwork_url: album.artworkUrl,
-          },
-          {
-            onConflict: "apple_music_id",
-          }
-        )
+        .insert({
+          apple_music_id: album.appleId,
+          artist_name: album.artistName,
+          album_title: album.albumTitle,
+          year: album.year,
+          artwork_url: album.artworkUrl,
+        })
         .select()
         .single();
 
@@ -100,7 +108,10 @@ const Search = () => {
 
   return (
     <div className="p-8">
-      <h1 className="text-2xl font-bold mb-6">Search Results</h1>
+      <h1 className="text-2xl font-bold mb-2">Results for "{query}"</h1>
+      <p className="text-muted-foreground mb-6">
+        {albumResults.length} album{albumResults.length !== 1 ? 's' : ''}, {artistResults.length} artist{artistResults.length !== 1 ? 's' : ''}
+      </p>
 
       <Tabs defaultValue="albums">
         <TabsList>
@@ -132,26 +143,17 @@ const Search = () => {
             <div className="text-center text-muted-foreground py-8">
               Searching...
             </div>
-          ) : artistResults.length === 0 ? (
-            <div className="text-center text-muted-foreground py-8">
-              No artists found for "{query}"
-            </div>
           ) : (
-            <div className="space-y-2">
-              {artistResults.map((artist) => (
-                <div
-                  key={artist.artistId}
-                  onClick={() => handleArtistClick(artist.artistId)}
-                  className="p-4 border rounded-lg cursor-pointer hover:bg-accent transition-colors"
-                >
-                  <p className="font-bold">{artist.name}</p>
-                  {artist.genre && (
-                    <p className="text-sm text-muted-foreground">{artist.genre}</p>
-                  )}
-                  <p className="text-sm text-muted-foreground">Tap to view albums</p>
-                </div>
-              ))}
-            </div>
+            <ArtistGrid
+              artists={artistResults.map(artist => ({
+                id: artist.artistId,
+                name: artist.name,
+                genre: artist.genre,
+                albumCount: 0, // Album count not available from search
+                artworkUrl: undefined,
+              }))}
+              onArtistClick={handleArtistClick}
+            />
           )}
         </TabsContent>
       </Tabs>

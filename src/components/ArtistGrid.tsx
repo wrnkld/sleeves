@@ -1,0 +1,55 @@
+interface Artist {
+  id: string;
+  name: string;
+  genre?: string;
+  albumCount: number;
+  artworkUrl?: string;
+}
+
+interface ArtistGridProps {
+  artists: Artist[];
+  onArtistClick?: (artistId: string) => void;
+}
+
+const ArtistGrid = ({ artists, onArtistClick }: ArtistGridProps) => {
+  if (artists.length === 0) {
+    return (
+      <div className="text-center text-muted-foreground py-8">
+        No artists found
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-0 border border-border">
+      {artists.map((artist) => (
+        <div
+          key={artist.id}
+          className="cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border-r border-b border-border py-16 px-10 shadow-none"
+          onClick={() => onArtistClick?.(artist.id)}
+        >
+          <div className="w-40 h-40 bg-muted mx-auto mb-4">
+            {artist.artworkUrl ? (
+              <img 
+                src={artist.artworkUrl} 
+                alt={artist.name}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                No image
+              </div>
+            )}
+          </div>
+          <div className="space-y-1 text-center">
+            <p className="text-sm text-muted-foreground truncate">{artist.genre || '—'}</p>
+            <p className="font-medium truncate">{artist.name}</p>
+            <p className="text-sm text-muted-foreground">{artist.albumCount > 0 ? `${artist.albumCount} ${artist.albumCount === 1 ? 'album' : 'albums'}` : '—'}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+export default ArtistGrid;
