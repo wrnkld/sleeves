@@ -62,7 +62,7 @@ export function RatingDistribution({ reviews }: RatingDistributionProps) {
       </TooltipProvider>
       
       {/* Right: Score above 5 stars */}
-      <div className="flex flex-col items-center gap-1">
+      <div className="flex flex-col justify-between items-center" style={{ height: '48px' }}>
         <span className="text-lg font-medium leading-none">{averageRating}</span>
         <div className="flex gap-0.5">
           {[...Array(5)].map((_, i) => (
