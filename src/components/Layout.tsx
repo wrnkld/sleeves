@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
+import { Search } from "lucide-react";
+import Logo from "@/components/Logo";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -69,28 +71,39 @@ const Layout = ({ children }: LayoutProps) => {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="flex items-center gap-4 p-4">
-          <Link to="/feed" className="font-bold text-lg">
-            Sleeves
-          </Link>
+      <header className="border-b h-16">
+        <div className="flex items-stretch h-full">
+          {/* Logo corner */}
+          <div className="w-16 h-16 flex items-center justify-center border-r">
+            <Link to="/feed">
+              <Logo />
+            </Link>
+          </div>
           
-          <form onSubmit={handleSearch} className="flex-1 max-w-md">
-            <Input 
-              type="search" 
-              placeholder="Search albums..." 
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
+          {/* Search input */}
+          <form onSubmit={handleSearch} className="flex-1 flex items-center px-4">
+            <div className="relative w-full">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input 
+                type="search" 
+                placeholder="Search albums, artists, lists" 
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="bg-transparent border-0 pl-10 focus-visible:ring-0 focus-visible:ring-offset-0"
+              />
+            </div>
           </form>
 
-          <Link to={`/u/${username}`}>
-            <Avatar>
-              <AvatarFallback>
-                {username?.[0]?.toUpperCase() || "U"}
-              </AvatarFallback>
-            </Avatar>
-          </Link>
+          {/* Avatar corner */}
+          <div className="w-16 h-16 flex items-center justify-center border-l">
+            <Link to={`/u/${username}`}>
+              <Avatar className="w-8 h-8">
+                <AvatarFallback className="text-sm">
+                  {username?.[0]?.toUpperCase() || "U"}
+                </AvatarFallback>
+              </Avatar>
+            </Link>
+          </div>
         </div>
       </header>
 

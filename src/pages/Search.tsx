@@ -6,6 +6,18 @@ import AlbumGrid from "@/components/AlbumGrid";
 import ArtistGrid from "@/components/ArtistGrid";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
+import { Music } from "lucide-react";
+
+interface ListResult {
+  id: string;
+  title: string;
+  description: string | null;
+  profiles: {
+    username: string;
+  };
+  artwork_url?: string | null;
+  album_count?: number;
+}
 
 const Search = () => {
   const [searchParams] = useSearchParams();
@@ -13,6 +25,7 @@ const Search = () => {
   const { toast } = useToast();
   const [albumResults, setAlbumResults] = useState<AlbumSearchResult[]>([]);
   const [artistResults, setArtistResults] = useState<ArtistSearchResult[]>([]);
+  const [listResults, setListResults] = useState<ListResult[]>([]);
   const [loading, setLoading] = useState(false);
   const query = searchParams.get("q") || "";
 
@@ -22,6 +35,7 @@ const Search = () => {
     } else {
       setAlbumResults([]);
       setArtistResults([]);
+      setListResults([]);
     }
   }, [query]);
 
@@ -47,6 +61,39 @@ const Search = () => {
         })
       );
       setArtistResults(artistsWithDetails as any);
+
+      // Search lists in database
+      const { data: listsData } = await supabase
+        .from("lists")
+        .select("id, title, description, profiles(username)")
+        .ilike("title", `%${term}%`)
+        .order("created_at", { ascending: false })
+        .limit(20);
+
+      if (listsData) {
+        const listsWithDetails = await Promise.all(
+          listsData.map(async (list: any) => {
+            const { data: firstItem } = await supabase
+              .from("list_items")
+              .select("albums(artwork_url)")
+              .eq("list_id", list.id)
+              .limit(1)
+              .maybeSingle();
+
+            const { count } = await supabase
+              .from("list_items")
+              .select("*", { count: "exact", head: true })
+              .eq("list_id", list.id);
+
+            return {
+              ...list,
+              artwork_url: firstItem?.albums?.artwork_url || null,
+              album_count: count || 0,
+            };
+          })
+        );
+        setListResults(listsWithDetails);
+      }
     } catch (error) {
       console.error("Search error:", error);
       toast({
@@ -127,6 +174,7 @@ const Search = () => {
         <TabsList>
           <TabsTrigger value="albums">Albums</TabsTrigger>
           <TabsTrigger value="artists">Artists</TabsTrigger>
+          <TabsTrigger value="lists">Lists</TabsTrigger>
         </TabsList>
 
         <TabsContent value="albums" className="mt-6">
@@ -164,6 +212,51 @@ const Search = () => {
               }))}
               onArtistClick={handleArtistClick}
             />
+          )}
+        </TabsContent>
+
+        <TabsContent value="lists" className="mt-6">
+          {loading ? (
+            <div className="text-center text-muted-foreground py-8">
+              Searching...
+            </div>
+          ) : listResults.length === 0 ? (
+            <div className="text-center text-muted-foreground py-8">
+              No lists found
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-4 border">
+              {listResults.map((list) => (
+                <div
+                  key={list.id}
+                  onClick={() => navigate(`/list/${list.id}`)}
+                  className="border-r border-b cursor-pointer hover:bg-muted/50 py-16 px-10"
+                >
+                  <div className="w-40 h-40 bg-muted mx-auto mb-4">
+                    {list.artwork_url ? (
+                      <img
+                        src={list.artwork_url}
+                        alt={list.title}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                        <Music size={48} />
+                      </div>
+                    )}
+                  </div>
+                  <div className="space-y-1 text-center">
+                    <p className="font-medium truncate">{list.title}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {list.album_count || 0} {list.album_count === 1 ? 'album' : 'albums'}
+                    </p>
+                    <p className="text-sm text-muted-foreground truncate">
+                      by {list.profiles.username}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
         </TabsContent>
       </Tabs>

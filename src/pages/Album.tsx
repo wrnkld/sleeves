@@ -550,9 +550,9 @@ const Album = () => {
                       key={review.id}
                       className="border-r border-b cursor-pointer hover:bg-muted/50 py-16 px-10"
                     >
-                      <div className="w-40 h-40 bg-muted mx-auto mb-4 rounded-full overflow-hidden flex items-center justify-center">
-                        <Avatar className="w-full h-full">
-                          <AvatarFallback className="text-4xl">
+                      <div className="flex items-center justify-center mb-4">
+                        <Avatar className="w-8 h-8">
+                          <AvatarFallback className="text-sm">
                             {review.profiles.username[0].toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
