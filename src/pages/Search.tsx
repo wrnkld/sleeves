@@ -226,7 +226,7 @@ const Search = () => {
               No lists found
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-4 border-t border-l">
+            <div className="grid grid-cols-2 md:grid-cols-4 border border-border">
               {listResults.map((list) => (
                 <div
                   key={list.id}

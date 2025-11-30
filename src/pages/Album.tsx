@@ -580,7 +580,7 @@ const Album = () => {
               {reviews.length === 0 ? (
                 <p className="text-muted-foreground text-center">No reviews yet.</p>
               ) : (
-                <div className="grid grid-cols-2 md:grid-cols-4 border-t border-l">
+                <div className="grid grid-cols-2 md:grid-cols-4 border border-border">
                   {reviews.map((review) => (
                     <div
                       key={review.id}
@@ -619,7 +619,7 @@ const Album = () => {
               {lists.length === 0 ? (
                 <p className="text-muted-foreground text-center">Not in any lists yet.</p>
               ) : (
-                <div className="grid grid-cols-2 md:grid-cols-4 border-t border-l">
+                <div className="grid grid-cols-2 md:grid-cols-4 border border-border">
                   {lists.map((list) => (
                     <div
                       key={list.id}
