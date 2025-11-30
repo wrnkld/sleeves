@@ -47,18 +47,17 @@ const Search = () => {
       ]);
       setAlbumResults(albums);
       
-      // Fetch albums for each artist to get artwork and count
-      const { getArtistAlbums } = await import("@/lib/apple-music");
-      const artistsWithDetails = await Promise.all(
-        artists.map(async (artist) => {
-          const artistAlbums = await getArtistAlbums(artist.artistId);
-          return {
-            ...artist,
-            albumCount: artistAlbums.length,
-            artworkUrl: artistAlbums[0]?.artworkUrl,
-          };
-        })
-      );
+      // Use the album search results to get artwork and count per artist
+      const artistsWithDetails = artists.map((artist) => {
+        const artistAlbums = albums.filter(
+          album => album.artistName.toLowerCase() === artist.name.toLowerCase()
+        );
+        return {
+          ...artist,
+          albumCount: artistAlbums.length,
+          artworkUrl: artistAlbums[0]?.artworkUrl,
+        };
+      });
       setArtistResults(artistsWithDetails as any);
 
       // Search lists in database
