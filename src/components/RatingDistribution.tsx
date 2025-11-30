@@ -35,17 +35,20 @@ export function RatingDistribution({ reviews }: RatingDistributionProps) {
 
       {/* Chart */}
       <TooltipProvider delayDuration={0}>
-        <div className="flex items-end gap-0.5 h-12">
+        <div className="flex items-end gap-0.5" style={{ height: '48px' }}>
           {distribution.map(({ rating, count }) => {
             const heightPercentage = maxCount > 0 ? (count / maxCount) * 100 : 0;
             
             return (
               <Tooltip key={rating}>
                 <TooltipTrigger asChild>
-                  <button className="flex items-end focus:outline-none w-3">
+                  <button className="flex items-end h-full focus:outline-none w-3">
                     <div
-                      className="w-full bg-muted hover:bg-muted-foreground/30 transition-colors"
-                      style={{ height: `${heightPercentage}%`, minHeight: count > 0 ? '2px' : '0px' }}
+                      className="w-full bg-foreground/20 hover:bg-foreground/40 transition-colors"
+                      style={{ 
+                        height: `${heightPercentage}%`, 
+                        minHeight: count > 0 ? '3px' : '0px' 
+                      }}
                     />
                   </button>
                 </TooltipTrigger>
