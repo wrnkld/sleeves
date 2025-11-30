@@ -5,10 +5,24 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import ReviewForm from "@/components/ReviewForm";
 import ReviewList from "@/components/ReviewList";
-import AddToListDialog from "@/components/AddToListDialog";
 import { toast as sonnerToast } from "sonner";
 import { searchArtists } from "@/lib/apple-music";
-import { Heart, Headphones, Check } from "lucide-react";
+import { Heart, Headphones, Check, MoreVertical } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import AddToListDialog from "@/components/AddToListDialog";
 
 interface Album {
   id: string;
@@ -28,6 +42,15 @@ interface Review {
   };
 }
 
+interface List {
+  id: string;
+  title: string;
+  description: string | null;
+  profiles: {
+    username: string;
+  };
+}
+
 const Album = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -39,11 +62,15 @@ const Album = () => {
   const [userId, setUserId] = useState<string | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [userReview, setUserReview] = useState<Review | null>(null);
+  const [lists, setLists] = useState<List[]>([]);
+  const [reviewSheetOpen, setReviewSheetOpen] = useState(false);
+  const [addToListOpen, setAddToListOpen] = useState(false);
 
   useEffect(() => {
     loadAlbum();
     checkAuthAndStatuses();
     loadReviews();
+    loadLists();
   }, [id]);
 
   const loadAlbum = async () => {
@@ -120,6 +147,22 @@ const Album = () => {
 
     if (reviewsData) {
       setReviews(reviewsData as Review[]);
+    }
+  };
+
+  const loadLists = async () => {
+    if (!id) return;
+
+    const { data: listItemsData } = await supabase
+      .from("list_items")
+      .select("lists(id, title, description, user_id, profiles(username))")
+      .eq("album_id", id);
+
+    if (listItemsData) {
+      const listsData = listItemsData
+        .map((item: any) => item.lists)
+        .filter(Boolean);
+      setLists(listsData as List[]);
     }
   };
 
@@ -246,6 +289,9 @@ const Album = () => {
       
       // Reload all reviews
       loadReviews();
+      
+      // Close sheet
+      setReviewSheetOpen(false);
     } catch (error) {
       console.error("Error saving review:", error);
       sonnerToast.error("Failed to save review");
@@ -308,52 +354,113 @@ const Album = () => {
             </p>
             <h1 className="text-2xl font-bold">{album.album_title}</h1>
             <p className="text-muted-foreground">{album.year || "—"}</p>
-
-            {userId && (
-              <div className="flex gap-2 pt-4">
-                <Button
-                  variant={isFavorite ? "default" : "outline"}
-                  onClick={toggleFavorite}
-                  className="gap-2"
-                >
-                  {isFavorite ? <Check size={16} /> : <Heart size={16} />}
-                  Favorite
-                </Button>
-                <Button
-                  variant={isCurrent ? "default" : "outline"}
-                  onClick={toggleCurrent}
-                  className="gap-2"
-                >
-                  {isCurrent ? <Check size={16} /> : <Headphones size={16} />}
-                  Current
-                </Button>
-                <AddToListDialog albumId={id!} userId={userId} />
-              </div>
-            )}
           </div>
+
+          {userId && (
+            <div className="flex gap-2">
+              <Button
+                variant={isFavorite ? "default" : "outline"}
+                onClick={toggleFavorite}
+                className="gap-2"
+              >
+                {isFavorite ? <Check size={16} /> : <Heart size={16} />}
+                Favorite
+              </Button>
+              <Button
+                variant={isCurrent ? "default" : "outline"}
+                onClick={toggleCurrent}
+                className="gap-2"
+              >
+                {isCurrent ? <Check size={16} /> : <Headphones size={16} />}
+                Current
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="icon">
+                    <MoreVertical size={16} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => setReviewSheetOpen(true)}>
+                    Write review
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setAddToListOpen(true)}>
+                    Add to list
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          )}
         </div>
 
-        {/* Reviews Section */}
+        {/* Tabs for Reviews and Lists */}
         <div className="mt-12">
-          {userId ? (
-            <div className="mb-8">
-              <h2 className="text-xl font-semibold mb-4">Your Review</h2>
-              <ReviewForm
-                initialRating={userReview?.rating}
-                initialBody={userReview?.body || ""}
-                onSubmit={handleReviewSubmit}
-              />
+          <Tabs defaultValue="reviews">
+            <div className="flex justify-center">
+              <TabsList>
+                <TabsTrigger value="reviews">Reviews</TabsTrigger>
+                <TabsTrigger value="lists">Lists</TabsTrigger>
+              </TabsList>
             </div>
-          ) : (
-            <p className="text-muted-foreground mb-8">Sign in to review this album.</p>
-          )}
-
-          <div>
-            <h2 className="text-xl font-semibold mb-4">All Reviews</h2>
-            <ReviewList reviews={reviews} album={album} />
-          </div>
+            <TabsContent value="reviews" className="mt-6">
+              <ReviewList reviews={reviews} album={album} />
+            </TabsContent>
+            <TabsContent value="lists" className="mt-6">
+              {lists.length === 0 ? (
+                <p className="text-muted-foreground">Not in any lists yet.</p>
+              ) : (
+                <div className="space-y-4">
+                  {lists.map((list) => (
+                    <div
+                      key={list.id}
+                      onClick={() => navigate(`/list/${list.id}`)}
+                      className="border p-4 rounded-lg cursor-pointer hover:bg-muted/50"
+                    >
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <h3 className="font-semibold">{list.title}</h3>
+                          {list.description && (
+                            <p className="text-sm text-muted-foreground mt-1">
+                              {list.description}
+                            </p>
+                          )}
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          by {list.profiles.username}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
+
+      {/* Review Sheet */}
+      <Sheet open={reviewSheetOpen} onOpenChange={setReviewSheetOpen}>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>Write Review</SheetTitle>
+          </SheetHeader>
+          <div className="mt-6">
+            <ReviewForm
+              initialRating={userReview?.rating}
+              initialBody={userReview?.body || ""}
+              onSubmit={handleReviewSubmit}
+            />
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      {/* Add to List Dialog */}
+      <AddToListDialog 
+        albumId={id!} 
+        userId={userId!} 
+        open={addToListOpen}
+        onOpenChange={setAddToListOpen}
+      />
     </div>
   );
 };

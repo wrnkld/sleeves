@@ -19,10 +19,14 @@ interface List {
 interface AddToListDialogProps {
   albumId: string;
   userId: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-const AddToListDialog = ({ albumId, userId }: AddToListDialogProps) => {
-  const [open, setOpen] = useState(false);
+const AddToListDialog = ({ albumId, userId, open: externalOpen, onOpenChange }: AddToListDialogProps) => {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = externalOpen !== undefined ? externalOpen : internalOpen;
+  const setOpen = onOpenChange || setInternalOpen;
   const [lists, setLists] = useState<List[]>([]);
   const [newListTitle, setNewListTitle] = useState("");
   const [loading, setLoading] = useState(false);
