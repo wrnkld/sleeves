@@ -26,7 +26,6 @@ interface Album {
 interface List {
   id: string;
   title: string;
-  description: string | null;
   created_at: string;
   artwork_url?: string | null;
   album_count?: number;

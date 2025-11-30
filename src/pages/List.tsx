@@ -6,7 +6,6 @@ import AlbumGrid from "@/components/AlbumGrid";
 interface List {
   id: string;
   title: string;
-  description?: string;
   user_id: string;
 }
 
@@ -76,10 +75,7 @@ const List = () => {
   return (
     <div className="p-8">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold mb-2">{list.title}</h1>
-        {list.description && (
-          <p className="text-muted-foreground">{list.description}</p>
-        )}
+        <h1 className="text-2xl font-bold">{list.title}</h1>
       </div>
 
       <AlbumGrid 

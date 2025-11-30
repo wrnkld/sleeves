@@ -8,7 +8,6 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -25,7 +24,6 @@ const CreateListDialog = ({ userId, onListCreated, open: externalOpen, onOpenCha
   const open = externalOpen !== undefined ? externalOpen : internalOpen;
   const setOpen = onOpenChange || setInternalOpen;
   const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -37,7 +35,6 @@ const CreateListDialog = ({ userId, onListCreated, open: externalOpen, onOpenCha
       const { error } = await supabase.from("lists").insert({
         user_id: userId,
         title: title.trim(),
-        description: description.trim() || null,
       });
 
       if (error) throw error;
@@ -50,7 +47,6 @@ const CreateListDialog = ({ userId, onListCreated, open: externalOpen, onOpenCha
 
       toast.success("List created");
       setTitle("");
-      setDescription("");
       setOpen(false);
       onListCreated?.();
     } catch (error) {
@@ -81,16 +77,6 @@ const CreateListDialog = ({ userId, onListCreated, open: externalOpen, onOpenCha
               onChange={(e) => setTitle(e.target.value)}
               placeholder="My favorite albums"
               required
-            />
-          </div>
-          <div>
-            <Label htmlFor="list-description">Description</Label>
-            <Textarea
-              id="list-description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Optional description"
-              rows={3}
             />
           </div>
           <Button type="submit" disabled={loading || !title.trim()}>

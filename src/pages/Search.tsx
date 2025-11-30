@@ -11,7 +11,6 @@ import { Music } from "lucide-react";
 interface ListResult {
   id: string;
   title: string;
-  description: string | null;
   profiles: {
     username: string;
   };
@@ -65,7 +64,7 @@ const Search = () => {
       // Search lists in database
       const { data: listsData } = await supabase
         .from("lists")
-        .select("id, title, description, profiles(username)")
+        .select("id, title, profiles(username)")
         .ilike("title", `%${term}%`)
         .order("created_at", { ascending: false })
         .limit(20);
