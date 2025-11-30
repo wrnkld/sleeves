@@ -8,7 +8,25 @@ import AlbumGrid from "@/components/AlbumGrid";
 import FollowButton from "@/components/FollowButton";
 import CreateListDialog from "@/components/CreateListDialog";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
-import { Music, Plus } from "lucide-react";
+import { Music, Plus, MoreHorizontal } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { toast } from "sonner";
 
 interface Profile {
   id: string;
@@ -61,6 +79,8 @@ const Profile = () => {
   const [createListOpen, setCreateListOpen] = useState(false);
   const [selectedReview, setSelectedReview] = useState<Review | null>(null);
   const [reviewDetailOpen, setReviewDetailOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     loadProfile();
@@ -185,6 +205,44 @@ const Profile = () => {
     }
   };
 
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    navigate("/auth");
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!currentUserId || currentUserId !== profile?.id) return;
+    
+    setIsDeleting(true);
+    try {
+      // Call edge function to delete user
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error("No session");
+
+      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/delete-user`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to delete account');
+      }
+      
+      toast.success("Account deleted successfully");
+      navigate("/auth");
+    } catch (error) {
+      console.error("Error deleting account:", error);
+      toast.error(error instanceof Error ? error.message : "Failed to delete account");
+    } finally {
+      setIsDeleting(false);
+      setDeleteDialogOpen(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="p-8">
@@ -222,15 +280,25 @@ const Profile = () => {
           </div>
           <div>
             {currentUserId === profile.id ? (
-              <div className="flex gap-2">
-                <Button variant="outline" onClick={() => setCreateListOpen(true)}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  List
-                </Button>
-                <Button variant="outline">
-                  Edit profile
-                </Button>
-              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="icon">
+                    <MoreHorizontal className="w-4 h-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem>
+                    Edit profile
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => setDeleteDialogOpen(true)}>
+                    Delete account
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={handleSignOut}>
+                    Sign out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : currentUserId && (
               <FollowButton
                 profileUserId={profile.id}
@@ -265,10 +333,23 @@ const Profile = () => {
           />
         </TabsContent>
         <TabsContent value="lists" className="mt-6">
-          {lists.length === 0 ? (
+          {lists.length === 0 && currentUserId !== profile.id ? (
             <p className="text-muted-foreground">No lists yet.</p>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-4 border">
+              {currentUserId === profile.id && (
+                <div
+                  onClick={() => setCreateListOpen(true)}
+                  className="border-r border-b cursor-pointer hover:bg-muted/50 py-16 px-10"
+                >
+                  <div className="w-40 h-40 bg-muted mx-auto mb-4 flex items-center justify-center">
+                    <Plus size={48} className="text-muted-foreground" />
+                  </div>
+                  <div className="space-y-1 text-center">
+                    <p className="font-medium">New List</p>
+                  </div>
+                </div>
+              )}
               {lists.map((list) => (
                 <div
                   key={list.id}
@@ -365,6 +446,28 @@ const Profile = () => {
           user={{ username: profile.username }}
         />
       )}
+
+      {/* Delete Account Confirmation */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Account</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete your account and remove all of your data including reviews, lists, and favorites.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleDeleteAccount}
+              disabled={isDeleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeleting ? "Deleting..." : "Delete Account"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
