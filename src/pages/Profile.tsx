@@ -144,7 +144,7 @@ const Profile = () => {
       // Load reviews
       const { data: reviewsData } = await supabase
         .from("reviews")
-        .select("*, albums(id, album_title, artist_name, artwork_url)")
+        .select("*, albums(id, album_title, artist_name, artwork_url, year)")
         .eq("user_id", profileData.id)
         .order("created_at", { ascending: false });
 
