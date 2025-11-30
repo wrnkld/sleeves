@@ -438,10 +438,9 @@ const Album = () => {
                     Write review
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => setCreateListOpen(true)}>
-                    New list
-                  </DropdownMenuItem>
-                  <DropdownMenuLabel>Add to list</DropdownMenuLabel>
+                  <DropdownMenuLabel className="text-muted-foreground font-normal">
+                    Add to list
+                  </DropdownMenuLabel>
                   {userLists.length === 0 ? (
                     <DropdownMenuItem disabled>
                       No lists yet
@@ -456,6 +455,10 @@ const Album = () => {
                       </DropdownMenuItem>
                     ))
                   )}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => setCreateListOpen(true)}>
+                    New list
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -476,7 +479,7 @@ const Album = () => {
             </TabsContent>
             <TabsContent value="lists" className="mt-6">
               {lists.length === 0 ? (
-                <p className="text-muted-foreground">Not in any lists yet.</p>
+                <p className="text-muted-foreground text-center">Not in any lists yet.</p>
               ) : (
                 <div className="space-y-4">
                   {lists.map((list) => (
