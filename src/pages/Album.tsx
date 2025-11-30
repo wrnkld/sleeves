@@ -502,7 +502,7 @@ const Album = () => {
                       onClick={toggleFavorite}
                       className="h-8 w-8 rounded-lg"
                     >
-                      <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />
+                      <Heart className="w-4 h-4" />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
