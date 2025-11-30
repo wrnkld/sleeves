@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import Logo from "@/components/Logo";
@@ -15,6 +15,7 @@ const Layout = ({ children }: LayoutProps) => {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [username, setUsername] = useState<string>("");
+  const [avatarUrl, setAvatarUrl] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState<string>("");
   const navigate = useNavigate();
   const location = useLocation();
@@ -29,19 +30,8 @@ const Layout = ({ children }: LayoutProps) => {
       if (!session) {
         navigate("/");
       } else {
-        // Fetch username if logged in
-        setTimeout(() => {
-          supabase
-            .from("profiles")
-            .select("username")
-            .eq("id", session.user.id)
-            .single()
-            .then(({ data }) => {
-              if (data) {
-                setUsername(data.username);
-              }
-            });
-        }, 0);
+        // Fetch username and avatar if logged in
+        loadProfile(session.user.id);
       }
     });
 
@@ -52,11 +42,54 @@ const Layout = ({ children }: LayoutProps) => {
       
       if (!session) {
         navigate("/");
+      } else if (event === 'SIGNED_IN') {
+        loadProfile(session.user.id);
       }
     });
 
     return () => subscription.unsubscribe();
   }, [navigate]);
+
+  // Listen for profile updates
+  useEffect(() => {
+    if (!user?.id) return;
+
+    const channel = supabase
+      .channel('profile-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'profiles',
+          filter: `id=eq.${user.id}`,
+        },
+        (payload) => {
+          if (payload.new) {
+            setUsername(payload.new.username);
+            setAvatarUrl(payload.new.avatar_url || "");
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user?.id]);
+
+  const loadProfile = async (userId: string) => {
+    const { data } = await supabase
+      .from("profiles")
+      .select("username, avatar_url")
+      .eq("id", userId)
+      .single();
+    
+    if (data) {
+      setUsername(data.username);
+      setAvatarUrl(data.avatar_url || "");
+    }
+  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,6 +131,7 @@ const Layout = ({ children }: LayoutProps) => {
           <div className="w-16 h-16 flex items-center justify-center border-l hover:bg-muted/50 transition-colors">
             <Link to={`/u/${username}`}>
               <Avatar className="w-8 h-8">
+                {avatarUrl && <AvatarImage src={avatarUrl} />}
                 <AvatarFallback className="text-sm">
                   {username?.[0]?.toUpperCase() || "U"}
                 </AvatarFallback>
