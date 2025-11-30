@@ -478,6 +478,11 @@ const Album = () => {
             </p>
             <h1 className="text-2xl font-bold">{album.album_title}</h1>
             <p className="text-muted-foreground">{album.year || "—"}</p>
+            {reviews.length > 0 && (
+              <div className="pt-2">
+                <RatingDistribution reviews={reviews} />
+              </div>
+            )}
           </div>
 
           {userId && (
@@ -549,11 +554,7 @@ const Album = () => {
               {reviews.length === 0 ? (
                 <p className="text-muted-foreground text-center">No reviews yet.</p>
               ) : (
-                <>
-                  <div className="max-w-md mx-auto mb-8">
-                    <RatingDistribution reviews={reviews} />
-                  </div>
-                  <div className="grid grid-cols-2 md:grid-cols-4 border">
+                <div className="grid grid-cols-2 md:grid-cols-4 border">
                   {reviews.map((review) => (
                     <div
                       key={review.id}
@@ -586,7 +587,6 @@ const Album = () => {
                     </div>
                   ))}
                 </div>
-                </>
               )}
             </TabsContent>
             <TabsContent value="lists" className="mt-6">

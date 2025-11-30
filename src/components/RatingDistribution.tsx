@@ -4,6 +4,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { Star } from "lucide-react";
 
 interface RatingDistributionProps {
   reviews: Array<{ rating: number }>;
@@ -27,44 +28,29 @@ export function RatingDistribution({ reviews }: RatingDistributionProps) {
 
   if (totalReviews === 0) return null;
 
-  const renderStars = (rating: number) => {
-    const fullStars = Math.floor(rating);
-    const hasHalf = rating % 1 !== 0;
-    return (
-      <span className="text-xs text-yellow-500 whitespace-nowrap">
-        {"★".repeat(fullStars)}{hasHalf ? "½" : ""}
-      </span>
-    );
-  };
-
   return (
-    <div className="flex items-center justify-center gap-6">
-      {/* Star icon */}
-      <div className="text-primary">
-        <span className="text-2xl">★</span>
-      </div>
+    <div className="flex items-center gap-3">
+      {/* Left label */}
+      <Star className="w-3 h-3 fill-foreground text-foreground flex-shrink-0" />
 
       {/* Chart */}
       <TooltipProvider delayDuration={0}>
-        <div className="flex items-end gap-1 h-24">
+        <div className="flex items-end gap-0.5 h-12">
           {distribution.map(({ rating, count }) => {
             const heightPercentage = maxCount > 0 ? (count / maxCount) * 100 : 0;
             
             return (
               <Tooltip key={rating}>
                 <TooltipTrigger asChild>
-                  <button className="flex flex-col items-center gap-1 focus:outline-none">
-                    <div className="w-5 flex items-end" style={{ height: '80px' }}>
-                      <div
-                        className="w-full bg-foreground/80 hover:bg-foreground transition-colors rounded-t-sm"
-                        style={{ height: `${heightPercentage}%`, minHeight: count > 0 ? '4px' : '0px' }}
-                      />
-                    </div>
-                    {renderStars(rating)}
+                  <button className="flex items-end focus:outline-none w-3">
+                    <div
+                      className="w-full bg-muted hover:bg-muted-foreground/30 transition-colors"
+                      style={{ height: `${heightPercentage}%`, minHeight: count > 0 ? '2px' : '0px' }}
+                    />
                   </button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p className="text-sm">{count} {count === 1 ? 'review' : 'reviews'}</p>
+                  <p className="text-xs">{rating} {rating === 1 ? 'star' : 'stars'} · {count}</p>
                 </TooltipContent>
               </Tooltip>
             );
@@ -72,13 +58,15 @@ export function RatingDistribution({ reviews }: RatingDistributionProps) {
         </div>
       </TooltipProvider>
 
-      {/* Average rating */}
-      <div className="flex items-center gap-2">
-        <span className="text-2xl font-bold">{averageRating}</span>
-        <div className="text-yellow-500 text-sm">
-          {"★".repeat(5)}
-        </div>
+      {/* Right label */}
+      <div className="flex gap-0.5 flex-shrink-0">
+        {[...Array(5)].map((_, i) => (
+          <Star key={i} className="w-3 h-3 fill-foreground text-foreground" />
+        ))}
       </div>
+
+      {/* Average rating */}
+      <span className="text-sm font-medium ml-2">{averageRating}</span>
     </div>
   );
 }
