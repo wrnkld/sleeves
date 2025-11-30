@@ -9,6 +9,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Pencil, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Tooltip,
   TooltipContent,
@@ -25,6 +26,9 @@ interface List {
   id: string;
   title: string;
   user_id: string;
+  profiles: {
+    username: string;
+  };
 }
 
 interface Album {
@@ -65,7 +69,7 @@ const List = () => {
       // Load list
       const { data: listData, error: listError } = await supabase
         .from("lists")
-        .select("*")
+        .select("*, profiles(username)")
         .eq("id", id)
         .single();
 
@@ -188,10 +192,25 @@ const List = () => {
 
   return (
     <div className="p-8">
-      <div className="mb-8 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">{list.title}</h1>
+      <div className="mb-8">
+        <div className="flex items-center gap-3 mb-2">
+          <Avatar className="w-8 h-8">
+            <AvatarFallback className="text-sm">
+              {list.profiles.username[0].toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+          <span 
+            className="text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+            onClick={() => navigate(`/u/${list.profiles.username}`)}
+          >
+            {list.profiles.username}
+          </span>
+        </div>
         
-        {isOwner && (
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-bold">{list.title}</h1>
+          
+          {isOwner && (
           <TooltipProvider>
             <div className="flex gap-2">
               <Tooltip>
@@ -228,6 +247,7 @@ const List = () => {
             </div>
           </TooltipProvider>
         )}
+        </div>
       </div>
 
       <AlbumGrid 
