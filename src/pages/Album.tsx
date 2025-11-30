@@ -472,7 +472,12 @@ const Album = () => {
               {album.artist_name}
             </p>
             <h1 className="text-2xl font-bold">{album.album_title}</h1>
-            <p className="text-muted-foreground">{album.year || "—"}</p>
+            <p 
+              className={`text-muted-foreground ${album.year ? 'cursor-pointer hover:underline' : ''}`}
+              onClick={() => album.year && navigate(`/search?q=${album.year}`)}
+            >
+              {album.year || "—"}
+            </p>
           </div>
 
           {userId && (
