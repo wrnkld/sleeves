@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/card";
+import { Music } from "lucide-react";
 
 interface AlbumCardProps {
   id: string;
@@ -24,7 +25,7 @@ const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCard
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-            No cover
+            <Music size={48} />
           </div>
         )}
       </div>

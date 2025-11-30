@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import AlbumGrid from "@/components/AlbumGrid";
 import FollowButton from "@/components/FollowButton";
 import CreateListDialog from "@/components/CreateListDialog";
+import { Music } from "lucide-react";
 
 interface Profile {
   id: string;
@@ -268,7 +269,7 @@ const Profile = () => {
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                        No cover
+                        <Music size={48} />
                       </div>
                     )}
                   </div>
@@ -305,7 +306,7 @@ const Profile = () => {
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                        No cover
+                        <Music size={48} />
                       </div>
                     )}
                   </div>
