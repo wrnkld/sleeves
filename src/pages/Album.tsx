@@ -361,9 +361,12 @@ const Album = () => {
       const artists = await searchArtists(album.artist_name);
       if (artists.length > 0) {
         navigate(`/artist/${artists[0].artistId}`);
+      } else {
+        sonnerToast.error("Artist not found");
       }
     } catch (error) {
       console.error("Error navigating to artist:", error);
+      sonnerToast.error("Could not load artist");
     }
   };
 
