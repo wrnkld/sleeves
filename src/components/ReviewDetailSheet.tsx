@@ -40,7 +40,7 @@ export function ReviewDetailSheet({
           <SheetTitle>Review</SheetTitle>
         </SheetHeader>
         
-        <div className="mt-6 space-y-6">
+        <div className="mt-4 space-y-4">
           {/* Album Info */}
           <div className="flex gap-4">
             <div className="w-24 h-24 bg-muted flex-shrink-0">
