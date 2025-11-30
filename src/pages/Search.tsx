@@ -171,11 +171,13 @@ const Search = () => {
       <h1 className="text-2xl font-bold mb-6">Results for "{query}"</h1>
 
       <Tabs defaultValue="albums">
-        <TabsList>
-          <TabsTrigger value="albums">Albums</TabsTrigger>
-          <TabsTrigger value="artists">Artists</TabsTrigger>
-          <TabsTrigger value="lists">Lists</TabsTrigger>
-        </TabsList>
+        <div className="flex justify-center">
+          <TabsList>
+            <TabsTrigger value="albums">Albums</TabsTrigger>
+            <TabsTrigger value="artists">Artists</TabsTrigger>
+            <TabsTrigger value="lists">Lists</TabsTrigger>
+          </TabsList>
+        </div>
 
         <TabsContent value="albums" className="mt-6">
           {loading ? (
