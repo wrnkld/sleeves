@@ -11,7 +11,7 @@ import AlbumGrid from "@/components/AlbumGrid";
 import FollowButton from "@/components/FollowButton";
 import CreateListDialog from "@/components/CreateListDialog";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
-import { Music, Plus, UserPen, Trash2, LogOut } from "lucide-react";
+import { Music, Plus, UserPen, Trash2, LogOut, List } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -353,7 +353,7 @@ const Profile = () => {
                         onClick={() => setCreateListOpen(true)}
                         className="h-8 w-8 rounded-lg"
                       >
-                        <Plus className="w-4 h-4" />
+                        <List className="w-4 h-4" />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>
