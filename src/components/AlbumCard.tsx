@@ -1,6 +1,5 @@
 import { Card } from "@/components/ui/card";
 import { Music } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 
 interface AlbumCardProps {
   id: string;
@@ -12,15 +11,6 @@ interface AlbumCardProps {
 }
 
 const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCardProps) => {
-  const navigate = useNavigate();
-
-  const handleYearClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (year) {
-      navigate(`/search?q=${year}`);
-    }
-  };
-
   return (
     <div 
       className="cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border-r border-b border-border py-16 px-10 shadow-none"
@@ -42,12 +32,7 @@ const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCard
       <div className="space-y-1 text-center">
         <p className="text-sm text-muted-foreground truncate">{artistName}</p>
         <p className="font-medium truncate">{title}</p>
-        <p 
-          className={`text-sm text-muted-foreground ${year ? 'cursor-pointer hover:underline' : ''}`}
-          onClick={handleYearClick}
-        >
-          {year || '—'}
-        </p>
+        <p className="text-sm text-muted-foreground">{year || '—'}</p>
       </div>
     </div>
   );

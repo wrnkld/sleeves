@@ -23,58 +23,6 @@ export async function searchAlbums(term: string): Promise<AlbumSearchResult[]> {
   if (!term.trim()) return [];
 
   try {
-    // Check if the search term is a year (4 digits)
-    const isYearSearch = /^\d{4}$/.test(term.trim());
-    const targetYear = isYearSearch ? parseInt(term.trim()) : null;
-
-    // For year searches, we need to search broadly and filter by year
-    // Make multiple searches to get a good pool of results
-    if (isYearSearch) {
-      const searchTerms = [
-        'a', 'the', 'love', 'life', 'time', 'night', 'day', 'world', 'heart', 'soul',
-        'rock', 'pop', 'alternative', 'electronic', 'jazz', 'hip hop', 'indie', 'metal',
-        'country', 'r&b', 'blues', 'folk', 'punk', 'dance', 'reggae', 'soul', 'funk',
-        'best', 'greatest', 'live', 'acoustic', 'remix', 'deluxe'
-      ];
-      const allResults: any[] = [];
-
-      // Search with multiple terms in parallel
-      await Promise.all(
-        searchTerms.map(async (searchTerm) => {
-          const response = await fetch(
-            `https://itunes.apple.com/search?term=${encodeURIComponent(searchTerm)}&entity=album&limit=200`
-          );
-          if (response.ok) {
-            const data = await response.json();
-            allResults.push(...data.results);
-          }
-        })
-      );
-
-      // Filter by year and remove duplicates
-      const yearFilteredResults = allResults
-        .filter((item: any) => {
-          const itemYear = item.releaseDate ? new Date(item.releaseDate).getFullYear() : null;
-          return itemYear === targetYear;
-        })
-        .reduce((unique: any[], item: any) => {
-          if (!unique.find((u: any) => u.collectionId === item.collectionId)) {
-            unique.push(item);
-          }
-          return unique;
-        }, [])
-        .slice(0, 100); // Limit to 100 results
-
-      return yearFilteredResults.map((item: any) => ({
-        appleId: String(item.collectionId),
-        artistName: item.artistName,
-        albumTitle: item.collectionName,
-        year: item.releaseDate ? new Date(item.releaseDate).getFullYear() : undefined,
-        artworkUrl: item.artworkUrl100?.replace('100x100', '600x600') || item.artworkUrl100,
-      }));
-    }
-
-    // Regular text search
     const response = await fetch(
       `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=album&limit=25`
     );
