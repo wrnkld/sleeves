@@ -580,11 +580,11 @@ const Album = () => {
               {reviews.length === 0 ? (
                 <p className="text-muted-foreground text-center">No reviews yet.</p>
               ) : (
-                <div className="grid grid-cols-2 md:grid-cols-4 border border-border">
+                <div className="grid grid-cols-2 md:grid-cols-4">
                   {reviews.map((review) => (
                     <div
                       key={review.id}
-                      className="border-r border-b cursor-pointer hover:bg-muted/50 py-16 px-10"
+                      className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-muted/50 py-16 px-10"
                       onClick={() => {
                         setSelectedReview(review);
                         setReviewDetailOpen(true);
@@ -619,12 +619,12 @@ const Album = () => {
               {lists.length === 0 ? (
                 <p className="text-muted-foreground text-center">Not in any lists yet.</p>
               ) : (
-                <div className="grid grid-cols-2 md:grid-cols-4 border border-border">
+                <div className="grid grid-cols-2 md:grid-cols-4">
                   {lists.map((list) => (
                     <div
                       key={list.id}
                       onClick={() => navigate(`/list/${list.id}`)}
-                      className="border-r border-b cursor-pointer hover:bg-muted/50 py-16 px-10"
+                      className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-muted/50 py-16 px-10"
                     >
                       <div className="w-40 h-40 bg-muted mx-auto mb-4">
                         {list.artwork_url ? (
