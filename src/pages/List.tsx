@@ -193,22 +193,27 @@ const List = () => {
   return (
     <div className="p-8">
       <div className="mb-8">
-        <div className="flex items-center gap-3 mb-2">
-          <Avatar className="w-8 h-8">
-            <AvatarFallback className="text-sm">
-              {list.profiles.username[0].toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-          <span 
-            className="text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
-            onClick={() => navigate(`/u/${list.profiles.username}`)}
-          >
-            {list.profiles.username}
-          </span>
-        </div>
-        
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">{list.title}</h1>
+          <div className="flex items-center gap-3">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Avatar 
+                    className="w-8 h-8 cursor-pointer hover:opacity-80 transition-opacity"
+                    onClick={() => navigate(`/u/${list.profiles.username}`)}
+                  >
+                    <AvatarFallback className="text-sm">
+                      {list.profiles.username[0].toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>{list.profiles.username}</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+            <h1 className="text-2xl font-bold">{list.title}</h1>
+          </div>
           
           {isOwner && (
           <TooltipProvider>
