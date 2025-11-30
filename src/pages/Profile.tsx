@@ -200,32 +200,35 @@ const Profile = () => {
   return (
     <div className="p-8">
       <div className="mb-8">
-        <div className="flex items-start gap-4 mb-4">
-          <Avatar className="w-20 h-20">
-            <AvatarFallback className="text-2xl">
-              {profile.username[0].toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex-1">
-            <div className="flex items-center gap-4 mb-2">
-              <div>
-                <h1 className="text-2xl font-bold">{profile.username}</h1>
-                <p className="text-muted-foreground">@{profile.username}</p>
+        <div className="flex items-start justify-between mb-4">
+          <div className="flex items-start gap-4">
+            <Avatar className="w-20 h-20">
+              <AvatarFallback className="text-2xl">
+                {profile.username[0].toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <div>
+              <h1 className="text-2xl font-bold mb-2">{profile.username}</h1>
+              <div className="flex gap-4 text-sm">
+                <span><strong>{followerCount}</strong> followers</span>
+                <span><strong>{followingCount}</strong> following</span>
               </div>
-              {currentUserId && currentUserId !== profile.id && (
-                <FollowButton
-                  profileUserId={profile.id}
-                  currentUserId={currentUserId}
-                  initialIsFollowing={isFollowing}
-                  onFollowChange={loadProfile}
-                />
-              )}
+              {profile.bio && <p className="mt-2">{profile.bio}</p>}
             </div>
-            <div className="flex gap-4 text-sm mb-2">
-              <span><strong>{followerCount}</strong> followers</span>
-              <span><strong>{followingCount}</strong> following</span>
-            </div>
-            {profile.bio && <p className="mt-2">{profile.bio}</p>}
+          </div>
+          <div>
+            {currentUserId === profile.id ? (
+              <button className="px-4 py-2 border rounded-lg hover:bg-muted/50">
+                Edit profile
+              </button>
+            ) : currentUserId && (
+              <FollowButton
+                profileUserId={profile.id}
+                currentUserId={currentUserId}
+                initialIsFollowing={isFollowing}
+                onFollowChange={loadProfile}
+              />
+            )}
           </div>
         </div>
       </div>
