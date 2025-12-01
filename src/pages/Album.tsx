@@ -506,7 +506,6 @@ const Album = () => {
                       variant={isFavorite ? "default" : "outline"}
                       size="icon"
                       onClick={toggleFavorite}
-                      className="h-8 w-8 rounded-lg"
                     >
                       <Heart className="w-4 h-4" />
                     </Button>
@@ -522,7 +521,6 @@ const Album = () => {
                       variant={isCurrent ? "default" : "outline"}
                       size="icon"
                       onClick={toggleCurrent}
-                      className="h-8 w-8 rounded-lg"
                     >
                       <Headphones className="w-4 h-4" />
                     </Button>
@@ -538,7 +536,6 @@ const Album = () => {
                       variant="outline"
                       size="icon"
                       onClick={() => setReviewSheetOpen(true)}
-                      className="h-8 w-8 rounded-lg"
                     >
                       <PenLine className="w-4 h-4" />
                     </Button>
@@ -552,7 +549,7 @@ const Album = () => {
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg">
+                        <Button variant="outline" size="icon">
                           <List className="w-4 h-4" />
                         </Button>
                       </DropdownMenuTrigger>

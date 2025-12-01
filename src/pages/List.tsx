@@ -228,7 +228,6 @@ const List = () => {
                     variant="outline"
                     size="icon"
                     onClick={handleEditClick}
-                    className="h-8 w-8 rounded-lg"
                   >
                     <Pencil className="h-4 w-4" />
                   </Button>
@@ -244,7 +243,6 @@ const List = () => {
                     variant="outline"
                     size="icon"
                     onClick={() => setIsDeleteDialogOpen(true)}
-                    className="h-8 w-8 rounded-lg"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
