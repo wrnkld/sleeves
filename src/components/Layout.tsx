@@ -105,15 +105,15 @@ const Layout = ({ children }: LayoutProps) => {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 pt-3">
-        <div className="mx-auto max-w-xl px-4">
-          <div className="flex items-center gap-3 px-3 py-2 bg-background/80 backdrop-blur-xl border border-border rounded-full shadow-lg">
-            <Link to="/feed" className="hover:opacity-80 transition-opacity">
+        <div className="mx-auto w-fit px-4">
+          <div className="flex items-center gap-2 px-3 py-2 bg-background/80 backdrop-blur-xl border border-border rounded-full shadow-lg">
+            <Link to="/feed" className="hover:opacity-80 transition-opacity flex-shrink-0">
               <div className="w-5 h-5">
                 <Logo />
               </div>
             </Link>
             
-            <form onSubmit={handleSearch} className="w-full max-w-xs">
+            <form onSubmit={handleSearch} className="flex-shrink-0">
               <div className="relative">
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                 <Input 
@@ -121,12 +121,12 @@ const Layout = ({ children }: LayoutProps) => {
                   placeholder="Search" 
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="bg-transparent border-0 pl-8 focus-visible:ring-0 focus-visible:ring-offset-0 h-7 text-sm"
+                  className="bg-transparent border-0 pl-8 pr-2 focus-visible:ring-0 focus-visible:ring-offset-0 h-7 text-sm w-48"
                 />
               </div>
             </form>
 
-            <Link to={`/u/${username}`} className="hover:opacity-80 transition-opacity">
+            <Link to={`/u/${username}`} className="hover:opacity-80 transition-opacity flex-shrink-0">
               <Avatar className="w-5 h-5">
                 {avatarUrl && <AvatarImage src={avatarUrl} />}
                 <AvatarFallback className="text-[10px]">
