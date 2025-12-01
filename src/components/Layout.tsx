@@ -107,7 +107,7 @@ const Layout = ({ children }: LayoutProps) => {
         <div className="mx-auto w-fit px-4">
           <div className="flex items-center gap-2 px-2 py-1.5 bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-lg">
             <Link to="/feed" className="hover:opacity-80 transition-opacity flex-shrink-0">
-              <Disc3 className="w-6 h-6" />
+              <Disc3 className="w-6 h-6" strokeWidth={1.5} />
             </Link>
             
             <form onSubmit={handleSearch} className="flex-shrink-0">
