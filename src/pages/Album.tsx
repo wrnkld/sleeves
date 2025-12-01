@@ -497,12 +497,12 @@ const Album = () => {
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
-                      variant={isFavorite ? "default" : "outline"}
+                      variant="outline"
                       size="icon"
                       onClick={toggleFavorite}
                       className="h-8 w-8 rounded-lg"
                     >
-                      <Heart className="w-4 h-4" />
+                      <Heart className="w-4 h-4" fill={isFavorite ? "currentColor" : "none"} />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
@@ -513,12 +513,12 @@ const Album = () => {
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
-                      variant={isCurrent ? "default" : "outline"}
+                      variant="outline"
                       size="icon"
                       onClick={toggleCurrent}
                       className="h-8 w-8 rounded-lg"
                     >
-                      <Headphones className="w-4 h-4" />
+                      <Headphones className="w-4 h-4" fill={isCurrent ? "currentColor" : "none"} />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
