@@ -76,6 +76,7 @@ const CreateListDialog = ({ userId, onListCreated, open: externalOpen, onOpenCha
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="My favorite albums"
+              className="mt-2"
               required
             />
           </div>
