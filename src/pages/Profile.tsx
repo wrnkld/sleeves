@@ -215,7 +215,7 @@ const Profile = () => {
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
-    navigate("/auth");
+    navigate("/");
   };
 
   const handleDeleteAccount = async () => {
