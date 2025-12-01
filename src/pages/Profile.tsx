@@ -352,6 +352,7 @@ const Profile = () => {
                         variant="outline"
                         size="icon"
                         onClick={() => setCreateListOpen(true)}
+                        className="h-8 w-8 rounded-lg"
                       >
                         <List className="w-4 h-4" />
                       </Button>
@@ -367,6 +368,7 @@ const Profile = () => {
                         variant="outline"
                         size="icon"
                         onClick={handleEditProfile}
+                        className="h-8 w-8 rounded-lg"
                       >
                         <UserPen className="w-4 h-4" />
                       </Button>
@@ -382,6 +384,7 @@ const Profile = () => {
                         variant="outline"
                         size="icon"
                         onClick={() => setDeleteDialogOpen(true)}
+                        className="h-8 w-8 rounded-lg"
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
@@ -397,6 +400,7 @@ const Profile = () => {
                         variant="outline"
                         size="icon"
                         onClick={handleSignOut}
+                        className="h-8 w-8 rounded-lg"
                       >
                         <LogOut className="w-4 h-4" />
                       </Button>
