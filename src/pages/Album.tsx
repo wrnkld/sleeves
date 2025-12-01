@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import ReviewForm from "@/components/ReviewForm";
 import { toast } from "sonner";
 import { searchArtists } from "@/lib/apple-music";
-import { Heart, Music, PenLine, List, Headphones, Check } from "lucide-react";
+import { Heart, Music, PenLine, ListPlus, Headphones, Check } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -547,7 +547,7 @@ const Album = () => {
                     <TooltipTrigger asChild>
                       <DropdownMenuTrigger asChild>
                         <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg">
-                          <List className="w-4 h-4" />
+                          <ListPlus className="w-4 h-4" />
                         </Button>
                       </DropdownMenuTrigger>
                     </TooltipTrigger>
