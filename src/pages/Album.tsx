@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import ReviewForm from "@/components/ReviewForm";
 import { toast } from "sonner";
 import { searchArtists } from "@/lib/apple-music";
-import { Heart, Music, PenLine, ListPlus, Headphones, Check } from "lucide-react";
+import { Heart, Music, PenLine, ListPlus, Apple, Check } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -518,7 +518,7 @@ const Album = () => {
                       onClick={toggleCurrent}
                       className="h-8 w-8 rounded-lg"
                     >
-                      <Headphones className="w-4 h-4" fill={isCurrent ? "currentColor" : "none"} />
+                      <Apple className="w-4 h-4" fill={isCurrent ? "currentColor" : "none"} />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
