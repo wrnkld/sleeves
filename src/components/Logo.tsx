@@ -15,11 +15,11 @@ const Logo = () => {
 
   return (
     <div
-      className="w-8 h-8 rounded-md flex items-center justify-center"
+      className="w-full h-full rounded-md flex items-center justify-center"
       style={{ backgroundColor: colors.square }}
     >
       <div
-        className="w-3 h-3 rounded-full"
+        className="w-2 h-2 rounded-full"
         style={{ backgroundColor: colors.circle }}
       />
     </div>
