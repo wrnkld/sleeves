@@ -105,9 +105,9 @@ const Layout = ({ children }: LayoutProps) => {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 pt-3">
         <div className="mx-auto w-fit px-4">
-          <div className="flex items-center gap-2 px-2 py-2 bg-background/80 backdrop-blur-xl border border-border rounded-full shadow-lg">
+          <div className="flex items-center gap-2 px-2 py-1.5 bg-background/80 backdrop-blur-xl border border-border rounded-full shadow-lg">
             <Link to="/feed" className="hover:opacity-80 transition-opacity flex-shrink-0">
-              <Disc3 className="w-5 h-5" />
+              <Disc3 className="w-6 h-6" />
             </Link>
             
             <form onSubmit={handleSearch} className="flex-shrink-0">
@@ -124,9 +124,9 @@ const Layout = ({ children }: LayoutProps) => {
             </form>
 
             <Link to={`/u/${username}`} className="hover:opacity-80 transition-opacity flex-shrink-0">
-              <Avatar className="w-5 h-5">
+              <Avatar className="w-6 h-6">
                 {avatarUrl && <AvatarImage src={avatarUrl} />}
-                <AvatarFallback className="text-[10px]">
+                <AvatarFallback className="text-xs">
                   {username?.[0]?.toUpperCase() || "U"}
                 </AvatarFallback>
               </Avatar>
