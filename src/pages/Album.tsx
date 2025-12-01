@@ -694,7 +694,7 @@ const Album = () => {
       <Dialog open={reviewSheetOpen} onOpenChange={setReviewSheetOpen}>
         <DialogContent className="sm:max-w-md overflow-y-auto max-h-[90vh]">
           <DialogHeader>
-            <DialogTitle>Write review</DialogTitle>
+            <DialogTitle>{userReview ? "Edit review" : "Write review"}</DialogTitle>
           </DialogHeader>
           <div className="mt-6">
             <ReviewForm
