@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import AlbumGrid from "@/components/AlbumGrid";
 import FollowButton from "@/components/FollowButton";
 import CreateListDialog from "@/components/CreateListDialog";
@@ -548,12 +548,12 @@ const Profile = () => {
         />
       )}
 
-      {/* Edit Profile Sheet */}
-      <Sheet open={editSheetOpen} onOpenChange={setEditSheetOpen}>
-        <SheetContent side="right">
-          <SheetHeader>
-            <SheetTitle>Edit profile</SheetTitle>
-          </SheetHeader>
+      {/* Edit Profile Dialog */}
+      <Dialog open={editSheetOpen} onOpenChange={setEditSheetOpen}>
+        <DialogContent className="sm:max-w-md overflow-y-auto max-h-[90vh]">
+          <DialogHeader>
+            <DialogTitle>Edit profile</DialogTitle>
+          </DialogHeader>
           
           <div className="mt-6 space-y-6">
             <div>
@@ -591,8 +591,8 @@ const Profile = () => {
               </Button>
             </div>
           </div>
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
 
       {/* Delete Account Confirmation */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>

@@ -21,12 +21,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -696,12 +690,12 @@ const Album = () => {
         </div>
       </div>
 
-      {/* Review Sheet */}
-      <Sheet open={reviewSheetOpen} onOpenChange={setReviewSheetOpen}>
-        <SheetContent>
-          <SheetHeader>
-            <SheetTitle>Write review</SheetTitle>
-          </SheetHeader>
+      {/* Review Dialog */}
+      <Dialog open={reviewSheetOpen} onOpenChange={setReviewSheetOpen}>
+        <DialogContent className="sm:max-w-md overflow-y-auto max-h-[90vh]">
+          <DialogHeader>
+            <DialogTitle>Write review</DialogTitle>
+          </DialogHeader>
           <div className="mt-6">
             <ReviewForm
               initialRating={userReview?.rating}
@@ -710,8 +704,8 @@ const Album = () => {
               onCancel={() => setReviewSheetOpen(false)}
             />
           </div>
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
 
       {/* Create List Dialog */}
       <Dialog open={createListDialogOpen} onOpenChange={setCreateListDialogOpen}>
