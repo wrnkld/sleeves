@@ -15,7 +15,7 @@ const Logo = () => {
 
   return (
     <div
-      className="w-full h-full rounded-md flex items-center justify-center"
+      className="w-full h-full rounded flex items-center justify-center"
       style={{ backgroundColor: colors.square }}
     >
       <div
