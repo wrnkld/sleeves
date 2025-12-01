@@ -10,7 +10,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       theme={theme as ToasterProps["theme"]}
-      className="toaster group"
+      className="toaster group [&_[data-close-button]]:right-2 [&_[data-close-button]]:left-auto"
+      closeButton
       icons={{
         success: <Check className="w-4 h-4" />,
       }}
