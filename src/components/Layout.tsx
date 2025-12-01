@@ -104,32 +104,31 @@ const Layout = ({ children }: LayoutProps) => {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-50 bg-background border-b h-16">
-        <div className="flex items-stretch h-full">
-          {/* Logo corner */}
-          <Link to="/feed" className="w-16 h-16 flex items-center justify-center border-r hover:bg-muted/50 transition-colors">
-            <Logo />
+      <header className="sticky top-0 z-50 bg-background border-b">
+        <div className="flex items-center justify-center gap-4 px-6 py-3">
+          <Link to="/feed" className="hover:opacity-80 transition-opacity">
+            <div className="w-6 h-6">
+              <Logo />
+            </div>
           </Link>
           
-          {/* Search input */}
-          <form onSubmit={handleSearch} className="flex-1 flex items-center px-4">
-            <div className="relative w-full">
+          <form onSubmit={handleSearch} className="w-full max-w-md">
+            <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input 
                 type="search" 
                 placeholder="Search albums, artists, lists" 
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="bg-transparent border-0 pl-10 focus-visible:ring-0 focus-visible:ring-offset-0"
+                className="bg-muted/30 border-border pl-10 rounded-full"
               />
             </div>
           </form>
 
-          {/* Avatar corner */}
-          <Link to={`/u/${username}`} className="w-16 h-16 flex items-center justify-center border-l hover:bg-muted/50 transition-colors">
-            <Avatar className="w-8 h-8">
+          <Link to={`/u/${username}`} className="hover:opacity-80 transition-opacity">
+            <Avatar className="w-6 h-6">
               {avatarUrl && <AvatarImage src={avatarUrl} />}
-              <AvatarFallback className="text-sm">
+              <AvatarFallback className="text-xs">
                 {username?.[0]?.toUpperCase() || "U"}
               </AvatarFallback>
             </Avatar>
