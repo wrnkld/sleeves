@@ -52,6 +52,7 @@ const ReviewForm = ({ initialRating = 0, initialBody = "", onSubmit, onCancel }:
           onChange={(e) => setBody(e.target.value)}
           placeholder="Share your thoughts about this album..."
           rows={4}
+          className="mt-2"
         />
       </div>
       <div className="flex gap-2">
