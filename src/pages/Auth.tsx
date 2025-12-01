@@ -74,7 +74,7 @@ const Auth = () => {
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle>{isLogin ? "Login" : "Sign Up"}</CardTitle>
+          <CardTitle>{isLogin ? "Sign in" : "Sign up"}</CardTitle>
           <CardDescription>
             {isLogin ? "Welcome back to Sleeves" : "Create your Sleeves account"}
           </CardDescription>
@@ -117,7 +117,7 @@ const Auth = () => {
             </div>
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Loading..." : isLogin ? "Login" : "Sign Up"}
+              {loading ? "Loading..." : isLogin ? "Sign in" : "Sign up"}
             </Button>
           </form>
 
@@ -127,7 +127,7 @@ const Auth = () => {
               onClick={() => setIsLogin(!isLogin)}
               className="text-sm text-muted-foreground hover:text-foreground"
             >
-              {isLogin ? "Need an account? Sign up" : "Already have an account? Login"}
+              {isLogin ? "Need an account? Sign up" : "Already have an account? Sign in"}
             </button>
           </div>
         </CardContent>
