@@ -283,7 +283,7 @@ const List = () => {
 
             <div>
               <label className="text-sm font-medium mb-2 block">Albums</label>
-              <div className="border rounded overflow-hidden">
+              <div className="border rounded-md overflow-hidden">
                 {editedAlbums.map((album) => (
                   <div key={album.id} className="flex items-center gap-2 p-2 border-b last:border-b-0">
                     {album.artwork_url && (
