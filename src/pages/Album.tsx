@@ -500,9 +500,9 @@ const Album = () => {
                       variant="outline"
                       size="icon"
                       onClick={toggleFavorite}
-                      className="h-8 w-8 rounded-lg"
+                      className={`h-8 w-8 rounded-lg ${isFavorite ? "bg-accent text-primary" : ""}`}
                     >
-                      <Heart className="w-4 h-4" fill={isFavorite ? "currentColor" : "none"} />
+                      <Heart className="w-4 h-4" />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
@@ -516,9 +516,9 @@ const Album = () => {
                       variant="outline"
                       size="icon"
                       onClick={toggleCurrent}
-                      className="h-8 w-8 rounded-lg"
+                      className={`h-8 w-8 rounded-lg ${isCurrent ? "bg-accent text-primary" : ""}`}
                     >
-                      <Headphones className="w-4 h-4" fill={isCurrent ? "currentColor" : "none"} />
+                      <Headphones className="w-4 h-4" />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
