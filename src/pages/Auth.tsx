@@ -100,7 +100,7 @@ const Auth = () => {
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Optional"
+                  required
                 />
               </div>
             )}
