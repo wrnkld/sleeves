@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import AlbumGrid from "@/components/AlbumGrid";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Pencil, Trash2, X, GripVertical } from "lucide-react";
 import { toast } from "sonner";
@@ -354,7 +354,7 @@ const List = () => {
               </div>
             </div>
 
-            <div className="flex gap-2">
+            <DialogFooter className="sm:justify-start">
               <Button
                 size="sm"
                 onClick={async () => {
@@ -368,7 +368,7 @@ const List = () => {
               <Button size="sm" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
                 Cancel
               </Button>
-            </div>
+            </DialogFooter>
           </div>
         </DialogContent>
       </Dialog>
