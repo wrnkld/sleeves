@@ -270,7 +270,7 @@ const Feed = () => {
     <div className="p-8">
       <Tabs value={currentTab} onValueChange={handleTabChange}>
         <TabsList className="mb-6 mx-auto flex w-fit">
-          <TabsTrigger value="new">New</TabsTrigger>
+          <TabsTrigger value="new">Trending</TabsTrigger>
           <TabsTrigger value="activity">Activity</TabsTrigger>
         </TabsList>
 
