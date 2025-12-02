@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import ReviewForm from "@/components/ReviewForm";
 import { toast } from "sonner";
-import { searchArtists } from "@/lib/apple-music";
+import { searchArtists, getAlbumDetails } from "@/lib/apple-music";
 import { Heart, Music, PenLine, ListPlus, Headphones, Check, Star, Plus } from "lucide-react";
 import {
   DropdownMenu,
@@ -40,6 +40,17 @@ interface Album {
   artist_name: string;
   year?: number;
   artwork_url?: string;
+  apple_music_id: string;
+}
+
+interface AlbumDetails {
+  editorialNotes?: string;
+  tracks: {
+    id: string;
+    name: string;
+    durationMs: number;
+    trackNumber: number;
+  }[];
 }
 
 interface Review {
@@ -65,6 +76,12 @@ interface List {
   album_count?: number;
 }
 
+const formatDuration = (ms: number): string => {
+  const minutes = Math.floor(ms / 60000);
+  const seconds = Math.floor((ms % 60000) / 1000);
+  return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+};
+
 const Album = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -84,6 +101,8 @@ const Album = () => {
   const [creatingList, setCreatingList] = useState(false);
   const [selectedReview, setSelectedReview] = useState<Review | null>(null);
   const [reviewDetailOpen, setReviewDetailOpen] = useState(false);
+  const [albumDetails, setAlbumDetails] = useState<AlbumDetails | null>(null);
+  const [loadingDetails, setLoadingDetails] = useState(false);
 
   useEffect(() => {
     loadAlbum();
@@ -91,6 +110,29 @@ const Album = () => {
     loadReviews();
     loadLists();
   }, [id]);
+
+  useEffect(() => {
+    if (album?.apple_music_id) {
+      loadAlbumDetails(album.apple_music_id);
+    }
+  }, [album?.apple_music_id]);
+
+  const loadAlbumDetails = async (appleId: string) => {
+    setLoadingDetails(true);
+    try {
+      const details = await getAlbumDetails(appleId);
+      if (details) {
+        setAlbumDetails({
+          editorialNotes: details.editorialNotes,
+          tracks: details.tracks,
+        });
+      }
+    } catch (error) {
+      console.error("Error loading album details:", error);
+    } finally {
+      setLoadingDetails(false);
+    }
+  };
 
   useEffect(() => {
     if (userId) {
@@ -612,7 +654,46 @@ const Album = () => {
               </TabsList>
             </div>
             <TabsContent value="deets" className="mt-6">
-              <p className="text-center">hello world</p>
+              {loadingDetails ? (
+                <p className="text-muted-foreground text-center">Loading...</p>
+              ) : (
+                <div className="max-w-2xl mx-auto space-y-8">
+                  {/* Editorial Notes */}
+                  {albumDetails?.editorialNotes && (
+                    <div>
+                      <p className="text-muted-foreground leading-relaxed" 
+                         dangerouslySetInnerHTML={{ __html: albumDetails.editorialNotes }} 
+                      />
+                    </div>
+                  )}
+                  
+                  {/* Track Listing */}
+                  {albumDetails?.tracks && albumDetails.tracks.length > 0 && (
+                    <div className="space-y-1">
+                      {albumDetails.tracks.map((track) => (
+                        <div 
+                          key={track.id} 
+                          className="flex items-center justify-between py-2 border-b border-border last:border-b-0"
+                        >
+                          <div className="flex items-center gap-3">
+                            <span className="text-muted-foreground text-sm w-6 text-right">
+                              {track.trackNumber}
+                            </span>
+                            <span className="text-sm">{track.name}</span>
+                          </div>
+                          <span className="text-muted-foreground text-sm">
+                            {formatDuration(track.durationMs)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {!albumDetails?.editorialNotes && (!albumDetails?.tracks || albumDetails.tracks.length === 0) && (
+                    <p className="text-muted-foreground text-center">No details available</p>
+                  )}
+                </div>
+              )}
             </TabsContent>
             <TabsContent value="reviews" className="mt-6">
               {reviews.length === 0 ? (
