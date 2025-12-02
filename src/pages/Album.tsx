@@ -642,12 +642,23 @@ const Album = () => {
                           {review.profiles.username}
                         </p>
                         <div className="flex items-center justify-center gap-0.5">
-                          {[1, 2, 3, 4, 5].map((value) => (
-                            <Star
-                              key={value}
-                              className={`w-3 h-3 ${value <= review.rating ? "fill-foreground text-foreground" : "fill-muted-foreground/40 text-muted-foreground/40"}`}
-                            />
-                          ))}
+                          {[1, 2, 3, 4, 5].map((value) => {
+                            const isFull = value <= review.rating;
+                            const isHalf = !isFull && value - 0.5 <= review.rating;
+                            return (
+                              <div key={value} className="relative w-3 h-3">
+                                <Star className="w-3 h-3 fill-muted-foreground/40 text-muted-foreground/40 absolute" />
+                                {isFull && (
+                                  <Star className="w-3 h-3 fill-foreground text-foreground absolute" />
+                                )}
+                                {isHalf && (
+                                  <div className="absolute overflow-hidden w-[50%] h-full">
+                                    <Star className="w-3 h-3 fill-foreground text-foreground" />
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
                         </div>
                         {review.body && (
                           <p className="text-sm mt-2 line-clamp-2">{review.body}</p>
