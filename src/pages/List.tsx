@@ -382,7 +382,7 @@ const List = () => {
               Are you sure you want to delete this list? This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="sm:justify-start">
+          <AlertDialogFooter className="flex-row gap-2 sm:justify-start">
             <AlertDialogAction onClick={handleDeleteList}>
               Delete
             </AlertDialogAction>
