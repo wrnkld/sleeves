@@ -656,18 +656,47 @@ const Album = () => {
             <TabsContent value="deets" className="mt-6">
               {loadingDetails ? (
                 <p className="text-muted-foreground text-center">Loading...</p>
-              ) : (
-                <div className="max-w-2xl mx-auto space-y-8">
+              ) : albumDetails?.editorialNotes && albumDetails?.tracks && albumDetails.tracks.length > 0 ? (
+                /* Side-by-side layout when both editorial and tracks exist */
+                <div className="max-w-4xl mx-auto grid md:grid-cols-2 gap-8">
                   {/* Editorial Notes */}
+                  <div>
+                    <p className="text-muted-foreground leading-relaxed text-sm" 
+                       dangerouslySetInnerHTML={{ __html: albumDetails.editorialNotes }} 
+                    />
+                  </div>
+                  
+                  {/* Track Listing */}
+                  <div className="space-y-1">
+                    {albumDetails.tracks.map((track) => (
+                      <div 
+                        key={track.id} 
+                        className="flex items-center justify-between py-2 border-b border-border last:border-b-0"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="text-muted-foreground text-sm w-6 text-right">
+                            {track.trackNumber}
+                          </span>
+                          <span className="text-sm">{track.name}</span>
+                        </div>
+                        <span className="text-muted-foreground text-sm">
+                          {formatDuration(track.durationMs)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                /* Centered layout for tracks only or empty state */
+                <div className="max-w-2xl mx-auto space-y-8">
                   {albumDetails?.editorialNotes && (
                     <div>
-                      <p className="text-muted-foreground leading-relaxed" 
+                      <p className="text-muted-foreground leading-relaxed text-sm" 
                          dangerouslySetInnerHTML={{ __html: albumDetails.editorialNotes }} 
                       />
                     </div>
                   )}
                   
-                  {/* Track Listing */}
                   {albumDetails?.tracks && albumDetails.tracks.length > 0 && (
                     <div className="space-y-1">
                       {albumDetails.tracks.map((track) => (
