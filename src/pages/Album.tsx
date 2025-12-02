@@ -633,7 +633,7 @@ const Album = () => {
                           {[1, 2, 3, 4, 5].map((value) => (
                             <Star
                               key={value}
-                              className={`w-3 h-3 ${value <= review.rating ? "fill-foreground text-foreground" : "fill-none text-muted-foreground/40"}`}
+                              className={`w-3 h-3 ${value <= review.rating ? "fill-foreground text-foreground" : "fill-muted-foreground/40 text-muted-foreground/40"}`}
                             />
                           ))}
                         </div>
