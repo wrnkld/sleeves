@@ -56,14 +56,21 @@ const ReviewList = ({ reviews, album }: ReviewListProps) => {
             <div className="flex items-center gap-2 mb-4">
               <span className="font-semibold">@{review.profiles.username}</span>
               <span className="flex gap-1">
-                {[1, 2, 3, 4, 5].map((value) => (
-                  <span
-                    key={value}
-                    className={value <= review.rating ? "text-foreground" : "text-muted-foreground/40"}
-                  >
-                    ★
-                  </span>
-                ))}
+                {[1, 2, 3, 4, 5].map((value) => {
+                  const isFull = value <= review.rating;
+                  const isHalf = !isFull && value - 0.5 <= review.rating;
+                  return (
+                    <span key={value} className="relative inline-block w-4 h-4">
+                      <span className="text-muted-foreground/40 absolute">★</span>
+                      {isFull && <span className="text-foreground absolute">★</span>}
+                      {isHalf && (
+                        <span className="absolute overflow-hidden w-[50%] h-full">
+                          <span className="text-foreground">★</span>
+                        </span>
+                      )}
+                    </span>
+                  );
+                })}
               </span>
               <span className="text-sm text-muted-foreground">
                 {review.rating}/5
