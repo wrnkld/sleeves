@@ -41,7 +41,7 @@ const ReviewForm = ({ initialRating = 0, initialBody = "", onSubmit, onCancel }:
               className="transition-colors"
             >
               <Star
-                className={`w-5 h-5 ${value <= rating ? "fill-foreground text-foreground" : "fill-muted-foreground/40 text-muted-foreground/40"}`}
+                className={`w-4 h-4 ${value <= rating ? "fill-foreground text-foreground" : "fill-muted-foreground/40 text-muted-foreground/40"}`}
               />
             </button>
           ))}
