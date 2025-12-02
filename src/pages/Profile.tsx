@@ -119,7 +119,8 @@ const Profile = () => {
         .from("statuses")
         .select("albums(*)")
         .eq("user_id", profileData.id)
-        .eq("type", "favorite");
+        .eq("type", "favorite")
+        .order("created_at", { ascending: false });
 
       if (!favoritesError && favoritesData) {
         setFavorites(favoritesData.map((s: any) => s.albums).filter(Boolean));
@@ -130,7 +131,8 @@ const Profile = () => {
         .from("statuses")
         .select("albums(*)")
         .eq("user_id", profileData.id)
-        .eq("type", "current");
+        .eq("type", "current")
+        .order("created_at", { ascending: false });
 
       if (!currentError && currentData) {
         setCurrent(currentData.map((s: any) => s.albums).filter(Boolean));
