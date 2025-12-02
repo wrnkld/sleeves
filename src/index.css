@@ -103,8 +103,9 @@ All colors MUST be HSL.
     @apply bg-background text-foreground;
   }
 
-  /* Remove italics from Apple Music editorial notes */
+  /* Remove italics, add subtle emphasis */
   em, i {
     font-style: normal;
+    font-weight: 500;
   }
 }
