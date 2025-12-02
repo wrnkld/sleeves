@@ -8,10 +8,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import AlbumGrid from "@/components/AlbumGrid";
+import ListGrid from "@/components/ListGrid";
+import ReviewGrid from "@/components/ReviewGrid";
 import FollowButton from "@/components/FollowButton";
 import CreateListDialog from "@/components/CreateListDialog";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
-import { Music, ListPlus, UserPen, Trash2, LogOut } from "lucide-react";
+import { ListPlus, UserPen, Trash2, LogOut } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -450,82 +452,19 @@ const Profile = () => {
           />
         </TabsContent>
         <TabsContent value="lists" className="mt-6">
-          {lists.length === 0 ? (
-            <p className="text-muted-foreground text-center">No lists yet.</p>
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-              {lists.map((list) => (
-                <div
-                  key={list.id}
-                  onClick={() => navigate(`/list/${list.id}`)}
-                  className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent transition-colors py-4 px-3 md:py-16 md:px-10"
-                >
-                  <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40">
-                    {list.artwork_url ? (
-                      <img
-                        src={list.artwork_url}
-                        alt={list.title}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                        <Music size={48} />
-                      </div>
-                    )}
-                  </div>
-                  <div className="space-y-1 text-center">
-                    <p className="text-sm md:text-base font-medium truncate">{list.title}</p>
-                    <p className="text-xs md:text-sm text-muted-foreground">
-                      {list.album_count || 0} {list.album_count === 1 ? 'album' : 'albums'}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+          <ListGrid
+            lists={lists}
+            onListClick={(listId) => navigate(`/list/${listId}`)}
+            emptyMessage="No lists yet"
+          />
         </TabsContent>
         <TabsContent value="reviews" className="mt-6">
-          {reviews.length === 0 ? (
-            <p className="text-muted-foreground text-center">No reviews yet.</p>
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-              {reviews.map((review) => (
-                <div
-                  key={review.id}
-                  onClick={() => navigate(`/album/${review.albums.id}`)}
-                  className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent transition-colors py-4 px-3 md:py-16 md:px-10"
-                >
-                  <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40">
-                    {review.albums.artwork_url ? (
-                      <img
-                        src={review.albums.artwork_url}
-                        alt={review.albums.album_title}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                        <Music size={48} />
-                      </div>
-                    )}
-                  </div>
-                  <div className="space-y-1 text-center">
-                    <p className="text-xs md:text-sm text-muted-foreground truncate">{review.albums.artist_name}</p>
-                    <p className="text-sm md:text-base font-medium truncate">{review.albums.album_title}</p>
-                    <div className="flex items-center justify-center gap-1">
-                      {[1, 2, 3, 4, 5].map((value) => (
-                        <span
-                          key={value}
-                          className={`text-xs md:text-sm ${value <= review.rating ? "text-foreground" : "text-muted-foreground/40"}`}
-                        >
-                          ★
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+          <ReviewGrid
+            reviews={reviews}
+            variant="profile"
+            onReviewClick={(review) => navigate(`/album/${review.albums?.id}`)}
+            emptyMessage="No reviews yet"
+          />
         </TabsContent>
       </Tabs>
 

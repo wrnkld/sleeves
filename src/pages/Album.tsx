@@ -3,9 +3,11 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import ReviewForm from "@/components/ReviewForm";
+import ListGrid from "@/components/ListGrid";
+import ReviewGrid from "@/components/ReviewGrid";
 import { toast } from "sonner";
 import { searchArtists, getAlbumDetails } from "@/lib/apple-music";
-import { Heart, Music, PenLine, ListPlus, Headphones, Check, Star, Plus } from "lucide-react";
+import { Heart, PenLine, ListPlus, Headphones, Check, Star, Plus } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -725,102 +727,27 @@ const Album = () => {
               )}
             </TabsContent>
             <TabsContent value="reviews" className="mt-6">
-              {reviews.length === 0 ? (
-                <p className="text-muted-foreground text-center">No reviews yet.</p>
-              ) : (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                  {reviews.map((review) => (
-                    <div
-                      key={review.id}
-                      className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-muted/50 py-4 px-3 md:py-16 md:px-10"
-                      onClick={() => {
-                        if (userId && review.user_id === userId) {
-                          setReviewSheetOpen(true);
-                        } else {
-                          setSelectedReview(review);
-                          setReviewDetailOpen(true);
-                        }
-                      }}
-                    >
-                      <div className="flex items-center justify-center mb-3">
-                        <Avatar className="w-8 h-8">
-                          {review.profiles.avatar_url && (
-                            <AvatarImage src={review.profiles.avatar_url} alt={review.profiles.username} />
-                          )}
-                          <AvatarFallback className="text-sm">
-                            {review.profiles.username[0].toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
-                      </div>
-                      <div className="space-y-1 text-center">
-                        <p className="text-xs md:text-sm text-muted-foreground truncate">
-                          {review.profiles.username}
-                        </p>
-                        <div className="flex items-center justify-center gap-0.5">
-                          {[1, 2, 3, 4, 5].map((value) => {
-                            const isFull = value <= review.rating;
-                            const isHalf = !isFull && value - 0.5 <= review.rating;
-                            return (
-                              <div key={value} className="relative w-4 h-4">
-                                <Star className="w-4 h-4 fill-muted-foreground/40 absolute" strokeWidth={0} />
-                                {isFull && (
-                                  <Star className="w-4 h-4 fill-foreground absolute" strokeWidth={0} />
-                                )}
-                                {isHalf && (
-                                  <div className="absolute overflow-hidden w-[50%] h-full">
-                                    <Star className="w-4 h-4 fill-foreground" strokeWidth={0} />
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                        {review.body && (
-                          <p className="text-xs md:text-sm mt-2 line-clamp-2">{review.body}</p>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <ReviewGrid
+                reviews={reviews}
+                variant="album"
+                onReviewClick={(review) => {
+                  if (userId && review.user_id === userId) {
+                    setReviewSheetOpen(true);
+                  } else {
+                    setSelectedReview(review as Review);
+                    setReviewDetailOpen(true);
+                  }
+                }}
+                emptyMessage="No reviews yet"
+              />
             </TabsContent>
             <TabsContent value="lists" className="mt-6">
-              {lists.length === 0 ? (
-                <p className="text-muted-foreground text-center">Not in any lists yet.</p>
-              ) : (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                  {lists.map((list) => (
-                    <div
-                      key={list.id}
-                      onClick={() => navigate(`/list/${list.id}`)}
-                      className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-muted/50 py-4 px-3 md:py-16 md:px-10"
-                    >
-                      <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40">
-                        {list.artwork_url ? (
-                          <img
-                            src={list.artwork_url}
-                            alt={list.title}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                            <Music size={48} />
-                          </div>
-                        )}
-                      </div>
-                      <div className="space-y-1 text-center">
-                        <p className="text-sm md:text-base font-medium truncate">{list.title}</p>
-                        <p className="text-xs md:text-sm text-muted-foreground">
-                          {list.album_count || 0} {list.album_count === 1 ? 'album' : 'albums'}
-                        </p>
-                        <p className="text-xs md:text-sm text-muted-foreground truncate">
-                          by {list.profiles.username}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <ListGrid
+                lists={lists}
+                showOwner
+                onListClick={(listId) => navigate(`/list/${listId}`)}
+                emptyMessage="Not in any lists yet"
+              />
             </TabsContent>
           </Tabs>
         </div>

@@ -4,9 +4,9 @@ import { searchAlbums, searchArtists, AlbumSearchResult, ArtistSearchResult } fr
 import { supabase } from "@/integrations/supabase/client";
 import AlbumGrid from "@/components/AlbumGrid";
 import ArtistGrid from "@/components/ArtistGrid";
+import ListGrid from "@/components/ListGrid";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Music } from "lucide-react";
 
 interface ListResult {
   id: string;
@@ -240,43 +240,13 @@ const Search = () => {
             <div className="text-center text-muted-foreground py-8">
               Searching...
             </div>
-          ) : listResults.length === 0 ? (
-            <div className="text-center text-muted-foreground py-8">
-              No lists found
-            </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {listResults.map((list) => (
-                <div
-                  key={list.id}
-                  onClick={() => navigate(`/list/${list.id}`)}
-                  className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-muted/50 py-4 px-3 md:py-16 md:px-10"
-                >
-                  <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40">
-                    {list.artwork_url ? (
-                      <img
-                        src={list.artwork_url}
-                        alt={list.title}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                        <Music size={48} />
-                      </div>
-                    )}
-                  </div>
-                  <div className="space-y-1 text-center">
-                    <p className="text-sm md:text-base font-medium truncate">{list.title}</p>
-                    <p className="text-xs md:text-sm text-muted-foreground">
-                      {list.album_count || 0} {list.album_count === 1 ? 'album' : 'albums'}
-                    </p>
-                    <p className="text-xs md:text-sm text-muted-foreground truncate">
-                      by {list.profiles.username}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <ListGrid
+              lists={listResults}
+              showOwner
+              onListClick={(listId) => navigate(`/list/${listId}`)}
+              emptyMessage="No lists found"
+            />
           )}
         </TabsContent>
       </Tabs>
