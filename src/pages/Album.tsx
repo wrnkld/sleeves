@@ -663,7 +663,7 @@ const Album = () => {
                 <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12">
                   {/* Editorial Notes */}
                   <div>
-                    <p className="text-muted-foreground leading-7 text-sm" 
+                    <p className="text-muted-foreground leading-[1.8] text-sm" 
                        dangerouslySetInnerHTML={{ __html: albumDetails.editorialNotes }} 
                     />
                   </div>
@@ -693,7 +693,7 @@ const Album = () => {
                 <div className="max-w-2xl mx-auto space-y-8">
                   {albumDetails?.editorialNotes && (
                     <div>
-                      <p className="text-muted-foreground leading-7 text-sm" 
+                      <p className="text-muted-foreground leading-[1.8] text-sm" 
                          dangerouslySetInnerHTML={{ __html: albumDetails.editorialNotes }} 
                       />
                     </div>
