@@ -130,7 +130,7 @@ export async function getArtistAlbums(artistId: string): Promise<AlbumSearchResu
 export async function getNewReleases(): Promise<AlbumSearchResult[]> {
   try {
     const response = await fetch(
-      `https://itunes.apple.com/us/rss/topalbums/limit=25/json`
+      `https://rss.marketingtools.apple.com/api/v2/us/music/new-releases/25/albums.json`
     );
     
     if (!response.ok) {
@@ -139,12 +139,12 @@ export async function getNewReleases(): Promise<AlbumSearchResult[]> {
 
     const data = await response.json();
     
-    return data.feed.entry.map((item: any) => ({
-      appleId: item.id.attributes['im:id'],
-      artistName: item['im:artist'].label,
-      albumTitle: item['im:name'].label,
-      year: item['im:releaseDate'] ? new Date(item['im:releaseDate'].label).getFullYear() : undefined,
-      artworkUrl: item['im:image']?.[2]?.label?.replace('170x170', '600x600') || item['im:image']?.[2]?.label,
+    return data.feed.results.map((item: any) => ({
+      appleId: item.id,
+      artistName: item.artistName,
+      albumTitle: item.name,
+      year: item.releaseDate ? new Date(item.releaseDate).getFullYear() : undefined,
+      artworkUrl: item.artworkUrl100?.replace('100x100', '600x600') || item.artworkUrl100,
     }));
   } catch (error) {
     console.error('Error fetching new releases:', error);
