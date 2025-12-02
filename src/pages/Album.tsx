@@ -646,14 +646,14 @@ const Album = () => {
                             const isFull = value <= review.rating;
                             const isHalf = !isFull && value - 0.5 <= review.rating;
                             return (
-                              <div key={value} className="relative w-3 h-3">
-                                <Star className="w-3 h-3 fill-muted-foreground/40 absolute" strokeWidth={0} />
+                              <div key={value} className="relative w-4 h-4">
+                                <Star className="w-4 h-4 fill-muted-foreground/40 absolute" strokeWidth={0} />
                                 {isFull && (
-                                  <Star className="w-3 h-3 fill-foreground absolute" strokeWidth={0} />
+                                  <Star className="w-4 h-4 fill-foreground absolute" strokeWidth={0} />
                                 )}
                                 {isHalf && (
                                   <div className="absolute overflow-hidden w-[50%] h-full">
-                                    <Star className="w-3 h-3 fill-foreground" strokeWidth={0} />
+                                    <Star className="w-4 h-4 fill-foreground" strokeWidth={0} />
                                   </div>
                                 )}
                               </div>
