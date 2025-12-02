@@ -398,9 +398,21 @@ const Album = () => {
     if (!userId || !id) return;
 
     try {
+      // Get the max position in the list
+      const { data: maxPosData } = await supabase
+        .from("list_items")
+        .select("position")
+        .eq("list_id", listId)
+        .order("position", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      
+      const nextPosition = maxPosData ? maxPosData.position + 1 : 0;
+
       const { error } = await supabase.from("list_items").insert({
         list_id: listId,
         album_id: id,
+        position: nextPosition,
       });
 
       if (error) {

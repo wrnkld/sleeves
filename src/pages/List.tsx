@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Pencil, Trash2, X } from "lucide-react";
+import { Pencil, Trash2, X, GripVertical } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -52,6 +52,7 @@ const List = () => {
   const [editedTitle, setEditedTitle] = useState("");
   const [editedAlbums, setEditedAlbums] = useState<Album[]>([]);
   const [isSaving, setIsSaving] = useState(false);
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
 
   useEffect(() => {
     loadList();
@@ -77,11 +78,12 @@ const List = () => {
       if (listError) throw listError;
       setList(listData);
 
-      // Load list items with albums
+      // Load list items with albums ordered by position
       const { data: itemsData, error: itemsError } = await supabase
         .from("list_items")
-        .select("albums(*)")
-        .eq("list_id", id);
+        .select("albums(*), position")
+        .eq("list_id", id)
+        .order("position", { ascending: true });
 
       if (!itemsError && itemsData) {
         setAlbums(itemsData.map((item: any) => item.albums).filter(Boolean));
@@ -134,6 +136,17 @@ const List = () => {
         if (deleteError) throw deleteError;
       }
 
+      // Update positions for all remaining albums
+      for (let i = 0; i < editedAlbums.length; i++) {
+        const { error: updateError } = await supabase
+          .from("list_items")
+          .update({ position: i })
+          .eq("list_id", list.id)
+          .eq("album_id", editedAlbums[i].id);
+
+        if (updateError) throw updateError;
+      }
+
       setList({ ...list, title: validatedTitle });
       setAlbums(editedAlbums);
       toast.success("List updated");
@@ -151,6 +164,26 @@ const List = () => {
 
   const handleRemoveAlbum = (albumId: string) => {
     setEditedAlbums(editedAlbums.filter(album => album.id !== albumId));
+  };
+
+  const handleDragStart = (index: number) => {
+    setDraggedIndex(index);
+  };
+
+  const handleDragOver = (e: React.DragEvent, index: number) => {
+    e.preventDefault();
+    if (draggedIndex === null || draggedIndex === index) return;
+    
+    const newAlbums = [...editedAlbums];
+    const draggedAlbum = newAlbums[draggedIndex];
+    newAlbums.splice(draggedIndex, 1);
+    newAlbums.splice(index, 0, draggedAlbum);
+    setEditedAlbums(newAlbums);
+    setDraggedIndex(index);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedIndex(null);
   };
 
   const handleDeleteList = async () => {
@@ -284,9 +317,18 @@ const List = () => {
 
             <div>
               <label className="text-sm font-medium block">Albums</label>
+              <p className="text-xs text-muted-foreground mt-1">Drag to reorder. First album is the cover.</p>
               <div className="border rounded-md overflow-hidden mt-2">
-                {editedAlbums.map((album) => (
-                  <div key={album.id} className="flex items-center gap-2 p-2 border-b last:border-b-0">
+                {editedAlbums.map((album, index) => (
+                  <div 
+                    key={album.id} 
+                    className={`flex items-center gap-2 p-2 border-b last:border-b-0 ${draggedIndex === index ? 'bg-muted' : ''}`}
+                    draggable
+                    onDragStart={() => handleDragStart(index)}
+                    onDragOver={(e) => handleDragOver(e, index)}
+                    onDragEnd={handleDragEnd}
+                  >
+                    <GripVertical className="h-4 w-4 text-muted-foreground cursor-grab" />
                     {album.artwork_url && (
                       <img src={album.artwork_url} alt={album.album_title} className="w-10 h-10 object-cover" />
                     )}

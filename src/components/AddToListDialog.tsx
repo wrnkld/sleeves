@@ -52,9 +52,21 @@ const AddToListDialog = ({ albumId, userId, open: externalOpen, onOpenChange }: 
   const handleAddToList = async (listId: string) => {
     setLoading(true);
     try {
+      // Get the max position in the list
+      const { data: maxPosData } = await supabase
+        .from("list_items")
+        .select("position")
+        .eq("list_id", listId)
+        .order("position", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      
+      const nextPosition = maxPosData ? maxPosData.position + 1 : 0;
+
       const { error } = await supabase.from("list_items").insert({
         list_id: listId,
         album_id: albumId,
+        position: nextPosition,
       });
 
       if (error) {
@@ -103,6 +115,7 @@ const AddToListDialog = ({ albumId, userId, open: externalOpen, onOpenChange }: 
       const { error: itemError } = await supabase.from("list_items").insert({
         list_id: newList.id,
         album_id: albumId,
+        position: 0,
       });
 
       if (itemError) throw itemError;
