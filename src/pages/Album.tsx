@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import ReviewForm from "@/components/ReviewForm";
 import { toast } from "sonner";
 import { searchArtists } from "@/lib/apple-music";
-import { Heart, Music, PenLine, ListPlus, Headphones, Check } from "lucide-react";
+import { Heart, Music, PenLine, ListPlus, Headphones, Check, Star, Plus } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -629,14 +629,12 @@ const Album = () => {
                         <p className="text-sm text-muted-foreground truncate">
                           {review.profiles.username}
                         </p>
-                        <div className="flex items-center justify-center gap-1">
+                        <div className="flex items-center justify-center gap-0.5">
                           {[1, 2, 3, 4, 5].map((value) => (
-                            <span
+                            <Star
                               key={value}
-                              className={`text-sm ${value <= review.rating ? "text-foreground" : "text-muted-foreground/40"}`}
-                            >
-                              ★
-                            </span>
+                              className={`w-3 h-3 ${value <= review.rating ? "fill-foreground text-foreground" : "fill-none text-muted-foreground/40"}`}
+                            />
                           ))}
                         </div>
                         {review.body && (
