@@ -44,7 +44,7 @@ export function RatingDistribution({ reviews }: RatingDistributionProps) {
                 <TooltipTrigger asChild>
                   <button className="flex items-end h-full focus:outline-none w-3">
                     <div
-                      className="w-full bg-foreground/20 hover:bg-foreground/40 transition-colors"
+                      className="w-full bg-foreground hover:bg-foreground/80 transition-colors"
                       style={{ 
                         height: `${heightPercentage}%`, 
                         minHeight: count > 0 ? '3px' : '2px' 
