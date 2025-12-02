@@ -511,11 +511,11 @@ const Album = () => {
                   <TooltipTrigger asChild>
                     <Button
                       variant="outline"
-                      size="icon"
                       onClick={toggleFavorite}
-                      className={`h-8 w-8 rounded-lg ${isFavorite ? "bg-accent text-primary" : ""}`}
+                      className={`h-8 rounded-lg transition-all duration-200 ${isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8"}`}
                     >
-                      <Heart className="w-4 h-4" />
+                      <Heart className="w-4 h-4 flex-shrink-0" />
+                      {isFavorite && <Check className="w-3 h-3 flex-shrink-0" />}
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
@@ -527,11 +527,11 @@ const Album = () => {
                   <TooltipTrigger asChild>
                     <Button
                       variant="outline"
-                      size="icon"
                       onClick={toggleCurrent}
-                      className={`h-8 w-8 rounded-lg ${isCurrent ? "bg-accent text-primary" : ""}`}
+                      className={`h-8 rounded-lg transition-all duration-200 ${isCurrent ? "bg-accent text-primary px-2 gap-1" : "w-8"}`}
                     >
-                      <Headphones className="w-4 h-4" />
+                      <Headphones className="w-4 h-4 flex-shrink-0" />
+                      {isCurrent && <Check className="w-3 h-3 flex-shrink-0" />}
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
