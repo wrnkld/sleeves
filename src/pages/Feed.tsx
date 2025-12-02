@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { getNewReleases, AlbumSearchResult } from "@/lib/apple-music";
+import { getTopCharts, AlbumSearchResult } from "@/lib/apple-music";
 import AlbumGrid from "@/components/AlbumGrid";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -26,9 +26,9 @@ interface Activity {
 
 const Feed = () => {
   const [activities, setActivities] = useState<Activity[]>([]);
-  const [newReleases, setNewReleases] = useState<AlbumSearchResult[]>([]);
+  const [trendingAlbums, setTrendingAlbums] = useState<AlbumSearchResult[]>([]);
   const [loading, setLoading] = useState(true);
-  const [releasesLoading, setReleasesLoading] = useState(true);
+  const [trendingLoading, setTrendingLoading] = useState(true);
   const navigate = useNavigate();
   const { toast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -40,22 +40,22 @@ const Feed = () => {
 
   useEffect(() => {
     loadFeed();
-    loadNewReleases();
+    loadTrending();
   }, []);
 
-  const loadNewReleases = async () => {
+  const loadTrending = async () => {
     try {
-      const releases = await getNewReleases();
-      setNewReleases(releases);
+      const albums = await getTopCharts();
+      setTrendingAlbums(albums);
     } catch (error) {
-      console.error("Error loading new releases:", error);
+      console.error("Error loading trending:", error);
     } finally {
-      setReleasesLoading(false);
+      setTrendingLoading(false);
     }
   };
 
   const handleAlbumClick = async (appleId: string) => {
-    const album = newReleases.find(a => a.appleId === appleId);
+    const album = trendingAlbums.find(a => a.appleId === appleId);
     if (!album) return;
 
     try {
@@ -258,7 +258,7 @@ const Feed = () => {
     );
   }
 
-  const albumsForGrid = newReleases.map(album => ({
+  const albumsForGrid = trendingAlbums.map(album => ({
     id: album.appleId,
     album_title: album.albumTitle,
     artist_name: album.artistName,
@@ -275,7 +275,7 @@ const Feed = () => {
         </TabsList>
 
         <TabsContent value="new">
-          {releasesLoading ? (
+          {trendingLoading ? (
             <p className="text-muted-foreground">Loading...</p>
           ) : (
             <AlbumGrid 

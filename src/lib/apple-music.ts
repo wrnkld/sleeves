@@ -112,9 +112,9 @@ export async function getArtistAlbums(artistId: string): Promise<AlbumSearchResu
   }
 }
 
-export async function getNewReleases(): Promise<AlbumSearchResult[]> {
+export async function getTopCharts(): Promise<AlbumSearchResult[]> {
   try {
-    const data = await callAppleMusicAPI({ action: 'newReleases' });
+    const data = await callAppleMusicAPI({ action: 'topCharts' });
     
     const albums = data.results?.albums?.[0]?.data || [];
     return albums.map((item: any) => ({
@@ -125,7 +125,7 @@ export async function getNewReleases(): Promise<AlbumSearchResult[]> {
       artworkUrl: item.attributes.artwork?.url?.replace('{w}x{h}', '600x600'),
     }));
   } catch (error) {
-    console.error('Error fetching new releases:', error);
+    console.error('Error fetching top charts:', error);
     return [];
   }
 }
