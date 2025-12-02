@@ -448,14 +448,14 @@ const Profile = () => {
           {lists.length === 0 ? (
             <p className="text-muted-foreground">No lists yet.</p>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-0">
               {lists.map((list) => (
                 <div
                   key={list.id}
                   onClick={() => navigate(`/list/${list.id}`)}
-                  className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-muted/50 py-16 px-10"
+                  className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent transition-colors py-4 px-3 md:py-16 md:px-10"
                 >
-                  <div className="w-40 h-40 bg-muted mx-auto mb-4">
+                  <div className="aspect-square bg-muted mx-auto mb-3">
                     {list.artwork_url ? (
                       <img
                         src={list.artwork_url}
@@ -469,8 +469,8 @@ const Profile = () => {
                     )}
                   </div>
                   <div className="space-y-1 text-center">
-                    <p className="font-medium truncate">{list.title}</p>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm md:text-base font-medium truncate">{list.title}</p>
+                    <p className="text-xs md:text-sm text-muted-foreground">
                       {list.album_count || 0} {list.album_count === 1 ? 'album' : 'albums'}
                     </p>
                   </div>
@@ -483,14 +483,14 @@ const Profile = () => {
           {reviews.length === 0 ? (
             <p className="text-muted-foreground">No reviews yet.</p>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-0">
               {reviews.map((review) => (
                 <div
                   key={review.id}
                   onClick={() => navigate(`/album/${review.albums.id}`)}
-                  className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-muted/50 py-16 px-10"
+                  className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent transition-colors py-4 px-3 md:py-16 md:px-10"
                 >
-                  <div className="w-40 h-40 bg-muted mx-auto mb-4">
+                  <div className="aspect-square bg-muted mx-auto mb-3">
                     {review.albums.artwork_url ? (
                       <img
                         src={review.albums.artwork_url}
@@ -504,13 +504,13 @@ const Profile = () => {
                     )}
                   </div>
                   <div className="space-y-1 text-center">
-                    <p className="text-sm text-muted-foreground truncate">{review.albums.artist_name}</p>
-                    <p className="font-medium truncate">{review.albums.album_title}</p>
+                    <p className="text-xs md:text-sm text-muted-foreground truncate">{review.albums.artist_name}</p>
+                    <p className="text-sm md:text-base font-medium truncate">{review.albums.album_title}</p>
                     <div className="flex items-center justify-center gap-1">
                       {[1, 2, 3, 4, 5].map((value) => (
                         <span
                           key={value}
-                          className={`text-sm ${value <= review.rating ? "text-foreground" : "text-muted-foreground/40"}`}
+                          className={`text-xs md:text-sm ${value <= review.rating ? "text-foreground" : "text-muted-foreground/40"}`}
                         >
                           ★
                         </span>
