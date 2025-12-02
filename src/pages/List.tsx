@@ -53,7 +53,6 @@ const List = () => {
   const [editedAlbums, setEditedAlbums] = useState<Album[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
-  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
   useEffect(() => {
     loadList();
@@ -174,23 +173,17 @@ const List = () => {
   const handleDragOver = (e: React.DragEvent, index: number) => {
     e.preventDefault();
     if (draggedIndex === null || draggedIndex === index) return;
-    setDragOverIndex(index);
-  };
-
-  const handleDrop = (e: React.DragEvent, index: number) => {
-    e.preventDefault();
-    if (draggedIndex === null || draggedIndex === index) return;
     
     const newAlbums = [...editedAlbums];
     const draggedAlbum = newAlbums[draggedIndex];
     newAlbums.splice(draggedIndex, 1);
     newAlbums.splice(index, 0, draggedAlbum);
     setEditedAlbums(newAlbums);
+    setDraggedIndex(index);
   };
 
   const handleDragEnd = () => {
     setDraggedIndex(null);
-    setDragOverIndex(null);
   };
 
   const handleDeleteList = async () => {
@@ -329,18 +322,15 @@ const List = () => {
                 {editedAlbums.map((album, index) => (
                   <div 
                     key={album.id} 
-                    className={`flex items-center gap-2 p-2 border-b last:border-b-0 transition-all duration-200 ease-out
-                      ${draggedIndex === index ? 'opacity-50 scale-[0.98] bg-muted shadow-inner' : ''}
-                      ${dragOverIndex === index && draggedIndex !== index ? 'bg-accent/50 border-l-2 border-l-primary' : ''}
-                      ${draggedIndex !== null && draggedIndex !== index ? 'hover:bg-accent/30' : ''}
+                    className={`flex items-center gap-2 p-2 border-b last:border-b-0 bg-background
+                      ${draggedIndex === index ? 'opacity-60 bg-muted' : ''}
                     `}
                     draggable
                     onDragStart={() => handleDragStart(index)}
                     onDragOver={(e) => handleDragOver(e, index)}
-                    onDrop={(e) => handleDrop(e, index)}
                     onDragEnd={handleDragEnd}
                   >
-                    <GripVertical className={`h-4 w-4 text-muted-foreground cursor-grab active:cursor-grabbing transition-transform ${draggedIndex === index ? 'scale-110' : ''}`} />
+                    <GripVertical className="h-4 w-4 text-muted-foreground cursor-grab active:cursor-grabbing" />
                     {album.artwork_url && (
                       <img src={album.artwork_url} alt={album.album_title} className="w-10 h-10 object-cover rounded-sm" />
                     )}
@@ -352,7 +342,6 @@ const List = () => {
                       variant="ghost"
                       size="icon"
                       onClick={() => handleRemoveAlbum(album.id)}
-                      className="opacity-60 hover:opacity-100 transition-opacity"
                     >
                       <X className="h-4 w-4" />
                     </Button>
