@@ -29,20 +29,20 @@ export function RatingDistribution({ reviews }: RatingDistributionProps) {
   if (totalReviews === 0) return null;
 
   return (
-    <div className="flex items-end gap-2">
+    <div className="flex items-end gap-1.5 md:gap-2">
       {/* Left: Single star */}
-      <Star className="w-3 h-3 fill-foreground text-foreground self-end" />
+      <Star className="w-2.5 h-2.5 md:w-3 md:h-3 fill-foreground text-foreground self-end" />
       
       {/* Middle: Chart */}
       <TooltipProvider delayDuration={0}>
-        <div className="flex items-end gap-0.5" style={{ height: '48px' }}>
+        <div className="flex items-end gap-px md:gap-0.5 h-8 md:h-12">
           {distribution.map(({ rating, count }, index) => {
             const heightPercentage = maxCount > 0 ? (count / maxCount) * 100 : 0;
             
             return (
               <Tooltip key={rating}>
                 <TooltipTrigger asChild>
-                  <button className="flex items-end h-full focus:outline-none w-3">
+                  <button className="flex items-end h-full focus:outline-none w-2 md:w-3">
                     <div
                       className="w-full bg-foreground hover:bg-foreground/80 transition-colors rounded-t-[1px]"
                       style={{ 
@@ -62,11 +62,11 @@ export function RatingDistribution({ reviews }: RatingDistributionProps) {
       </TooltipProvider>
       
       {/* Right: Score above 5 stars */}
-      <div className="flex flex-col justify-between items-center" style={{ height: '48px' }}>
-        <span className="text-lg font-medium leading-none">{averageRating}</span>
-        <div className="flex gap-0.5">
+      <div className="flex flex-col justify-between items-center h-8 md:h-12">
+        <span className="text-sm md:text-lg font-medium leading-none">{averageRating}</span>
+        <div className="flex gap-px md:gap-0.5">
           {[...Array(5)].map((_, i) => (
-            <Star key={i} className="w-3 h-3 fill-foreground text-foreground" />
+            <Star key={i} className="w-2.5 h-2.5 md:w-3 md:h-3 fill-foreground text-foreground" />
           ))}
         </div>
       </div>
