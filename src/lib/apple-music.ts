@@ -126,3 +126,28 @@ export async function getArtistAlbums(artistId: string): Promise<AlbumSearchResu
     return [];
   }
 }
+
+export async function getNewReleases(): Promise<AlbumSearchResult[]> {
+  try {
+    const response = await fetch(
+      `https://itunes.apple.com/us/rss/topalbums/limit=25/json`
+    );
+    
+    if (!response.ok) {
+      throw new Error('iTunes API request failed');
+    }
+
+    const data = await response.json();
+    
+    return data.feed.entry.map((item: any) => ({
+      appleId: item.id.attributes['im:id'],
+      artistName: item['im:artist'].label,
+      albumTitle: item['im:name'].label,
+      year: item['im:releaseDate'] ? new Date(item['im:releaseDate'].label).getFullYear() : undefined,
+      artworkUrl: item['im:image']?.[2]?.label?.replace('170x170', '600x600') || item['im:image']?.[2]?.label,
+    }));
+  } catch (error) {
+    console.error('Error fetching new releases:', error);
+    return [];
+  }
+}
