@@ -70,7 +70,7 @@ const CreateListDialog = ({ userId, onListCreated, open: externalOpen, onOpenCha
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <Label htmlFor="list-title">Title</Label>
+            <Label htmlFor="list-title">Name</Label>
             <Input
               id="list-title"
               value={title}
