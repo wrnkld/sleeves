@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { getNewReleases, AlbumSearchResult } from "@/lib/apple-music";
+import AlbumGrid from "@/components/AlbumGrid";
+import { useToast } from "@/hooks/use-toast";
 
 interface Activity {
   id: string;
@@ -22,11 +25,74 @@ interface Activity {
 
 const Feed = () => {
   const [activities, setActivities] = useState<Activity[]>([]);
+  const [newReleases, setNewReleases] = useState<AlbumSearchResult[]>([]);
   const [loading, setLoading] = useState(true);
+  const [releasesLoading, setReleasesLoading] = useState(true);
+  const navigate = useNavigate();
+  const { toast } = useToast();
 
   useEffect(() => {
     loadFeed();
+    loadNewReleases();
   }, []);
+
+  const loadNewReleases = async () => {
+    try {
+      const releases = await getNewReleases();
+      setNewReleases(releases);
+    } catch (error) {
+      console.error("Error loading new releases:", error);
+    } finally {
+      setReleasesLoading(false);
+    }
+  };
+
+  const handleAlbumClick = async (appleId: string) => {
+    const album = newReleases.find(a => a.appleId === appleId);
+    if (!album) return;
+
+    try {
+      // Check if album exists
+      const { data: existingAlbum } = await supabase
+        .from("albums")
+        .select("id")
+        .eq("apple_music_id", appleId)
+        .maybeSingle();
+
+      if (existingAlbum) {
+        navigate(`/album/${existingAlbum.id}`);
+        return;
+      }
+
+      // Generate slug
+      const { data: slug } = await supabase.rpc("generate_album_slug", {
+        artist_name: album.artistName,
+        album_title: album.albumTitle,
+      });
+
+      // Insert new album
+      const { data: newAlbum, error } = await supabase
+        .from("albums")
+        .insert({
+          apple_music_id: appleId,
+          artist_name: album.artistName,
+          album_title: album.albumTitle,
+          year: album.year,
+          artwork_url: album.artworkUrl,
+          slug: slug,
+        })
+        .select("id")
+        .single();
+
+      if (error) throw error;
+      if (newAlbum) {
+        navigate(`/album/${newAlbum.id}`);
+      }
+    } catch (error) {
+      console.error("Error navigating to album:", error);
+      toast({ title: "Error loading album", variant: "destructive" });
+    }
+  };
 
   const loadFeed = async () => {
     try {
@@ -185,26 +251,49 @@ const Feed = () => {
     );
   }
 
+  const albumsForGrid = newReleases.map(album => ({
+    id: album.appleId,
+    album_title: album.albumTitle,
+    artist_name: album.artistName,
+    year: album.year,
+    artwork_url: album.artworkUrl,
+  }));
+
   return (
-    <div className="p-8 max-w-2xl">
-      <h1 className="text-2xl font-bold mb-6">Feed</h1>
-      
-      {activities.length === 0 ? (
-        <p className="text-muted-foreground">
-          No activity yet. Follow people to see what they're listening to.
-        </p>
-      ) : (
-        <div className="space-y-4">
-          {activities.map((activity) => (
-            <div key={activity.id} className="border-b pb-4">
-              {renderActivity(activity)}
-              <p className="text-xs text-muted-foreground mt-1">
-                {new Date(activity.created_at).toLocaleDateString()}
-              </p>
-            </div>
-          ))}
-        </div>
-      )}
+    <div className="p-8">
+      <section className="mb-12">
+        <h2 className="text-xl font-bold mb-4">New releases</h2>
+        {releasesLoading ? (
+          <p className="text-muted-foreground">Loading...</p>
+        ) : (
+          <AlbumGrid 
+            albums={albumsForGrid} 
+            onAlbumClick={handleAlbumClick} 
+          />
+        )}
+      </section>
+
+      <section className="max-w-2xl">
+        <h2 className="text-xl font-bold mb-4">Activity</h2>
+        {loading ? (
+          <p className="text-muted-foreground">Loading...</p>
+        ) : activities.length === 0 ? (
+          <p className="text-muted-foreground">
+            No activity yet. Follow people to see what they're listening to.
+          </p>
+        ) : (
+          <div className="space-y-4">
+            {activities.map((activity) => (
+              <div key={activity.id} className="border-b pb-4">
+                {renderActivity(activity)}
+                <p className="text-xs text-muted-foreground mt-1">
+                  {new Date(activity.created_at).toLocaleDateString()}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 };
