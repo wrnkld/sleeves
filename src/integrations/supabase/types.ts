@@ -138,18 +138,21 @@ export type Database = {
           created_at: string
           id: string
           list_id: string
+          position: number
         }
         Insert: {
           album_id: string
           created_at?: string
           id?: string
           list_id: string
+          position?: number
         }
         Update: {
           album_id?: string
           created_at?: string
           id?: string
           list_id?: string
+          position?: number
         }
         Relationships: [
           {
