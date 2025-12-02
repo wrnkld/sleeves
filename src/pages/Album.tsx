@@ -614,11 +614,11 @@ const Album = () => {
               {reviews.length === 0 ? (
                 <p className="text-muted-foreground text-center">No reviews yet.</p>
               ) : (
-                <div className="grid grid-cols-2 md:grid-cols-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                   {reviews.map((review) => (
                     <div
                       key={review.id}
-                      className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-muted/50 py-16 px-10"
+                      className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-muted/50 py-4 px-3 md:py-16 md:px-10"
                       onClick={() => {
                         if (userId && review.user_id === userId) {
                           setReviewSheetOpen(true);
@@ -628,7 +628,7 @@ const Album = () => {
                         }
                       }}
                     >
-                      <div className="flex items-center justify-center mb-4">
+                      <div className="flex items-center justify-center mb-3">
                         <Avatar className="w-8 h-8">
                           {review.profiles.avatar_url && (
                             <AvatarImage src={review.profiles.avatar_url} alt={review.profiles.username} />
@@ -639,7 +639,7 @@ const Album = () => {
                         </Avatar>
                       </div>
                       <div className="space-y-1 text-center">
-                        <p className="text-sm text-muted-foreground truncate">
+                        <p className="text-xs md:text-sm text-muted-foreground truncate">
                           {review.profiles.username}
                         </p>
                         <div className="flex items-center justify-center gap-0.5">
@@ -662,7 +662,7 @@ const Album = () => {
                           })}
                         </div>
                         {review.body && (
-                          <p className="text-sm mt-2 line-clamp-2">{review.body}</p>
+                          <p className="text-xs md:text-sm mt-2 line-clamp-2">{review.body}</p>
                         )}
                       </div>
                     </div>
@@ -674,14 +674,14 @@ const Album = () => {
               {lists.length === 0 ? (
                 <p className="text-muted-foreground text-center">Not in any lists yet.</p>
               ) : (
-                <div className="grid grid-cols-2 md:grid-cols-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                   {lists.map((list) => (
                     <div
                       key={list.id}
                       onClick={() => navigate(`/list/${list.id}`)}
-                      className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-muted/50 py-16 px-10"
+                      className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-muted/50 py-4 px-3 md:py-16 md:px-10"
                     >
-                      <div className="w-40 h-40 bg-muted mx-auto mb-4">
+                      <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40">
                         {list.artwork_url ? (
                           <img
                             src={list.artwork_url}
@@ -695,11 +695,11 @@ const Album = () => {
                         )}
                       </div>
                       <div className="space-y-1 text-center">
-                        <p className="font-medium truncate">{list.title}</p>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-sm md:text-base font-medium truncate">{list.title}</p>
+                        <p className="text-xs md:text-sm text-muted-foreground">
                           {list.album_count || 0} {list.album_count === 1 ? 'album' : 'albums'}
                         </p>
-                        <p className="text-sm text-muted-foreground truncate">
+                        <p className="text-xs md:text-sm text-muted-foreground truncate">
                           by {list.profiles.username}
                         </p>
                       </div>
