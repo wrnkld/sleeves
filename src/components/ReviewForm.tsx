@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Star } from "lucide-react";
 
 interface ReviewFormProps {
   initialRating?: number;
@@ -37,9 +38,11 @@ const ReviewForm = ({ initialRating = 0, initialBody = "", onSubmit, onCancel }:
               key={value}
               type="button"
               onClick={() => setRating(value)}
-              className={`text-lg transition-colors ${value <= rating ? "text-foreground" : "text-muted-foreground/40"}`}
+              className="transition-colors"
             >
-              ★
+              <Star
+                className={`w-5 h-5 ${value <= rating ? "fill-foreground text-foreground" : "fill-muted-foreground/40 text-muted-foreground/40"}`}
+              />
             </button>
           ))}
         </div>
