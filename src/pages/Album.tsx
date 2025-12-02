@@ -534,13 +534,13 @@ const Album = () => {
 
           <div className="flex-1 space-y-2 text-center md:text-left">
             <p 
-              className="text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+              className="text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
               onClick={handleArtistClick}
             >
               {album.artist_name}
             </p>
             <h1 className="text-xl md:text-2xl font-bold">{album.album_title}</h1>
-            <p className="text-muted-foreground">{album.year || "—"}</p>
+            <p className="text-sm text-muted-foreground">{album.year || "—"}</p>
             {reviews.length > 0 && (
               <div className="pt-2 flex justify-center md:justify-start">
                 <RatingDistribution reviews={reviews} />
