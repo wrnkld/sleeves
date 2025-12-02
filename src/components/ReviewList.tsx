@@ -59,14 +59,20 @@ const ReviewList = ({ reviews, album }: ReviewListProps) => {
                 {[1, 2, 3, 4, 5].map((value) => {
                   const isFull = value <= review.rating;
                   const isHalf = !isFull && value - 0.5 <= review.rating;
+                  const isEmpty = !isFull && !isHalf;
                   return (
                     <span key={value} className="relative inline-block w-4 h-4">
-                      <span className="text-muted-foreground/40 absolute">★</span>
-                      {isFull && <span className="text-foreground absolute">★</span>}
+                      {isEmpty && <span className="text-muted-foreground/40">★</span>}
+                      {isFull && <span className="text-foreground">★</span>}
                       {isHalf && (
-                        <span className="absolute overflow-hidden w-[50%] h-full">
-                          <span className="text-foreground">★</span>
-                        </span>
+                        <>
+                          <span className="absolute left-0 overflow-hidden w-[50%] h-full">
+                            <span className="text-foreground">★</span>
+                          </span>
+                          <span className="absolute right-0 overflow-hidden w-[50%] h-full">
+                            <span className="text-muted-foreground/40 inline-block -translate-x-[100%]">★</span>
+                          </span>
+                        </>
                       )}
                     </span>
                   );
