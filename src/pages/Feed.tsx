@@ -32,7 +32,7 @@ const Feed = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
-  const currentTab = searchParams.get("tab") || "new";
+  const currentTab = searchParams.get("tab") || "activity";
 
   const handleTabChange = (value: string) => {
     setSearchParams({ tab: value });
@@ -270,8 +270,8 @@ const Feed = () => {
     <div className="p-8">
       <Tabs value={currentTab} onValueChange={handleTabChange}>
         <TabsList className="mb-6 mx-auto flex w-fit">
-          <TabsTrigger value="new">Trending</TabsTrigger>
           <TabsTrigger value="activity">Activity</TabsTrigger>
+          <TabsTrigger value="new">Trending</TabsTrigger>
         </TabsList>
 
         <TabsContent value="new">
