@@ -608,7 +608,7 @@ const Profile = () => {
               This action cannot be undone. This will permanently delete your account and remove all of your data including reviews, lists, and favorites.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="sm:justify-start">
+          <AlertDialogFooter className="flex-row gap-2 sm:justify-start">
             <AlertDialogAction 
               onClick={handleDeleteAccount}
               disabled={isDeleting}
