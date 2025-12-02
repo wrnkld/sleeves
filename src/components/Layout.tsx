@@ -144,7 +144,7 @@ const Layout = ({ children }: LayoutProps) => {
         </div>
       </header>
 
-      <main>{children}</main>
+      <main className="max-w-7xl mx-auto px-4">{children}</main>
     </div>
   );
 };
