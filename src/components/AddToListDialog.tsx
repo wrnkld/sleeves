@@ -182,7 +182,7 @@ const AddToListDialog = ({ albumId, userId, open: externalOpen, onOpenChange }: 
                 onChange={(e) => setNewListTitle(e.target.value)}
                 placeholder="List title"
               />
-              <Button type="submit" disabled={loading || !newListTitle.trim()}>
+              <Button type="submit" size="sm" disabled={loading || !newListTitle.trim()}>
                 Create & Add
               </Button>
             </form>
