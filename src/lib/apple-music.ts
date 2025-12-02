@@ -130,22 +130,15 @@ export async function getArtistAlbums(artistId: string): Promise<AlbumSearchResu
 export async function getNewReleases(): Promise<AlbumSearchResult[]> {
   try {
     const response = await fetch(
-      `https://rss.marketingtools.apple.com/api/v2/us/music/new-releases/25/albums.json`
+      `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/new-releases`
     );
     
     if (!response.ok) {
-      throw new Error('iTunes API request failed');
+      throw new Error('New releases API request failed');
     }
 
     const data = await response.json();
-    
-    return data.feed.results.map((item: any) => ({
-      appleId: item.id,
-      artistName: item.artistName,
-      albumTitle: item.name,
-      year: item.releaseDate ? new Date(item.releaseDate).getFullYear() : undefined,
-      artworkUrl: item.artworkUrl100?.replace('100x100', '600x600') || item.artworkUrl100,
-    }));
+    return data.albums || [];
   } catch (error) {
     console.error('Error fetching new releases:', error);
     return [];
