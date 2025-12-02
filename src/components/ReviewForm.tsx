@@ -32,18 +32,39 @@ const ReviewForm = ({ initialRating = 0, initialBody = "", onSubmit, onCancel }:
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
         <Label>Rating</Label>
-        <div className="flex gap-1 mt-2">
+        <div className="flex gap-0.5 mt-2">
           {[1, 2, 3, 4, 5].map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setRating(value)}
-              className="transition-colors"
-            >
-              <Star
-                className={`w-4 h-4 ${value <= rating ? "fill-foreground text-foreground" : "fill-muted-foreground/40 text-muted-foreground/40"}`}
+            <div key={value} className="relative">
+              {/* Left half - half star */}
+              <button
+                type="button"
+                onClick={() => setRating(value - 0.5)}
+                className="absolute left-0 top-0 w-1/2 h-full z-10"
+                aria-label={`${value - 0.5} stars`}
               />
-            </button>
+              {/* Right half - full star */}
+              <button
+                type="button"
+                onClick={() => setRating(value)}
+                className="absolute right-0 top-0 w-1/2 h-full z-10"
+                aria-label={`${value} stars`}
+              />
+              <Star
+                className={`w-4 h-4 ${
+                  value <= rating 
+                    ? "fill-foreground text-foreground" 
+                    : value - 0.5 === rating
+                    ? "fill-foreground text-foreground [clip-path:inset(0_50%_0_0)]"
+                    : "fill-muted-foreground/40 text-muted-foreground/40"
+                }`}
+              />
+              {/* Half-filled overlay */}
+              {value - 0.5 === rating && (
+                <Star
+                  className="w-4 h-4 fill-muted-foreground/40 text-muted-foreground/40 absolute top-0 left-0 [clip-path:inset(0_0_0_50%)]"
+                />
+              )}
+            </div>
           ))}
         </div>
       </div>
