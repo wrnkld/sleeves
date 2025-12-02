@@ -23,7 +23,7 @@ const ArtistGrid = ({ artists, onArtistClick }: ArtistGridProps) => {
   }
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-0">
+    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0">
       {artists.map((artist) => (
         <div
           key={artist.id}
