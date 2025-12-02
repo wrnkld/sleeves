@@ -46,20 +46,30 @@ const ReviewForm = ({ initialRating = 0, initialBody = "", onSubmit, onCancel }:
             {[1, 2, 3, 4, 5].map((value) => (
               <div key={value} className="relative w-5 h-5">
                 {/* Left half - half star */}
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={() => setRating(value - 0.5)}
-                      onMouseEnter={() => setHoverRating(value - 0.5)}
-                      className="absolute left-0 top-0 w-1/2 h-full z-10 cursor-pointer"
-                      aria-label={`${value - 0.5} stars`}
-                    />
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p className="text-xs">{value - 0.5}</p>
-                  </TooltipContent>
-                </Tooltip>
+                {value === 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => setRating(0.5)}
+                    onMouseEnter={() => setHoverRating(0.5)}
+                    className="absolute left-0 top-0 w-1/2 h-full z-10 cursor-pointer"
+                    aria-label="0.5 stars"
+                  />
+                ) : (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        onClick={() => setRating(value - 0.5)}
+                        onMouseEnter={() => setHoverRating(value - 0.5)}
+                        className="absolute left-0 top-0 w-1/2 h-full z-10 cursor-pointer"
+                        aria-label={`${value - 0.5} stars`}
+                      />
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p className="text-xs">{value - 0.5}</p>
+                    </TooltipContent>
+                  </Tooltip>
+                )}
                 {/* Right half - full star */}
                 <Tooltip>
                   <TooltipTrigger asChild>
