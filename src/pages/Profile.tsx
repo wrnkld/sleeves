@@ -451,9 +451,9 @@ const Profile = () => {
         </TabsContent>
         <TabsContent value="lists" className="mt-6">
           {lists.length === 0 ? (
-            <p className="text-muted-foreground">No lists yet.</p>
+            <p className="text-muted-foreground text-center">No lists yet.</p>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
               {lists.map((list) => (
                 <div
                   key={list.id}
@@ -486,9 +486,9 @@ const Profile = () => {
         </TabsContent>
         <TabsContent value="reviews" className="mt-6">
           {reviews.length === 0 ? (
-            <p className="text-muted-foreground">No reviews yet.</p>
+            <p className="text-muted-foreground text-center">No reviews yet.</p>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
               {reviews.map((review) => (
                 <div
                   key={review.id}
