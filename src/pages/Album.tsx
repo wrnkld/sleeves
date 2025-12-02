@@ -645,16 +645,24 @@ const Album = () => {
                           {[1, 2, 3, 4, 5].map((value) => {
                             const isFull = value <= review.rating;
                             const isHalf = !isFull && value - 0.5 <= review.rating;
+                            const isEmpty = !isFull && !isHalf;
                             return (
                               <div key={value} className="relative w-3 h-3">
-                                <Star className="w-3 h-3 fill-muted-foreground/40 text-muted-foreground/40 absolute" />
+                                {isEmpty && (
+                                  <Star className="w-3 h-3 fill-muted-foreground/40 text-muted-foreground/40" />
+                                )}
                                 {isFull && (
-                                  <Star className="w-3 h-3 fill-foreground text-foreground absolute" />
+                                  <Star className="w-3 h-3 fill-foreground text-foreground" />
                                 )}
                                 {isHalf && (
-                                  <div className="absolute overflow-hidden w-[50%] h-full">
-                                    <Star className="w-3 h-3 fill-foreground text-foreground" />
-                                  </div>
+                                  <>
+                                    <div className="absolute left-0 overflow-hidden w-[50%] h-full">
+                                      <Star className="w-3 h-3 fill-foreground text-foreground" />
+                                    </div>
+                                    <div className="absolute right-0 overflow-hidden w-[50%] h-full">
+                                      <Star className="w-3 h-3 fill-muted-foreground/40 text-muted-foreground/40 -translate-x-[100%]" />
+                                    </div>
+                                  </>
                                 )}
                               </div>
                             );
