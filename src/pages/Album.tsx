@@ -470,10 +470,11 @@ const Album = () => {
   };
 
   return (
-    <div className="p-8">
+    <div className="p-4 md:p-8">
       <div>
-        <div className="flex gap-6 mb-6">
-          <div className="w-48 h-48 bg-muted flex-shrink-0">
+        {/* Mobile: stacked, Desktop: side-by-side */}
+        <div className="flex flex-col md:flex-row gap-4 md:gap-6 mb-6">
+          <div className="w-40 h-40 md:w-48 md:h-48 bg-muted flex-shrink-0 mx-auto md:mx-0">
             {album.artwork_url ? (
               <img
                 src={album.artwork_url}
@@ -487,17 +488,17 @@ const Album = () => {
             )}
           </div>
 
-          <div className="flex-1 space-y-2">
+          <div className="flex-1 space-y-2 text-center md:text-left">
             <p 
               className="text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
               onClick={handleArtistClick}
             >
               {album.artist_name}
             </p>
-            <h1 className="text-2xl font-bold">{album.album_title}</h1>
+            <h1 className="text-xl md:text-2xl font-bold">{album.album_title}</h1>
             <p className="text-muted-foreground">{album.year || "—"}</p>
             {reviews.length > 0 && (
-              <div className="pt-2">
+              <div className="pt-2 flex justify-center md:justify-start">
                 <RatingDistribution reviews={reviews} />
               </div>
             )}
@@ -505,7 +506,7 @@ const Album = () => {
 
           {userId && (
             <TooltipProvider>
-              <div className="flex gap-2">
+              <div className="flex gap-2 justify-center md:justify-start mt-4 md:mt-0">
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button

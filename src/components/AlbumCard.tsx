@@ -13,10 +13,10 @@ interface AlbumCardProps {
 const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCardProps) => {
   return (
     <div 
-      className="cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-16 px-10 shadow-none"
+      className="cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-8 md:px-6 shadow-none"
       onClick={onClick}
     >
-      <div className="w-40 h-40 bg-muted mx-auto mb-4">
+      <div className="aspect-square bg-muted mx-auto mb-3">
         {coverUrl ? (
           <img 
             src={coverUrl} 
@@ -29,10 +29,10 @@ const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCard
           </div>
         )}
       </div>
-      <div className="space-y-2 text-center">
-        <p className="text-sm text-muted-foreground truncate">{artistName}</p>
-        <p className="font-medium truncate">{title}</p>
-        <p className="text-sm text-muted-foreground">{year || '—'}</p>
+      <div className="space-y-1 text-center">
+        <p className="text-xs md:text-sm text-muted-foreground truncate">{artistName}</p>
+        <p className="text-sm md:text-base font-medium truncate">{title}</p>
+        <p className="text-xs md:text-sm text-muted-foreground">{year || '—'}</p>
       </div>
     </div>
   );
