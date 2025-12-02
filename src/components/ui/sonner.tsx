@@ -10,7 +10,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       theme={theme as ToasterProps["theme"]}
-      className="toaster group [&_[data-close-button]]:right-2 [&_[data-close-button]]:left-auto"
+      className="toaster group [&_[data-close-button]]:static [&_[data-close-button]]:order-last [&_[data-close-button]]:ml-auto [&_[data-close-button]]:shrink-0 [&_[data-close-button]]:translate-y-0 [&>li]:flex [&>li]:items-center"
       closeButton
       icons={{
         success: <Check className="w-4 h-4" />,
@@ -18,7 +18,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast:
-            "group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg group-[.toaster]:font-normal",
+            "group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg group-[.toaster]:font-normal group-[.toaster]:py-3 group-[.toaster]:px-4",
           description: "group-[.toast]:text-muted-foreground",
           actionButton: "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
           cancelButton: "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
