@@ -14,7 +14,7 @@ serve(async (req) => {
     console.log('Fetching new releases from Apple Music RSS');
     
     const response = await fetch(
-      'https://rss.marketingtools.apple.com/api/v2/us/music/new-releases/25/albums.json'
+      'https://rss.applemarketingtools.com/api/v2/us/music/most-played/25/albums.json'
     );
 
     if (!response.ok) {
@@ -23,15 +23,19 @@ serve(async (req) => {
     }
 
     const data = await response.json();
-    console.log('Fetched', data.feed.results.length, 'new releases');
+    console.log('Fetched', data.feed.results.length, 'releases');
 
-    const albums = data.feed.results.map((item: any) => ({
-      appleId: item.id,
-      artistName: item.artistName,
-      albumTitle: item.name,
-      year: item.releaseDate ? new Date(item.releaseDate).getFullYear() : undefined,
-      artworkUrl: item.artworkUrl100?.replace('100x100', '600x600') || item.artworkUrl100,
-    }));
+    // Sort by release date to show newest first
+    const albums = data.feed.results
+      .map((item: any) => ({
+        appleId: item.id,
+        artistName: item.artistName,
+        albumTitle: item.name,
+        year: item.releaseDate ? new Date(item.releaseDate).getFullYear() : undefined,
+        artworkUrl: item.artworkUrl100?.replace('100x100', '600x600') || item.artworkUrl100,
+        releaseDate: item.releaseDate,
+      }))
+      .sort((a: any, b: any) => new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime());
 
     return new Response(JSON.stringify({ albums }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
