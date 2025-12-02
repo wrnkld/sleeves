@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { getNewReleases, AlbumSearchResult } from "@/lib/apple-music";
 import AlbumGrid from "@/components/AlbumGrid";
 import { useToast } from "@/hooks/use-toast";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface Activity {
   id: string;
@@ -30,6 +31,12 @@ const Feed = () => {
   const [releasesLoading, setReleasesLoading] = useState(true);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const currentTab = searchParams.get("tab") || "new";
+
+  const handleTabChange = (value: string) => {
+    setSearchParams({ tab: value });
+  };
 
   useEffect(() => {
     loadFeed();
@@ -261,39 +268,44 @@ const Feed = () => {
 
   return (
     <div className="p-8">
-      <section className="mb-12">
-        <h2 className="text-xl font-bold mb-4">New releases</h2>
-        {releasesLoading ? (
-          <p className="text-muted-foreground">Loading...</p>
-        ) : (
-          <AlbumGrid 
-            albums={albumsForGrid} 
-            onAlbumClick={handleAlbumClick} 
-          />
-        )}
-      </section>
+      <Tabs value={currentTab} onValueChange={handleTabChange}>
+        <TabsList className="mb-6">
+          <TabsTrigger value="new">New</TabsTrigger>
+          <TabsTrigger value="activity">Activity</TabsTrigger>
+        </TabsList>
 
-      <section className="max-w-2xl">
-        <h2 className="text-xl font-bold mb-4">Activity</h2>
-        {loading ? (
-          <p className="text-muted-foreground">Loading...</p>
-        ) : activities.length === 0 ? (
-          <p className="text-muted-foreground">
-            No activity yet. Follow people to see what they're listening to.
-          </p>
-        ) : (
-          <div className="space-y-4">
-            {activities.map((activity) => (
-              <div key={activity.id} className="border-b pb-4">
-                {renderActivity(activity)}
-                <p className="text-xs text-muted-foreground mt-1">
-                  {new Date(activity.created_at).toLocaleDateString()}
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+        <TabsContent value="new">
+          {releasesLoading ? (
+            <p className="text-muted-foreground">Loading...</p>
+          ) : (
+            <AlbumGrid 
+              albums={albumsForGrid} 
+              onAlbumClick={handleAlbumClick} 
+            />
+          )}
+        </TabsContent>
+
+        <TabsContent value="activity">
+          {loading ? (
+            <p className="text-muted-foreground">Loading...</p>
+          ) : activities.length === 0 ? (
+            <p className="text-muted-foreground">
+              No activity yet. Follow people to see what they're listening to.
+            </p>
+          ) : (
+            <div className="space-y-4 max-w-2xl">
+              {activities.map((activity) => (
+                <div key={activity.id} className="border-b pb-4">
+                  {renderActivity(activity)}
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {new Date(activity.created_at).toLocaleDateString()}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
