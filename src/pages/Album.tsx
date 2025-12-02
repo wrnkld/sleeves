@@ -645,17 +645,17 @@ const Album = () => {
         {/* Tabs for Reviews and Lists */}
         <div className="mt-12">
           <Tabs 
-            value={searchParams.get("tab") || "deets"}
+            value={searchParams.get("tab") || "details"}
             onValueChange={(value) => setSearchParams({ tab: value })}
           >
             <div className="flex justify-center">
               <TabsList>
-                <TabsTrigger value="deets">Deets</TabsTrigger>
+                <TabsTrigger value="details">Details</TabsTrigger>
                 <TabsTrigger value="reviews">Reviews</TabsTrigger>
                 <TabsTrigger value="lists">Lists</TabsTrigger>
               </TabsList>
             </div>
-            <TabsContent value="deets" className="mt-6">
+            <TabsContent value="details" className="mt-6">
               {loadingDetails ? (
                 <p className="text-muted-foreground text-center">Loading...</p>
               ) : albumDetails?.editorialNotes && albumDetails?.tracks && albumDetails.tracks.length > 0 ? (
