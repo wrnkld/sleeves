@@ -330,17 +330,18 @@ const List = () => {
                     onDragOver={(e) => handleDragOver(e, index)}
                     onDragEnd={handleDragEnd}
                   >
-                    <GripVertical className="h-4 w-4 text-muted-foreground cursor-grab active:cursor-grabbing" />
+                    <GripVertical className="h-4 w-4 flex-shrink-0 text-muted-foreground cursor-grab active:cursor-grabbing" />
                     {album.artwork_url && (
-                      <img src={album.artwork_url} alt={album.album_title} className="w-10 h-10 object-cover rounded-sm" />
+                      <img src={album.artwork_url} alt={album.album_title} className="w-10 h-10 flex-shrink-0 object-cover rounded-sm" />
                     )}
-                    <div className="flex-1 min-w-0">
+                    <div className="flex-1 min-w-0 overflow-hidden">
                       <p className="text-sm font-medium truncate">{album.album_title}</p>
                       <p className="text-xs text-muted-foreground truncate">{album.artist_name}</p>
                     </div>
                     <Button
                       variant="ghost"
                       size="icon"
+                      className="flex-shrink-0"
                       onClick={() => handleRemoveAlbum(album.id)}
                     >
                       <X className="h-4 w-4" />

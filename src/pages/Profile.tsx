@@ -323,11 +323,12 @@ const Profile = () => {
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4 md:p-8">
       <div className="mb-8">
-        <div className="flex items-start justify-between mb-4">
-          <div className="flex items-start gap-4">
-            <Avatar className="w-20 h-20">
+        {/* Mobile: stacked centered layout, Desktop: side-by-side */}
+        <div className="flex flex-col items-center text-center md:flex-row md:items-start md:text-left md:justify-between mb-4">
+          <div className="flex flex-col items-center md:flex-row md:items-start gap-4">
+            <Avatar className="w-24 h-24 md:w-20 md:h-20">
               {profile.avatar_url && <AvatarImage src={profile.avatar_url} />}
               <AvatarFallback className="text-2xl">
                 {profile.username[0].toUpperCase()}
@@ -335,17 +336,19 @@ const Profile = () => {
             </Avatar>
             <div>
               <h1 className="text-2xl font-bold mb-2">{profile.username}</h1>
-              <div className="flex gap-4 text-sm text-muted-foreground">
+              <div className="flex gap-4 text-sm text-muted-foreground justify-center md:justify-start">
                 <span><strong className="font-semibold text-foreground">{followerCount}</strong> followers</span>
                 <span><strong className="font-semibold text-foreground">{followingCount}</strong> following</span>
               </div>
               {profile.bio && <p className="mt-2">{profile.bio}</p>}
             </div>
           </div>
-          <div>
+          
+          {/* Action buttons - centered on mobile, right-aligned on desktop */}
+          <div className="mt-4 md:mt-0">
             {currentUserId === profile.id ? (
               <TooltipProvider>
-                <div className="flex gap-2">
+                <div className="flex gap-2 justify-center">
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Button
