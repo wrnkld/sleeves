@@ -289,7 +289,7 @@ const Feed = () => {
           {loading ? (
             <p className="text-muted-foreground">Loading...</p>
           ) : activities.length === 0 ? (
-            <p className="text-muted-foreground text-center">
+            <p className="text-muted-foreground text-center py-8">
               No activity yet. Follow people to see what they're listening to.
             </p>
           ) : (
