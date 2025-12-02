@@ -10,6 +10,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       theme={theme as ToasterProps["theme"]}
+      position="bottom-center"
       className="toaster group [&_[data-close-button]]:static [&_[data-close-button]]:order-last [&_[data-close-button]]:ml-auto [&_[data-close-button]]:shrink-0 [&_[data-close-button]]:translate-y-0 [&>li]:flex [&>li]:items-center"
       closeButton
       icons={{
