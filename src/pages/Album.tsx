@@ -658,7 +658,7 @@ const Album = () => {
                 <p className="text-muted-foreground text-center">Loading...</p>
               ) : albumDetails?.editorialNotes && albumDetails?.tracks && albumDetails.tracks.length > 0 ? (
                 /* Side-by-side layout when both editorial and tracks exist */
-                <div className="max-w-4xl mx-auto grid md:grid-cols-2 gap-8">
+                <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12">
                   {/* Editorial Notes */}
                   <div>
                     <p className="text-muted-foreground leading-relaxed text-sm" 
