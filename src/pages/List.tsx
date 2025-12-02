@@ -299,76 +299,78 @@ const List = () => {
 
       {/* Edit Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="sm:max-w-md overflow-y-auto max-h-[90vh]">
+        <DialogContent className="sm:max-w-md max-h-[90vh] flex flex-col">
           <DialogHeader>
             <DialogTitle>Edit list</DialogTitle>
           </DialogHeader>
           
-          <div className="mt-6 space-y-6">
-            <div>
-              <label className="text-sm font-medium block">Name</label>
-              <Input
-                value={editedTitle}
-                onChange={(e) => setEditedTitle(e.target.value)}
-                placeholder="List name"
-                className="mt-2"
-              />
-            </div>
+          <div className="flex-1 overflow-y-auto -mx-6 px-6">
+            <div className="mt-6 space-y-6">
+              <div>
+                <label className="text-sm font-medium block">Name</label>
+                <Input
+                  value={editedTitle}
+                  onChange={(e) => setEditedTitle(e.target.value)}
+                  placeholder="List name"
+                  className="mt-2"
+                />
+              </div>
 
-            <div>
-              <label className="text-sm font-medium block">Albums</label>
-              <p className="text-xs text-muted-foreground mt-1">Drag to reorder. First album is the cover.</p>
-              <div className="border rounded-md overflow-hidden mt-2">
-                {editedAlbums.map((album, index) => (
-                  <div 
-                    key={album.id} 
-                    className={`flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 border-b last:border-b-0 bg-background
-                      ${draggedIndex === index ? 'opacity-60 bg-muted' : ''}
-                    `}
-                    draggable
-                    onDragStart={() => handleDragStart(index)}
-                    onDragOver={(e) => handleDragOver(e, index)}
-                    onDragEnd={handleDragEnd}
-                  >
-                    <GripVertical className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0 text-muted-foreground cursor-grab active:cursor-grabbing" />
-                    {album.artwork_url && (
-                      <img src={album.artwork_url} alt={album.album_title} className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 object-cover rounded-sm" />
-                    )}
-                    <div className="flex-1 min-w-0 overflow-hidden">
-                      <p className="text-xs sm:text-sm font-medium truncate">{album.album_title}</p>
-                      <p className="text-[10px] sm:text-xs text-muted-foreground truncate">{album.artist_name}</p>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="flex-shrink-0 h-7 w-7 sm:h-8 sm:w-8"
-                      onClick={() => handleRemoveAlbum(album.id)}
+              <div>
+                <label className="text-sm font-medium block">Albums</label>
+                <p className="text-xs text-muted-foreground mt-1">Drag to reorder. First album is the cover.</p>
+                <div className="border rounded-md overflow-hidden mt-2">
+                  {editedAlbums.map((album, index) => (
+                    <div 
+                      key={album.id} 
+                      className={`flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 border-b last:border-b-0 bg-background
+                        ${draggedIndex === index ? 'opacity-60 bg-muted' : ''}
+                      `}
+                      draggable
+                      onDragStart={() => handleDragStart(index)}
+                      onDragOver={(e) => handleDragOver(e, index)}
+                      onDragEnd={handleDragEnd}
                     >
-                      <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    </Button>
-                  </div>
-                ))}
-                {editedAlbums.length === 0 && (
-                  <p className="text-sm text-muted-foreground p-4">No albums in this list</p>
-                )}
+                      <GripVertical className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0 text-muted-foreground cursor-grab active:cursor-grabbing" />
+                      {album.artwork_url && (
+                        <img src={album.artwork_url} alt={album.album_title} className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 object-cover rounded-sm" />
+                      )}
+                      <div className="flex-1 min-w-0 overflow-hidden">
+                        <p className="text-xs sm:text-sm font-medium truncate">{album.album_title}</p>
+                        <p className="text-[10px] sm:text-xs text-muted-foreground truncate">{album.artist_name}</p>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="flex-shrink-0 h-7 w-7 sm:h-8 sm:w-8"
+                        onClick={() => handleRemoveAlbum(album.id)}
+                      >
+                        <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                  {editedAlbums.length === 0 && (
+                    <p className="text-sm text-muted-foreground p-4">No albums in this list</p>
+                  )}
+                </div>
               </div>
             </div>
+          </div>
 
-            <div className="flex gap-2">
-              <Button
-                size="sm"
-                onClick={async () => {
-                  await handleTitleSave();
-                  setIsEditDialogOpen(false);
-                }}
-                disabled={isSaving}
-              >
-                Save
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
-                Cancel
-              </Button>
-            </div>
+          <div className="flex gap-2 pt-6">
+            <Button
+              size="sm"
+              onClick={async () => {
+                await handleTitleSave();
+                setIsEditDialogOpen(false);
+              }}
+              disabled={isSaving}
+            >
+              Save
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+              Cancel
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
