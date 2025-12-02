@@ -127,7 +127,7 @@ const Layout = ({ children }: LayoutProps) => {
                     }
                   }
                 }}
-                className="bg-transparent border-0 pl-8 pr-2 focus-visible:ring-0 focus-visible:ring-offset-0 h-7 text-sm w-48"
+                className="bg-transparent border-0 pl-8 pr-2 focus-visible:ring-0 focus-visible:ring-offset-0 h-7 text-base md:text-sm w-48"
               />
               </div>
             </form>

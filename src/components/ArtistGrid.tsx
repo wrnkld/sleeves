@@ -27,10 +27,10 @@ const ArtistGrid = ({ artists, onArtistClick }: ArtistGridProps) => {
       {artists.map((artist) => (
         <div
           key={artist.id}
-          className="cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-16 px-10 shadow-none"
+          className="cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
           onClick={() => onArtistClick?.(artist.id)}
         >
-          <div className="w-40 h-40 bg-muted mx-auto mb-4">
+          <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40">
             {artist.artworkUrl ? (
               <img 
                 src={artist.artworkUrl} 
@@ -44,9 +44,9 @@ const ArtistGrid = ({ artists, onArtistClick }: ArtistGridProps) => {
             )}
           </div>
           <div className="space-y-1 text-center">
-            <p className="text-sm text-muted-foreground truncate">{artist.genre || '—'}</p>
-            <p className="font-medium truncate">{artist.name}</p>
-            <p className="text-sm text-muted-foreground">{artist.albumCount} {artist.albumCount === 1 ? 'album' : 'albums'}</p>
+            <p className="text-xs md:text-sm text-muted-foreground truncate">{artist.genre || '—'}</p>
+            <p className="text-sm md:text-base font-medium truncate">{artist.name}</p>
+            <p className="text-xs md:text-sm text-muted-foreground">{artist.albumCount} {artist.albumCount === 1 ? 'album' : 'albums'}</p>
           </div>
         </div>
       ))}
