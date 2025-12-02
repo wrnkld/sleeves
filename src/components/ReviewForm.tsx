@@ -50,7 +50,7 @@ const ReviewForm = ({ initialRating = 0, initialBody = "", onSubmit, onCancel }:
                 aria-label={`${value} stars`}
               />
               <Star
-                className={`w-4 h-4 ${
+                className={`w-5 h-5 ${
                   value <= rating 
                     ? "fill-foreground text-foreground" 
                     : value - 0.5 === rating
@@ -61,7 +61,7 @@ const ReviewForm = ({ initialRating = 0, initialBody = "", onSubmit, onCancel }:
               {/* Half-filled overlay */}
               {value - 0.5 === rating && (
                 <Star
-                  className="w-4 h-4 fill-muted-foreground/40 text-muted-foreground/40 absolute top-0 left-0 [clip-path:inset(0_0_0_50%)]"
+                  className="w-5 h-5 fill-muted-foreground/40 text-muted-foreground/40 absolute top-0 left-0 [clip-path:inset(0_0_0_50%)]"
                 />
               )}
             </div>
