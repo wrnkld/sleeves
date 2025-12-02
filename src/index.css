@@ -103,9 +103,13 @@ All colors MUST be HSL.
     @apply bg-background text-foreground;
   }
 
-  /* Remove italics, add subtle emphasis */
+  /* Standardize emphasis styling */
   em, i {
     font-style: normal;
-    font-weight: 500;
+    font-weight: 600;
+  }
+
+  b, strong {
+    font-weight: 600;
   }
 }
