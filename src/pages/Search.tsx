@@ -19,8 +19,9 @@ interface ListResult {
 }
 
 const Search = () => {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const currentTab = searchParams.get("tab") || "albums";
   const { toast } = useToast();
   const [albumResults, setAlbumResults] = useState<AlbumSearchResult[]>([]);
   const [artistResults, setArtistResults] = useState<ArtistSearchResult[]>([]);
@@ -188,7 +189,7 @@ const Search = () => {
     <div className="p-8">
       <h1 className="text-2xl font-bold mb-6">Results for "{query}"</h1>
 
-      <Tabs defaultValue="albums">
+      <Tabs value={currentTab} onValueChange={(value) => setSearchParams({ q: query, tab: value })}>
         <div className="flex justify-center">
           <TabsList>
             <TabsTrigger value="albums">Albums</TabsTrigger>
