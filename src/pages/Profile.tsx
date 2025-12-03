@@ -14,6 +14,7 @@ import FollowButton from "@/components/FollowButton";
 import CreateListDialog from "@/components/CreateListDialog";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import { FollowersModal } from "@/components/FollowersModal";
+import ReviewForm from "@/components/ReviewForm";
 import { ListPlus, UserPen, Trash2, LogOut } from "lucide-react";
 import {
   Tooltip,
@@ -84,6 +85,10 @@ const Profile = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [followersModalOpen, setFollowersModalOpen] = useState(false);
   const [followersModalType, setFollowersModalType] = useState<"followers" | "following">("followers");
+  const [editReviewOpen, setEditReviewOpen] = useState(false);
+  const [editingReview, setEditingReview] = useState<Review | null>(null);
+  const [showReviewDeleteConfirm, setShowReviewDeleteConfirm] = useState(false);
+  const [isDeletingReview, setIsDeletingReview] = useState(false);
 
   useEffect(() => {
     loadProfile();
@@ -470,8 +475,14 @@ const Profile = () => {
             onReviewClick={(review) => {
               const fullReview = reviews.find(r => r.id === review.id);
               if (fullReview) {
-                setSelectedReview(fullReview);
-                setReviewDetailOpen(true);
+                // If viewing own profile, open edit mode
+                if (currentUserId === profile.id) {
+                  setEditingReview(fullReview);
+                  setEditReviewOpen(true);
+                } else {
+                  setSelectedReview(fullReview);
+                  setReviewDetailOpen(true);
+                }
               }
             }}
             emptyMessage="No reviews yet"
@@ -492,7 +503,101 @@ const Profile = () => {
         />
       )}
 
-      {/* Review Detail Sheet */}
+      {/* Edit Review Dialog (own profile) */}
+      {editingReview && (
+        <Dialog open={editReviewOpen} onOpenChange={(open) => {
+          if (!open) {
+            setShowReviewDeleteConfirm(false);
+          }
+          setEditReviewOpen(open);
+        }}>
+          <DialogContent className="sm:max-w-md overflow-y-auto max-h-[90vh]">
+            {showReviewDeleteConfirm ? (
+              <>
+                <DialogHeader>
+                  <DialogTitle>Delete review</DialogTitle>
+                  <DialogDescription>
+                    This action cannot be undone. This will permanently delete your review.
+                  </DialogDescription>
+                </DialogHeader>
+                <DialogFooter className="flex-row justify-start">
+                  <Button 
+                    size="sm" 
+                    onClick={async () => {
+                      setIsDeletingReview(true);
+                      try {
+                        await supabase
+                          .from("reviews")
+                          .delete()
+                          .eq("id", editingReview.id);
+                        toast.success("Review deleted");
+                        loadProfile();
+                        setEditReviewOpen(false);
+                      } catch (error) {
+                        console.error("Error deleting review:", error);
+                        toast.error("Failed to delete review");
+                      } finally {
+                        setIsDeletingReview(false);
+                        setShowReviewDeleteConfirm(false);
+                      }
+                    }}
+                    disabled={isDeletingReview}
+                  >
+                    {isDeletingReview ? "Deleting..." : "Delete"}
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => setShowReviewDeleteConfirm(false)}
+                  >
+                    Cancel
+                  </Button>
+                </DialogFooter>
+              </>
+            ) : (
+              <>
+                <DialogHeader>
+                  <DialogTitle>Edit review</DialogTitle>
+                </DialogHeader>
+                <div className="mt-6">
+                  <ReviewForm
+                    initialRating={editingReview.rating}
+                    initialBody={editingReview.body || ""}
+                    onSubmit={async (rating, body) => {
+                      if (!currentUserId) return;
+                      try {
+                        await supabase
+                          .from("reviews")
+                          .update({ rating, body: body || null })
+                          .eq("id", editingReview.id);
+                        toast.success("Review saved");
+                        loadProfile();
+                        setEditReviewOpen(false);
+                      } catch (error) {
+                        console.error("Error updating review:", error);
+                        toast.error("Failed to save review");
+                      }
+                    }}
+                    onCancel={() => setEditReviewOpen(false)}
+                  />
+                </div>
+                <div className="flex justify-end">
+                  <Button 
+                    variant="outline" 
+                    size="icon" 
+                    className="h-8 w-8 rounded-lg"
+                    onClick={() => setShowReviewDeleteConfirm(true)}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
+              </>
+            )}
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* Review Detail Sheet (other user's profile) */}
       {selectedReview && (
         <ReviewDetailSheet
           open={reviewDetailOpen}
