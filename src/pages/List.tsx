@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import AlbumGrid from "@/components/AlbumGrid";
 import { Input } from "@/components/ui/input";
@@ -52,6 +52,8 @@ const List = () => {
   const [editedAlbums, setEditedAlbums] = useState<Album[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const touchStartY = useRef<number>(0);
+  const albumListRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     loadList();
@@ -182,6 +184,49 @@ const List = () => {
   };
 
   const handleDragEnd = () => {
+    setDraggedIndex(null);
+  };
+
+  // Touch event handlers for mobile
+  const handleTouchStart = (e: React.TouchEvent, index: number) => {
+    touchStartY.current = e.touches[0].clientY;
+    setDraggedIndex(index);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (draggedIndex === null || !albumListRef.current) return;
+    
+    const touchY = e.touches[0].clientY;
+    const albumItems = albumListRef.current.querySelectorAll('[data-album-item]');
+    
+    for (let i = 0; i < albumItems.length; i++) {
+      const item = albumItems[i];
+      const rect = item.getBoundingClientRect();
+      const itemMiddle = rect.top + rect.height / 2;
+      
+      if (touchY < itemMiddle && i !== draggedIndex) {
+        // Move dragged item to position i
+        const newAlbums = [...editedAlbums];
+        const draggedAlbum = newAlbums[draggedIndex];
+        newAlbums.splice(draggedIndex, 1);
+        newAlbums.splice(i, 0, draggedAlbum);
+        setEditedAlbums(newAlbums);
+        setDraggedIndex(i);
+        break;
+      } else if (touchY > itemMiddle && i !== draggedIndex && i === albumItems.length - 1) {
+        // Move to end
+        const newAlbums = [...editedAlbums];
+        const draggedAlbum = newAlbums[draggedIndex];
+        newAlbums.splice(draggedIndex, 1);
+        newAlbums.push(draggedAlbum);
+        setEditedAlbums(newAlbums);
+        setDraggedIndex(newAlbums.length - 1);
+        break;
+      }
+    }
+  };
+
+  const handleTouchEnd = () => {
     setDraggedIndex(null);
   };
 
@@ -318,17 +363,21 @@ const List = () => {
               <div>
                 <label className="text-sm font-medium block">Albums</label>
                 <p className="text-xs text-muted-foreground mt-1">Drag to reorder. First album is the cover.</p>
-                <div className="border rounded-md overflow-hidden mt-2">
+                <div ref={albumListRef} className="border rounded-md overflow-hidden mt-2">
                   {editedAlbums.map((album, index) => (
                     <div 
-                      key={album.id} 
-                      className={`flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 border-b last:border-b-0 bg-background
+                      key={album.id}
+                      data-album-item
+                      className={`flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 border-b last:border-b-0 bg-background touch-none
                         ${draggedIndex === index ? 'opacity-60 bg-muted' : ''}
                       `}
                       draggable
                       onDragStart={() => handleDragStart(index)}
                       onDragOver={(e) => handleDragOver(e, index)}
                       onDragEnd={handleDragEnd}
+                      onTouchStart={(e) => handleTouchStart(e, index)}
+                      onTouchMove={handleTouchMove}
+                      onTouchEnd={handleTouchEnd}
                     >
                       <GripVertical className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0 text-muted-foreground cursor-grab active:cursor-grabbing" />
                       {album.artwork_url && (
