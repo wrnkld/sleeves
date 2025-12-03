@@ -11,13 +11,14 @@ interface Album {
 interface AlbumGridProps {
   albums: Album[];
   onAlbumClick?: (albumId: string) => void;
+  emptyMessage?: string;
 }
 
-const AlbumGrid = ({ albums, onAlbumClick }: AlbumGridProps) => {
+const AlbumGrid = ({ albums, onAlbumClick, emptyMessage = "No albums found" }: AlbumGridProps) => {
   if (albums.length === 0) {
     return (
       <div className="text-center text-muted-foreground py-8">
-        No albums found
+        {emptyMessage}
       </div>
     );
   }

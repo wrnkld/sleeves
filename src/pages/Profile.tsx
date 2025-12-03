@@ -433,12 +433,14 @@ const Profile = () => {
           <AlbumGrid 
             albums={favorites} 
             onAlbumClick={(id) => navigate(`/album/${id}`)}
+            emptyMessage="No favorites yet"
           />
         </TabsContent>
         <TabsContent value="current" className="mt-6">
           <AlbumGrid 
             albums={current} 
             onAlbumClick={(id) => navigate(`/album/${id}`)}
+            emptyMessage="No currents yet"
           />
         </TabsContent>
         <TabsContent value="lists" className="mt-6">
