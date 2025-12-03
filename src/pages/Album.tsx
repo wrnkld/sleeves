@@ -806,7 +806,11 @@ const Album = () => {
           onOpenChange={setReviewDetailOpen}
           review={selectedReview}
           album={album}
-          user={{ username: selectedReview.profiles.username }}
+          user={{ 
+            id: selectedReview.user_id,
+            username: selectedReview.profiles.username,
+            avatar_url: selectedReview.profiles.avatar_url
+          }}
         />
       )}
     </div>

@@ -4,8 +4,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Music } from "lucide-react";
+import { Link } from "react-router-dom";
 
 interface ReviewDetailSheetProps {
   open: boolean;
@@ -22,7 +23,9 @@ interface ReviewDetailSheetProps {
     year?: number;
   };
   user: {
+    id: string;
     username: string;
+    avatar_url?: string | null;
   };
 }
 
@@ -67,14 +70,17 @@ export function ReviewDetailSheet({
 
           {/* User & Rating */}
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
+            <Link to={`/profile/${user.username}`} className="flex items-center gap-2 hover:opacity-80 transition-opacity">
               <Avatar className="w-8 h-8">
+                {user.avatar_url && (
+                  <AvatarImage src={user.avatar_url} alt={user.username} />
+                )}
                 <AvatarFallback className="text-xs">
                   {user.username[0].toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               <span className="text-sm font-medium">{user.username}</span>
-            </div>
+            </Link>
             <div className="flex gap-1">
               {[1, 2, 3, 4, 5].map((value) => (
                 <span

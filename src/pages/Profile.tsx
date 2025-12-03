@@ -480,7 +480,11 @@ const Profile = () => {
           onOpenChange={setReviewDetailOpen}
           review={selectedReview}
           album={selectedReview.albums}
-          user={{ username: profile.username }}
+          user={{ 
+            id: profile.id,
+            username: profile.username,
+            avatar_url: profile.avatar_url
+          }}
         />
       )}
 
