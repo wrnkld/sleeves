@@ -1,0 +1,132 @@
+import { useState, useEffect } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { useNavigate } from "react-router-dom";
+import FollowButton from "@/components/FollowButton";
+
+interface FollowUser {
+  id: string;
+  username: string;
+  avatar_url: string | null;
+}
+
+interface FollowersModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  profileUserId: string;
+  type: "followers" | "following";
+  currentUserId: string | null;
+}
+
+export function FollowersModal({
+  open,
+  onOpenChange,
+  profileUserId,
+  type,
+  currentUserId,
+}: FollowersModalProps) {
+  const navigate = useNavigate();
+  const [users, setUsers] = useState<FollowUser[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (open) {
+      loadUsers();
+    }
+  }, [open, profileUserId, type]);
+
+  const loadUsers = async () => {
+    setLoading(true);
+    try {
+      if (type === "followers") {
+        // Get users who follow this profile
+        const { data, error } = await supabase
+          .from("follows")
+          .select("follower, profiles!follows_follower_fkey(id, username, avatar_url)")
+          .eq("following", profileUserId);
+
+        if (error) throw error;
+        setUsers(data?.map((f: any) => f.profiles).filter(Boolean) || []);
+      } else {
+        // Get users this profile follows
+        const { data, error } = await supabase
+          .from("follows")
+          .select("following, profiles!follows_following_fkey(id, username, avatar_url)")
+          .eq("follower", profileUserId);
+
+        if (error) throw error;
+        setUsers(data?.map((f: any) => f.profiles).filter(Boolean) || []);
+      }
+    } catch (error) {
+      console.error("Error loading users:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleUserClick = (username: string) => {
+    onOpenChange(false);
+    navigate(`/u/${username}`);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md max-h-[90vh] flex flex-col">
+        <DialogHeader>
+          <DialogTitle>{type === "followers" ? "Followers" : "Following"}</DialogTitle>
+        </DialogHeader>
+        
+        <div className="flex-1 overflow-y-auto -mx-6 px-6">
+          <div className="border rounded-md overflow-hidden mt-2">
+            {loading ? (
+              <p className="text-sm text-muted-foreground p-4">Loading...</p>
+            ) : users.length === 0 ? (
+              <p className="text-sm text-muted-foreground p-4">
+                {type === "followers" ? "No followers yet" : "Not following anyone yet"}
+              </p>
+            ) : (
+              users.map((user) => (
+                <div 
+                  key={user.id}
+                  className="flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 border-b last:border-b-0 bg-background"
+                >
+                  <Avatar 
+                    className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
+                    onClick={() => handleUserClick(user.username)}
+                  >
+                    {user.avatar_url && <AvatarImage src={user.avatar_url} alt={user.username} />}
+                    <AvatarFallback className="text-xs sm:text-sm">
+                      {user.username[0].toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div 
+                    className="flex-1 min-w-0 overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
+                    onClick={() => handleUserClick(user.username)}
+                  >
+                    <p className="text-xs sm:text-sm font-medium truncate">{user.username}</p>
+                  </div>
+                  {currentUserId && currentUserId !== user.id && (
+                    <FollowButton
+                      profileUserId={user.id}
+                      currentUserId={currentUserId}
+                      initialIsFollowing={false}
+                      onFollowChange={loadUsers}
+                    />
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        <DialogFooter className="flex-row justify-start pt-6">
+          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+            Close
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

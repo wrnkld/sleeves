@@ -13,6 +13,7 @@ import ReviewGrid from "@/components/ReviewGrid";
 import FollowButton from "@/components/FollowButton";
 import CreateListDialog from "@/components/CreateListDialog";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
+import { FollowersModal } from "@/components/FollowersModal";
 import { ListPlus, UserPen, Trash2, LogOut } from "lucide-react";
 import {
   Tooltip,
@@ -81,6 +82,8 @@ const Profile = () => {
   const [editedUsername, setEditedUsername] = useState("");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [followersModalOpen, setFollowersModalOpen] = useState(false);
+  const [followersModalType, setFollowersModalType] = useState<"followers" | "following">("followers");
 
   useEffect(() => {
     loadProfile();
@@ -331,8 +334,18 @@ const Profile = () => {
             <div>
               <h1 className="text-2xl font-bold mb-2">{profile.username}</h1>
               <div className="flex gap-4 text-sm text-muted-foreground justify-center md:justify-start">
-                <span><strong className="font-semibold text-foreground">{followerCount}</strong> followers</span>
-                <span><strong className="font-semibold text-foreground">{followingCount}</strong> following</span>
+                <button 
+                  onClick={() => { setFollowersModalType("followers"); setFollowersModalOpen(true); }}
+                  className="hover:text-foreground transition-colors"
+                >
+                  <strong className="font-semibold text-foreground">{followerCount}</strong> followers
+                </button>
+                <button 
+                  onClick={() => { setFollowersModalType("following"); setFollowersModalOpen(true); }}
+                  className="hover:text-foreground transition-colors"
+                >
+                  <strong className="font-semibold text-foreground">{followingCount}</strong> following
+                </button>
               </div>
               {profile.bio && <p className="mt-2">{profile.bio}</p>}
             </div>
@@ -557,6 +570,15 @@ const Profile = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Followers/Following Modal */}
+      <FollowersModal
+        open={followersModalOpen}
+        onOpenChange={setFollowersModalOpen}
+        profileUserId={profile.id}
+        type={followersModalType}
+        currentUserId={currentUserId}
+      />
     </div>
   );
 };
