@@ -9,10 +9,10 @@ const Landing = () => {
         <p className="text-muted-foreground">Track albums, make lists, and follow friends.</p>
         <div className="flex gap-4 justify-center">
           <Button asChild>
-            <Link to="/login">Sign up / Log in</Link>
+            <Link to="/login?mode=signup">Sign up</Link>
           </Button>
           <Button variant="outline" asChild>
-            <Link to="/feed">Open the app</Link>
+            <Link to="/login">Sign in</Link>
           </Button>
         </div>
       </div>
