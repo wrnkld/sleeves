@@ -311,11 +311,28 @@ const Feed = () => {
             </p>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-              {activities.filter(a => a.albums).map((activity) => (
+              {activities.filter(a => a.albums || a.lists).map((activity) => {
+                const handleActivityClick = () => {
+                  const username = activity.profiles.username;
+                  
+                  if (activity.type === "list_add" || activity.type === "list_create") {
+                    if (activity.lists) {
+                      navigate(`/list/${activity.lists.id}`);
+                    }
+                  } else if (activity.type === "favorite") {
+                    navigate(`/u/${username}?tab=favorites`);
+                  } else if (activity.type === "current") {
+                    navigate(`/u/${username}?tab=current`);
+                  } else if (activity.albums) {
+                    navigate(`/album/${activity.albums.id}`);
+                  }
+                };
+
+                return (
                 <div
                   key={activity.id}
                   className="cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
-                  onClick={() => activity.albums && navigate(`/album/${activity.albums.id}`)}
+                  onClick={handleActivityClick}
                 >
                   <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40 overflow-hidden">
                     {activity.albums?.artwork_url ? (
@@ -340,7 +357,8 @@ const Feed = () => {
                     </p>
                   </div>
                 </div>
-              ))}
+              );
+              })}
             </div>
           )}
         </TabsContent>
