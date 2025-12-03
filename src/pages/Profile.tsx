@@ -579,17 +579,8 @@ const Profile = () => {
                       }
                     }}
                     onCancel={() => setEditReviewOpen(false)}
+                    onDelete={() => setShowReviewDeleteConfirm(true)}
                   />
-                </div>
-                <div className="flex justify-end">
-                  <Button 
-                    variant="outline" 
-                    size="icon" 
-                    className="h-8 w-8 rounded-lg"
-                    onClick={() => setShowReviewDeleteConfirm(true)}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
                 </div>
               </>
             )}
