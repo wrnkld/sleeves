@@ -15,9 +15,10 @@ interface ReviewFormProps {
   initialBody?: string;
   onSubmit: (rating: number, body: string) => Promise<void>;
   onCancel?: () => void;
+  onDelete?: () => void;
 }
 
-const ReviewForm = ({ initialRating = 0, initialBody = "", onSubmit, onCancel }: ReviewFormProps) => {
+const ReviewForm = ({ initialRating = 0, initialBody = "", onSubmit, onCancel, onDelete }: ReviewFormProps) => {
   const [rating, setRating] = useState(initialRating);
   const [hoverRating, setHoverRating] = useState<number | null>(null);
   const [body, setBody] = useState(initialBody);
@@ -120,6 +121,11 @@ const ReviewForm = ({ initialRating = 0, initialBody = "", onSubmit, onCancel }:
         {onCancel && (
           <Button type="button" size="sm" variant="outline" onClick={onCancel}>
             Cancel
+          </Button>
+        )}
+        {onDelete && (
+          <Button type="button" size="sm" variant="outline" onClick={onDelete}>
+            Delete
           </Button>
         )}
       </div>
