@@ -17,7 +17,7 @@ import CreateListDialog from "@/components/CreateListDialog";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import { FollowersModal } from "@/components/FollowersModal";
 import ReviewForm from "@/components/ReviewForm";
-import { ListPlus, UserPen, Trash2, LogOut, Moon, Check } from "lucide-react";
+import { ListPlus, UserPen, LogOut } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -80,7 +80,6 @@ const Profile = () => {
   const [createListOpen, setCreateListOpen] = useState(false);
   const [selectedReview, setSelectedReview] = useState<Review | null>(null);
   const [reviewDetailOpen, setReviewDetailOpen] = useState(false);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [editSheetOpen, setEditSheetOpen] = useState(false);
   const [editedUsername, setEditedUsername] = useState("");
@@ -91,6 +90,7 @@ const Profile = () => {
   const [editReviewOpen, setEditReviewOpen] = useState(false);
   const [editingReview, setEditingReview] = useState<Review | null>(null);
   const [showReviewDeleteConfirm, setShowReviewDeleteConfirm] = useState(false);
+  const [showDeleteConfirmInEdit, setShowDeleteConfirmInEdit] = useState(false);
   const [isDeletingReview, setIsDeletingReview] = useState(false);
 
   useEffect(() => {
@@ -252,7 +252,8 @@ const Profile = () => {
       toast.error(error instanceof Error ? error.message : "Failed to delete account");
     } finally {
       setIsDeleting(false);
-      setDeleteDialogOpen(false);
+      setShowDeleteConfirmInEdit(false);
+      setEditSheetOpen(false);
     }
   };
 
@@ -393,38 +394,6 @@ const Profile = () => {
                     </TooltipTrigger>
                     <TooltipContent>
                       <p>Edit profile</p>
-                    </TooltipContent>
-                  </Tooltip>
-                  
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant={theme === "dark" ? "default" : "outline"}
-                        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                        className={`h-8 rounded-lg transition-all duration-200 ${theme === "dark" ? "px-3 bg-accent text-accent-foreground" : "w-8"}`}
-                      >
-                        <Moon className="w-4 h-4" />
-                        {theme === "dark" && <Check className="w-4 h-4 ml-1" />}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>Dark mode</p>
-                    </TooltipContent>
-                  </Tooltip>
-                  
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={() => setDeleteDialogOpen(true)}
-                        className="h-8 w-8 rounded-lg"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>Delete account</p>
                     </TooltipContent>
                   </Tooltip>
                   
@@ -623,72 +592,90 @@ const Profile = () => {
       )}
 
       {/* Edit Profile Dialog */}
-      <Dialog open={editSheetOpen} onOpenChange={setEditSheetOpen}>
+      <Dialog open={editSheetOpen} onOpenChange={(open) => {
+        if (!open) {
+          setShowDeleteConfirmInEdit(false);
+        }
+        setEditSheetOpen(open);
+      }}>
         <DialogContent className="sm:max-w-md overflow-y-auto max-h-[90vh]">
-          <DialogHeader>
-            <DialogTitle>Edit profile</DialogTitle>
-          </DialogHeader>
-          
-          <div className="mt-6 space-y-6">
-            <div>
-              <Label htmlFor="username">Username</Label>
-              <Input
-                id="username"
-                value={editedUsername}
-                onChange={(e) => setEditedUsername(e.target.value)}
-                placeholder="Username"
-                className="mt-2"
-              />
-            </div>
+          {showDeleteConfirmInEdit ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>Delete account</DialogTitle>
+                <DialogDescription>
+                  This action cannot be undone. This will permanently delete your account and remove all of your data including reviews, lists, and favorites.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter className="flex-row justify-start">
+                <Button 
+                  size="sm"
+                  onClick={handleDeleteAccount}
+                  disabled={isDeleting}
+                >
+                  {isDeleting ? "Deleting..." : "Delete"}
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => setShowDeleteConfirmInEdit(false)}>
+                  Cancel
+                </Button>
+              </DialogFooter>
+            </>
+          ) : (
+            <>
+              <DialogHeader>
+                <DialogTitle>Edit profile</DialogTitle>
+              </DialogHeader>
+              
+              <div className="mt-6 space-y-6">
+                <div>
+                  <Label htmlFor="username">Username</Label>
+                  <Input
+                    id="username"
+                    value={editedUsername}
+                    onChange={(e) => setEditedUsername(e.target.value)}
+                    placeholder="Username"
+                    className="mt-2"
+                  />
+                </div>
 
-            <div>
-              <Label htmlFor="avatar">Avatar</Label>
-              <Input
-                id="avatar"
-                type="file"
-                accept="image/*"
-                onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}
-                className="mt-2"
-              />
-            </div>
+                <div>
+                  <Label htmlFor="avatar">Avatar</Label>
+                  <Input
+                    id="avatar"
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}
+                    className="mt-2"
+                  />
+                </div>
 
-            <div className="flex gap-2">
-              <Button
-                size="sm"
-                onClick={handleSaveProfile}
-                disabled={isSaving || !editedUsername.trim()}
-              >
-                {isSaving ? "Saving..." : "Save"}
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => setEditSheetOpen(false)}>
-                Cancel
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="dark-mode">Dark mode</Label>
+                  <Switch
+                    id="dark-mode"
+                    checked={theme === "dark"}
+                    onCheckedChange={(checked) => setTheme(checked ? "dark" : "light")}
+                  />
+                </div>
 
-      {/* Delete Account Confirmation */}
-      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete account</DialogTitle>
-            <DialogDescription>
-              This action cannot be undone. This will permanently delete your account and remove all of your data including reviews, lists, and favorites.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button 
-              size="sm"
-              onClick={handleDeleteAccount}
-              disabled={isDeleting}
-            >
-              {isDeleting ? "Deleting..." : "Delete"}
-            </Button>
-            <Button size="sm" variant="outline" onClick={() => setDeleteDialogOpen(false)}>
-              Cancel
-            </Button>
-          </DialogFooter>
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    onClick={handleSaveProfile}
+                    disabled={isSaving || !editedUsername.trim()}
+                  >
+                    {isSaving ? "Saving..." : "Save"}
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => setEditSheetOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => setShowDeleteConfirmInEdit(true)}>
+                    Delete account
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
         </DialogContent>
       </Dialog>
 
