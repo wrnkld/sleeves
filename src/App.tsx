@@ -26,7 +26,7 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Landing />} />
-            <Route path="/login" element={<Auth />} />
+            <Route path="/signin" element={<Auth />} />
             <Route path="/feed" element={<Layout><Feed /></Layout>} />
             <Route path="/search" element={<Layout><Search /></Layout>} />
             <Route path="/album/:id" element={<Layout><Album /></Layout>} />
