@@ -101,15 +101,15 @@ export function FollowersModal({
         </DialogHeader>
         
         <div className="flex-1 overflow-y-auto -mx-6 px-6">
-          <div className="border rounded-md overflow-hidden mt-2">
-            {loading ? (
-              <p className="text-sm text-muted-foreground p-4">Loading...</p>
-            ) : users.length === 0 ? (
-              <p className="text-sm text-muted-foreground p-4">
-                {type === "followers" ? "No followers yet" : "Not following anyone yet"}
-              </p>
-            ) : (
-              users.map((user) => (
+          {loading ? (
+            <p className="text-sm text-muted-foreground mt-2">Loading...</p>
+          ) : users.length === 0 ? (
+            <p className="text-sm text-muted-foreground mt-2">
+              {type === "followers" ? "No followers yet" : "Not following anyone yet"}
+            </p>
+          ) : (
+            <div className="border rounded-md overflow-hidden mt-2">
+              {users.map((user) => (
                 <div 
                   key={user.id}
                   className="flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 border-b last:border-b-0 bg-background"
@@ -141,13 +141,13 @@ export function FollowersModal({
                     />
                   )}
                 </div>
-              ))
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <DialogFooter className="flex-row justify-start pt-6">
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
             Close
           </Button>
         </DialogFooter>
