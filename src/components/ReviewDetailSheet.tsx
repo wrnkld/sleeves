@@ -72,7 +72,7 @@ export function ReviewDetailSheet({
 
           {/* User & Rating */}
           <div className="flex items-center justify-between">
-            <Link to={`/u/${user.username}`} className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+            <Link to={`/u/${user.username}`} className="flex items-center gap-2 hover:text-foreground transition-colors">
               <Avatar className="w-8 h-8">
                 {user.avatar_url && (
                   <AvatarImage src={user.avatar_url} alt={user.username} />

@@ -312,7 +312,7 @@ const List = () => {
             </TooltipProvider>
           ) : (
             <div 
-              className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
+              className="flex items-center gap-2 cursor-pointer hover:text-foreground transition-colors"
               onClick={() => navigate(`/u/${list.profiles.username}`)}
             >
               <span className="text-sm text-muted-foreground">{list.profiles.username}</span>

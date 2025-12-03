@@ -124,7 +124,7 @@ export function FollowersModal({
                     </AvatarFallback>
                   </Avatar>
                   <div 
-                    className="flex-1 min-w-0 overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
+                    className="flex-1 min-w-0 overflow-hidden cursor-pointer hover:text-foreground transition-colors"
                     onClick={() => handleUserClick(user.username)}
                   >
                     <p className="text-xs sm:text-sm font-medium truncate">{user.username}</p>
