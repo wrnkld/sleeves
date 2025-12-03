@@ -62,7 +62,7 @@ const FollowButton = ({
       disabled={loading}
       size="sm"
       variant="outline"
-      className="transition-all duration-200"
+      className={`transition-all duration-200 ${isFollowing ? "bg-accent text-accent-foreground" : ""}`}
     >
       {isFollowing ? "Following" : "Follow"}
       {isFollowing && <Check className="w-4 h-4 ml-1" />}
