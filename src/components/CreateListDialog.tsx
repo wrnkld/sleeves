@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -20,6 +21,7 @@ interface CreateListDialogProps {
 }
 
 const CreateListDialog = ({ userId, onListCreated, open: externalOpen, onOpenChange }: CreateListDialogProps) => {
+  const navigate = useNavigate();
   const [internalOpen, setInternalOpen] = useState(false);
   const open = externalOpen !== undefined ? externalOpen : internalOpen;
   const setOpen = onOpenChange || setInternalOpen;
@@ -32,10 +34,10 @@ const CreateListDialog = ({ userId, onListCreated, open: externalOpen, onOpenCha
 
     setLoading(true);
     try {
-      const { error } = await supabase.from("lists").insert({
+      const { data, error } = await supabase.from("lists").insert({
         user_id: userId,
         title: title.trim(),
-      });
+      }).select('id').single();
 
       if (error) throw error;
 
@@ -49,6 +51,11 @@ const CreateListDialog = ({ userId, onListCreated, open: externalOpen, onOpenCha
       setTitle("");
       setOpen(false);
       onListCreated?.();
+      
+      // Navigate to the new list
+      if (data?.id) {
+        navigate(`/list/${data.id}`);
+      }
     } catch (error) {
       console.error("Error creating list:", error);
       toast.error("Failed to create list");
