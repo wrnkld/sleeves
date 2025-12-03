@@ -356,44 +356,45 @@ const List = () => {
               <div>
                 <label className="text-sm font-medium block">Albums</label>
                 <p className="text-xs text-muted-foreground mt-1">Drag to reorder. First album is the cover.</p>
-                <div ref={albumListRef} className="border rounded-md overflow-hidden mt-2">
-                  {editedAlbums.map((album, index) => (
-                    <div 
-                      key={album.id}
-                      data-album-item
-                      className={`flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 border-b last:border-b-0 bg-background touch-none
-                        ${draggedIndex === index ? 'opacity-60 bg-muted' : ''}
-                      `}
-                      draggable
-                      onDragStart={() => handleDragStart(index)}
-                      onDragOver={(e) => handleDragOver(e, index)}
-                      onDragEnd={handleDragEnd}
-                      onTouchStart={(e) => handleTouchStart(e, index)}
-                      onTouchMove={handleTouchMove}
-                      onTouchEnd={handleTouchEnd}
-                    >
-                      <GripVertical className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0 text-muted-foreground cursor-grab active:cursor-grabbing" />
-                      {album.artwork_url && (
-                        <img src={album.artwork_url} alt={album.album_title} className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 object-cover rounded-sm" />
-                      )}
-                      <div className="flex-1 min-w-0 overflow-hidden">
-                        <p className="text-xs sm:text-sm font-medium truncate">{album.album_title}</p>
-                        <p className="text-[10px] sm:text-xs text-muted-foreground truncate">{album.artist_name}</p>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="flex-shrink-0 h-7 w-7 sm:h-8 sm:w-8"
-                        onClick={() => handleRemoveAlbum(album.id)}
+                {editedAlbums.length === 0 ? (
+                  <p className="text-sm text-muted-foreground mt-2">No albums in this list</p>
+                ) : (
+                  <div ref={albumListRef} className="border rounded-md overflow-hidden mt-2">
+                    {editedAlbums.map((album, index) => (
+                      <div 
+                        key={album.id}
+                        data-album-item
+                        className={`flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 border-b last:border-b-0 bg-background touch-none
+                          ${draggedIndex === index ? 'opacity-60 bg-muted' : ''}
+                        `}
+                        draggable
+                        onDragStart={() => handleDragStart(index)}
+                        onDragOver={(e) => handleDragOver(e, index)}
+                        onDragEnd={handleDragEnd}
+                        onTouchStart={(e) => handleTouchStart(e, index)}
+                        onTouchMove={handleTouchMove}
+                        onTouchEnd={handleTouchEnd}
                       >
-                        <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                      </Button>
-                    </div>
-                  ))}
-                  {editedAlbums.length === 0 && (
-                    <p className="text-sm text-muted-foreground p-4">No albums in this list</p>
-                  )}
-                </div>
+                        <GripVertical className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0 text-muted-foreground cursor-grab active:cursor-grabbing" />
+                        {album.artwork_url && (
+                          <img src={album.artwork_url} alt={album.album_title} className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 object-cover rounded-sm" />
+                        )}
+                        <div className="flex-1 min-w-0 overflow-hidden">
+                          <p className="text-xs sm:text-sm font-medium truncate">{album.album_title}</p>
+                          <p className="text-[10px] sm:text-xs text-muted-foreground truncate">{album.artist_name}</p>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="flex-shrink-0 h-7 w-7 sm:h-8 sm:w-8"
+                          onClick={() => handleRemoveAlbum(album.id)}
+                        >
+                          <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
