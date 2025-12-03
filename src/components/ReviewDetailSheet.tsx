@@ -108,7 +108,7 @@ export function ReviewDetailSheet({
         </div>
 
         <DialogFooter className="flex-row justify-start">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
             Close
           </Button>
         </DialogFooter>
