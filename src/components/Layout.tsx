@@ -25,9 +25,9 @@ const Layout = ({ children }: LayoutProps) => {
       setSession(session);
       setUser(session?.user ?? null);
 
-      // Redirect to login if not logged in
+      // Redirect to auth if not logged in
       if (!session) {
-        navigate("/login");
+        navigate("/");
       } else {
         // Fetch username and avatar if logged in
         loadProfile(session.user.id);
@@ -40,7 +40,7 @@ const Layout = ({ children }: LayoutProps) => {
       setUser(session?.user ?? null);
       
       if (!session) {
-        navigate("/login");
+        navigate("/");
       } else if (event === 'SIGNED_IN') {
         loadProfile(session.user.id);
       }
