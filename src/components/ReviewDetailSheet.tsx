@@ -61,7 +61,7 @@ export function ReviewDetailSheet({
                 </div>
               )}
             </div>
-            <div className="flex-1 min-w-0">
+            <div className="flex-1 min-w-0 overflow-hidden">
               <p className="text-sm text-muted-foreground truncate">{album.artist_name}</p>
               <p className="font-medium truncate">{album.album_title}</p>
               {album.year && (
@@ -108,7 +108,7 @@ export function ReviewDetailSheet({
         </div>
 
         <DialogFooter className="flex-row justify-start">
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
             Close
           </Button>
         </DialogFooter>
