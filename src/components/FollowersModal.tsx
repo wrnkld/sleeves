@@ -10,6 +10,7 @@ interface FollowUser {
   id: string;
   username: string;
   avatar_url: string | null;
+  isFollowedByCurrentUser?: boolean;
 }
 
 interface FollowersModalProps {
@@ -40,6 +41,8 @@ export function FollowersModal({
   const loadUsers = async () => {
     setLoading(true);
     try {
+      let usersList: FollowUser[] = [];
+      
       if (type === "followers") {
         // Get users who follow this profile
         const { data, error } = await supabase
@@ -48,7 +51,7 @@ export function FollowersModal({
           .eq("following", profileUserId);
 
         if (error) throw error;
-        setUsers(data?.map((f: any) => f.profiles).filter(Boolean) || []);
+        usersList = data?.map((f: any) => f.profiles).filter(Boolean) || [];
       } else {
         // Get users this profile follows
         const { data, error } = await supabase
@@ -57,8 +60,25 @@ export function FollowersModal({
           .eq("follower", profileUserId);
 
         if (error) throw error;
-        setUsers(data?.map((f: any) => f.profiles).filter(Boolean) || []);
+        usersList = data?.map((f: any) => f.profiles).filter(Boolean) || [];
       }
+
+      // Check which users the current user follows
+      if (currentUserId && usersList.length > 0) {
+        const { data: followData } = await supabase
+          .from("follows")
+          .select("following")
+          .eq("follower", currentUserId)
+          .in("following", usersList.map(u => u.id));
+
+        const followedIds = new Set(followData?.map(f => f.following) || []);
+        usersList = usersList.map(user => ({
+          ...user,
+          isFollowedByCurrentUser: followedIds.has(user.id)
+        }));
+      }
+
+      setUsers(usersList);
     } catch (error) {
       console.error("Error loading users:", error);
     } finally {
@@ -111,7 +131,7 @@ export function FollowersModal({
                     <FollowButton
                       profileUserId={user.id}
                       currentUserId={currentUserId}
-                      initialIsFollowing={false}
+                      initialIsFollowing={user.isFollowedByCurrentUser || false}
                       onFollowChange={loadUsers}
                     />
                   )}
