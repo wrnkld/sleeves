@@ -82,9 +82,9 @@ serve(async (req) => {
         break;
 
       case 'topCharts':
-        // Get top/most played albums chart
+        // Get top albums chart (without chart parameter, uses default)
         response = await fetch(
-          `${baseUrl}/catalog/us/charts?types=albums&chart=most-played&limit=25`,
+          `${baseUrl}/catalog/us/charts?types=albums&limit=25`,
           { headers }
         );
         break;
