@@ -65,6 +65,53 @@ const Landing = () => {
         </div>
       </section>
 
+      {/* Feature Grid */}
+      <section className="py-16 md:py-24 px-4 border-t border-border bg-muted/30">
+        <div className="max-w-5xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold mb-12 text-center">Features</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <Card className="bg-card">
+              <CardHeader>
+                <ListMusic className="w-8 h-8 mb-2 text-muted-foreground" />
+                <CardTitle className="text-lg">Lists</CardTitle>
+              </CardHeader>
+              <CardContent className="text-sm text-muted-foreground">
+                Make lists like "Best Can records" or "Rainy day spins." Organize your favorites.
+              </CardContent>
+            </Card>
+
+            <Card className="bg-card">
+              <CardHeader>
+                <Star className="w-8 h-8 mb-2 text-muted-foreground" />
+                <CardTitle className="text-lg">Reviews</CardTitle>
+              </CardHeader>
+              <CardContent className="text-sm text-muted-foreground">
+                Log how albums feel, not just star ratings. Write thoughts that go deeper.
+              </CardContent>
+            </Card>
+
+            <Card className="bg-card">
+              <CardHeader>
+                <Users className="w-8 h-8 mb-2 text-muted-foreground" />
+                <CardTitle className="text-lg">Following & Feed</CardTitle>
+              </CardHeader>
+              <CardContent className="text-sm text-muted-foreground">
+                Follow friends and see what they're listening to in your feed.
+              </CardContent>
+            </Card>
+
+            <Card className="bg-card">
+              <CardHeader>
+                <Music2 className="w-8 h-8 mb-2 text-muted-foreground" />
+                <CardTitle className="text-lg">Album Pages</CardTitle>
+              </CardHeader>
+              <CardContent className="text-sm text-muted-foreground">
+                Deep dives into albums with tracklists, editorial notes, and community reviews.
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
 
       {/* CTA */}
       <section className="py-16 md:py-24 px-4 border-t border-border bg-muted/30">
