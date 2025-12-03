@@ -35,7 +35,7 @@ const Landing = () => {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild>
-              <Link to="/login">Sign up free</Link>
+<Link to="/login">Sign up</Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
               <Link to="/feed">
@@ -121,7 +121,7 @@ const Landing = () => {
             Join Sleeves and start tracking your listening.
           </p>
           <Button size="lg" asChild>
-            <Link to="/login">Sign up free</Link>
+            <Link to="/login">Sign up</Link>
           </Button>
         </div>
       </section>
