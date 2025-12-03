@@ -54,6 +54,8 @@ const List = () => {
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const touchStartY = useRef<number>(0);
   const albumListRef = useRef<HTMLDivElement>(null);
+  const dragTargetIndex = useRef<number | null>(null);
+  const isDragging = useRef<boolean>(false);
 
   useEffect(() => {
     loadList();
@@ -187,46 +189,53 @@ const List = () => {
     setDraggedIndex(null);
   };
 
-  // Touch event handlers for mobile
+  // Touch event handlers for mobile - optimized to reduce flickering
   const handleTouchStart = (e: React.TouchEvent, index: number) => {
+    e.preventDefault();
     touchStartY.current = e.touches[0].clientY;
+    isDragging.current = true;
+    dragTargetIndex.current = index;
     setDraggedIndex(index);
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    if (draggedIndex === null || !albumListRef.current) return;
+    if (!isDragging.current || draggedIndex === null || !albumListRef.current) return;
+    e.preventDefault();
     
     const touchY = e.touches[0].clientY;
     const albumItems = albumListRef.current.querySelectorAll('[data-album-item]');
+    
+    let newTargetIndex = draggedIndex;
     
     for (let i = 0; i < albumItems.length; i++) {
       const item = albumItems[i];
       const rect = item.getBoundingClientRect();
       const itemMiddle = rect.top + rect.height / 2;
       
-      if (touchY < itemMiddle && i !== draggedIndex) {
-        // Move dragged item to position i
-        const newAlbums = [...editedAlbums];
-        const draggedAlbum = newAlbums[draggedIndex];
-        newAlbums.splice(draggedIndex, 1);
-        newAlbums.splice(i, 0, draggedAlbum);
-        setEditedAlbums(newAlbums);
-        setDraggedIndex(i);
+      if (touchY < itemMiddle) {
+        newTargetIndex = i;
         break;
-      } else if (touchY > itemMiddle && i !== draggedIndex && i === albumItems.length - 1) {
-        // Move to end
-        const newAlbums = [...editedAlbums];
-        const draggedAlbum = newAlbums[draggedIndex];
-        newAlbums.splice(draggedIndex, 1);
-        newAlbums.push(draggedAlbum);
-        setEditedAlbums(newAlbums);
-        setDraggedIndex(newAlbums.length - 1);
-        break;
+      } else if (i === albumItems.length - 1) {
+        newTargetIndex = albumItems.length - 1;
       }
+    }
+    
+    // Only update if target changed
+    if (newTargetIndex !== dragTargetIndex.current) {
+      dragTargetIndex.current = newTargetIndex;
+      
+      const newAlbums = [...editedAlbums];
+      const draggedAlbum = newAlbums[draggedIndex];
+      newAlbums.splice(draggedIndex, 1);
+      newAlbums.splice(newTargetIndex, 0, draggedAlbum);
+      setEditedAlbums(newAlbums);
+      setDraggedIndex(newTargetIndex);
     }
   };
 
   const handleTouchEnd = () => {
+    isDragging.current = false;
+    dragTargetIndex.current = null;
     setDraggedIndex(null);
   };
 
