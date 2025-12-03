@@ -31,7 +31,7 @@ const Landing = () => {
             Sleeves
           </h1>
           <p className="text-xl md:text-2xl text-muted-foreground mb-10 max-w-2xl mx-auto">
-            The social app for albums. Track what you're spinning. Share what you love.
+            The social app for albums. Track what you're spinning.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild>
