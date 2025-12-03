@@ -649,13 +649,14 @@ const Profile = () => {
                   />
                 </div>
 
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="dark-mode">Dark mode</Label>
+                <div className="flex items-center gap-2">
                   <Switch
                     id="dark-mode"
                     checked={theme === "dark"}
                     onCheckedChange={(checked) => setTheme(checked ? "dark" : "light")}
+                    className="scale-75"
                   />
+                  <Label htmlFor="dark-mode">Dark mode</Label>
                 </div>
 
                 <div className="flex gap-2">
