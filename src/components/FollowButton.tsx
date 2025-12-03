@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { Check } from "lucide-react";
 
 interface FollowButtonProps {
   profileUserId: string;
@@ -59,8 +60,11 @@ const FollowButton = ({
     <Button
       onClick={handleToggleFollow}
       disabled={loading}
+      size="sm"
       variant={isFollowing ? "outline" : "default"}
+      className={isFollowing ? "bg-accent border-accent" : ""}
     >
+      {isFollowing && <Check className="w-4 h-4 mr-1" />}
       {isFollowing ? "Following" : "Follow"}
     </Button>
   );
