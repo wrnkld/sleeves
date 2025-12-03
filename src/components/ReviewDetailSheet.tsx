@@ -3,8 +3,10 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { Music } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -104,6 +106,12 @@ export function ReviewDetailSheet({
             <p className="text-sm text-muted-foreground italic">No written review.</p>
           )}
         </div>
+
+        <DialogFooter className="flex-row justify-start">
+          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+            Close
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
