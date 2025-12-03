@@ -352,9 +352,11 @@ const Feed = () => {
                     <p className="text-sm md:text-base font-medium truncate">
                       {activity.albums?.album_title}
                     </p>
-                    <p className="text-xs md:text-sm text-muted-foreground flex items-center justify-center gap-1">
-                      <span className="truncate max-w-[60%]">{activity.profiles.username}</span>
-                      <span className="shrink-0">→ {getActivityLabel(activity)}</span>
+                    <p className="text-xs md:text-sm text-muted-foreground truncate">
+                      {activity.profiles.username}
+                    </p>
+                    <p className="text-xs md:text-sm text-muted-foreground">
+                      {getActivityLabel(activity)}
                     </p>
                   </div>
                 </div>
