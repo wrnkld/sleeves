@@ -746,7 +746,7 @@ const Album = () => {
                 lists={lists}
                 showOwner
                 onListClick={(listId) => navigate(`/list/${listId}`)}
-                emptyMessage="Not in any lists yet"
+                emptyMessage="No lists yet"
               />
             </TabsContent>
           </Tabs>
