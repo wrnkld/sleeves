@@ -17,7 +17,7 @@ import CreateListDialog from "@/components/CreateListDialog";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import { FollowersModal } from "@/components/FollowersModal";
 import ReviewForm from "@/components/ReviewForm";
-import { ListPlus, UserPen, Trash2, LogOut, Moon } from "lucide-react";
+import { ListPlus, UserPen, Trash2, LogOut, Moon, Check } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -399,6 +399,22 @@ const Profile = () => {
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Button
+                        variant={theme === "dark" ? "default" : "outline"}
+                        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                        className={`h-8 rounded-lg transition-all duration-200 ${theme === "dark" ? "px-3 bg-accent text-accent-foreground" : "w-8"}`}
+                      >
+                        <Moon className="w-4 h-4" />
+                        {theme === "dark" && <Check className="w-4 h-4 ml-1" />}
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Dark mode</p>
+                    </TooltipContent>
+                  </Tooltip>
+                  
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
                         variant="outline"
                         size="icon"
                         onClick={() => setDeleteDialogOpen(true)}
@@ -425,22 +441,6 @@ const Profile = () => {
                     </TooltipTrigger>
                     <TooltipContent>
                       <p>Sign out</p>
-                    </TooltipContent>
-                  </Tooltip>
-                  
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant={theme === "dark" ? "default" : "outline"}
-                        size="icon"
-                        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                        className="h-8 w-8 rounded-lg"
-                      >
-                        <Moon className="w-4 h-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>Dark mode</p>
                     </TooltipContent>
                   </Tooltip>
                 </div>
