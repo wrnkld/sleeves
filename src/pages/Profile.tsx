@@ -578,6 +578,7 @@ const Profile = () => {
         profileUserId={profile.id}
         type={followersModalType}
         currentUserId={currentUserId}
+        onFollowChange={loadProfile}
       />
     </div>
   );
