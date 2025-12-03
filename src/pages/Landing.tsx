@@ -15,7 +15,7 @@ const Landing = () => {
           </Link>
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="sm" asChild>
-              <Link to="/login">Log in</Link>
+              <Link to="/login">Sign in</Link>
             </Button>
             <Button size="sm" asChild>
               <Link to="/feed">Open app</Link>
