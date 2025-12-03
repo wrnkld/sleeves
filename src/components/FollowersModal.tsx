@@ -19,6 +19,7 @@ interface FollowersModalProps {
   profileUserId: string;
   type: "followers" | "following";
   currentUserId: string | null;
+  onFollowChange?: () => void;
 }
 
 export function FollowersModal({
@@ -27,6 +28,7 @@ export function FollowersModal({
   profileUserId,
   type,
   currentUserId,
+  onFollowChange,
 }: FollowersModalProps) {
   const navigate = useNavigate();
   const [users, setUsers] = useState<FollowUser[]>([]);
@@ -132,7 +134,10 @@ export function FollowersModal({
                       profileUserId={user.id}
                       currentUserId={currentUserId}
                       initialIsFollowing={user.isFollowedByCurrentUser || false}
-                      onFollowChange={loadUsers}
+                      onFollowChange={() => {
+                        loadUsers();
+                        onFollowChange?.();
+                      }}
                     />
                   )}
                 </div>
