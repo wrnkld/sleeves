@@ -313,7 +313,7 @@ const List = () => {
           ) : (
             <div 
               className="flex items-center gap-2 cursor-pointer hover:text-foreground transition-colors"
-              onClick={() => navigate(`/u/${list.profiles.username}`)}
+              onClick={() => navigate(`/u/${list.profiles.username}?tab=lists`)}
             >
               <span className="text-sm text-muted-foreground">{list.profiles.username}</span>
               <Avatar className="w-8 h-8">
