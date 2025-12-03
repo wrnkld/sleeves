@@ -1,11 +1,13 @@
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { useTheme } from "next-themes";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import AlbumGrid from "@/components/AlbumGrid";
 import ListGrid from "@/components/ListGrid";
@@ -15,7 +17,7 @@ import CreateListDialog from "@/components/CreateListDialog";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import { FollowersModal } from "@/components/FollowersModal";
 import ReviewForm from "@/components/ReviewForm";
-import { ListPlus, UserPen, Trash2, LogOut } from "lucide-react";
+import { ListPlus, UserPen, Trash2, LogOut, Moon } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -64,6 +66,7 @@ const Profile = () => {
   const { username } = useParams();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { theme, setTheme } = useTheme();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [favorites, setFavorites] = useState<Album[]>([]);
   const [current, setCurrent] = useState<Album[]>([]);
@@ -422,6 +425,22 @@ const Profile = () => {
                     </TooltipTrigger>
                     <TooltipContent>
                       <p>Sign out</p>
+                    </TooltipContent>
+                  </Tooltip>
+                  
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant={theme === "dark" ? "default" : "outline"}
+                        size="icon"
+                        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                        className="h-8 w-8 rounded-lg"
+                      >
+                        <Moon className="w-4 h-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Dark mode</p>
                     </TooltipContent>
                   </Tooltip>
                 </div>
