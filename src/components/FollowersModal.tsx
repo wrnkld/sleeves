@@ -147,8 +147,8 @@ export function FollowersModal({
         </div>
 
         <DialogFooter className="flex-row justify-start pt-6">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Close
+          <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
+            Done
           </Button>
         </DialogFooter>
       </DialogContent>
