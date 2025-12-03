@@ -5,7 +5,6 @@ import { getTopCharts, AlbumSearchResult } from "@/lib/apple-music";
 import AlbumGrid from "@/components/AlbumGrid";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { formatDistanceToNow } from "date-fns";
 
 interface Activity {
   id: string;
@@ -337,7 +336,7 @@ const Feed = () => {
                       {activity.albums?.album_title}
                     </p>
                     <p className="text-xs md:text-sm text-muted-foreground truncate">
-                      {activity.profiles.username} → {getActivityLabel(activity)} → {formatDistanceToNow(new Date(activity.created_at), { addSuffix: true })}
+                      {activity.profiles.username} → {getActivityLabel(activity)}
                     </p>
                   </div>
                 </div>
