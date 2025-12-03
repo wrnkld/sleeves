@@ -272,67 +272,60 @@ const List = () => {
     <div className="p-8">
       <div className="mb-8">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Avatar 
-                    className="w-8 h-8 cursor-pointer hover:opacity-80 transition-opacity"
-                    onClick={() => navigate(`/u/${list.profiles.username}`)}
-                  >
-                    {list.profiles.avatar_url && (
-                      <AvatarImage src={list.profiles.avatar_url} alt={list.profiles.username} />
-                    )}
-                    <AvatarFallback className="text-sm">
-                      {list.profiles.username[0].toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>{list.profiles.username}</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-            <h1 className="text-xl md:text-2xl font-bold">{list.title}</h1>
-          </div>
+          <h1 className="text-xl md:text-2xl font-bold">{list.title}</h1>
           
-          {isOwner && (
-          <TooltipProvider>
-            <div className="flex gap-2">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={handleEditClick}
-                    className="h-8 w-8 rounded-lg"
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Edit list</p>
-                </TooltipContent>
-              </Tooltip>
+          {isOwner ? (
+            <TooltipProvider>
+              <div className="flex gap-2">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={handleEditClick}
+                      className="h-8 w-8 rounded-lg"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Edit list</p>
+                  </TooltipContent>
+                </Tooltip>
 
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => setIsDeleteDialogOpen(true)}
-                    className="h-8 w-8 rounded-lg"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Delete list</p>
-                </TooltipContent>
-              </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => setIsDeleteDialogOpen(true)}
+                      className="h-8 w-8 rounded-lg"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Delete list</p>
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+            </TooltipProvider>
+          ) : (
+            <div 
+              className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
+              onClick={() => navigate(`/u/${list.profiles.username}`)}
+            >
+              <span className="text-sm text-muted-foreground">{list.profiles.username}</span>
+              <Avatar className="w-8 h-8">
+                {list.profiles.avatar_url && (
+                  <AvatarImage src={list.profiles.avatar_url} alt={list.profiles.username} />
+                )}
+                <AvatarFallback className="text-sm">
+                  {list.profiles.username[0].toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
             </div>
-          </TooltipProvider>
-        )}
+          )}
         </div>
       </div>
 
