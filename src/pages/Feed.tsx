@@ -17,6 +17,7 @@ interface Activity {
     id: string;
     album_title: string;
     artist_name: string;
+    artwork_url: string | null;
   } | null;
   lists?: {
     id: string;
@@ -125,7 +126,7 @@ const Feed = () => {
         .select(`
           *,
           profiles(username),
-          albums(id, album_title, artist_name),
+          albums(id, album_title, artist_name, artwork_url),
           lists(id, title)
         `)
         .in("user_id", followingIds)
@@ -293,13 +294,35 @@ const Feed = () => {
               Follow people to see activity
             </p>
           ) : (
-            <div className="space-y-4 max-w-2xl">
-              {activities.map((activity) => (
-                <div key={activity.id} className="border-b pb-4">
-                  {renderActivity(activity)}
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {new Date(activity.created_at).toLocaleDateString()}
-                  </p>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
+              {activities.filter(a => a.albums).map((activity) => (
+                <div
+                  key={activity.id}
+                  className="cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
+                  onClick={() => activity.albums && navigate(`/album/${activity.albums.id}`)}
+                >
+                  <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40 overflow-hidden">
+                    {activity.albums?.artwork_url ? (
+                      <img
+                        src={activity.albums.artwork_url}
+                        alt={activity.albums.album_title}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-muted" />
+                    )}
+                  </div>
+                  <div className="space-y-1 text-center">
+                    <p className="text-xs md:text-sm text-muted-foreground truncate">
+                      {activity.albums?.artist_name}
+                    </p>
+                    <p className="text-sm md:text-base font-medium truncate">
+                      {activity.albums?.album_title}
+                    </p>
+                    <p className="text-xs md:text-sm text-muted-foreground truncate">
+                      HELLO world
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>
