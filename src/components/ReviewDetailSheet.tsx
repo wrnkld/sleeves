@@ -1,19 +1,22 @@
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Music } from "lucide-react";
+import { Music, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 
 interface ReviewDetailSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   review: {
+    id: string;
     rating: number;
     body: string | null;
     created_at: string;
@@ -29,6 +32,8 @@ interface ReviewDetailSheetProps {
     username: string;
     avatar_url?: string | null;
   };
+  canDelete?: boolean;
+  onDelete?: () => Promise<void>;
 }
 
 export function ReviewDetailSheet({
@@ -37,81 +42,144 @@ export function ReviewDetailSheet({
   review,
   album,
   user,
+  canDelete,
+  onDelete,
 }: ReviewDetailSheetProps) {
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleDelete = async () => {
+    if (!onDelete) return;
+    setIsDeleting(true);
+    try {
+      await onDelete();
+      onOpenChange(false);
+    } finally {
+      setIsDeleting(false);
+      setShowDeleteConfirm(false);
+    }
+  };
+
+  const handleOpenChange = (newOpen: boolean) => {
+    if (!newOpen) {
+      setShowDeleteConfirm(false);
+    }
+    onOpenChange(newOpen);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-md overflow-y-auto max-h-[90vh]">
-        <DialogHeader>
-          <DialogTitle>Review</DialogTitle>
-        </DialogHeader>
-        
-        <div className="mt-4 space-y-4">
-          {/* Album Info */}
-          <div className="flex gap-4">
-            <div className="w-24 h-24 bg-muted flex-shrink-0">
-              {album.artwork_url ? (
-                <img
-                  src={album.artwork_url}
-                  alt={album.album_title}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                  <Music size={32} />
+        {showDeleteConfirm ? (
+          <>
+            <DialogHeader>
+              <DialogTitle>Delete review</DialogTitle>
+              <DialogDescription>
+                This action cannot be undone. This will permanently delete your review.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter className="flex-row justify-start">
+              <Button 
+                size="sm" 
+                onClick={handleDelete}
+                disabled={isDeleting}
+              >
+                {isDeleting ? "Deleting..." : "Delete"}
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => setShowDeleteConfirm(false)}
+              >
+                Cancel
+              </Button>
+            </DialogFooter>
+          </>
+        ) : (
+          <>
+            <DialogHeader>
+              <DialogTitle>Review</DialogTitle>
+            </DialogHeader>
+            
+            <div className="mt-4 space-y-4">
+              {/* Album Info */}
+              <div className="flex gap-4">
+                <div className="w-24 h-24 bg-muted flex-shrink-0">
+                  {album.artwork_url ? (
+                    <img
+                      src={album.artwork_url}
+                      alt={album.album_title}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                      <Music size={32} />
+                    </div>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0 overflow-hidden">
+                  <p className="text-sm text-muted-foreground truncate">{album.artist_name}</p>
+                  <p className="font-medium truncate">{album.album_title}</p>
+                  {album.year && (
+                    <p className="text-sm text-muted-foreground">{album.year}</p>
+                  )}
+                </div>
+              </div>
+
+              {/* User & Rating */}
+              <div className="flex items-center justify-between">
+                <Link to={`/u/${user.username}`} className="flex items-center gap-2 hover:text-foreground transition-colors">
+                  <Avatar className="w-8 h-8">
+                    {user.avatar_url && (
+                      <AvatarImage src={user.avatar_url} alt={user.username} />
+                    )}
+                    <AvatarFallback className="text-xs">
+                      {user.username[0].toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="text-sm font-medium">{user.username}</span>
+                </Link>
+                <div className="flex gap-1">
+                  {[1, 2, 3, 4, 5].map((value) => (
+                    <span
+                      key={value}
+                      className={value <= review.rating ? "text-foreground" : "text-muted-foreground/40"}
+                    >
+                      ★
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Review Body */}
+              {review.body && (
+                <div>
+                  <p className="text-sm leading-relaxed whitespace-pre-wrap">{review.body}</p>
                 </div>
               )}
-            </div>
-            <div className="flex-1 min-w-0 overflow-hidden">
-              <p className="text-sm text-muted-foreground truncate">{album.artist_name}</p>
-              <p className="font-medium truncate">{album.album_title}</p>
-              {album.year && (
-                <p className="text-sm text-muted-foreground">{album.year}</p>
+
+              {!review.body && (
+                <p className="text-sm text-muted-foreground italic">No written review.</p>
               )}
             </div>
-          </div>
 
-          {/* User & Rating */}
-          <div className="flex items-center justify-between">
-            <Link to={`/u/${user.username}`} className="flex items-center gap-2 hover:text-foreground transition-colors">
-              <Avatar className="w-8 h-8">
-                {user.avatar_url && (
-                  <AvatarImage src={user.avatar_url} alt={user.username} />
-                )}
-                <AvatarFallback className="text-xs">
-                  {user.username[0].toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <span className="text-sm font-medium">{user.username}</span>
-            </Link>
-            <div className="flex gap-1">
-              {[1, 2, 3, 4, 5].map((value) => (
-                <span
-                  key={value}
-                  className={value <= review.rating ? "text-foreground" : "text-muted-foreground/40"}
+            <DialogFooter className="flex-row justify-between">
+              <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
+                Done
+              </Button>
+              {canDelete && onDelete && (
+                <Button 
+                  variant="outline" 
+                  size="icon" 
+                  className="h-8 w-8 rounded-lg"
+                  onClick={() => setShowDeleteConfirm(true)}
                 >
-                  ★
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Review Body */}
-          {review.body && (
-            <div>
-              <p className="text-sm leading-relaxed whitespace-pre-wrap">{review.body}</p>
-            </div>
-          )}
-
-          {!review.body && (
-            <p className="text-sm text-muted-foreground italic">No written review.</p>
-          )}
-        </div>
-
-        <DialogFooter className="flex-row justify-start">
-          <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
-            Done
-          </Button>
-        </DialogFooter>
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              )}
+            </DialogFooter>
+          </>
+        )}
       </DialogContent>
     </Dialog>
   );

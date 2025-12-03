@@ -7,7 +7,7 @@ import ListGrid from "@/components/ListGrid";
 import ReviewGrid from "@/components/ReviewGrid";
 import { toast } from "sonner";
 import { searchArtists, getAlbumDetails } from "@/lib/apple-music";
-import { Heart, PenLine, ListPlus, Headphones, Check, Star, Plus } from "lucide-react";
+import { Heart, PenLine, ListPlus, Headphones, Check, Star, Plus, Trash2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,6 +27,8 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -105,6 +107,8 @@ const Album = () => {
   const [reviewDetailOpen, setReviewDetailOpen] = useState(false);
   const [albumDetails, setAlbumDetails] = useState<AlbumDetails | null>(null);
   const [loadingDetails, setLoadingDetails] = useState(false);
+  const [showReviewDeleteConfirm, setShowReviewDeleteConfirm] = useState(false);
+  const [isDeletingReview, setIsDeletingReview] = useState(false);
 
   useEffect(() => {
     loadAlbum();
@@ -754,19 +758,84 @@ const Album = () => {
       </div>
 
       {/* Review Dialog */}
-      <Dialog open={reviewSheetOpen} onOpenChange={setReviewSheetOpen}>
+      <Dialog open={reviewSheetOpen} onOpenChange={(open) => {
+        if (!open) {
+          setShowReviewDeleteConfirm(false);
+        }
+        setReviewSheetOpen(open);
+      }}>
         <DialogContent className="sm:max-w-md overflow-y-auto max-h-[90vh]">
-          <DialogHeader>
-            <DialogTitle>{userReview ? "Edit review" : "Write review"}</DialogTitle>
-          </DialogHeader>
-          <div className="mt-6">
-            <ReviewForm
-              initialRating={userReview?.rating}
-              initialBody={userReview?.body || ""}
-              onSubmit={handleReviewSubmit}
-              onCancel={() => setReviewSheetOpen(false)}
-            />
-          </div>
+          {showReviewDeleteConfirm ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>Delete review</DialogTitle>
+                <DialogDescription>
+                  This action cannot be undone. This will permanently delete your review.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter className="flex-row justify-start">
+                <Button 
+                  size="sm" 
+                  onClick={async () => {
+                    if (!userReview || !userId) return;
+                    setIsDeletingReview(true);
+                    try {
+                      await supabase
+                        .from("reviews")
+                        .delete()
+                        .eq("id", userReview.id);
+                      toast.success("Review deleted");
+                      setUserReview(null);
+                      loadReviews();
+                      setReviewSheetOpen(false);
+                    } catch (error) {
+                      console.error("Error deleting review:", error);
+                      toast.error("Failed to delete review");
+                    } finally {
+                      setIsDeletingReview(false);
+                      setShowReviewDeleteConfirm(false);
+                    }
+                  }}
+                  disabled={isDeletingReview}
+                >
+                  {isDeletingReview ? "Deleting..." : "Delete"}
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => setShowReviewDeleteConfirm(false)}
+                >
+                  Cancel
+                </Button>
+              </DialogFooter>
+            </>
+          ) : (
+            <>
+              <DialogHeader>
+                <DialogTitle>{userReview ? "Edit review" : "Write review"}</DialogTitle>
+              </DialogHeader>
+              <div className="mt-6">
+                <ReviewForm
+                  initialRating={userReview?.rating}
+                  initialBody={userReview?.body || ""}
+                  onSubmit={handleReviewSubmit}
+                  onCancel={() => setReviewSheetOpen(false)}
+                />
+              </div>
+              {userReview && (
+                <div className="flex justify-end">
+                  <Button 
+                    variant="outline" 
+                    size="icon" 
+                    className="h-8 w-8 rounded-lg"
+                    onClick={() => setShowReviewDeleteConfirm(true)}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
         </DialogContent>
       </Dialog>
 
