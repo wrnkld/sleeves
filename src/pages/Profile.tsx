@@ -467,7 +467,13 @@ const Profile = () => {
           <ReviewGrid
             reviews={reviews}
             variant="profile"
-            onReviewClick={(review) => navigate(`/album/${review.albums?.id}`)}
+            onReviewClick={(review) => {
+              const fullReview = reviews.find(r => r.id === review.id);
+              if (fullReview) {
+                setSelectedReview(fullReview);
+                setReviewDetailOpen(true);
+              }
+            }}
             emptyMessage="No reviews yet"
           />
         </TabsContent>
