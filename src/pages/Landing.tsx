@@ -62,8 +62,8 @@ function seededShuffle(array: string[], seed: number) {
   return shuffled;
 }
 
-const COLS = 10;
-const ROWS = 8;
+const COLS = 15;
+const ROWS = 10;
 const totalCells = COLS * ROWS * 4;
 
 // Pre-compute shuffled grid
