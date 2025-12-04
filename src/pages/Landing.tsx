@@ -27,7 +27,7 @@ const albumCovers = [
   "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/0d/ae/61/0dae6140-d4af-d0df-eae0-3c92eb392a33/15UMGIM11922.rgb.jpg/600x600bb.jpg", // Kendrick Lamar - TPAB
   "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/0c/06/05/0c060581-6242-6a2a-a677-20170f2cf8da/886447710180.jpg/600x600bb.jpg", // Tyler, The Creator - IGOR
   "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/13/54/56/135456fb-4061-84ad-f75a-90ec8b0bc612/5056167114802_1.jpg/600x600bb.jpg", // Nick Cave - Ghosteen
-  "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/80/4d/b7/804db7c4-b6fe-e01e-d251-40d5b5956672/744861013037.png/600x600bb.jpg", // Pavement - Wowee Zowee
+  "https://is1-ssl.mzstatic.com/image/thumb/Music/y2005/m06/d01/h23/s05.xmvzbrtp.jpg/600x600bb.jpg", // Alice Coltrane - Transfiguration
   "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/f0/b9/68/f0b9680e-b028-b3d6-f793-7c268256499a/825646286034.jpg/600x600bb.jpg", // David Bowie - Hunky Dory
   "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/f8/ff/c0/f8ffc056-55b4-2033-657d-32492d1eea25/827969239926.jpg/600x600bb.jpg", // Bob Dylan - Highway 61 Revisited
   "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/0b/df/50/0bdf50bb-b6bb-2ea5-6943-b092fa81f1e7/075679905413.jpg/600x600bb.jpg", // Young Thug - JEFFERY
@@ -95,13 +95,13 @@ const Landing = () => {
 
       {/* Center content box */}
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="bg-background border border-border p-8 md:p-12 text-center space-y-4">
-          <div className="flex items-center justify-center gap-2">
+        <div className="bg-background border border-border p-8 md:p-12 text-left space-y-4">
+          <div className="flex items-center gap-2">
             <Disc3 className="w-6 h-6" />
             <h1 className="text-lg font-medium">Sleeves</h1>
           </div>
           <p className="text-sm text-muted-foreground">Track albums, make lists, and follow friends.</p>
-          <div className="flex gap-3 justify-center pt-2">
+          <div className="flex gap-3 pt-2">
             <Button size="sm" asChild>
               <Link to="/signin?mode=signup">Sign up</Link>
             </Button>
