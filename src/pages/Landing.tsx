@@ -1,11 +1,9 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Disc3 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 
 // Curated classic album covers
-const fallbackCovers = [
+const albumCovers = [
   "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/02/ae/4c/02ae4c7d-593c-8705-b505-5f2f53742062/00602547819406.rgb.jpg/600x600bb.jpg", // Louvin Brothers - Satan Is Real
   "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/9b/e1/63/9be1630c-486d-760c-76cf-04282174700a/074646577424.jpg/600x600bb.jpg", // Miles Davis - Bitches Brew
   "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/92/93/39/9293397f-a707-237e-ec7e-0ca613a67e3c/06UMGIM04143.rgb.jpg/600x600bb.jpg", // Velvet Underground & Nico
@@ -47,27 +45,11 @@ const COLS = 10;
 const ROWS = 8;
 const totalCells = COLS * ROWS * 4;
 
+// Pre-compute shuffled grid
+const shuffled = seededShuffle(albumCovers, 42);
+const gridCovers = Array.from({ length: totalCells }, (_, i) => shuffled[i % shuffled.length]);
+
 const Landing = () => {
-  const { data: apiCovers } = useQuery({
-    queryKey: ['landing-covers'],
-    queryFn: async () => {
-      const { data } = await supabase.functions.invoke('new-releases');
-      if (data?.albums) {
-        return data.albums.map((a: { artworkUrl: string }) => a.artworkUrl);
-      }
-      return [];
-    },
-    staleTime: 1000 * 60 * 60,
-    refetchOnWindowFocus: false,
-  });
-
-  // Use API data if available, otherwise fallback
-  const covers = apiCovers && apiCovers.length > 0 ? apiCovers : fallbackCovers;
-  
-  // Create shuffled grid
-  const shuffled = seededShuffle(covers, 42);
-  const gridCovers = Array.from({ length: totalCells }, (_, i) => shuffled[i % shuffled.length]);
-
   return (
     <div className="h-screen w-screen overflow-hidden bg-background relative">
       {/* Animated album grid background */}
