@@ -402,8 +402,9 @@ const Album = () => {
       // Reload all reviews
       loadReviews();
       
-      // Close sheet
+      // Close sheet and switch to reviews tab
       setReviewSheetOpen(false);
+      setSearchParams({ tab: "reviews" });
     } catch (error) {
       console.error("Error saving review:", error);
       toast.error("Failed to save review");
