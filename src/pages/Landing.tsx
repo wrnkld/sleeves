@@ -35,7 +35,7 @@ const albumCovers = [
   "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/7f/5c/30/7f5c3087-03ba-2a9f-c428-0daaeaa66351/744861137955.png/600x600bb.jpg", // Kim Gordon - No Home Record
   "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/66/fd/8a/66fd8a22-a1a7-f05f-0c6d-31b6ffc56d2b/184923135367_cover.jpg/600x600bb.jpg", // Cate Le Bon - Michelangelo Dying
   "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/b0/ab/7b/b0ab7ba3-f1c0-d40c-8f3d-5707c5cd6ca0/634457916302.jpg/600x600bb.jpg", // Mary Lattimore - New Rain Duets
-  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/fb/be/0f/fbbe0fc3-82c3-6ff1-d25b-e74e35db4bc0/45064.jpg/600x600bb.jpg", // Kali Malone - The Sacrificial Code
+  "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/75/7e/7a/757e7acd-b66c-eda1-19a1-b6c8d8780c8d/42016.jpg/600x600bb.jpg", // Kali Malone - All Life Long
   "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/a9/c5/c0/a9c5c04c-c07e-1ff0-0890-a0b2e92c19b2/cover.jpg/600x600bb.jpg", // Nina Nastasia - The Blackened Air
   "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/49/53/94/4953945b-7057-a740-6184-cf1869ba827e/53473.jpg/600x600bb.jpg", // Lucrecia Dalt - A Danger to Ourselves
   "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/82/9e/c2/829ec248-186c-c43b-eac3-31548c16b0e3/198391777547.jpg/600x600bb.jpg", // Mabe Fratti - Sentir Que No Sabes
