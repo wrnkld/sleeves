@@ -320,7 +320,7 @@ const List = () => {
               className="flex items-center gap-2 cursor-pointer hover:text-foreground transition-colors"
               onClick={() => navigate(`/u/${list.profiles.username}?tab=lists`)}
             >
-              <span className="text-sm text-muted-foreground">{list.profiles.username}</span>
+              <span className="text-sm text-muted-foreground hover:text-foreground transition-colors">{list.profiles.username}</span>
               <Avatar className="w-8 h-8">
                 {list.profiles.avatar_url && (
                   <AvatarImage src={list.profiles.avatar_url} alt={list.profiles.username} />
