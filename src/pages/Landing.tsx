@@ -37,8 +37,8 @@ const albumCovers = [
   "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c1/cc/99/c1cc9932-d90e-8204-6153-2404e35c871e/artwork.jpg/600x600bb.jpg",
 ];
 
-// Duplicate to fill grid
-const allCovers = [...albumCovers, ...albumCovers, ...albumCovers];
+// Create enough covers to fill grid (need ~200 for seamless tile)
+const allCovers = [...albumCovers, ...albumCovers, ...albumCovers, ...albumCovers, ...albumCovers, ...albumCovers];
 
 const Landing = () => {
   return (
@@ -46,22 +46,20 @@ const Landing = () => {
       {/* Animated album grid background */}
       <div className="absolute inset-0 overflow-hidden">
         <div 
-          className="grid gap-1 animate-pan"
+          className="flex flex-wrap gap-2 animate-pan"
           style={{
-            gridTemplateColumns: "repeat(12, 120px)",
-            width: "200%",
-            height: "200%",
+            width: "250vw",
+            height: "250vh",
           }}
         >
           {allCovers.map((cover, i) => (
-            <div key={i} className="aspect-square">
-              <img
-                src={cover}
-                alt=""
-                className="w-full h-full object-cover"
-                loading="lazy"
-              />
-            </div>
+            <img
+              key={i}
+              src={cover}
+              alt=""
+              className="w-24 h-24 md:w-32 md:h-32 object-cover flex-shrink-0"
+              loading="lazy"
+            />
           ))}
         </div>
       </div>
