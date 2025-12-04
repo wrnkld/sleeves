@@ -18,7 +18,6 @@ const albumCovers = [
   "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/f9/e2/e4/f9e2e407-e1ee-4bef-28d9-4e0ad79cdf3e/cover.jpg/600x600bb.jpg", // Wire - Pink Flag
   "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/45/d7/17/45d71740-b204-de23-3f9e-f2f823296f1d/886443520721.jpg/600x600bb.jpg", // The Clash - London Calling
   "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/ee/71/42/ee71425d-6bc9-3df8-c90b-8539f59144ab/00724386649553.rgb.jpg/600x600bb.jpg", // Brian Eno - Ambient 1
-  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f9/7e/6b/f97e6b94-f307-ae7f-e94c-d74860a44350/887830016094.png/600x600bb.jpg", // My Bloody Valentine - Loveless
   "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/13/31/00/133100f5-78d4-696d-93a1-e5f312203249/5056614797756.png/600x600bb.jpg", // Aphex Twin - SAW II
   "https://is1-ssl.mzstatic.com/image/thumb/Features125/v4/b5/4c/c2/b54cc20d-03f5-f2c4-4a0d-9b51ad65af89/dj.txuslqgv.jpg/600x600bb.jpg", // Boards of Canada - MHTRTC
   "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/12/e3/5c/12e35c39-de5c-b501-3ef0-00f19fb3d513/56627.jpg/600x600bb.jpg", // Neutral Milk Hotel - ITAOTS
@@ -29,18 +28,18 @@ const albumCovers = [
   "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/0c/06/05/0c060581-6242-6a2a-a677-20170f2cf8da/886447710180.jpg/600x600bb.jpg", // Tyler, The Creator - IGOR
   "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/13/54/56/135456fb-4061-84ad-f75a-90ec8b0bc612/5056167114802_1.jpg/600x600bb.jpg", // Nick Cave - Ghosteen
   "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/80/4d/b7/804db7c4-b6fe-e01e-d251-40d5b5956672/744861013037.png/600x600bb.jpg", // Pavement - Wowee Zowee
-  "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1f/d7/ac/1fd7ac86-48f1-b786-9d7e-2fa6da5825e1/190295994068.jpg/600x600bb.jpg", // David Bowie - ChangesOneBowie
+  "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/f0/b9/68/f0b9680e-b028-b3d6-f793-7c268256499a/825646286034.jpg/600x600bb.jpg", // David Bowie - Hunky Dory
   "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/f8/ff/c0/f8ffc056-55b4-2033-657d-32492d1eea25/827969239926.jpg/600x600bb.jpg", // Bob Dylan - Highway 61 Revisited
   "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/0b/df/50/0bdf50bb-b6bb-2ea5-6943-b092fa81f1e7/075679905413.jpg/600x600bb.jpg", // Young Thug - JEFFERY
   "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/51/8a/48/518a48b5-4dfe-3867-46df-ae60e1a0dd46/191401152068.png/600x600bb.jpg", // Perfume Genius - Ugly Season
-  "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/09/66/4a/09664ac6-1382-2c23-7d4d-6cc37ae7ecea/191401202978.png/600x600bb.jpg", // Kim Gordon - The Collective
+  "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/7f/5c/30/7f5c3087-03ba-2a9f-c428-0daaeaa66351/744861137955.png/600x600bb.jpg", // Kim Gordon - No Home Record
   "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/66/fd/8a/66fd8a22-a1a7-f05f-0c6d-31b6ffc56d2b/184923135367_cover.jpg/600x600bb.jpg", // Cate Le Bon - Michelangelo Dying
-  "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/df/f4/c6/dff4c6a9-e47e-86d7-b079-d13dc3a7b06d/dj.sljtdyix.jpg/600x600bb.jpg", // Mary Lattimore - Silver Ladders
+  "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/b0/ab/7b/b0ab7ba3-f1c0-d40c-8f3d-5707c5cd6ca0/634457916302.jpg/600x600bb.jpg", // Mary Lattimore - New Rain Duets
   "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/fb/be/0f/fbbe0fc3-82c3-6ff1-d25b-e74e35db4bc0/45064.jpg/600x600bb.jpg", // Kali Malone - The Sacrificial Code
-  "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/bd/8d/58/bd8d5804-6954-fa63-08e5-2fa6a20832dc/098787140262.png/600x600bb.jpg", // Lael Neale - Acquainted with Night
   "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/a9/c5/c0/a9c5c04c-c07e-1ff0-0890-a0b2e92c19b2/cover.jpg/600x600bb.jpg", // Nina Nastasia - The Blackened Air
-  "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/b2/2a/7d/b22a7dcf-8c4f-5ee9-dabc-3ded78fd9c63/34090.jpg/600x600bb.jpg", // Lucrecia Dalt - ¡Ay!
+  "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/49/53/94/4953945b-7057-a740-6184-cf1869ba827e/53473.jpg/600x600bb.jpg", // Lucrecia Dalt - A Danger to Ourselves
   "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/82/9e/c2/829ec248-186c-c43b-eac3-31548c16b0e3/198391777547.jpg/600x600bb.jpg", // Mabe Fratti - Sentir Que No Sabes
+  "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/7b/3a/55/7b3a5503-e015-2074-7aeb-c93c745b4cb7/06UMGIM05369.rgb.jpg/600x600bb.jpg", // Lucinda Williams - Car Wheels on a Gravel Road
 ];
 
 // Seeded shuffle for consistent randomization
