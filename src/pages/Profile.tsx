@@ -17,7 +17,7 @@ import CreateListDialog from "@/components/CreateListDialog";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import { FollowersModal } from "@/components/FollowersModal";
 import ReviewForm from "@/components/ReviewForm";
-import { ListPlus, UserPen, LogOut } from "lucide-react";
+import { ListPlus, UserPen, LogOut, Disc3 } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -322,7 +322,10 @@ const Profile = () => {
 
   if (loading) {
     return (
-      <p className="text-center text-muted-foreground py-8">Loading...</p>
+      <div className="flex items-center justify-center gap-2 text-muted-foreground py-8">
+        <Disc3 className="w-4 h-4 animate-spin-slow" />
+        Loading...
+      </div>
     );
   }
 

@@ -91,11 +91,20 @@ export default {
             transform: "translate(0%, -50%)",
           },
         },
+        "spin-slow": {
+          from: {
+            transform: "rotate(0deg)",
+          },
+          to: {
+            transform: "rotate(360deg)",
+          },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "pan": "pan 60s linear infinite",
+        "spin-slow": "spin-slow 2s linear infinite",
       },
     },
   },
