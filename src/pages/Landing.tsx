@@ -16,7 +16,7 @@ const albumCovers = [
   "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/7f/e0/b4/7fe0b4da-36cd-a1d0-0f19-ef3fec18e3cd/08UMGIM15742.rgb.jpg/600x600bb.jpg", // Rolling Stones - Sticky Fingers
   "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/b6/7b/df/b67bdff8-4e30-d46d-e869-fc0f38462f4c/08UMGIM15728.rgb.jpg/600x600bb.jpg", // Rolling Stones - Exile On Main Street
   "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/35/bb/c4/35bbc4eb-9387-97b0-b138-64b7a949ea43/13UABIM03512.rgb.jpg/600x600bb.jpg", // Beach Boys - Pet Sounds
-  "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/be/97/b3/be97b362-d4aa-c0d5-368f-e3a154a94671/00042284291521.rgb.jpg/600x600bb.jpg", // Nick Drake - Five Leaves Left
+  "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/58/44/cf/5844cfde-e498-cdc7-7498-82728796c73f/00042284291422.rgb.jpg/600x600bb.jpg", // Nick Drake - Pink Moon
   "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/26/74/90/267490c0-d04b-7268-76cc-c346cbbec1de/5400863168971_cover.jpg/600x600bb.jpg", // Cameron Winter - Heavy Metal
   "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/00/1c/8d/001c8db5-c18a-a3ac-7921-b08b7cd89ac1/13ULAIM49420.rgb.jpg/600x600bb.jpg", // Roxy Music - For Your Pleasure
   "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/d1/c0/8c/d1c08c34-dc7b-0e5b-cb99-4dcfc8b92d06/mzm.gwxgofup.jpg/600x600bb.jpg", // T. Rex - Electric Warrior
