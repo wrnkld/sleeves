@@ -33,6 +33,14 @@ const albumCovers = [
   "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/f8/ff/c0/f8ffc056-55b4-2033-657d-32492d1eea25/827969239926.jpg/600x600bb.jpg", // Bob Dylan - Highway 61 Revisited
   "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/0b/df/50/0bdf50bb-b6bb-2ea5-6943-b092fa81f1e7/075679905413.jpg/600x600bb.jpg", // Young Thug - JEFFERY
   "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/51/8a/48/518a48b5-4dfe-3867-46df-ae60e1a0dd46/191401152068.png/600x600bb.jpg", // Perfume Genius - Ugly Season
+  "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/09/66/4a/09664ac6-1382-2c23-7d4d-6cc37ae7ecea/191401202978.png/600x600bb.jpg", // Kim Gordon - The Collective
+  "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/66/fd/8a/66fd8a22-a1a7-f05f-0c6d-31b6ffc56d2b/184923135367_cover.jpg/600x600bb.jpg", // Cate Le Bon - Michelangelo Dying
+  "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/df/f4/c6/dff4c6a9-e47e-86d7-b079-d13dc3a7b06d/dj.sljtdyix.jpg/600x600bb.jpg", // Mary Lattimore - Silver Ladders
+  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/fb/be/0f/fbbe0fc3-82c3-6ff1-d25b-e74e35db4bc0/45064.jpg/600x600bb.jpg", // Kali Malone - The Sacrificial Code
+  "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/bd/8d/58/bd8d5804-6954-fa63-08e5-2fa6a20832dc/098787140262.png/600x600bb.jpg", // Lael Neale - Acquainted with Night
+  "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/a9/c5/c0/a9c5c04c-c07e-1ff0-0890-a0b2e92c19b2/cover.jpg/600x600bb.jpg", // Nina Nastasia - The Blackened Air
+  "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/b2/2a/7d/b22a7dcf-8c4f-5ee9-dabc-3ded78fd9c63/34090.jpg/600x600bb.jpg", // Lucrecia Dalt - ¡Ay!
+  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/82/9e/c2/829ec248-186c-c43b-eac3-31548c16b0e3/198391777547.jpg/600x600bb.jpg", // Mabe Fratti - Sentir Que No Sabes
 ];
 
 // Seeded shuffle for consistent randomization
