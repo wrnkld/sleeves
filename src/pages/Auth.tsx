@@ -47,7 +47,7 @@ const Auth = () => {
 
         if (error) throw error;
 
-        toast.success("Logged in successfully");
+        toast.success("Welcome back");
       } else {
         const { error } = await supabase.auth.signUp({
           email,
