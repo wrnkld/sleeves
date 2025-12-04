@@ -83,10 +83,19 @@ export default {
             height: "0",
           },
         },
+        "pan": {
+          "0%": {
+            transform: "translate(0%, 0%)",
+          },
+          "100%": {
+            transform: "translate(-50%, -50%)",
+          },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "pan": "pan 60s linear infinite",
       },
     },
   },
