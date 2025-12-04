@@ -42,9 +42,9 @@ const albumCovers = [
   "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/66/fd/8a/66fd8a22-a1a7-f05f-0c6d-31b6ffc56d2b/184923135367_cover.jpg/600x600bb.jpg", // Cate Le Bon - Michelangelo Dying
   "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/b0/ab/7b/b0ab7ba3-f1c0-d40c-8f3d-5707c5cd6ca0/634457916302.jpg/600x600bb.jpg", // Mary Lattimore - New Rain Duets
   "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/75/7e/7a/757e7acd-b66c-eda1-19a1-b6c8d8780c8d/42016.jpg/600x600bb.jpg", // Kali Malone - All Life Long
-  "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/76/88/88/768888de-8d14-fa7e-4cc1-2d674c8b7c63/093624858386.jpg/600x600bb.jpg", // Neil Young - On the Beach
-  "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/0e/ea/e4/0eeae456-5e98-32f4-8f5e-1fb4e36c3961/mzm.upbbwfvw.jpg/600x600bb.jpg", // Slint - Spiderland
-  "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bc/15/81/bc158184-00e2-ae07-ee49-5fd071f4e0c9/081227970406.jpg/600x600bb.jpg", // Funkadelic - Maggot Brain
+  "https://is1-ssl.mzstatic.com/image/thumb/Music5/v4/df/58/ad/df58ada0-61d7-6b41-ceb4-b219ca5dc088/093624924715.jpg/600x600bb.jpg", // Neil Young - On the Beach
+  "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/a1/d0/8b/a1d08b04-058e-c82a-06b2-2b722ee50574/mzi.ufdnaayh.jpg/600x600bb.jpg", // Slint - Spiderland
+  "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/c4/19/49/c4194943-0b41-5987-b2e8-193b74ea70ed/artwork.jpg/600x600bb.jpg", // Funkadelic - Maggot Brain
   "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/49/53/94/4953945b-7057-a740-6184-cf1869ba827e/53473.jpg/600x600bb.jpg", // Lucrecia Dalt - A Danger to Ourselves
   "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/85/d7/24/85d72461-40c3-b02f-77d1-9700961b23fc/5410377903340.jpg/600x600bb.jpg", // Juana Molina - Un Día
   "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/7b/3a/55/7b3a5503-e015-2074-7aeb-c93c745b4cb7/06UMGIM05369.rgb.jpg/600x600bb.jpg", // Lucinda Williams - Car Wheels on a Gravel Road
