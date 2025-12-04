@@ -38,10 +38,11 @@ const albumCovers = [
   "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/75/7e/7a/757e7acd-b66c-eda1-19a1-b6c8d8780c8d/42016.jpg/600x600bb.jpg", // Kali Malone - All Life Long
   "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/a9/c5/c0/a9c5c04c-c07e-1ff0-0890-a0b2e92c19b2/cover.jpg/600x600bb.jpg", // Nina Nastasia - The Blackened Air
   "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/49/53/94/4953945b-7057-a740-6184-cf1869ba827e/53473.jpg/600x600bb.jpg", // Lucrecia Dalt - A Danger to Ourselves
-  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/82/9e/c2/829ec248-186c-c43b-eac3-31548c16b0e3/198391777547.jpg/600x600bb.jpg", // Mabe Fratti - Sentir Que No Sabes
+  "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/85/d7/24/85d72461-40c3-b02f-77d1-9700961b23fc/5410377903340.jpg/600x600bb.jpg", // Juana Molina - Un Día
   "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/7b/3a/55/7b3a5503-e015-2074-7aeb-c93c745b4cb7/06UMGIM05369.rgb.jpg/600x600bb.jpg", // Lucinda Williams - Car Wheels on a Gravel Road
   "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/45/68/bb4568f3-68cd-619d-fbcb-4e179916545d/BlondCover-Final.jpg/600x600bb.jpg", // Frank Ocean - Blonde
   "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/5a/72/3f/5a723fec-965d-3483-89f8-d66b79f88419/15UMGIM24224.rgb.jpg/600x600bb.jpg", // Amy Winehouse - Back to Black
+  "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/17/65/46/176546c3-2fef-186f-5cdc-6edf94dac8e7/744861004462.png/600x600bb.jpg", // Pavement - Watery Domestic
 ];
 
 // Seeded shuffle for consistent randomization
