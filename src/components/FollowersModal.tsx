@@ -104,7 +104,7 @@ export function FollowersModal({
         <div className="flex-1 overflow-y-auto -mx-6 px-6">
           {loading ? (
             <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground py-8">
-              <Disc3 className="w-4 h-4 animate-spin-slow" />
+              <Disc3 className="w-5 h-5 animate-spin-slow" />
               Loading...
             </div>
           ) : users.length === 0 ? (
