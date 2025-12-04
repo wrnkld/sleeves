@@ -121,7 +121,7 @@ const Artist = () => {
   return (
     <div className="p-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">{artist.name}</h1>
+        <h1 className="text-3xl font-bold mb-2 text-center md:text-left">{artist.name}</h1>
       </div>
 
       <AlbumGrid
