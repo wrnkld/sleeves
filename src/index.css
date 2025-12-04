@@ -2,31 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Calibre Font Family */
-@font-face {
-  font-family: 'Calibre';
-  src: url('/fonts/calibre-web-regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Calibre';
-  src: url('/fonts/calibre-web-semibold.woff2') format('woff2');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Calibre';
-  src: url('/fonts/calibre-web-bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
 All colors MUST be HSL.
 */
