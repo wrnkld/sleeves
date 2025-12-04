@@ -414,11 +414,11 @@ const List = () => {
                 >
                   Save
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => setShowDeleteConfirm(true)}>
-                  Delete list
-                </Button>
                 <Button size="sm" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
                   Cancel
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => setShowDeleteConfirm(true)}>
+                  Delete list
                 </Button>
               </div>
             </>
