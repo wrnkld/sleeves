@@ -188,7 +188,7 @@ const Search = () => {
 
   return (
     <div className="p-8">
-      <h1 className="text-2xl font-bold mb-6">Results for "{query}"</h1>
+      <h1 className="text-2xl font-bold mb-6 text-center md:text-left">Results for "{query}"</h1>
 
       <Tabs value={currentTab} onValueChange={(value) => setSearchParams({ q: query, tab: value })}>
         <div className="flex justify-center">
