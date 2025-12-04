@@ -74,6 +74,7 @@ const Landing = () => {
   const [searchParams] = useSearchParams();
   const { setTheme } = useTheme();
   const [isLogin, setIsLogin] = useState(searchParams.get("mode") !== "signup");
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
@@ -140,6 +141,32 @@ const Landing = () => {
     }
   };
 
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!email) {
+      toast.error("Please enter your email");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+
+      if (error) throw error;
+
+      toast.success("Check your email for the reset link");
+      setShowForgotPassword(false);
+    } catch (error: any) {
+      toast.error(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="h-screen w-screen overflow-hidden bg-background relative">
       {/* Animated album grid background */}
@@ -173,58 +200,105 @@ const Landing = () => {
         <div className="bg-background border border-border p-8 md:p-12 text-left space-y-4 w-full max-w-[26rem] mx-4">
           <div className="flex items-center gap-2">
             <Disc3 className="w-6 h-6" />
-            <h1 className="text-lg font-medium">Sleeves</h1>
+            <h1 className="text-lg font-medium">
+              {showForgotPassword ? "Reset password" : "Sleeves"}
+            </h1>
           </div>
-          <p className="text-sm text-muted-foreground">Track albums, make lists, and follow friends.</p>
+          <p className="text-sm text-muted-foreground">
+            {showForgotPassword 
+              ? "Enter your email to receive a reset link." 
+              : "Track albums, make lists, and follow friends."}
+          </p>
           
-          <form onSubmit={handleAuth} className="space-y-3 pt-2">
-            {!isLogin && (
+          {showForgotPassword ? (
+            <form onSubmit={handleForgotPassword} className="space-y-3 pt-2">
               <div className="space-y-1">
-                <Label htmlFor="username" className="text-sm">Username</Label>
+                <Label htmlFor="email" className="text-sm">Email</Label>
                 <Input
-                  id="username"
-                  type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   required
                 />
               </div>
-            )}
 
-            <div className="space-y-1">
-              <Label htmlFor="email" className="text-sm">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
+              <Button type="submit" size="sm" className="w-full" disabled={loading}>
+                {loading ? "Loading..." : "Send reset link"}
+              </Button>
+            </form>
+          ) : (
+            <form onSubmit={handleAuth} className="space-y-3 pt-2">
+              {!isLogin && (
+                <div className="space-y-1">
+                  <Label htmlFor="username" className="text-sm">Username</Label>
+                  <Input
+                    id="username"
+                    type="text"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    required
+                  />
+                </div>
+              )}
 
-            <div className="space-y-1">
-              <Label htmlFor="password" className="text-sm">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
+              <div className="space-y-1">
+                <Label htmlFor="email" className="text-sm">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
 
-            <Button type="submit" size="sm" className="w-full" disabled={loading}>
-              {loading ? "Loading..." : isLogin ? "Sign in" : "Sign up"}
-            </Button>
-          </form>
+              <div className="space-y-1">
+                <Label htmlFor="password" className="text-sm">Password</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+
+              <Button type="submit" size="sm" className="w-full" disabled={loading}>
+                {loading ? "Loading..." : isLogin ? "Sign in" : "Sign up"}
+              </Button>
+
+              {isLogin && (
+                <div className="text-center">
+                  <button
+                    type="button"
+                    onClick={() => setShowForgotPassword(true)}
+                    className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+              )}
+            </form>
+          )}
 
           <div className="text-center">
             <button
               type="button"
-              onClick={() => setIsLogin(!isLogin)}
+              onClick={() => {
+                if (showForgotPassword) {
+                  setShowForgotPassword(false);
+                } else {
+                  setIsLogin(!isLogin);
+                }
+              }}
               className="text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
-              {isLogin ? "Need an account? Sign up" : "Already have an account? Sign in"}
+              {showForgotPassword 
+                ? "Back to sign in" 
+                : isLogin 
+                  ? "Need an account? Sign up" 
+                  : "Already have an account? Sign in"}
             </button>
           </div>
         </div>

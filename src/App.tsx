@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import Landing from "./pages/Landing";
+import ResetPassword from "./pages/ResetPassword";
 
 import Feed from "./pages/Feed";
 import Search from "./pages/Search";
@@ -26,7 +27,7 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Landing />} />
-            
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/feed" element={<Layout><Feed /></Layout>} />
             <Route path="/search" element={<Layout><Search /></Layout>} />
             <Route path="/album/:id" element={<Layout><Album /></Layout>} />
