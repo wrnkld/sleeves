@@ -4,33 +4,32 @@ import { Disc3 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-// Fallback covers (known working URLs from Apple RSS)
+// Curated classic album covers
 const fallbackCovers = [
-  "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/16/7c/97/167c975e-7d67-fa90-f48b-3c10ac030815/25UM1IM19008.rgb.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e5/38/40/e53840dd-764d-2a08-5efd-ff8437bbfae0/artwork.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/60/66/a9/6066a9a2-b1e8-d171-d8b3-7d044c040b94/196873751887.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/91/ff/4f/91ff4f5e-664b-d072-b7bb-d482b4a64a94/25UM1IM75428.rgb.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/42/8f/03/428f034d-2935-0b23-4f2e-20774c05a2dd/810129966565.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e9/4d/17/e94d17d9-5745-b1cb-00a2-107b7091a0b7/196873763132.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e8/77/90/e87790f8-1dd6-d64b-3d5d-6083552aca7f/25UM1IM45249.rgb.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/4b/93/204b9390-42cb-c42f-cf95-1c059edbef3d/25UM1IM86719.rgb.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e0/7d/47/e07d4785-e466-e1a6-78c4-ddb0069b6d1e/075679597373.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/41/74/b5/4174b5ed-2978-8f7f-ccfd-b4992c85a40a/25UM1IM73685.rgb.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/0c/29/46/0c294691-e831-8c16-6154-d72ecc94c85c/196922166921.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/0a/2b/7f/0a2b7f32-77f5-a64e-bcc2-5b6ef65bb140/25UM1IM73631.rgb.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b4/63/c9/b463c9e7-6da1-3f65-4b4c-8c3c5f88f4ab/25UMGIM51789.rgb.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ed/db/0e/eddb0e19-df95-5cac-b7b5-5f1fc56fd0fa/25UM1IM69199.rgb.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/53/7d/f9/537df9cb-39dc-b77d-0b4b-6e0b1e5d30f9/196922413087.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/9c/6a/3a/9c6a3a6d-57c0-5e31-25d9-e79d27d93e35/196872614664.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/95/11/64/9511640f-2f7b-b88a-4a7a-ee4f67a2c665/25UMGIM48612.rgb.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/44/6a/b9/446ab9f4-6813-3788-7f36-89bc2dbb3bd8/196922317767.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/16/72/9d/16729da9-f37f-ea55-62ac-70df0a7abcf1/25UM1IM59389.rgb.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/6a/33/84/6a338419-c5c5-d77c-b9bd-b8dfb95f2b87/25UM1IM29979.rgb.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e6/5e/a8/e65ea869-40f9-d57d-21c1-6e03de1f1ee6/25UMGIM44714.rgb.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/39/9e/3d/399e3de9-e660-90cf-17c7-77ec13e0a1b1/196922222078.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/03/a2/b9/03a2b916-9f1d-95d7-0ef1-e76ddcae48cd/25UMGIM38820.rgb.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/53/ad/d8/53add829-42ee-aa40-c67c-d9cc8aab3a5a/cover.jpg/600x600bb.jpg",
-  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e6/0f/12/e60f12a6-0b1a-5b33-ca4a-e5e24eaee4f1/196922140143.jpg/600x600bb.jpg",
+  "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/02/ae/4c/02ae4c7d-593c-8705-b505-5f2f53742062/00602547819406.rgb.jpg/600x600bb.jpg", // Louvin Brothers - Satan Is Real
+  "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/9b/e1/63/9be1630c-486d-760c-76cf-04282174700a/074646577424.jpg/600x600bb.jpg", // Miles Davis - Bitches Brew
+  "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/92/93/39/9293397f-a707-237e-ec7e-0ca613a67e3c/06UMGIM04143.rgb.jpg/600x600bb.jpg", // Velvet Underground & Nico
+  "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/7f/e0/b4/7fe0b4da-36cd-a1d0-0f19-ef3fec18e3cd/08UMGIM15742.rgb.jpg/600x600bb.jpg", // Rolling Stones - Sticky Fingers
+  "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/b6/7b/df/b67bdff8-4e30-d46d-e869-fc0f38462f4c/08UMGIM15728.rgb.jpg/600x600bb.jpg", // Rolling Stones - Exile On Main Street
+  "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/35/bb/c4/35bbc4eb-9387-97b0-b138-64b7a949ea43/13UABIM03512.rgb.jpg/600x600bb.jpg", // Beach Boys - Pet Sounds
+  "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/be/97/b3/be97b362-d4aa-c0d5-368f-e3a154a94671/00042284291521.rgb.jpg/600x600bb.jpg", // Nick Drake - Five Leaves Left
+  "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/55/33/7e/55337e95-d781-1057-cd6a-94ee425b6850/5099930156159.jpg/600x600bb.jpg", // Can - Ege Bamyasi
+  "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/00/1c/8d/001c8db5-c18a-a3ac-7921-b08b7cd89ac1/13ULAIM49420.rgb.jpg/600x600bb.jpg", // Roxy Music - For Your Pleasure
+  "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/d1/c0/8c/d1c08c34-dc7b-0e5b-cb99-4dcfc8b92d06/mzm.gwxgofup.jpg/600x600bb.jpg", // T. Rex - Electric Warrior
+  "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/1b/6a/c1/1b6ac100-8d0e-ec9d-4639-88b11ed2cdad/603497886029.jpg/600x600bb.jpg", // Television - Marquee Moon
+  "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/f9/e2/e4/f9e2e407-e1ee-4bef-28d9-4e0ad79cdf3e/cover.jpg/600x600bb.jpg", // Wire - Pink Flag
+  "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/45/d7/17/45d71740-b204-de23-3f9e-f2f823296f1d/886443520721.jpg/600x600bb.jpg", // The Clash - London Calling
+  "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/ee/71/42/ee71425d-6bc9-3df8-c90b-8539f59144ab/00724386649553.rgb.jpg/600x600bb.jpg", // Brian Eno - Ambient 1
+  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f9/7e/6b/f97e6b94-f307-ae7f-e94c-d74860a44350/887830016094.png/600x600bb.jpg", // My Bloody Valentine - Loveless
+  "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/13/31/00/133100f5-78d4-696d-93a1-e5f312203249/5056614797756.png/600x600bb.jpg", // Aphex Twin - SAW II
+  "https://is1-ssl.mzstatic.com/image/thumb/Features125/v4/b5/4c/c2/b54cc20d-03f5-f2c4-4a0d-9b51ad65af89/dj.txuslqgv.jpg/600x600bb.jpg", // Boards of Canada - MHTRTC
+  "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/12/e3/5c/12e35c39-de5c-b501-3ef0-00f19fb3d513/56627.jpg/600x600bb.jpg", // Neutral Milk Hotel - ITAOTS
+  "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/07/60/ba/0760ba0f-148c-b18f-d0ff-169ee96f3af5/634904078164.png/600x600bb.jpg", // Radiohead - OK Computer
+  "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/bd/8e/13/bd8e1358-b367-a689-cb84-cebd0b067dc4/634904078263.png/600x600bb.jpg", // Radiohead - Kid A
+  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/2d/33/99/2d33992f-4550-269a-bab2-a2558996e5c3/816.jpg/600x600bb.jpg", // Madvillain - Madvillainy
+  "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/0d/ae/61/0dae6140-d4af-d0df-eae0-3c92eb392a33/15UMGIM11922.rgb.jpg/600x600bb.jpg", // Kendrick Lamar - TPAB
+  "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/0c/06/05/0c060581-6242-6a2a-a677-20170f2cf8da/886447710180.jpg/600x600bb.jpg", // Tyler, The Creator - IGOR
+  "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/13/54/56/135456fb-4061-84ad-f75a-90ec8b0bc612/5056167114802_1.jpg/600x600bb.jpg", // Nick Cave - Ghosteen
 ];
 
 // Seeded shuffle for consistent randomization
