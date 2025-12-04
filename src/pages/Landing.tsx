@@ -37,12 +37,26 @@ const albumCovers = [
   "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c1/cc/99/c1cc9932-d90e-8204-6153-2404e35c871e/artwork.jpg/600x600bb.jpg",
 ];
 
+// Seeded shuffle for consistent randomization
+function seededShuffle(array: string[], seed: number) {
+  const shuffled = [...array];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    seed = (seed * 9301 + 49297) % 233280;
+    const j = Math.floor((seed / 233280) * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
 const COLS = 16;
 const ROWS = 12;
-const totalCells = COLS * ROWS * 4; // 4x for seamless tiling
+const totalCells = COLS * ROWS * 4;
 
-// Fill grid with repeating covers
-const gridCovers = Array.from({ length: totalCells }, (_, i) => albumCovers[i % albumCovers.length]);
+// Create shuffled grid
+const gridCovers = Array.from({ length: totalCells }, (_, i) => {
+  const shuffled = seededShuffle(albumCovers, i * 7);
+  return shuffled[i % shuffled.length];
+});
 
 const Landing = () => {
   return (
