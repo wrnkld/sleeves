@@ -428,9 +428,7 @@ const Album = () => {
 
   if (loading) {
     return (
-      <div className="p-8">
-        <p>Loading...</p>
-      </div>
+      <p className="text-center text-muted-foreground py-8">Loading...</p>
     );
   }
 
@@ -661,7 +659,7 @@ const Album = () => {
             </div>
             <TabsContent value="details" className="mt-6">
               {loadingDetails ? (
-                <p className="text-muted-foreground text-center">Loading...</p>
+                <p className="text-center text-muted-foreground py-8">Loading...</p>
               ) : albumDetails?.editorialNotes && albumDetails?.tracks && albumDetails.tracks.length > 0 ? (
                 /* Side-by-side layout when both editorial and tracks exist */
                 <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12">

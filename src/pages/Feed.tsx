@@ -269,9 +269,7 @@ const Feed = () => {
 
   if (loading) {
     return (
-      <div className="p-8">
-        <p>Loading...</p>
-      </div>
+      <p className="text-center text-muted-foreground py-8">Loading...</p>
     );
   }
 
@@ -293,7 +291,7 @@ const Feed = () => {
 
         <TabsContent value="new">
           {trendingLoading ? (
-            <p className="text-muted-foreground">Loading...</p>
+            <p className="text-center text-muted-foreground py-8">Loading...</p>
           ) : (
             <AlbumGrid 
               albums={albumsForGrid} 
@@ -304,7 +302,7 @@ const Feed = () => {
 
         <TabsContent value="activity">
           {loading ? (
-            <p className="text-muted-foreground">Loading...</p>
+            <p className="text-center text-muted-foreground py-8">Loading...</p>
           ) : activities.length === 0 ? (
             <p className="text-muted-foreground text-center py-8">
               Follow people to see activity
