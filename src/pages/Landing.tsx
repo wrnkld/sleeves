@@ -10,12 +10,12 @@ const Landing = () => {
           <Disc3 className="w-6 h-6" />
           <h1 className="text-lg font-medium">Sleeves</h1>
         </div>
-        <p className="text-muted-foreground">Track albums, make lists, and follow friends.</p>
+        <p className="text-sm text-muted-foreground">Track albums, make lists, and follow friends.</p>
         <div className="flex gap-3 justify-center pt-2">
-          <Button asChild>
+          <Button size="sm" asChild>
             <Link to="/signin?mode=signup">Sign up</Link>
           </Button>
-          <Button variant="outline" asChild>
+          <Button size="sm" variant="outline" asChild>
             <Link to="/signin">Sign in</Link>
           </Button>
         </div>
