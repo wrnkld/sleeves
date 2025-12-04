@@ -269,7 +269,7 @@ const Landing = () => {
               </Button>
 
               {isLogin && (
-                <div className="text-center">
+                <div className="text-left">
                   <button
                     type="button"
                     onClick={() => setShowForgotPassword(true)}
@@ -282,7 +282,7 @@ const Landing = () => {
             </form>
           )}
 
-          <div className="text-center">
+          <div className="text-left">
             <button
               type="button"
               onClick={() => {
