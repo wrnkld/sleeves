@@ -120,15 +120,16 @@ function seededShuffle(array: string[], seed: number) {
   return shuffled;
 }
 
-const COLS = 16;
-const ROWS = 12;
+const COLS = 10;
+const ROWS = 8;
 const totalCells = COLS * ROWS * 4;
 
-// Create shuffled grid
-const gridCovers = Array.from({ length: totalCells }, (_, i) => {
-  const shuffled = seededShuffle(albumCovers, i * 7);
-  return shuffled[i % shuffled.length];
-});
+// Create shuffled grid - repeat covers to fill
+const shuffledCovers = seededShuffle(albumCovers, 42);
+const gridCovers: string[] = [];
+for (let i = 0; i < totalCells; i++) {
+  gridCovers.push(shuffledCovers[i % shuffledCovers.length]);
+}
 
 const Landing = () => {
   return (
