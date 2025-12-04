@@ -4,8 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import AlbumGrid from "@/components/AlbumGrid";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { Pencil, Trash2, X, GripVertical } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Pencil, X, GripVertical } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -47,7 +47,7 @@ const List = () => {
   const [loading, setLoading] = useState(true);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [editedTitle, setEditedTitle] = useState("");
   const [editedAlbums, setEditedAlbums] = useState<Album[]>([]);
   const [isSaving, setIsSaving] = useState(false);
@@ -102,6 +102,7 @@ const List = () => {
     if (list) {
       setEditedTitle(list.title);
       setEditedAlbums([...albums]);
+      setShowDeleteConfirm(false);
       setIsEditDialogOpen(true);
     }
   };
@@ -281,39 +282,21 @@ const List = () => {
           
           {isOwner ? (
             <TooltipProvider>
-              <div className="flex gap-2">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={handleEditClick}
-                      className="h-8 w-8 rounded-lg"
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Edit list</p>
-                  </TooltipContent>
-                </Tooltip>
-
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => setIsDeleteDialogOpen(true)}
-                      className="h-8 w-8 rounded-lg"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Delete list</p>
-                  </TooltipContent>
-                </Tooltip>
-              </div>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={handleEditClick}
+                    className="h-8 w-8 rounded-lg"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Edit list</p>
+                </TooltipContent>
+              </Tooltip>
             </TooltipProvider>
           ) : (
             <div 
@@ -343,102 +326,103 @@ const List = () => {
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="sm:max-w-md max-h-[90vh] flex flex-col">
           <DialogHeader>
-            <DialogTitle>Edit list</DialogTitle>
+            <DialogTitle>{showDeleteConfirm ? "Delete list" : "Edit list"}</DialogTitle>
           </DialogHeader>
           
-          <div className="flex-1 overflow-y-auto -mx-6 px-6">
-            <div className="mt-6 space-y-6">
-              <div>
-                <label className="text-sm font-medium block">Name</label>
-                <Input
-                  value={editedTitle}
-                  onChange={(e) => setEditedTitle(e.target.value)}
-                  placeholder="List name"
-                  className="mt-2"
-                />
+          {showDeleteConfirm ? (
+            <>
+              <p className="text-sm text-muted-foreground">
+                Are you sure you want to delete this list? This action cannot be undone.
+              </p>
+              <div className="flex gap-2 pt-6">
+                <Button size="sm" onClick={handleDeleteList}>
+                  Delete
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => setShowDeleteConfirm(false)}>
+                  Cancel
+                </Button>
               </div>
-
-              <div>
-                <label className="text-sm font-medium block">Albums</label>
-                <p className="text-xs text-muted-foreground mt-1">Drag to reorder. First album is the cover.</p>
-                {editedAlbums.length === 0 ? (
-                  <p className="text-sm text-muted-foreground mt-2">No albums in this list</p>
-                ) : (
-                  <div ref={albumListRef} className="border rounded-md overflow-hidden mt-2">
-                    {editedAlbums.map((album, index) => (
-                      <div 
-                        key={album.id}
-                        data-album-item
-                        className={`flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 border-b last:border-b-0 bg-background touch-none
-                          ${draggedIndex === index ? 'opacity-60 bg-muted' : ''}
-                        `}
-                        draggable
-                        onDragStart={() => handleDragStart(index)}
-                        onDragOver={(e) => handleDragOver(e, index)}
-                        onDragEnd={handleDragEnd}
-                        onTouchStart={(e) => handleTouchStart(e, index)}
-                        onTouchMove={handleTouchMove}
-                        onTouchEnd={handleTouchEnd}
-                      >
-                        <GripVertical className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0 text-muted-foreground cursor-grab active:cursor-grabbing" />
-                        {album.artwork_url && (
-                          <img src={album.artwork_url} alt={album.album_title} className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 object-cover rounded-sm" />
-                        )}
-                        <div className="flex-1 min-w-0 overflow-hidden">
-                          <p className="text-xs sm:text-sm font-medium truncate">{album.album_title}</p>
-                          <p className="text-[10px] sm:text-xs text-muted-foreground truncate">{album.artist_name}</p>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="flex-shrink-0 h-7 w-7 sm:h-8 sm:w-8"
-                          onClick={() => handleRemoveAlbum(album.id)}
-                        >
-                          <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                        </Button>
-                      </div>
-                    ))}
+            </>
+          ) : (
+            <>
+              <div className="flex-1 overflow-y-auto -mx-6 px-6">
+                <div className="mt-6 space-y-6">
+                  <div>
+                    <label className="text-sm font-medium block">Name</label>
+                    <Input
+                      value={editedTitle}
+                      onChange={(e) => setEditedTitle(e.target.value)}
+                      placeholder="List name"
+                      className="mt-2"
+                    />
                   </div>
-                )}
+
+                  <div>
+                    <label className="text-sm font-medium block">Albums</label>
+                    <p className="text-xs text-muted-foreground mt-1">Drag to reorder. First album is the cover.</p>
+                    {editedAlbums.length === 0 ? (
+                      <p className="text-sm text-muted-foreground mt-2">No albums in this list</p>
+                    ) : (
+                      <div ref={albumListRef} className="border rounded-md overflow-hidden mt-2">
+                        {editedAlbums.map((album, index) => (
+                          <div 
+                            key={album.id}
+                            data-album-item
+                            className={`flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 border-b last:border-b-0 bg-background touch-none
+                              ${draggedIndex === index ? 'opacity-60 bg-muted' : ''}
+                            `}
+                            draggable
+                            onDragStart={() => handleDragStart(index)}
+                            onDragOver={(e) => handleDragOver(e, index)}
+                            onDragEnd={handleDragEnd}
+                            onTouchStart={(e) => handleTouchStart(e, index)}
+                            onTouchMove={handleTouchMove}
+                            onTouchEnd={handleTouchEnd}
+                          >
+                            <GripVertical className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0 text-muted-foreground cursor-grab active:cursor-grabbing" />
+                            {album.artwork_url && (
+                              <img src={album.artwork_url} alt={album.album_title} className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 object-cover rounded-sm" />
+                            )}
+                            <div className="flex-1 min-w-0 overflow-hidden">
+                              <p className="text-xs sm:text-sm font-medium truncate">{album.album_title}</p>
+                              <p className="text-[10px] sm:text-xs text-muted-foreground truncate">{album.artist_name}</p>
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="flex-shrink-0 h-7 w-7 sm:h-8 sm:w-8"
+                              onClick={() => handleRemoveAlbum(album.id)}
+                            >
+                              <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
 
-          <div className="flex gap-2 pt-6">
-            <Button
-              size="sm"
-              onClick={async () => {
-                await handleTitleSave();
-                setIsEditDialogOpen(false);
-              }}
-              disabled={isSaving}
-            >
-              Save
-            </Button>
-            <Button size="sm" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
-              Cancel
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Delete Confirmation */}
-      <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete list</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to delete this list? This action cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button size="sm" onClick={handleDeleteList}>
-              Delete
-            </Button>
-            <Button size="sm" variant="outline" onClick={() => setIsDeleteDialogOpen(false)}>
-              Cancel
-            </Button>
-          </DialogFooter>
+              <div className="flex gap-2 pt-6">
+                <Button
+                  size="sm"
+                  onClick={async () => {
+                    await handleTitleSave();
+                    setIsEditDialogOpen(false);
+                  }}
+                  disabled={isSaving}
+                >
+                  Save
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => setShowDeleteConfirm(true)}>
+                  Delete list
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+                  Cancel
+                </Button>
+              </div>
+            </>
+          )}
         </DialogContent>
       </Dialog>
     </div>
