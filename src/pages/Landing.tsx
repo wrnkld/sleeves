@@ -40,6 +40,8 @@ const albumCovers = [
   "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/49/53/94/4953945b-7057-a740-6184-cf1869ba827e/53473.jpg/600x600bb.jpg", // Lucrecia Dalt - A Danger to Ourselves
   "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/82/9e/c2/829ec248-186c-c43b-eac3-31548c16b0e3/198391777547.jpg/600x600bb.jpg", // Mabe Fratti - Sentir Que No Sabes
   "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/7b/3a/55/7b3a5503-e015-2074-7aeb-c93c745b4cb7/06UMGIM05369.rgb.jpg/600x600bb.jpg", // Lucinda Williams - Car Wheels on a Gravel Road
+  "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/45/68/bb4568f3-68cd-619d-fbcb-4e179916545d/BlondCover-Final.jpg/600x600bb.jpg", // Frank Ocean - Blonde
+  "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/5a/72/3f/5a723fec-965d-3483-89f8-d66b79f88419/15UMGIM24224.rgb.jpg/600x600bb.jpg", // Amy Winehouse - Back to Black
 ];
 
 // Seeded shuffle for consistent randomization
