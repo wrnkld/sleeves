@@ -11,7 +11,7 @@ const albumCovers = [
   "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/b6/7b/df/b67bdff8-4e30-d46d-e869-fc0f38462f4c/08UMGIM15728.rgb.jpg/600x600bb.jpg", // Rolling Stones - Exile On Main Street
   "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/35/bb/c4/35bbc4eb-9387-97b0-b138-64b7a949ea43/13UABIM03512.rgb.jpg/600x600bb.jpg", // Beach Boys - Pet Sounds
   "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/be/97/b3/be97b362-d4aa-c0d5-368f-e3a154a94671/00042284291521.rgb.jpg/600x600bb.jpg", // Nick Drake - Five Leaves Left
-  "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/55/33/7e/55337e95-d781-1057-cd6a-94ee425b6850/5099930156159.jpg/600x600bb.jpg", // Can - Ege Bamyasi
+  "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/26/74/90/267490c0-d04b-7268-76cc-c346cbbec1de/5400863168971_cover.jpg/600x600bb.jpg", // Cameron Winter - Heavy Metal
   "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/00/1c/8d/001c8db5-c18a-a3ac-7921-b08b7cd89ac1/13ULAIM49420.rgb.jpg/600x600bb.jpg", // Roxy Music - For Your Pleasure
   "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/d1/c0/8c/d1c08c34-dc7b-0e5b-cb99-4dcfc8b92d06/mzm.gwxgofup.jpg/600x600bb.jpg", // T. Rex - Electric Warrior
   "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/1b/6a/c1/1b6ac100-8d0e-ec9d-4639-88b11ed2cdad/603497886029.jpg/600x600bb.jpg", // Television - Marquee Moon
@@ -28,6 +28,11 @@ const albumCovers = [
   "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/0d/ae/61/0dae6140-d4af-d0df-eae0-3c92eb392a33/15UMGIM11922.rgb.jpg/600x600bb.jpg", // Kendrick Lamar - TPAB
   "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/0c/06/05/0c060581-6242-6a2a-a677-20170f2cf8da/886447710180.jpg/600x600bb.jpg", // Tyler, The Creator - IGOR
   "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/13/54/56/135456fb-4061-84ad-f75a-90ec8b0bc612/5056167114802_1.jpg/600x600bb.jpg", // Nick Cave - Ghosteen
+  "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/80/4d/b7/804db7c4-b6fe-e01e-d251-40d5b5956672/744861013037.png/600x600bb.jpg", // Pavement - Wowee Zowee
+  "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1f/d7/ac/1fd7ac86-48f1-b786-9d7e-2fa6da5825e1/190295994068.jpg/600x600bb.jpg", // David Bowie - ChangesOneBowie
+  "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/f8/ff/c0/f8ffc056-55b4-2033-657d-32492d1eea25/827969239926.jpg/600x600bb.jpg", // Bob Dylan - Highway 61 Revisited
+  "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/0b/df/50/0bdf50bb-b6bb-2ea5-6943-b092fa81f1e7/075679905413.jpg/600x600bb.jpg", // Young Thug - JEFFERY
+  "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/51/8a/48/518a48b5-4dfe-3867-46df-ae60e1a0dd46/191401152068.png/600x600bb.jpg", // Perfume Genius - Ugly Season
 ];
 
 // Seeded shuffle for consistent randomization
