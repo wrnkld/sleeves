@@ -77,8 +77,7 @@ const Landing = () => {
               key={i}
               src={cover}
               alt=""
-              className="w-[100px] h-[100px] object-cover block"
-              loading="lazy"
+              className="w-[100px] h-[100px] object-cover block bg-muted"
             />
           ))}
         </div>
