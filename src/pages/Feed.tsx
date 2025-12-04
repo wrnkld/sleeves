@@ -271,7 +271,7 @@ const Feed = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center gap-2 text-muted-foreground py-8">
-        <Disc3 className="w-4 h-4 animate-spin-slow" />
+        <Disc3 className="w-5 h-5 animate-spin-slow" />
         Loading...
       </div>
     );
@@ -296,7 +296,7 @@ const Feed = () => {
         <TabsContent value="new">
           {trendingLoading ? (
             <div className="flex items-center justify-center gap-2 text-muted-foreground py-8">
-              <Disc3 className="w-4 h-4 animate-spin-slow" />
+              <Disc3 className="w-5 h-5 animate-spin-slow" />
               Loading...
             </div>
           ) : (
@@ -310,7 +310,7 @@ const Feed = () => {
         <TabsContent value="activity">
           {loading ? (
             <div className="flex items-center justify-center gap-2 text-muted-foreground py-8">
-              <Disc3 className="w-4 h-4 animate-spin-slow" />
+              <Disc3 className="w-5 h-5 animate-spin-slow" />
               Loading...
             </div>
           ) : activities.length === 0 ? (

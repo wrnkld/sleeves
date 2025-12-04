@@ -202,7 +202,7 @@ const Search = () => {
         <TabsContent value="albums" className="mt-6">
           {loading ? (
             <div className="flex items-center justify-center gap-2 text-muted-foreground py-8">
-              <Disc3 className="w-4 h-4 animate-spin-slow" />
+              <Disc3 className="w-5 h-5 animate-spin-slow" />
               Searching...
             </div>
           ) : (
@@ -222,7 +222,7 @@ const Search = () => {
         <TabsContent value="artists" className="mt-6">
           {loading ? (
             <div className="flex items-center justify-center gap-2 text-muted-foreground py-8">
-              <Disc3 className="w-4 h-4 animate-spin-slow" />
+              <Disc3 className="w-5 h-5 animate-spin-slow" />
               Searching...
             </div>
           ) : (
@@ -242,7 +242,7 @@ const Search = () => {
         <TabsContent value="lists" className="mt-6">
           {loading ? (
             <div className="flex items-center justify-center gap-2 text-muted-foreground py-8">
-              <Disc3 className="w-4 h-4 animate-spin-slow" />
+              <Disc3 className="w-5 h-5 animate-spin-slow" />
               Searching...
             </div>
           ) : (
