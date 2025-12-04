@@ -7,6 +7,7 @@ import ArtistGrid from "@/components/ArtistGrid";
 import ListGrid from "@/components/ListGrid";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
+import { Disc3 } from "lucide-react";
 
 interface ListResult {
   id: string;
@@ -200,7 +201,8 @@ const Search = () => {
 
         <TabsContent value="albums" className="mt-6">
           {loading ? (
-            <div className="text-center text-muted-foreground py-8">
+            <div className="flex items-center justify-center gap-2 text-muted-foreground py-8">
+              <Disc3 className="w-4 h-4 animate-spin-slow" />
               Searching...
             </div>
           ) : (
@@ -219,7 +221,8 @@ const Search = () => {
 
         <TabsContent value="artists" className="mt-6">
           {loading ? (
-            <div className="text-center text-muted-foreground py-8">
+            <div className="flex items-center justify-center gap-2 text-muted-foreground py-8">
+              <Disc3 className="w-4 h-4 animate-spin-slow" />
               Searching...
             </div>
           ) : (
@@ -238,7 +241,8 @@ const Search = () => {
 
         <TabsContent value="lists" className="mt-6">
           {loading ? (
-            <div className="text-center text-muted-foreground py-8">
+            <div className="flex items-center justify-center gap-2 text-muted-foreground py-8">
+              <Disc3 className="w-4 h-4 animate-spin-slow" />
               Searching...
             </div>
           ) : (

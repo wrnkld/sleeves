@@ -4,6 +4,7 @@ import { getArtistInfo, getArtistAlbums, AlbumSearchResult, ArtistInfo } from "@
 import { supabase } from "@/integrations/supabase/client";
 import AlbumGrid from "@/components/AlbumGrid";
 import { useToast } from "@/hooks/use-toast";
+import { Disc3 } from "lucide-react";
 
 const Artist = () => {
   const { id } = useParams();
@@ -107,7 +108,10 @@ const Artist = () => {
 
   if (loading) {
     return (
-      <p className="text-center text-muted-foreground py-8">Loading...</p>
+      <div className="flex items-center justify-center gap-2 text-muted-foreground py-8">
+        <Disc3 className="w-4 h-4 animate-spin-slow" />
+        Loading...
+      </div>
     );
   }
 

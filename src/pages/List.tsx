@@ -5,7 +5,7 @@ import AlbumGrid from "@/components/AlbumGrid";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { Pencil, Trash2, X, GripVertical } from "lucide-react";
+import { Pencil, Trash2, X, GripVertical, Disc3 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -261,7 +261,10 @@ const List = () => {
 
   if (loading) {
     return (
-      <p className="text-center text-muted-foreground py-8">Loading...</p>
+      <div className="flex items-center justify-center gap-2 text-muted-foreground py-8">
+        <Disc3 className="w-4 h-4 animate-spin-slow" />
+        Loading...
+      </div>
     );
   }
 
