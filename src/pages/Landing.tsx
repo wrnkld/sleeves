@@ -1,6 +1,11 @@
-import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Disc3 } from "lucide-react";
+import { toast } from "sonner";
 
 // Curated classic album covers
 const albumCovers = [
@@ -18,10 +23,10 @@ const albumCovers = [
   "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/f9/e2/e4/f9e2e407-e1ee-4bef-28d9-4e0ad79cdf3e/cover.jpg/600x600bb.jpg", // Wire - Pink Flag
   "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/45/d7/17/45d71740-b204-de23-3f9e-f2f823296f1d/886443520721.jpg/600x600bb.jpg", // The Clash - London Calling
   "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/ee/71/42/ee71425d-6bc9-3df8-c90b-8539f59144ab/00724386649553.rgb.jpg/600x600bb.jpg", // Brian Eno - Ambient 1
-  
+  "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/d2/bc/83/d2bc8338-1acb-b518-ad8b-68d16cea0d62/075597996630.jpg/600x600bb.jpg", // Laurie Anderson - Big Science
+  "https://is1-ssl.mzstatic.com/image/thumb/Music4/v4/28/7a/e6/287ae6ce-1556-4a8c-f2c0-23d2398f99cf/cover.jpg/600x600bb.jpg", // Arthur Russell - World of Echo
   "https://is1-ssl.mzstatic.com/image/thumb/Features125/v4/b5/4c/c2/b54cc20d-03f5-f2c4-4a0d-9b51ad65af89/dj.txuslqgv.jpg/600x600bb.jpg", // Boards of Canada - MHTRTC
   "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/12/e3/5c/12e35c39-de5c-b501-3ef0-00f19fb3d513/56627.jpg/600x600bb.jpg", // Neutral Milk Hotel - ITAOTS
-  
   "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/dd/50/c7/dd50c790-99ac-d3d0-5ab8-e3891fb8fd52/634904032463.png/600x600bb.jpg", // Radiohead - In Rainbows
   "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/2d/33/99/2d33992f-4550-269a-bab2-a2558996e5c3/816.jpg/600x600bb.jpg", // Madvillain - Madvillainy
   "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/0d/ae/61/0dae6140-d4af-d0df-eae0-3c92eb392a33/15UMGIM11922.rgb.jpg/600x600bb.jpg", // Kendrick Lamar - TPAB
@@ -65,6 +70,69 @@ const shuffled = seededShuffle(albumCovers, 42);
 const gridCovers = Array.from({ length: totalCells }, (_, i) => shuffled[i % shuffled.length]);
 
 const Landing = () => {
+  const [searchParams] = useSearchParams();
+  const [isLogin, setIsLogin] = useState(searchParams.get("mode") !== "signup");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [username, setUsername] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    // Check if user is already logged in
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
+        navigate("/feed");
+      }
+    });
+
+    // Set up auth state listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (session) {
+        navigate("/feed");
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [navigate]);
+
+  const handleAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      if (isLogin) {
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+
+        if (error) throw error;
+
+        toast.success("Logged in successfully");
+      } else {
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              username: username || email.split("@")[0],
+            },
+            emailRedirectTo: `${window.location.origin}/`,
+          },
+        });
+
+        if (error) throw error;
+
+        toast.success("Account created successfully");
+      }
+    } catch (error: any) {
+      toast.error(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="h-screen w-screen overflow-hidden bg-background relative">
       {/* Animated album grid background */}
@@ -95,19 +163,62 @@ const Landing = () => {
 
       {/* Center content box */}
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="bg-background border border-border p-8 md:p-12 text-left space-y-4">
+        <div className="bg-background border border-border p-8 md:p-12 text-left space-y-4 w-full max-w-sm mx-4">
           <div className="flex items-center gap-2">
             <Disc3 className="w-6 h-6" />
             <h1 className="text-lg font-medium">Sleeves</h1>
           </div>
           <p className="text-sm text-muted-foreground">Track albums, make lists, and follow friends.</p>
-          <div className="flex gap-3 pt-2">
-            <Button size="sm" asChild>
-              <Link to="/signin?mode=signup">Sign up</Link>
+          
+          <form onSubmit={handleAuth} className="space-y-3 pt-2">
+            {!isLogin && (
+              <div className="space-y-1">
+                <Label htmlFor="username" className="text-sm">Username</Label>
+                <Input
+                  id="username"
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                />
+              </div>
+            )}
+
+            <div className="space-y-1">
+              <Label htmlFor="email" className="text-sm">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="password" className="text-sm">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+
+            <Button type="submit" size="sm" className="w-full" disabled={loading}>
+              {loading ? "Loading..." : isLogin ? "Sign in" : "Sign up"}
             </Button>
-            <Button size="sm" variant="outline" asChild>
-              <Link to="/signin">Sign in</Link>
-            </Button>
+          </form>
+
+          <div className="text-center">
+            <button
+              type="button"
+              onClick={() => setIsLogin(!isLogin)}
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              {isLogin ? "Need an account? Sign up" : "Already have an account? Sign in"}
+            </button>
           </div>
         </div>
       </div>
