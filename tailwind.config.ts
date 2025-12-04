@@ -85,10 +85,10 @@ export default {
         },
         "pan": {
           "0%": {
-            transform: "translate(0%, -50%)",
+            transform: "translate(-50%, -50%)",
           },
           "100%": {
-            transform: "translate(-50%, 0%)",
+            transform: "translate(0%, 0%)",
           },
         },
       },
