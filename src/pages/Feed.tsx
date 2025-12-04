@@ -5,7 +5,7 @@ import { getTopCharts, AlbumSearchResult } from "@/lib/apple-music";
 import AlbumGrid from "@/components/AlbumGrid";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Disc3 } from "lucide-react";
+
 
 interface Activity {
   id: string;
@@ -269,12 +269,7 @@ const Feed = () => {
   };
 
   if (loading) {
-    return (
-      <div className="flex flex-col items-center gap-2 text-muted-foreground py-8">
-        <Disc3 className="w-6 h-6 animate-spin-slow" />
-        Loading...
-      </div>
-    );
+    return <div className="py-8 text-center text-muted-foreground">Loading...</div>;
   }
 
   const albumsForGrid = trendingAlbums.map(album => ({
@@ -295,10 +290,7 @@ const Feed = () => {
 
         <TabsContent value="new">
           {trendingLoading ? (
-            <div className="flex flex-col items-center gap-2 text-muted-foreground py-8">
-              <Disc3 className="w-6 h-6 animate-spin-slow" />
-              Loading...
-            </div>
+            <div className="py-8 text-center text-muted-foreground">Loading...</div>
           ) : (
             <AlbumGrid 
               albums={albumsForGrid} 
@@ -309,10 +301,7 @@ const Feed = () => {
 
         <TabsContent value="activity">
           {loading ? (
-            <div className="flex flex-col items-center gap-2 text-muted-foreground py-8">
-              <Disc3 className="w-6 h-6 animate-spin-slow" />
-              Loading...
-            </div>
+            <div className="py-8 text-center text-muted-foreground">Loading...</div>
           ) : activities.length === 0 ? (
             <p className="text-muted-foreground text-center py-8">
               Follow people to see activity

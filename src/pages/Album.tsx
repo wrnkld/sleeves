@@ -7,7 +7,7 @@ import ListGrid from "@/components/ListGrid";
 import ReviewGrid from "@/components/ReviewGrid";
 import { toast } from "sonner";
 import { searchArtists, getAlbumDetails } from "@/lib/apple-music";
-import { Heart, PenLine, ListPlus, Headphones, Check, Star, Plus, Trash2, Disc3 } from "lucide-react";
+import { Heart, PenLine, ListPlus, Headphones, Check, Star, Plus, Trash2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -427,12 +427,7 @@ const Album = () => {
   };
 
   if (loading) {
-    return (
-      <div className="flex flex-col items-center gap-2 text-muted-foreground py-8">
-        <Disc3 className="w-6 h-6 animate-spin-slow" />
-        Loading...
-      </div>
-    );
+    return <div className="py-8 text-center text-muted-foreground">Loading...</div>;
   }
 
   if (!album) {
@@ -662,10 +657,7 @@ const Album = () => {
             </div>
             <TabsContent value="details" className="mt-6">
               {loadingDetails ? (
-                <div className="flex flex-col items-center gap-2 text-muted-foreground py-8">
-                  <Disc3 className="w-6 h-6 animate-spin-slow" />
-                  Loading...
-                </div>
+                <div className="py-8 text-center text-muted-foreground">Loading...</div>
               ) : albumDetails?.editorialNotes && albumDetails?.tracks && albumDetails.tracks.length > 0 ? (
                 /* Side-by-side layout when both editorial and tracks exist */
                 <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12">
