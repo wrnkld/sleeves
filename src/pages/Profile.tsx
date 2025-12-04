@@ -92,6 +92,7 @@ const Profile = () => {
   const [showReviewDeleteConfirm, setShowReviewDeleteConfirm] = useState(false);
   const [showDeleteConfirmInEdit, setShowDeleteConfirmInEdit] = useState(false);
   const [isDeletingReview, setIsDeletingReview] = useState(false);
+  const [pendingTheme, setPendingTheme] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     loadProfile();
@@ -261,6 +262,7 @@ const Profile = () => {
     if (profile) {
       setEditedUsername(profile.username);
       setAvatarFile(null);
+      setPendingTheme(theme);
       setEditSheetOpen(true);
     }
   };
@@ -302,6 +304,12 @@ const Profile = () => {
       if (error) throw error;
 
       setProfile({ ...profile, username: editedUsername.trim(), avatar_url: avatarUrl });
+      
+      // Apply theme change only on save
+      if (pendingTheme) {
+        setTheme(pendingTheme);
+      }
+      
       toast.success("Profile updated");
       setEditSheetOpen(false);
     } catch (error) {
@@ -652,8 +660,8 @@ const Profile = () => {
                 <div className="flex items-center gap-2">
                   <Switch
                     id="dark-mode"
-                    checked={theme === "dark"}
-                    onCheckedChange={(checked) => setTheme(checked ? "dark" : "light")}
+                    checked={pendingTheme === "dark"}
+                    onCheckedChange={(checked) => setPendingTheme(checked ? "dark" : "light")}
                     className="scale-75"
                   />
                   <Label htmlFor="dark-mode">Dark mode</Label>
