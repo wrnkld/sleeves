@@ -59,6 +59,7 @@ const Landing = () => {
       return [];
     },
     staleTime: 1000 * 60 * 60,
+    refetchOnWindowFocus: false,
   });
 
   // Use API data if available, otherwise fallback
