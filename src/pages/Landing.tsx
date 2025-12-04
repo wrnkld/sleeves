@@ -47,7 +47,7 @@ const albumCovers = [
   "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/85/d7/24/85d72461-40c3-b02f-77d1-9700961b23fc/5410377903340.jpg/600x600bb.jpg", // Juana Molina - Un Día
   "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/7b/3a/55/7b3a5503-e015-2074-7aeb-c93c745b4cb7/06UMGIM05369.rgb.jpg/600x600bb.jpg", // Lucinda Williams - Car Wheels on a Gravel Road
   "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/45/68/bb4568f3-68cd-619d-fbcb-4e179916545d/BlondCover-Final.jpg/600x600bb.jpg", // Frank Ocean - Blonde
-  "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/a4/06/c0/a406c07e-2306-ff92-7ddd-0dc79eeea4c6/744861074366.png/600x600bb.png", // Cat Power - The Greatest
+  "https://is1-ssl.mzstatic.com/image/thumb/Music69/v4/7c/d3/9c/7cd39c21-1eec-7b23-35f8-21ace34b6712/616892339540.jpg/600x600bb.jpg", // Terry Allen - Juarez
   "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/17/65/46/176546c3-2fef-186f-5cdc-6edf94dac8e7/744861004462.png/600x600bb.jpg", // Pavement - Watery Domestic
 ];
 
