@@ -53,7 +53,7 @@ const Feed = () => {
   const currentTab = searchParams.get("tab") || "activity";
 
   const handleTabChange = (value: string) => {
-    navigate(`/feed?tab=${value}`, { replace: true });
+    setSearchParams({ tab: value });
   };
 
   useEffect(() => {
