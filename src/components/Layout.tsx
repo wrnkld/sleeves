@@ -49,7 +49,8 @@ const Layout = ({ children }: LayoutProps) => {
     });
 
     return () => subscription.unsubscribe();
-  }, [navigate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Listen for profile updates
   useEffect(() => {
