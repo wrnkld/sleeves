@@ -65,7 +65,7 @@ interface Review {
 const Profile = () => {
   const { username } = useParams();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { theme, setTheme } = useTheme();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [favorites, setFavorites] = useState<Album[]>([]);
@@ -430,7 +430,7 @@ const Profile = () => {
         </div>
       </div>
 
-      <Tabs value={searchParams.get("tab") || "favorites"} onValueChange={(value) => navigate(`/u/${username}${value !== "favorites" ? `?tab=${value}` : ""}`, { replace: true })}>
+      <Tabs value={searchParams.get("tab") || "favorites"} onValueChange={(value) => setSearchParams({ tab: value })}>
         <div className="flex justify-center">
           <TabsList>
             <TabsTrigger value="favorites">Favorites</TabsTrigger>

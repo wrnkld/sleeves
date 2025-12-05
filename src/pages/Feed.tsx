@@ -49,11 +49,11 @@ const Feed = () => {
   const [trendingLoading, setTrendingLoading] = useState(true);
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const currentTab = searchParams.get("tab") || "activity";
 
   const handleTabChange = (value: string) => {
-    navigate(`/feed${value !== "activity" ? `?tab=${value}` : ""}`, { replace: true });
+    setSearchParams({ tab: value });
   };
 
   useEffect(() => {
