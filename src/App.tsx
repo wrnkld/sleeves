@@ -18,15 +18,6 @@ import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
-// Fix malformed URLs with encoded query strings (e.g., /feed%3Ftab=new -> /feed?tab=new)
-if (window.location.pathname.includes('%3F') || window.location.pathname.includes('%3f')) {
-  const decoded = decodeURIComponent(window.location.pathname);
-  if (decoded.includes('?')) {
-    const [path, query] = decoded.split('?');
-    window.history.replaceState(null, '', `${path}?${query}${window.location.hash}`);
-  }
-}
-
 const App = () => (
   <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
     <QueryClientProvider client={queryClient}>
