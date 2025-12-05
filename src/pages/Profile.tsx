@@ -1,4 +1,4 @@
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { supabase } from "@/integrations/supabase/client";
@@ -65,8 +65,10 @@ interface Review {
 const Profile = () => {
   const { username } = useParams();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
   const { theme, setTheme } = useTheme();
+  const [currentTab, setCurrentTab] = useState(params.get("tab") || "favorites");
   const [profile, setProfile] = useState<Profile | null>(null);
   const [favorites, setFavorites] = useState<Album[]>([]);
   const [current, setCurrent] = useState<Album[]>([]);
@@ -430,7 +432,7 @@ const Profile = () => {
         </div>
       </div>
 
-      <Tabs value={searchParams.get("tab") || "favorites"} onValueChange={(value) => setSearchParams({ tab: value })}>
+      <Tabs value={currentTab} onValueChange={setCurrentTab}>
         <div className="flex justify-center">
           <TabsList>
             <TabsTrigger value="favorites">Favorites</TabsTrigger>
