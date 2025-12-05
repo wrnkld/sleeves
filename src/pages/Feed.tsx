@@ -285,10 +285,10 @@ const Feed = () => {
       <Tabs value={currentTab} onValueChange={handleTabChange}>
         <TabsList className="mb-6 mx-auto flex w-fit">
           <TabsTrigger value="activity">Activity</TabsTrigger>
-          <TabsTrigger value="trending">Trending</TabsTrigger>
+          <TabsTrigger value="new">Trending</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="trending">
+        <TabsContent value="new">
           {trendingLoading ? (
             <div className="py-8 text-center text-muted-foreground">Loading...</div>
           ) : (
