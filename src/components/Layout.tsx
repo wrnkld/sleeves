@@ -16,6 +16,7 @@ const Layout = ({ children }: LayoutProps) => {
   const [username, setUsername] = useState<string>("");
   const [avatarUrl, setAvatarUrl] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState<string>("");
+  const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -24,6 +25,7 @@ const Layout = ({ children }: LayoutProps) => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
+      setIsLoading(false);
 
       // Redirect to landing if not logged in
       if (!session) {
@@ -96,6 +98,14 @@ const Layout = ({ children }: LayoutProps) => {
       navigate(`/search?q=${encodeURIComponent(searchTerm.trim())}`);
     }
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Disc3 className="w-8 h-8 animate-spin" strokeWidth={1.5} />
+      </div>
+    );
+  }
 
   if (!user) {
     return null;

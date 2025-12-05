@@ -81,6 +81,7 @@ const Landing = () => {
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
   const [loading, setLoading] = useState(false);
+  const [checkingAuth, setCheckingAuth] = useState(true);
   const navigate = useNavigate();
 
   // Always force light mode on landing page
@@ -93,6 +94,8 @@ const Landing = () => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) {
         navigate("/feed");
+      } else {
+        setCheckingAuth(false);
       }
     });
 
@@ -168,6 +171,14 @@ const Landing = () => {
       setLoading(false);
     }
   };
+
+  if (checkingAuth) {
+    return (
+      <div className="h-screen w-screen bg-background flex items-center justify-center">
+        <Disc3 className="w-8 h-8 animate-spin" strokeWidth={1.5} />
+      </div>
+    );
+  }
 
   return (
     <div className="h-screen w-screen overflow-hidden bg-background relative">
