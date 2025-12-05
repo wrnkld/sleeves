@@ -866,6 +866,7 @@ const Album = () => {
             username: selectedReview.profiles.username,
             avatar_url: selectedReview.profiles.avatar_url
           }}
+          hideAlbumInfo
         />
       )}
     </div>

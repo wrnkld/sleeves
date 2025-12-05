@@ -467,10 +467,9 @@ const Profile = () => {
             onReviewClick={(review) => {
               const fullReview = reviews.find(r => r.id === review.id);
               if (fullReview) {
-                // If viewing own profile, open edit mode
+                // Navigate to album page reviews tab for editing
                 if (currentUserId === profile.id) {
-                  setEditingReview(fullReview);
-                  setEditReviewOpen(true);
+                  navigate(`/album/${fullReview.albums.id}?tab=reviews`);
                 } else {
                   setSelectedReview(fullReview);
                   setReviewDetailOpen(true);
