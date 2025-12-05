@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { getTopCharts, AlbumSearchResult } from "@/lib/apple-music";
 import AlbumGrid from "@/components/AlbumGrid";
@@ -49,11 +49,12 @@ const Feed = () => {
   const [trendingLoading, setTrendingLoading] = useState(true);
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const currentTab = searchParams.get("tab") || "activity";
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const [currentTab, setCurrentTab] = useState(params.get("tab") || "activity");
 
   const handleTabChange = (value: string) => {
-    navigate(`/feed?tab=${value}`, { replace: true });
+    setCurrentTab(value);
   };
 
   useEffect(() => {
