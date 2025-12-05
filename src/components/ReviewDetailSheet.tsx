@@ -34,6 +34,7 @@ interface ReviewDetailSheetProps {
   };
   canDelete?: boolean;
   onDelete?: () => Promise<void>;
+  hideAlbumInfo?: boolean;
 }
 
 export function ReviewDetailSheet({
@@ -44,6 +45,7 @@ export function ReviewDetailSheet({
   user,
   canDelete,
   onDelete,
+  hideAlbumInfo,
 }: ReviewDetailSheetProps) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -102,29 +104,31 @@ export function ReviewDetailSheet({
             </DialogHeader>
             
             <div className="mt-4 space-y-4">
-              {/* Album Info */}
-              <div className="flex gap-4">
-                <div className="w-24 h-24 bg-muted flex-shrink-0">
-                  {album.artwork_url ? (
-                    <img
-                      src={album.artwork_url}
-                      alt={album.album_title}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                      <Music size={32} />
-                    </div>
-                  )}
+              {/* Album Info - only show when not on album page */}
+              {!hideAlbumInfo && (
+                <div className="flex gap-4">
+                  <div className="w-24 h-24 bg-muted flex-shrink-0">
+                    {album.artwork_url ? (
+                      <img
+                        src={album.artwork_url}
+                        alt={album.album_title}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                        <Music size={32} />
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0 overflow-hidden">
+                    <p className="text-sm text-muted-foreground truncate">{album.artist_name}</p>
+                    <p className="font-medium truncate">{album.album_title}</p>
+                    {album.year && (
+                      <p className="text-sm text-muted-foreground">{album.year}</p>
+                    )}
+                  </div>
                 </div>
-                <div className="flex-1 min-w-0 overflow-hidden">
-                  <p className="text-sm text-muted-foreground truncate">{album.artist_name}</p>
-                  <p className="font-medium truncate">{album.album_title}</p>
-                  {album.year && (
-                    <p className="text-sm text-muted-foreground">{album.year}</p>
-                  )}
-                </div>
-              </div>
+              )}
 
               {/* User & Rating */}
               <div className="flex items-center justify-between">
