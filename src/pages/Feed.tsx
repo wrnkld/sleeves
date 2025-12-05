@@ -316,10 +316,10 @@ const Feed = () => {
                     if (activity.lists) {
                       navigate(`/list/${activity.lists.id}`);
                     }
-                  } else if (activity.type === "favorite") {
-                    navigate(`/u/${username}?tab=favorites`);
-                  } else if (activity.type === "current") {
-                    navigate(`/u/${username}?tab=current`);
+                  } else if (activity.type === "favorite" && activity.albums) {
+                    navigate(`/album/${activity.albums.id}`);
+                  } else if (activity.type === "current" && activity.albums) {
+                    navigate(`/album/${activity.albums.id}`);
                   } else if (activity.type === "review" && activity.albums) {
                     navigate(`/album/${activity.albums.id}?tab=reviews`);
                   } else if (activity.albums) {
