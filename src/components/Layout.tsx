@@ -142,29 +142,17 @@ const Layout = ({ children }: LayoutProps) => {
               </div>
             </form>
 
-            {username ? (
-              <Link 
-                to={`/u/${username}`}
-                className="hover:opacity-80 transition-opacity flex-shrink-0"
-              >
-                <Avatar className="w-6 h-6">
-                  {avatarUrl && <AvatarImage src={avatarUrl} />}
-                  <AvatarFallback className="text-xs">
-                    {username[0]?.toUpperCase() || "U"}
-                  </AvatarFallback>
-                </Avatar>
-              </Link>
-            ) : (
-              <button 
-                onClick={async () => {
-                  await supabase.auth.signOut();
-                  navigate("/");
-                }}
-                className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Sign out
-              </button>
-            )}
+            <Link 
+              to={username ? `/u/${username}` : "/feed"}
+              className="hover:opacity-80 transition-opacity flex-shrink-0"
+            >
+              <Avatar className="w-6 h-6">
+                {avatarUrl && <AvatarImage src={avatarUrl} />}
+                <AvatarFallback className="text-xs">
+                  {username?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || "U"}
+                </AvatarFallback>
+              </Avatar>
+            </Link>
           </div>
         </div>
       </header>
