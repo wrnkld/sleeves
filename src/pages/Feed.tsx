@@ -2,11 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Search, Plus, X } from "lucide-react";
-import { searchAlbums, AlbumSearchResult } from "@/lib/apple-music";
-import { toast } from "sonner";
 import AlbumGrid from "@/components/AlbumGrid";
 
 interface Activity {
@@ -68,12 +63,6 @@ const Feed = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const currentTab = searchParams.get("tab") || "activity";
-  
-  // Admin curation state
-  const [showCurator, setShowCurator] = useState(false);
-  const [curatorSearch, setCuratorSearch] = useState("");
-  const [curatorResults, setCuratorResults] = useState<AlbumSearchResult[]>([]);
-  const [curatorLoading, setCuratorLoading] = useState(false);
 
   const handleTabChange = (value: string) => {
     setSearchParams({ tab: value });
@@ -152,124 +141,6 @@ const Feed = () => {
     }
   };
 
-  const handleCuratorSearch = async () => {
-    if (!curatorSearch.trim()) return;
-    
-    setCuratorLoading(true);
-    try {
-      const results = await searchAlbums(curatorSearch);
-      setCuratorResults(results);
-    } catch (error) {
-      console.error("Error searching:", error);
-      toast.error("Search failed");
-    } finally {
-      setCuratorLoading(false);
-    }
-  };
-
-  const handleAddToFeatured = async (album: AlbumSearchResult) => {
-    try {
-      // 1. Check if album already exists in albums table
-      const { data: existingAlbum } = await supabase
-        .from("albums")
-        .select("id")
-        .eq("apple_music_id", album.appleId)
-        .maybeSingle();
-
-      let albumId: string;
-
-      if (existingAlbum) {
-        albumId = existingAlbum.id;
-      } else {
-        // 2. Generate slug and insert new album
-        const { data: slugData } = await supabase.rpc("generate_album_slug", {
-          artist_name: album.artistName,
-          album_title: album.albumTitle,
-        });
-
-        const { data: newAlbum, error: insertError } = await supabase
-          .from("albums")
-          .insert({
-            apple_music_id: album.appleId,
-            artist_name: album.artistName,
-            album_title: album.albumTitle,
-            year: album.year || null,
-            artwork_url: album.artworkUrl,
-            slug: slugData || `${album.artistName}-${album.albumTitle}`.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-          })
-          .select("id")
-          .single();
-
-        if (insertError) throw insertError;
-        albumId = newAlbum.id;
-      }
-
-      // 3. Get current week date (Monday)
-      const now = new Date();
-      const dayOfWeek = now.getDay();
-      const monday = new Date(now);
-      monday.setDate(now.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1));
-      const weekDate = monday.toISOString().split('T')[0];
-
-      // 4. Check if already featured this week
-      const { data: existingFeatured } = await supabase
-        .from("featured_releases")
-        .select("id")
-        .eq("album_id", albumId)
-        .eq("week_date", weekDate)
-        .maybeSingle();
-
-      if (existingFeatured) {
-        toast.error("Already featured this week");
-        return;
-      }
-
-      // 5. Get next position
-      const { data: positionData } = await supabase
-        .from("featured_releases")
-        .select("position")
-        .eq("week_date", weekDate)
-        .order("position", { ascending: false })
-        .limit(1);
-
-      const nextPosition = positionData && positionData.length > 0 ? positionData[0].position + 1 : 0;
-
-      // 6. Insert featured release
-      const { error: featuredError } = await supabase
-        .from("featured_releases")
-        .insert({
-          album_id: albumId,
-          week_date: weekDate,
-          position: nextPosition,
-        });
-
-      if (featuredError) throw featuredError;
-
-      toast.success("Added to new releases");
-      loadFeaturedReleases();
-      setCuratorResults([]);
-      setCuratorSearch("");
-    } catch (error) {
-      console.error("Error adding featured release:", error);
-      toast.error("Failed to add");
-    }
-  };
-
-  const handleRemoveFeatured = async (featuredId: string) => {
-    try {
-      const { error } = await supabase
-        .from("featured_releases")
-        .delete()
-        .eq("id", featuredId);
-
-      if (error) throw error;
-      toast.success("Removed from new releases");
-      loadFeaturedReleases();
-    } catch (error) {
-      console.error("Error removing featured release:", error);
-      toast.error("Failed to remove");
-    }
-  };
 
   const renderActivity = (activity: Activity) => {
     const username = activity.profiles.username;
@@ -401,63 +272,6 @@ const Feed = () => {
         </TabsList>
 
         <TabsContent value="new">
-          {/* Curator toggle */}
-          <div className="flex justify-center mb-6">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowCurator(!showCurator)}
-            >
-              {showCurator ? <X className="w-4 h-4 mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
-              {showCurator ? "Close curator" : "Curate releases"}
-            </Button>
-          </div>
-
-          {/* Curator search interface */}
-          {showCurator && (
-            <div className="max-w-md mx-auto mb-8 space-y-4">
-              <div className="flex gap-2">
-                <Input
-                  placeholder="Search albums to add..."
-                  value={curatorSearch}
-                  onChange={(e) => setCuratorSearch(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && handleCuratorSearch()}
-                />
-                <Button size="sm" onClick={handleCuratorSearch} disabled={curatorLoading}>
-                  <Search className="w-4 h-4" />
-                </Button>
-              </div>
-              
-              {curatorLoading && (
-                <p className="text-center text-muted-foreground text-sm">Searching...</p>
-              )}
-              
-              {curatorResults.length > 0 && (
-                <div className="space-y-2 max-h-64 overflow-y-auto border border-border rounded-md p-2">
-              {curatorResults.map((album) => (
-                    <div
-                      key={album.appleId}
-                      className="flex items-center gap-3 p-2 hover:bg-accent rounded-md cursor-pointer"
-                      onClick={() => handleAddToFeatured(album)}
-                    >
-                      <img
-                        src={album.artworkUrl}
-                        alt={album.albumTitle}
-                        className="w-10 h-10 object-cover"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">{album.albumTitle}</p>
-                        <p className="text-xs text-muted-foreground truncate">{album.artistName}</p>
-                      </div>
-                      <Plus className="w-4 h-4 text-muted-foreground" />
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Display featured releases */}
           {featuredLoading ? (
             <p className="text-muted-foreground text-center py-8">Loading...</p>
           ) : featuredReleases.length === 0 ? (
