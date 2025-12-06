@@ -248,8 +248,11 @@ const Profile = () => {
         throw new Error(error.error || 'Failed to delete account');
       }
       
+      // Sign out locally after successful deletion
+      await supabase.auth.signOut();
+      
       toast.success("Account deleted");
-      navigate("/auth");
+      navigate("/");
     } catch (error) {
       console.error("Error deleting account:", error);
       toast.error(error instanceof Error ? error.message : "Failed to delete account");
