@@ -325,7 +325,11 @@ const Profile = () => {
   }
 
   if (!profile) {
-    return <p className="text-muted-foreground text-center py-8">Profile not found</p>;
+    return (
+      <div className="p-8">
+        <p>Profile not found</p>
+      </div>
+    );
   }
 
   return (

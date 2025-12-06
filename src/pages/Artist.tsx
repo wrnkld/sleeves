@@ -111,7 +111,11 @@ const Artist = () => {
   }
 
   if (!artist) {
-    return <p className="text-muted-foreground text-center py-8">Artist not found</p>;
+    return (
+      <div className="p-8">
+        <p>Artist not found</p>
+      </div>
+    );
   }
 
   return (

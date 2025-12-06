@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import AlbumGrid from "@/components/AlbumGrid";
+
 
 interface Activity {
   id: string;
@@ -23,14 +23,6 @@ interface Activity {
   } | null;
 }
 
-interface FeaturedAlbum {
-  id: string;
-  album_title: string;
-  artist_name: string;
-  artwork_url: string | null;
-  year: number | null;
-}
-
 const getActivityLabel = (activity: Activity): string => {
   switch (activity.type) {
     case "current":
@@ -49,9 +41,7 @@ const getActivityLabel = (activity: Activity): string => {
 
 const Feed = () => {
   const [activities, setActivities] = useState<Activity[]>([]);
-  const [featuredAlbums, setFeaturedAlbums] = useState<FeaturedAlbum[]>([]);
   const [loading, setLoading] = useState(true);
-  const [releasesLoading, setReleasesLoading] = useState(true);
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const currentTab = searchParams.get("tab") || "activity";
@@ -62,7 +52,6 @@ const Feed = () => {
 
   useEffect(() => {
     loadFeed();
-    loadFeaturedReleases();
   }, []);
 
   const loadFeed = async () => {
@@ -103,37 +92,6 @@ const Feed = () => {
       console.error("Error loading feed:", error);
     } finally {
       setLoading(false);
-    }
-  };
-
-  const loadFeaturedReleases = async () => {
-    try {
-      // Get the most recent week's featured releases
-      const { data, error } = await supabase
-        .from("featured_releases")
-        .select(`
-          album_id,
-          albums(id, album_title, artist_name, artwork_url, year)
-        `)
-        .order("week_date", { ascending: false })
-        .order("position", { ascending: true })
-        .limit(30);
-
-      if (error) {
-        console.error("Error loading featured releases:", error);
-        return;
-      }
-
-      if (data) {
-        const albums = data
-          .filter((item: any) => item.albums)
-          .map((item: any) => item.albums as FeaturedAlbum);
-        setFeaturedAlbums(albums);
-      }
-    } catch (error) {
-      console.error("Error loading featured releases:", error);
-    } finally {
-      setReleasesLoading(false);
     }
   };
 
@@ -258,16 +216,7 @@ const Feed = () => {
         </TabsList>
 
         <TabsContent value="new">
-          {releasesLoading ? (
-            <div className="py-8 text-center text-muted-foreground">Loading...</div>
-          ) : featuredAlbums.length === 0 ? (
-            <p className="text-muted-foreground text-center py-8">No new releases yet</p>
-          ) : (
-            <AlbumGrid
-              albums={featuredAlbums}
-              onAlbumClick={(albumId) => navigate(`/album/${albumId}`)}
-            />
-          )}
+          <p className="text-muted-foreground text-center py-8">Hello world</p>
         </TabsContent>
 
         <TabsContent value="activity">
