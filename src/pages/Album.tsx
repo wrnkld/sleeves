@@ -432,11 +432,7 @@ const Album = () => {
   }
 
   if (!album) {
-    return (
-      <div className="p-8">
-        <p>Album not found</p>
-      </div>
-    );
+    return <p className="text-muted-foreground text-center py-8">Album not found</p>;
   }
 
   const handleAddToList = async (listId: string) => {

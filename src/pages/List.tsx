@@ -265,11 +265,7 @@ const List = () => {
   }
 
   if (!list) {
-    return (
-      <div className="p-8">
-        <p>List not found</p>
-      </div>
-    );
+    return <p className="text-muted-foreground text-center py-8">List not found</p>;
   }
 
   const isOwner = currentUserId === list.user_id;
