@@ -206,11 +206,8 @@ const Landing = () => {
               key={i}
               src={cover}
               alt=""
-              className="w-[100px] h-[100px] object-cover block bg-muted"
-              onError={(e) => {
-                e.currentTarget.src = '';
-                e.currentTarget.className = 'w-[100px] h-[100px] bg-muted block';
-              }}
+              className="w-[100px] h-[100px] object-cover block"
+              loading="lazy"
             />
           ))}
         </div>
