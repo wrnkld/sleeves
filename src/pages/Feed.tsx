@@ -28,28 +28,29 @@ interface NewRelease {
   artistName: string;
   albumTitle: string;
   artworkUrl: string;
+  year: number;
 }
 
 const newReleases: NewRelease[] = [
-  { appleId: "1836212778", artistName: "Melody's Echo Chamber", albumTitle: "Unclouded", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f0/32/de/f032de08-dbff-3faf-bf7b-6093de321876/887828054169.png/600x600bb.jpg" },
-  { appleId: "1852628084", artistName: "redveil", albumTitle: "sankofa", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c3/a9/ac/c3a9acb5-e202-f657-3bae-ecd04b237546/25SYMIM23734.rgb.jpg/600x600bb.jpg" },
-  { appleId: "1846713536", artistName: "Dove Ellis", albumTitle: "Blizzard", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/df/ff/8b/dfff8bcf-5769-d787-8dc4-01592c08e5ad/198704795954_Cover.jpg/600x600bb.jpg" },
-  { appleId: "1852955553", artistName: "Voices from The Lake", albumTitle: "II", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7d/b7/fb/7db7fbd9-4b39-8e10-10be-5a461efc6fe9/6154317490468.jpg/600x600bb.jpg" },
-  { appleId: "1852065809", artistName: "Karri", albumTitle: "Slider II", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/66/61/e1/6661e10d-c0d5-0670-4b39-ae251faca7d5/054853261996.png/600x600bb.jpg" },
-  { appleId: "1852316058", artistName: "DJ Narciso", albumTitle: "Dentro De Mim", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/68/ac/71/68ac715c-6a18-86b4-edf1-9f022ef5b578/5056688853624.png/600x600bb.jpg" },
-  { appleId: "1851949502", artistName: "The Deep", albumTitle: "KPOP B!TCH", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b8/fb/3a/b8fb3a10-337b-4600-bb8a-67eb91d1fa82/5026854223315.jpg/600x600bb.jpg" },
-  { appleId: "1845322228", artistName: "Khruangbin", albumTitle: "The Universe Smiles Upon You ii", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a9/a0/4e/a9a04ef7-ccea-e8be-f1fc-bf1b61d24403/59334.jpg/600x600bb.jpg" },
-  { appleId: "1831079699", artistName: "Temporary Blessings", albumTitle: "Sumbisori", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d4/b2/7a/d4b27a55-dc60-8b6a-fe19-634461895da7/57752.jpg/600x600bb.jpg" },
-  { appleId: "1843113221", artistName: "Nick Cave & The Bad Seeds", albumTitle: "Live God", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/20/75/9b/20759b86-eb29-07d4-cd5a-90275a666519/5400863190460_cover.jpg/600x600bb.jpg" },
-  { appleId: "1847699508", artistName: "Scorpions", albumTitle: "Coming Home Live", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/58/de/4b/58de4b1a-61d2-eecb-b7b7-fceec8dd737a/25UMGIM57937.rgb.jpg/600x600bb.jpg" },
-  { appleId: "1846925961", artistName: "Jeremy Allen White", albumTitle: "Springsteen: Deliver Me From Nowhere (Original Motion Picture Soundtrack)", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/2b/97/a1/2b97a182-1020-6368-2cec-d76fc24f2a15/196873697048.jpg/600x600bb.jpg" },
-  { appleId: "1853640447", artistName: "Sam Fender", albumTitle: "People Watching (Deluxe)", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3c/ac/aa/3cacaa12-a598-83d6-ce13-8d6fc07085fc/25UM1IM60982.rgb.jpg/600x600bb.jpg" },
-  { appleId: "1830624932", artistName: "The Waterboys", albumTitle: "The Waterboys Present: Rips From The Cutting Room Floor", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a8/c1/c3/a8c1c3bc-29e1-52c3-edd5-4cff1b89c2e4/25SYMIM21341.rgb.jpg/600x600bb.jpg" },
-  { appleId: "1850585553", artistName: "The Pharcyde", albumTitle: "Labcabincalifornia (30th Anniversary Edition)", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/1b/f3/c8/1bf3c87e-b64f-d1bb-e7e2-11ab5ab9dc13/25CRGIM50944.rgb.jpg/600x600bb.jpg" },
-  { appleId: "1853640447", artistName: "Sting", albumTitle: "The Last Ship (Expanded Edition)", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/02/61/ce/0261ce2a-04ea-177b-3aa1-fb3d0228bba4/25UM1IM73641.rgb.jpg/600x600bb.jpg" },
-  { appleId: "1837860957", artistName: "Olivia Rodrigo & Robert Smith", albumTitle: "Friday I'm In Love / Just Like Heaven (Live From Glastonbury)", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/bb/56/75/bb5675cd-b730-24c0-69b1-ad127187559b/25UM1IM35808.rgb.jpg/600x600bb.jpg" },
-  { appleId: "1825722197", artistName: "Zac Brown Band", albumTitle: "Love & Fear", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f5/2b/b0/f52bb06f-1fd2-67e8-15dc-1a946629776b/659459663962.jpg/600x600bb.jpg" },
-  { appleId: "1858332952", artistName: "JVKE & Forrest Frank", albumTitle: "this is what christmas feels like", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/22/b2/6e/22b26e20-4ba2-270f-2b80-24ef507b8d5a/199806664629.jpg/600x600bb.jpg" },
+  { appleId: "1836212778", artistName: "Melody's Echo Chamber", albumTitle: "Unclouded", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f0/32/de/f032de08-dbff-3faf-bf7b-6093de321876/887828054169.png/600x600bb.jpg", year: 2025 },
+  { appleId: "1852628084", artistName: "redveil", albumTitle: "sankofa", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c3/a9/ac/c3a9acb5-e202-f657-3bae-ecd04b237546/25SYMIM23734.rgb.jpg/600x600bb.jpg", year: 2025 },
+  { appleId: "1846713536", artistName: "Dove Ellis", albumTitle: "Blizzard", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/df/ff/8b/dfff8bcf-5769-d787-8dc4-01592c08e5ad/198704795954_Cover.jpg/600x600bb.jpg", year: 2025 },
+  { appleId: "1852955553", artistName: "Voices from The Lake", albumTitle: "II", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7d/b7/fb/7db7fbd9-4b39-8e10-10be-5a461efc6fe9/6154317490468.jpg/600x600bb.jpg", year: 2025 },
+  { appleId: "1852065809", artistName: "Karri", albumTitle: "Slider II", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/66/61/e1/6661e10d-c0d5-0670-4b39-ae251faca7d5/054853261996.png/600x600bb.jpg", year: 2025 },
+  { appleId: "1852316058", artistName: "DJ Narciso", albumTitle: "Dentro De Mim", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/68/ac/71/68ac715c-6a18-86b4-edf1-9f022ef5b578/5056688853624.png/600x600bb.jpg", year: 2025 },
+  { appleId: "1851949502", artistName: "The Deep", albumTitle: "KPOP B!TCH", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b8/fb/3a/b8fb3a10-337b-4600-bb8a-67eb91d1fa82/5026854223315.jpg/600x600bb.jpg", year: 2025 },
+  { appleId: "1845322228", artistName: "Khruangbin", albumTitle: "The Universe Smiles Upon You ii", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a9/a0/4e/a9a04ef7-ccea-e8be-f1fc-bf1b61d24403/59334.jpg/600x600bb.jpg", year: 2025 },
+  { appleId: "1831079699", artistName: "Temporary Blessings", albumTitle: "Sumbisori", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d4/b2/7a/d4b27a55-dc60-8b6a-fe19-634461895da7/57752.jpg/600x600bb.jpg", year: 2025 },
+  { appleId: "1843113221", artistName: "Nick Cave & The Bad Seeds", albumTitle: "Live God", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/20/75/9b/20759b86-eb29-07d4-cd5a-90275a666519/5400863190460_cover.jpg/600x600bb.jpg", year: 2025 },
+  { appleId: "1847699508", artistName: "Scorpions", albumTitle: "Coming Home Live", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/58/de/4b/58de4b1a-61d2-eecb-b7b7-fceec8dd737a/25UMGIM57937.rgb.jpg/600x600bb.jpg", year: 2025 },
+  { appleId: "1846925961", artistName: "Jeremy Allen White", albumTitle: "Springsteen: Deliver Me From Nowhere (Original Motion Picture Soundtrack)", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/2b/97/a1/2b97a182-1020-6368-2cec-d76fc24f2a15/196873697048.jpg/600x600bb.jpg", year: 2025 },
+  { appleId: "1853640447", artistName: "Sam Fender", albumTitle: "People Watching (Deluxe)", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3c/ac/aa/3cacaa12-a598-83d6-ce13-8d6fc07085fc/25UM1IM60982.rgb.jpg/600x600bb.jpg", year: 2025 },
+  { appleId: "1830624932", artistName: "The Waterboys", albumTitle: "The Waterboys Present: Rips From The Cutting Room Floor", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a8/c1/c3/a8c1c3bc-29e1-52c3-edd5-4cff1b89c2e4/25SYMIM21341.rgb.jpg/600x600bb.jpg", year: 2025 },
+  { appleId: "1850585553", artistName: "The Pharcyde", albumTitle: "Labcabincalifornia (30th Anniversary Edition)", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/1b/f3/c8/1bf3c87e-b64f-d1bb-e7e2-11ab5ab9dc13/25CRGIM50944.rgb.jpg/600x600bb.jpg", year: 1995 },
+  { appleId: "1853640447", artistName: "Sting", albumTitle: "The Last Ship (Expanded Edition)", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/02/61/ce/0261ce2a-04ea-177b-3aa1-fb3d0228bba4/25UM1IM73641.rgb.jpg/600x600bb.jpg", year: 2025 },
+  { appleId: "1837860957", artistName: "Olivia Rodrigo & Robert Smith", albumTitle: "Friday I'm In Love / Just Like Heaven (Live From Glastonbury)", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/bb/56/75/bb5675cd-b730-24c0-69b1-ad127187559b/25UM1IM35808.rgb.jpg/600x600bb.jpg", year: 2025 },
+  { appleId: "1825722197", artistName: "Zac Brown Band", albumTitle: "Love & Fear", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f5/2b/b0/f52bb06f-1fd2-67e8-15dc-1a946629776b/659459663962.jpg/600x600bb.jpg", year: 2025 },
+  { appleId: "1858332952", artistName: "JVKE & Forrest Frank", albumTitle: "this is what christmas feels like", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/22/b2/6e/22b26e20-4ba2-270f-2b80-24ef507b8d5a/199806664629.jpg/600x600bb.jpg", year: 2025 },
 ];
 
 const getActivityLabel = (activity: Activity): string => {
@@ -311,6 +312,9 @@ const Feed = () => {
                   </p>
                   <p className="text-sm md:text-base font-medium truncate">
                     {release.albumTitle}
+                  </p>
+                  <p className="text-xs md:text-sm text-muted-foreground">
+                    {release.year}
                   </p>
                 </div>
               </div>
