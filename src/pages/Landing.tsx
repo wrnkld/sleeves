@@ -190,13 +190,13 @@ const Landing = () => {
           }}
         >
           {gridCovers.map((cover, i) => (
-            <div
+            <img
               key={i}
-              className="w-[100px] h-[100px] bg-muted flex-shrink-0"
-              style={{
-                backgroundImage: `url(${cover})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center'
+              src={cover}
+              alt=""
+              className="w-[100px] h-[100px] object-cover block bg-zinc-200"
+              onError={(e) => {
+                e.currentTarget.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23e4e4e7' width='100' height='100'/%3E%3C/svg%3E";
               }}
             />
           ))}
