@@ -202,12 +202,14 @@ const Landing = () => {
           }}
         >
           {gridCovers.map((cover, i) => (
-            <img
+            <div
               key={i}
-              src={cover}
-              alt=""
-              className="w-[100px] h-[100px] object-cover block"
-              loading="lazy"
+              className="w-[100px] h-[100px] bg-muted flex-shrink-0"
+              style={{
+                backgroundImage: `url(${cover})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center'
+              }}
             />
           ))}
         </div>
