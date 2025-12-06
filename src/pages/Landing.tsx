@@ -39,7 +39,6 @@ const albumCovers = [
   "https://is1-ssl.mzstatic.com/image/thumb/Music5/v4/df/58/ad/df58ada0-61d7-6b41-ceb4-b219ca5dc088/093624924715.jpg/600x600bb.jpg", // Neil Young - On the Beach
   "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/c4/19/49/c4194943-0b41-5987-b2e8-193b74ea70ed/artwork.jpg/600x600bb.jpg", // Funkadelic - Maggot Brain
   "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/85/d7/24/85d72461-40c3-b02f-77d1-9700961b23fc/5410377903340.jpg/600x600bb.jpg", // Juana Molina - Un Día
-  "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/7b/3a/55/7b3a5503-e015-2074-7aeb-c93c745b4cb7/06UMGIM05369.rgb.jpg/600x600bb.jpg", // Lucinda Williams - Car Wheels on a Gravel Road
   "https://is1-ssl.mzstatic.com/image/thumb/Music69/v4/7c/d3/9c/7cd39c21-1eec-7b23-35f8-21ace34b6712/616892339540.jpg/600x600bb.jpg", // Terry Allen - Juarez
   "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/17/65/46/176546c3-2fef-186f-5cdc-6edf94dac8e7/744861004462.png/600x600bb.jpg", // Pavement - Watery Domestic
   // New additions
@@ -55,6 +54,11 @@ const albumCovers = [
   "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/49/86/18/49861852-877b-0992-fa27-58b25fa032b5/196589805232.jpg/600x600bb.jpg", // Pink Floyd - The Dark Side of the Moon
   "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/54/04/b8/5404b8fd-3dbf-9fe1-0513-4611c4dec84e/06UMGIM14182.rgb.jpg/600x600bb.jpg", // Stan Getz/João Gilberto - Getz/Gilberto
   "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/f3/22/7f/f3227fd3-758e-2728-7db2-25b29373c8ae/18UMGIM35635.rgb.jpg/600x600bb.jpg", // The Who - Tommy
+  // Alt-country additions
+  "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/58/64/dc/5864dce6-9575-b3f3-baa3-e4873598130a/00602567246824.rgb.jpg/600x600bb.jpg", // Flying Burrito Brothers - The Gilded Palace of Sin
+  "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/79/1d/3c/791d3cfe-d1b0-67a9-acbd-559fd83b3401/075597966961.jpg/600x600bb.jpg", // Wilco - Yankee Hotel Foxtrot
+  "https://is1-ssl.mzstatic.com/image/thumb/Features114/v4/e1/e3/fe/e1e3fe7a-2529-7693-875a-d2d5d6ae53a1/dj.chvgianr.tif/600x600bb.jpg", // Gillian Welch - Time (The Revelator)
+  "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/82/54/f3/8254f3ab-44dd-7de1-bbee-149400de9ea7/886444551298.jpg/600x600bb.jpg", // Sturgill Simpson - Metamodern Sounds in Country Music
 ];
 
 // Seeded shuffle for consistent randomization
