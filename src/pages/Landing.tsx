@@ -86,6 +86,7 @@ const Landing = () => {
   const { setTheme } = useTheme();
   const [isLogin, setIsLogin] = useState(searchParams.get("mode") !== "signup");
   const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [showCheckEmail, setShowCheckEmail] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
@@ -146,7 +147,7 @@ const Landing = () => {
 
         if (error) throw error;
 
-        toast.success("Account created successfully");
+        setShowCheckEmail(true);
       }
     } catch (error: any) {
       toast.error(error.message);
@@ -227,12 +228,27 @@ const Landing = () => {
             </h1>
           </div>
           <p className="text-sm text-muted-foreground">
-            {showForgotPassword 
-              ? "Enter your email to receive a reset link." 
-              : "Track albums, make lists, and follow friends."}
+            {showCheckEmail
+              ? "Check your email to confirm your account."
+              : showForgotPassword 
+                ? "Enter your email to receive a reset link." 
+                : "Track albums, make lists, and follow friends."}
           </p>
           
-          {showForgotPassword ? (
+          {showCheckEmail ? (
+            <div className="pt-2">
+              <Button 
+                size="sm" 
+                className="w-full" 
+                onClick={() => {
+                  setShowCheckEmail(false);
+                  setIsLogin(true);
+                }}
+              >
+                Back to sign in
+              </Button>
+            </div>
+          ) : showForgotPassword ? (
             <form onSubmit={handleForgotPassword} className="space-y-3 pt-2">
               <div className="space-y-1">
                 <Label htmlFor="email" className="text-sm">Email</Label>
@@ -304,25 +320,27 @@ const Landing = () => {
             </form>
           )}
 
-          <div className="text-center">
-            <button
-              type="button"
-              onClick={() => {
-                if (showForgotPassword) {
-                  setShowForgotPassword(false);
-                } else {
-                  setIsLogin(!isLogin);
-                }
-              }}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              {showForgotPassword 
-                ? "Back to sign in" 
-                : isLogin 
-                  ? "Need an account? Sign up" 
-                  : "Already have an account? Sign in"}
-            </button>
-          </div>
+          {!showCheckEmail && (
+            <div className="text-center">
+              <button
+                type="button"
+                onClick={() => {
+                  if (showForgotPassword) {
+                    setShowForgotPassword(false);
+                  } else {
+                    setIsLogin(!isLogin);
+                  }
+                }}
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+              >
+                {showForgotPassword 
+                  ? "Back to sign in" 
+                  : isLogin 
+                    ? "Need an account? Sign up" 
+                    : "Already have an account? Sign in"}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>
