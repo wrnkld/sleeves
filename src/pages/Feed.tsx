@@ -114,25 +114,25 @@ const Feed = () => {
 
   const loadFeaturedReleases = async () => {
     try {
-      // Get the current week's Monday
-      const now = new Date();
-      const dayOfWeek = now.getDay();
-      const monday = new Date(now);
-      monday.setDate(now.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1));
-      const weekDate = monday.toISOString().split('T')[0];
-
       const { data, error } = await supabase
         .from("featured_releases")
         .select(`
           *,
           albums(id, apple_music_id, album_title, artist_name, artwork_url, year, slug)
         `)
-        .eq("week_date", weekDate)
+        .order("week_date", { ascending: false })
         .order("position", { ascending: true });
 
       if (error) throw error;
       if (data) {
-        setFeaturedReleases(data as FeaturedRelease[]);
+        // Dedupe by album_id (keep first occurrence - most recent week)
+        const seen = new Set<string>();
+        const deduped = data.filter(fr => {
+          if (seen.has(fr.album_id)) return false;
+          seen.add(fr.album_id);
+          return true;
+        });
+        setFeaturedReleases(deduped as FeaturedRelease[]);
       }
     } catch (error) {
       console.error("Error loading featured releases:", error);
