@@ -15,6 +15,7 @@ interface Activity {
     album_title: string;
     artist_name: string;
     artwork_url: string | null;
+    slug: string;
   } | null;
   lists?: {
     id: string;
@@ -152,7 +153,7 @@ const Feed = () => {
         .select(`
           *,
           profiles(username),
-          albums(id, album_title, artist_name, artwork_url),
+          albums(id, album_title, artist_name, artwork_url, slug),
           lists(id, title)
         `)
         .in("user_id", followingIds)
@@ -182,7 +183,7 @@ const Feed = () => {
             favorited{" "}
             {activity.albums && (
               <Link 
-                to={`/album/${activity.albums.id}`} 
+                to={`/album/${activity.albums.slug}`} 
                 className="hover:underline"
               >
                 {activity.albums.album_title}
@@ -200,7 +201,7 @@ const Feed = () => {
             is currently listening to{" "}
             {activity.albums && (
               <Link 
-                to={`/album/${activity.albums.id}`} 
+                to={`/album/${activity.albums.slug}`} 
                 className="hover:underline"
               >
                 {activity.albums.album_title}
@@ -218,7 +219,7 @@ const Feed = () => {
             reviewed{" "}
             {activity.albums && (
               <Link 
-                to={`/album/${activity.albums.id}`} 
+                to={`/album/${activity.albums.slug}`} 
                 className="hover:underline"
               >
                 {activity.albums.album_title}
@@ -254,7 +255,7 @@ const Feed = () => {
             added{" "}
             {activity.albums && (
               <Link 
-                to={`/album/${activity.albums.id}`} 
+                to={`/album/${activity.albums.slug}`} 
                 className="hover:underline"
               >
                 {activity.albums.album_title}
@@ -333,13 +334,13 @@ const Feed = () => {
                       navigate(`/list/${activity.lists.id}`);
                     }
                   } else if (activity.type === "favorite" && activity.albums) {
-                    navigate(`/album/${activity.albums.id}`);
+                    navigate(`/album/${activity.albums.slug}`);
                   } else if (activity.type === "current" && activity.albums) {
-                    navigate(`/album/${activity.albums.id}`);
+                    navigate(`/album/${activity.albums.slug}`);
                   } else if (activity.type === "review" && activity.albums) {
-                    navigate(`/album/${activity.albums.id}?tab=reviews`);
+                    navigate(`/album/${activity.albums.slug}?tab=reviews`);
                   } else if (activity.albums) {
-                    navigate(`/album/${activity.albums.id}`);
+                    navigate(`/album/${activity.albums.slug}`);
                   }
                 };
 
