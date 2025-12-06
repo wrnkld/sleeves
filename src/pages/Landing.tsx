@@ -59,6 +59,7 @@ const albumCovers = [
   "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/79/1d/3c/791d3cfe-d1b0-67a9-acbd-559fd83b3401/075597966961.jpg/600x600bb.jpg", // Wilco - Yankee Hotel Foxtrot
   "https://is1-ssl.mzstatic.com/image/thumb/Features114/v4/e1/e3/fe/e1e3fe7a-2529-7693-875a-d2d5d6ae53a1/dj.chvgianr.tif/600x600bb.jpg", // Gillian Welch - Time (The Revelator)
   "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/82/54/f3/8254f3ab-44dd-7de1-bbee-149400de9ea7/886444551298.jpg/600x600bb.jpg", // Sturgill Simpson - Metamodern Sounds in Country Music
+  "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/bd/3b/a9/bd3ba9fb-9609-144f-bcfe-ead67b5f6ab3/196589564931.jpg/600x600bb.jpg", // SZA - SOS
 ];
 
 // Seeded shuffle for consistent randomization
