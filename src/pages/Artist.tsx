@@ -62,12 +62,12 @@ const Artist = () => {
       // Check if album already exists
       const { data: existing } = await supabase
         .from("albums")
-        .select("id")
+        .select("slug")
         .eq("apple_music_id", album.appleId)
         .maybeSingle();
 
       if (existing) {
-        navigate(`/album/${existing.id}`);
+        navigate(`/album/${existing.slug}`);
         return;
       }
 
@@ -94,7 +94,7 @@ const Artist = () => {
       if (error) throw error;
 
       if (data) {
-        navigate(`/album/${data.id}`);
+        navigate(`/album/${data.slug}`);
       }
     } catch (error) {
       console.error("Error saving album:", error);

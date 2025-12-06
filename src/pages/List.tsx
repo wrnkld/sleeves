@@ -37,6 +37,7 @@ interface Album {
   artist_name: string;
   year?: number;
   artwork_url?: string;
+  slug?: string;
 }
 
 const List = () => {
@@ -317,7 +318,7 @@ const List = () => {
 
       <AlbumGrid 
         albums={albums}
-        onAlbumClick={(albumId) => navigate(`/album/${albumId}`)}
+        onAlbumClick={(slug) => navigate(`/album/${slug}`)}
       />
 
       {/* Edit Dialog */}

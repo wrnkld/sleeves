@@ -39,6 +39,7 @@ interface Album {
   artist_name: string;
   year?: number;
   artwork_url?: string;
+  slug: string;
 }
 
 interface List {
@@ -59,6 +60,7 @@ interface Review {
     album_title: string;
     artist_name: string;
     artwork_url: string | null;
+    slug: string;
   };
 }
 
@@ -178,7 +180,7 @@ const Profile = () => {
       // Load reviews
       const { data: reviewsData } = await supabase
         .from("reviews")
-        .select("*, albums(id, album_title, artist_name, artwork_url, year)")
+        .select("*, albums(id, album_title, artist_name, artwork_url, year, slug)")
         .eq("user_id", profileData.id)
         .order("created_at", { ascending: false });
 
@@ -440,14 +442,14 @@ const Profile = () => {
         <TabsContent value="favorites" className="mt-6">
           <AlbumGrid 
             albums={favorites} 
-            onAlbumClick={(id) => navigate(`/album/${id}`)}
+            onAlbumClick={(slug) => navigate(`/album/${slug}`)}
             emptyMessage="No favorites yet"
           />
         </TabsContent>
         <TabsContent value="current" className="mt-6">
           <AlbumGrid 
             albums={current} 
-            onAlbumClick={(id) => navigate(`/album/${id}`)}
+            onAlbumClick={(slug) => navigate(`/album/${slug}`)}
             emptyMessage="No currents yet"
           />
         </TabsContent>
@@ -467,7 +469,7 @@ const Profile = () => {
               if (fullReview) {
                 // Navigate to album page reviews tab for editing
                 if (currentUserId === profile.id) {
-                  navigate(`/album/${fullReview.albums.id}?tab=reviews`);
+                  navigate(`/album/${fullReview.albums.slug}?tab=reviews`);
                 } else {
                   setSelectedReview(fullReview);
                   setReviewDetailOpen(true);
