@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import AlbumGrid from "@/components/AlbumGrid";
+
 
 interface Activity {
   id: string;
@@ -21,22 +21,6 @@ interface Activity {
     id: string;
     title: string;
   } | null;
-}
-
-interface FeaturedRelease {
-  id: string;
-  album_id: string;
-  position: number;
-  week_date: string;
-  albums: {
-    id: string;
-    apple_music_id: string;
-    album_title: string;
-    artist_name: string;
-    artwork_url: string | null;
-    year: number | null;
-    slug: string;
-  };
 }
 
 const getActivityLabel = (activity: Activity): string => {
@@ -58,8 +42,6 @@ const getActivityLabel = (activity: Activity): string => {
 const Feed = () => {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
-  const [featuredReleases, setFeaturedReleases] = useState<FeaturedRelease[]>([]);
-  const [featuredLoading, setFeaturedLoading] = useState(true);
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const currentTab = searchParams.get("tab") || "activity";
@@ -70,7 +52,6 @@ const Feed = () => {
 
   useEffect(() => {
     loadFeed();
-    loadFeaturedReleases();
   }, []);
 
   const loadFeed = async () => {
@@ -78,6 +59,7 @@ const Feed = () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
+      // Get list of users I follow
       const { data: followsData } = await supabase
         .from("follows")
         .select("following")
@@ -90,6 +72,7 @@ const Feed = () => {
 
       const followingIds = followsData.map((f) => f.following);
 
+      // Get activities from followed users
       const { data: activitiesData } = await supabase
         .from("activities")
         .select(`
@@ -111,39 +94,6 @@ const Feed = () => {
       setLoading(false);
     }
   };
-
-  const loadFeaturedReleases = async () => {
-    try {
-      const { data, error } = await supabase
-        .from("featured_releases")
-        .select(`
-          *,
-          albums(id, apple_music_id, album_title, artist_name, artwork_url, year, slug)
-        `)
-        .order("week_date", { ascending: false })
-        .order("position", { ascending: true });
-
-      if (error) throw error;
-      console.log("Featured releases raw data:", data);
-      if (data) {
-        // Dedupe by album_id (keep first occurrence - most recent week)
-        const seen = new Set<string>();
-        const deduped = data.filter(fr => {
-          if (!fr.albums) return false; // Skip if no album data
-          if (seen.has(fr.album_id)) return false;
-          seen.add(fr.album_id);
-          return true;
-        });
-        console.log("Featured releases deduped:", deduped);
-        setFeaturedReleases(deduped as FeaturedRelease[]);
-      }
-    } catch (error) {
-      console.error("Error loading featured releases:", error);
-    } finally {
-      setFeaturedLoading(false);
-    }
-  };
-
 
   const renderActivity = (activity: Activity) => {
     const username = activity.profiles.username;
@@ -253,16 +203,7 @@ const Feed = () => {
     }
   };
 
-  // Convert featured releases to album format for AlbumGrid
-  const featuredAlbums = featuredReleases.map(fr => ({
-    id: fr.albums.id,
-    album_title: fr.albums.album_title,
-    artist_name: fr.albums.artist_name,
-    artwork_url: fr.albums.artwork_url,
-    year: fr.albums.year,
-  }));
-
-  if (loading && currentTab === "activity") {
+  if (loading) {
     return <div className="py-8 text-center text-muted-foreground">Loading...</div>;
   }
 
@@ -275,21 +216,7 @@ const Feed = () => {
         </TabsList>
 
         <TabsContent value="new">
-          {featuredLoading ? (
-            <p className="text-muted-foreground text-center py-8">Loading...</p>
-          ) : featuredReleases.length === 0 ? (
-            <p className="text-muted-foreground text-center py-8">No new releases this week</p>
-          ) : (
-            <AlbumGrid
-              albums={featuredAlbums}
-              onAlbumClick={(albumId) => {
-                const featured = featuredReleases.find(fr => fr.albums.id === albumId);
-                if (featured) {
-                  navigate(`/album/${featured.albums.slug}`);
-                }
-              }}
-            />
-          )}
+          <p className="text-muted-foreground text-center py-8">Hello world</p>
         </TabsContent>
 
         <TabsContent value="activity">
