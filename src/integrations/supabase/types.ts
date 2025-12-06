@@ -96,6 +96,35 @@ export type Database = {
         }
         Relationships: []
       }
+      featured_releases: {
+        Row: {
+          album_id: string
+          created_at: string
+          id: string
+          week_of: string
+        }
+        Insert: {
+          album_id: string
+          created_at?: string
+          id?: string
+          week_of?: string
+        }
+        Update: {
+          album_id?: string
+          created_at?: string
+          id?: string
+          week_of?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "featured_releases_album_id_fkey"
+            columns: ["album_id"]
+            isOneToOne: false
+            referencedRelation: "albums"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       follows: {
         Row: {
           created_at: string
