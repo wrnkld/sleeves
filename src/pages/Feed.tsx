@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { getTopCharts, AlbumSearchResult } from "@/lib/apple-music";
-import AlbumGrid from "@/components/AlbumGrid";
-import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 
@@ -44,11 +41,8 @@ const getActivityLabel = (activity: Activity): string => {
 
 const Feed = () => {
   const [activities, setActivities] = useState<Activity[]>([]);
-  const [trendingAlbums, setTrendingAlbums] = useState<AlbumSearchResult[]>([]);
   const [loading, setLoading] = useState(true);
-  const [trendingLoading, setTrendingLoading] = useState(true);
   const navigate = useNavigate();
-  const { toast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const currentTab = searchParams.get("tab") || "activity";
 
@@ -58,66 +52,7 @@ const Feed = () => {
 
   useEffect(() => {
     loadFeed();
-    loadTrending();
   }, []);
-
-  const loadTrending = async () => {
-    try {
-      const albums = await getTopCharts();
-      setTrendingAlbums(albums);
-    } catch (error) {
-      console.error("Error loading trending:", error);
-    } finally {
-      setTrendingLoading(false);
-    }
-  };
-
-  const handleAlbumClick = async (appleId: string) => {
-    const album = trendingAlbums.find(a => a.appleId === appleId);
-    if (!album) return;
-
-    try {
-      // Check if album exists
-      const { data: existingAlbum } = await supabase
-        .from("albums")
-        .select("id")
-        .eq("apple_music_id", appleId)
-        .maybeSingle();
-
-      if (existingAlbum) {
-        navigate(`/album/${existingAlbum.id}`);
-        return;
-      }
-
-      // Generate slug
-      const { data: slug } = await supabase.rpc("generate_album_slug", {
-        artist_name: album.artistName,
-        album_title: album.albumTitle,
-      });
-
-      // Insert new album
-      const { data: newAlbum, error } = await supabase
-        .from("albums")
-        .insert({
-          apple_music_id: appleId,
-          artist_name: album.artistName,
-          album_title: album.albumTitle,
-          year: album.year,
-          artwork_url: album.artworkUrl,
-          slug: slug,
-        })
-        .select("id")
-        .single();
-
-      if (error) throw error;
-      if (newAlbum) {
-        navigate(`/album/${newAlbum.id}`);
-      }
-    } catch (error) {
-      console.error("Error navigating to album:", error);
-      toast({ title: "Error loading album", variant: "destructive" });
-    }
-  };
 
   const loadFeed = async () => {
     try {
@@ -272,31 +207,16 @@ const Feed = () => {
     return <div className="py-8 text-center text-muted-foreground">Loading...</div>;
   }
 
-  const albumsForGrid = trendingAlbums.map(album => ({
-    id: album.appleId,
-    album_title: album.albumTitle,
-    artist_name: album.artistName,
-    year: album.year,
-    artwork_url: album.artworkUrl,
-  }));
-
   return (
     <div className="p-8">
       <Tabs value={currentTab} onValueChange={handleTabChange}>
         <TabsList className="mb-6 mx-auto flex w-fit">
           <TabsTrigger value="activity">Activity</TabsTrigger>
-          <TabsTrigger value="new">Trending</TabsTrigger>
+          <TabsTrigger value="new">New Releases</TabsTrigger>
         </TabsList>
 
         <TabsContent value="new">
-          {trendingLoading ? (
-            <div className="py-8 text-center text-muted-foreground">Loading...</div>
-          ) : (
-            <AlbumGrid 
-              albums={albumsForGrid} 
-              onAlbumClick={handleAlbumClick} 
-            />
-          )}
+          <p className="text-muted-foreground text-center py-8">Hello world</p>
         </TabsContent>
 
         <TabsContent value="activity">
