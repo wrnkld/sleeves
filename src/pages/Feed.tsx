@@ -124,14 +124,17 @@ const Feed = () => {
         .order("position", { ascending: true });
 
       if (error) throw error;
+      console.log("Featured releases raw data:", data);
       if (data) {
         // Dedupe by album_id (keep first occurrence - most recent week)
         const seen = new Set<string>();
         const deduped = data.filter(fr => {
+          if (!fr.albums) return false; // Skip if no album data
           if (seen.has(fr.album_id)) return false;
           seen.add(fr.album_id);
           return true;
         });
+        console.log("Featured releases deduped:", deduped);
         setFeaturedReleases(deduped as FeaturedRelease[]);
       }
     } catch (error) {
@@ -255,8 +258,8 @@ const Feed = () => {
     id: fr.albums.id,
     album_title: fr.albums.album_title,
     artist_name: fr.albums.artist_name,
-    artwork_url: fr.albums.artwork_url || "",
-    year: fr.albums.year || undefined,
+    artwork_url: fr.albums.artwork_url,
+    year: fr.albums.year,
   }));
 
   if (loading && currentTab === "activity") {
