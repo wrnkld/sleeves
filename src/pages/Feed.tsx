@@ -287,7 +287,7 @@ const Feed = () => {
       <Tabs value={currentTab} onValueChange={handleTabChange}>
         <TabsList className="mb-6 mx-auto flex w-fit">
           <TabsTrigger value="activity">Activity</TabsTrigger>
-          <TabsTrigger value="new">New Releases</TabsTrigger>
+          <TabsTrigger value="new">New releases</TabsTrigger>
         </TabsList>
 
         <TabsContent value="new">
