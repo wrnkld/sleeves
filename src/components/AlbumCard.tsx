@@ -16,12 +16,16 @@ const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCard
       className="cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
       onClick={onClick}
     >
-      <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40">
+      <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40 overflow-hidden">
         {coverUrl ? (
           <img 
             src={coverUrl} 
             alt={`${title} by ${artistName}`}
             className="w-full h-full object-cover"
+            onError={(e) => {
+              console.error("Image failed to load:", coverUrl);
+              e.currentTarget.style.display = 'none';
+            }}
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-muted-foreground">
