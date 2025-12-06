@@ -178,17 +178,36 @@ const Album = () => {
 
   const loadAlbum = async () => {
     try {
-      const { data, error } = await supabase
-        .from("albums")
-        .select("*")
-        .eq("id", id)
-        .single();
+      // Try to load by slug first, then by UUID
+      let data = null;
+      let error = null;
+
+      // Check if id looks like a UUID
+      const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id || '');
+
+      if (isUUID) {
+        const result = await supabase
+          .from("albums")
+          .select("*")
+          .eq("id", id)
+          .maybeSingle();
+        data = result.data;
+        error = result.error;
+      } else {
+        // Look up by slug
+        const result = await supabase
+          .from("albums")
+          .select("*")
+          .eq("slug", id)
+          .maybeSingle();
+        data = result.data;
+        error = result.error;
+      }
 
       if (error) throw error;
       setAlbum(data);
     } catch (error) {
       console.error("Error loading album:", error);
-      toast.error("Could not load album");
     } finally {
       setLoading(false);
     }
