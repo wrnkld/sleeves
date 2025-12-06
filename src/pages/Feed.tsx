@@ -3,7 +3,6 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-
 interface Activity {
   id: string;
   type: string;
@@ -59,7 +58,6 @@ const Feed = () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      // Get list of users I follow
       const { data: followsData } = await supabase
         .from("follows")
         .select("following")
@@ -72,7 +70,6 @@ const Feed = () => {
 
       const followingIds = followsData.map((f) => f.following);
 
-      // Get activities from followed users
       const { data: activitiesData } = await supabase
         .from("activities")
         .select(`
@@ -203,7 +200,7 @@ const Feed = () => {
     }
   };
 
-  if (loading) {
+  if (loading && currentTab === "activity") {
     return <div className="py-8 text-center text-muted-foreground">Loading...</div>;
   }
 
@@ -230,8 +227,6 @@ const Feed = () => {
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
               {activities.filter(a => a.albums || a.lists).map((activity) => {
                 const handleActivityClick = () => {
-                  const username = activity.profiles.username;
-                  
                   if (activity.type === "list_add" || activity.type === "list_create") {
                     if (activity.lists) {
                       navigate(`/list/${activity.lists.id}`);
