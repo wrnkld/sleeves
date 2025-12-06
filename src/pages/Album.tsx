@@ -112,10 +112,15 @@ const Album = () => {
 
   useEffect(() => {
     loadAlbum();
-    checkAuthAndStatuses();
-    loadReviews();
-    loadLists();
   }, [id]);
+
+  useEffect(() => {
+    if (album?.id) {
+      checkAuthAndStatuses();
+      loadReviews();
+      loadLists();
+    }
+  }, [album?.id]);
 
   useEffect(() => {
     if (album?.apple_music_id) {
@@ -141,13 +146,13 @@ const Album = () => {
   };
 
   useEffect(() => {
-    if (userId) {
+    if (userId && album?.id) {
       loadUserLists();
     }
-  }, [userId]);
+  }, [userId, album?.id]);
 
   const loadUserLists = async () => {
-    if (!userId || !id) return;
+    if (!userId || !album?.id) return;
 
     const { data } = await supabase
       .from("lists")
@@ -163,7 +168,7 @@ const Album = () => {
             .from("list_items")
             .select("id")
             .eq("list_id", list.id)
-            .eq("album_id", id)
+            .eq("album_id", album.id)
             .maybeSingle();
 
           return {
@@ -181,14 +186,13 @@ const Album = () => {
       const { data, error } = await supabase
         .from("albums")
         .select("*")
-        .eq("id", id)
-        .single();
+        .eq("slug", id)
+        .maybeSingle();
 
       if (error) throw error;
       setAlbum(data);
     } catch (error) {
       console.error("Error loading album:", error);
-      toast.error("Could not load album");
     } finally {
       setLoading(false);
     }
@@ -196,7 +200,7 @@ const Album = () => {
 
   const checkAuthAndStatuses = async () => {
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
+    if (!user || !album?.id) return;
 
     setUserId(user.id);
 
@@ -205,7 +209,7 @@ const Album = () => {
       .from("statuses")
       .select("*")
       .eq("user_id", user.id)
-      .eq("album_id", id)
+      .eq("album_id", album.id)
       .eq("type", "favorite")
       .maybeSingle();
 
@@ -216,7 +220,7 @@ const Album = () => {
       .from("statuses")
       .select("*")
       .eq("user_id", user.id)
-      .eq("album_id", id)
+      .eq("album_id", album.id)
       .eq("type", "current")
       .maybeSingle();
 
@@ -227,7 +231,7 @@ const Album = () => {
       .from("reviews")
       .select("*, profiles(username, avatar_url)")
       .eq("user_id", user.id)
-      .eq("album_id", id)
+      .eq("album_id", album.id)
       .maybeSingle();
 
     if (reviewData) {
@@ -236,12 +240,12 @@ const Album = () => {
   };
 
   const loadReviews = async () => {
-    if (!id) return;
+    if (!album?.id) return;
 
     const { data: reviewsData } = await supabase
       .from("reviews")
       .select("*, profiles(username, avatar_url)")
-      .eq("album_id", id)
+      .eq("album_id", album.id)
       .order("created_at", { ascending: false });
 
     if (reviewsData) {
@@ -250,12 +254,12 @@ const Album = () => {
   };
 
   const loadLists = async () => {
-    if (!id) return;
+    if (!album?.id) return;
 
     const { data: listItemsData } = await supabase
       .from("list_items")
       .select("lists(id, title, description, user_id, profiles(username))")
-      .eq("album_id", id);
+      .eq("album_id", album.id);
 
     if (listItemsData) {
       const listsWithDetails = await Promise.all(
@@ -287,7 +291,7 @@ const Album = () => {
   };
 
   const toggleFavorite = async () => {
-    if (!userId || !id) return;
+    if (!userId || !album?.id) return;
 
     try {
       if (isFavorite) {
@@ -296,7 +300,7 @@ const Album = () => {
           .from("statuses")
           .delete()
           .eq("user_id", userId)
-          .eq("album_id", id)
+          .eq("album_id", album.id)
           .eq("type", "favorite");
         
         setIsFavorite(false);
@@ -307,7 +311,7 @@ const Album = () => {
           .from("statuses")
           .insert({
             user_id: userId,
-            album_id: id,
+            album_id: album.id,
             type: "favorite",
           });
 
@@ -315,7 +319,7 @@ const Album = () => {
         await supabase.from("activities").insert({
           user_id: userId,
           type: "favorite",
-          album_id: id,
+          album_id: album.id,
         });
         
         setIsFavorite(true);
@@ -328,7 +332,7 @@ const Album = () => {
   };
 
   const toggleCurrent = async () => {
-    if (!userId || !id) return;
+    if (!userId || !album?.id) return;
 
     try {
       if (isCurrent) {
@@ -337,7 +341,7 @@ const Album = () => {
           .from("statuses")
           .delete()
           .eq("user_id", userId)
-          .eq("album_id", id)
+          .eq("album_id", album.id)
           .eq("type", "current");
         
         setIsCurrent(false);
@@ -348,7 +352,7 @@ const Album = () => {
           .from("statuses")
           .insert({
             user_id: userId,
-            album_id: id,
+            album_id: album.id,
             type: "current",
           });
 
@@ -356,7 +360,7 @@ const Album = () => {
         await supabase.from("activities").insert({
           user_id: userId,
           type: "current",
-          album_id: id,
+          album_id: album.id,
         });
         
         setIsCurrent(true);
@@ -369,14 +373,14 @@ const Album = () => {
   };
 
   const handleReviewSubmit = async (rating: number, body: string) => {
-    if (!userId || !id) return;
+    if (!userId || !album?.id) return;
 
     try {
       const { data, error } = await supabase
         .from("reviews")
         .upsert({
           user_id: userId,
-          album_id: id,
+          album_id: album.id,
           rating,
           body: body || null,
         }, {
@@ -391,7 +395,7 @@ const Album = () => {
       await supabase.from("activities").insert({
         user_id: userId,
         type: "review",
-        album_id: id,
+        album_id: album.id,
       });
 
       toast.success("Review saved");
@@ -418,12 +422,9 @@ const Album = () => {
       const artists = await searchArtists(album.artist_name);
       if (artists.length > 0) {
         navigate(`/artist/${artists[0].artistId}`);
-      } else {
-        toast.error("Artist not found");
       }
     } catch (error) {
       console.error("Error navigating to artist:", error);
-      toast.error("Could not load artist");
     }
   };
 
@@ -433,14 +434,12 @@ const Album = () => {
 
   if (!album) {
     return (
-      <div className="p-8">
-        <p>Album not found</p>
-      </div>
+      <div className="py-8 text-center text-muted-foreground">Album not found</div>
     );
   }
 
   const handleAddToList = async (listId: string) => {
-    if (!userId || !id) return;
+    if (!userId || !album?.id) return;
 
     try {
       // Get the max position in the list
@@ -456,7 +455,7 @@ const Album = () => {
 
       const { error } = await supabase.from("list_items").insert({
         list_id: listId,
-        album_id: id,
+        album_id: album.id,
         position: nextPosition,
       });
 
@@ -470,7 +469,7 @@ const Album = () => {
         await supabase.from("activities").insert({
           user_id: userId,
           type: "list_add",
-          album_id: id,
+          album_id: album.id,
           list_id: listId,
         });
 
