@@ -183,11 +183,23 @@ const Album = () => {
 
   const loadAlbum = async () => {
     try {
-      const { data, error } = await supabase
+      // Try slug first
+      let { data, error } = await supabase
         .from("albums")
         .select("*")
         .eq("slug", id)
         .maybeSingle();
+
+      // If not found by slug, try UUID
+      if (!data && id) {
+        const result = await supabase
+          .from("albums")
+          .select("*")
+          .eq("id", id)
+          .maybeSingle();
+        data = result.data;
+        error = result.error;
+      }
 
       if (error) throw error;
       setAlbum(data);
