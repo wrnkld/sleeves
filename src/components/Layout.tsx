@@ -21,34 +21,47 @@ const Layout = ({ children }: LayoutProps) => {
   const location = useLocation();
 
   useEffect(() => {
+    let mounted = true;
+    
     // Check for existing session first
     supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!mounted) return;
+      
       setSession(session);
       setUser(session?.user ?? null);
       setIsLoading(false);
 
       // Redirect to landing if not logged in
       if (!session) {
-        navigate("/");
+        navigate("/", { replace: true });
       } else {
         // Fetch username and avatar if logged in
         loadProfile(session.user.id);
       }
     });
 
-    // Set up auth state listener
+    // Set up auth state listener - only handle explicit sign in/out events
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      setSession(session);
-      setUser(session?.user ?? null);
+      if (!mounted) return;
       
-      if (!session) {
-        navigate("/");
+      // Only react to explicit auth events, not token refreshes
+      if (event === 'SIGNED_OUT') {
+        setSession(null);
+        setUser(null);
+        navigate("/", { replace: true });
       } else if (event === 'SIGNED_IN') {
-        loadProfile(session.user.id);
+        setSession(session);
+        setUser(session?.user ?? null);
+        if (session?.user) {
+          loadProfile(session.user.id);
+        }
       }
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, [navigate]);
 
   // Listen for profile updates
