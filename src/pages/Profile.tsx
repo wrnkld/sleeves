@@ -326,9 +326,7 @@ const Profile = () => {
 
   if (!profile) {
     return (
-      <div className="p-8">
-        <p>Profile not found</p>
-      </div>
+      <div className="py-8 text-center text-muted-foreground">Profile not found</div>
     );
   }
 

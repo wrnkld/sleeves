@@ -266,9 +266,7 @@ const List = () => {
 
   if (!list) {
     return (
-      <div className="p-8">
-        <p>List not found</p>
-      </div>
+      <div className="py-8 text-center text-muted-foreground">List not found</div>
     );
   }
 
