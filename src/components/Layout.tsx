@@ -142,7 +142,15 @@ const Layout = ({ children }: LayoutProps) => {
               </div>
             </form>
 
-            <Link to={`/u/${username}`} className="hover:opacity-80 transition-opacity flex-shrink-0">
+            <Link 
+              to={username ? `/u/${username}` : "#"} 
+              onClick={(e) => {
+                if (!username) {
+                  e.preventDefault();
+                }
+              }}
+              className="hover:opacity-80 transition-opacity flex-shrink-0"
+            >
               <Avatar className="w-6 h-6">
                 {avatarUrl && <AvatarImage src={avatarUrl} />}
                 <AvatarFallback className="text-xs">
