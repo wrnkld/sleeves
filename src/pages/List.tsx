@@ -9,12 +9,6 @@ import { Pencil, X, GripVertical } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 
 const listTitleSchema = z.string()
   .trim()
@@ -280,23 +274,14 @@ const List = () => {
           <h1 className="text-xl md:text-2xl font-bold">{list.title}</h1>
           
           {isOwner ? (
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={handleEditClick}
-                    className="h-8 w-8 rounded-lg"
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Edit list</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleEditClick}
+            >
+              <Pencil className="h-4 w-4 mr-2" />
+              Edit list
+            </Button>
           ) : (
             <div 
               className="flex items-center gap-2 cursor-pointer hover:text-foreground transition-colors"
