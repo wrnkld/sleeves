@@ -1,10 +1,11 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { getArtistInfo, getArtistAlbums, AlbumSearchResult, ArtistInfo } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
 import AlbumGrid from "@/components/AlbumGrid";
 import { useToast } from "@/hooks/use-toast";
-
+import { Button } from "@/components/ui/button";
+import { ArrowUpDown } from "lucide-react";
 
 const Artist = () => {
   const { id } = useParams();
@@ -13,6 +14,15 @@ const Artist = () => {
   const [artist, setArtist] = useState<ArtistInfo | null>(null);
   const [albums, setAlbums] = useState<AlbumSearchResult[]>([]);
   const [loading, setLoading] = useState(true);
+  const [sortNewestFirst, setSortNewestFirst] = useState(true);
+
+  const sortedAlbums = useMemo(() => {
+    return [...albums].sort((a, b) => {
+      const yearA = a.year || 0;
+      const yearB = b.year || 0;
+      return sortNewestFirst ? yearB - yearA : yearA - yearB;
+    });
+  }, [albums, sortNewestFirst]);
 
   useEffect(() => {
     if (id) {
@@ -118,12 +128,21 @@ const Artist = () => {
 
   return (
     <div className="p-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2 text-center md:text-left">{artist.name}</h1>
+      <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <h1 className="text-3xl font-bold text-center md:text-left">{artist.name}</h1>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setSortNewestFirst(!sortNewestFirst)}
+          className="self-center md:self-auto"
+        >
+          <ArrowUpDown className="w-4 h-4 mr-2" />
+          {sortNewestFirst ? "Newest first" : "Oldest first"}
+        </Button>
       </div>
 
       <AlbumGrid
-          albums={albums.map(album => ({
+          albums={sortedAlbums.map(album => ({
             id: album.appleId,
             album_title: album.albumTitle,
             artist_name: album.artistName,
