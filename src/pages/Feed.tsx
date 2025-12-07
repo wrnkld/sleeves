@@ -162,7 +162,20 @@ const Feed = () => {
         .limit(50);
 
       if (activitiesData) {
-        setActivities(activitiesData as Activity[]);
+        // Deduplicate: keep only the most recent activity per list
+        const seenListIds = new Set<string>();
+        const deduplicatedActivities = (activitiesData as Activity[]).filter(activity => {
+          if (activity.type === "list_add" || activity.type === "list_create") {
+            if (activity.lists?.id) {
+              if (seenListIds.has(activity.lists.id)) {
+                return false;
+              }
+              seenListIds.add(activity.lists.id);
+            }
+          }
+          return true;
+        });
+        setActivities(deduplicatedActivities);
       }
     } catch (error) {
       console.error("Error loading feed:", error);
