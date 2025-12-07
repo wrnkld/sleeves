@@ -125,7 +125,7 @@ const ReviewForm = ({ initialRating = 0, initialBody = "", onSubmit, onCancel, o
         )}
         {onDelete && (
           <Button type="button" size="sm" variant="outline" onClick={onDelete}>
-            Delete
+            Delete review
           </Button>
         )}
       </div>
