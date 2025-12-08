@@ -114,15 +114,17 @@ const ReviewForm = ({ initialRating = 0, initialBody = "", onSubmit, onCancel, o
           className="mt-2"
         />
       </div>
-      <div className="flex gap-2">
-        <Button type="submit" size="sm" disabled={rating === 0 || loading}>
-          {loading ? "Saving..." : "Save"}
-        </Button>
-        {onCancel && (
-          <Button type="button" size="sm" variant="outline" onClick={onCancel}>
-            Cancel
+      <div className="flex justify-between">
+        <div className="flex gap-2">
+          <Button type="submit" size="sm" disabled={rating === 0 || loading}>
+            {loading ? "Saving..." : "Save"}
           </Button>
-        )}
+          {onCancel && (
+            <Button type="button" size="sm" variant="outline" onClick={onCancel}>
+              Cancel
+            </Button>
+          )}
+        </div>
         {onDelete && (
           <Button type="button" size="sm" variant="outline" onClick={onDelete}>
             Delete review
