@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Disc3 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -247,9 +248,7 @@ const Landing = () => {
         <div className="bg-background border border-border p-8 md:p-12 text-left space-y-4 w-full max-w-[26rem] mx-4">
           <div className="flex items-center gap-2">
             <Disc3 className="w-6 h-6" />
-            <h1 className="text-lg font-medium">
-              {showForgotPassword ? "Reset password" : "Sleeves"}
-            </h1>
+            <h1 className="text-lg font-medium">Sleeves</h1>
           </div>
           <p className="text-sm text-muted-foreground">
             {showCheckEmail
@@ -258,6 +257,15 @@ const Landing = () => {
                 ? "Enter your email to receive a reset link." 
                 : "Track albums, make lists, and follow friends."}
           </p>
+          
+          {!showCheckEmail && !showForgotPassword && (
+            <Tabs value={isLogin ? "signin" : "signup"} onValueChange={(v) => setIsLogin(v === "signin")} className="w-full">
+              <TabsList className="w-full">
+                <TabsTrigger value="signin" className="flex-1">Sign in</TabsTrigger>
+                <TabsTrigger value="signup" className="flex-1">Sign up</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          )}
           
           {showCheckEmail ? (
             <div className="pt-2">
@@ -358,24 +366,14 @@ const Landing = () => {
             </form>
           )}
 
-          {!showCheckEmail && (
+          {!showCheckEmail && showForgotPassword && (
             <div className="text-center">
               <button
                 type="button"
-                onClick={() => {
-                  if (showForgotPassword) {
-                    setShowForgotPassword(false);
-                  } else {
-                    setIsLogin(!isLogin);
-                  }
-                }}
+                onClick={() => setShowForgotPassword(false)}
                 className="text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
-                {showForgotPassword 
-                  ? "Back to sign in" 
-                  : isLogin 
-                    ? "Need an account? Sign up" 
-                    : "Already have an account? Sign in"}
+                Back to sign in
               </button>
             </div>
           )}
