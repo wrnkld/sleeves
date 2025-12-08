@@ -250,9 +250,9 @@ const Landing = () => {
           
           {!showCheckEmail && !showForgotPassword && (
             <Tabs value={isLogin ? "signin" : "signup"} onValueChange={(v) => setIsLogin(v === "signin")} className="w-full">
-              <TabsList className="w-full h-8">
-                <TabsTrigger value="signin" className="flex-1 text-xs py-1">Sign in</TabsTrigger>
-                <TabsTrigger value="signup" className="flex-1 text-xs py-1">Sign up</TabsTrigger>
+              <TabsList className="w-full">
+                <TabsTrigger value="signin" className="flex-1">Sign in</TabsTrigger>
+                <TabsTrigger value="signup" className="flex-1">Sign up</TabsTrigger>
               </TabsList>
             </Tabs>
           )}
