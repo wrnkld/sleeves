@@ -6,8 +6,7 @@ const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
 function generateToken(): string {
@@ -33,7 +32,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     const supabaseAdmin = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     // Generate token and expiry (24 hours)
@@ -41,13 +40,11 @@ const handler = async (req: Request): Promise<Response> => {
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 
     // Store the token
-    const { error: tokenError } = await supabaseAdmin
-      .from("email_verification_tokens")
-      .insert({
-        user_id: userId,
-        token,
-        expires_at: expiresAt,
-      });
+    const { error: tokenError } = await supabaseAdmin.from("email_verification_tokens").insert({
+      user_id: userId,
+      token,
+      expires_at: expiresAt,
+    });
 
     if (tokenError) {
       console.error("Token insert error:", tokenError);
@@ -76,7 +73,7 @@ const handler = async (req: Request): Promise<Response> => {
             This link expires in 24 hours. If you didn't create an account, you can ignore this email.
           </p>
           <p style="font-size: 14px; color: #6b7280; margin-top: 24px;">
-            — The Sleeves Team
+            — Sleeves
           </p>
         </div>
       `,
@@ -95,13 +92,10 @@ const handler = async (req: Request): Promise<Response> => {
     });
   } catch (error: any) {
     console.error("Error in send-verification-email:", error);
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      {
-        status: 500,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
-    );
+    return new Response(JSON.stringify({ error: error.message }), {
+      status: 500,
+      headers: { "Content-Type": "application/json", ...corsHeaders },
+    });
   }
 };
 
