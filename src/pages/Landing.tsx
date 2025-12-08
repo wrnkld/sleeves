@@ -235,18 +235,20 @@ const Landing = () => {
 
       {/* Center content box */}
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="bg-background border border-border p-8 md:p-12 text-left space-y-4 w-full max-w-[26rem] mx-4">
-          <div className="flex items-center gap-2">
-            <Disc3 className="w-6 h-6" />
-            <h1 className="text-lg font-medium">Sleeves</h1>
+        <div className="bg-background border border-border p-8 md:p-12 text-center space-y-6 w-full max-w-[26rem] mx-4">
+          <div className="space-y-1">
+            <div className="flex items-center justify-center gap-2">
+              <Disc3 className="w-8 h-8" strokeWidth={1.5} />
+              <h1 className="text-2xl font-semibold tracking-tight">Sleeves</h1>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              {showCheckEmail
+                ? "Check your email to confirm your account."
+                : showForgotPassword 
+                  ? "Enter your email to receive a reset link." 
+                  : "Track albums, make lists, and follow friends."}
+            </p>
           </div>
-          <p className="text-sm text-muted-foreground">
-            {showCheckEmail
-              ? "Check your email to confirm your account."
-              : showForgotPassword 
-                ? "Enter your email to receive a reset link." 
-                : "Track albums, make lists, and follow friends."}
-          </p>
           
           {!showCheckEmail && !showForgotPassword && (
             <Tabs value={isLogin ? "signin" : "signup"} onValueChange={(v) => setIsLogin(v === "signin")} className="w-full">
