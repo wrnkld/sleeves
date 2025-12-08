@@ -1,8 +1,5 @@
 project_id = "gxfyocrbevpevjisesio"
 
-[functions.auth-email-hook]
-verify_jwt = false
-
 [functions.new-releases]
 verify_jwt = false
 
