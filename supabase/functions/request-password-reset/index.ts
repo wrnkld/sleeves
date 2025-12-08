@@ -87,7 +87,7 @@ const handler = async (req: Request): Promise<Response> => {
       throw new Error("Failed to create reset token");
     }
 
-    const resetLink = `https://sleeves.app/reset-password?token=${token}`;
+    const resetLink = `https://sleeves.lovable.app/reset-password?token=${token}`;
 
     // Send email via Resend
     const emailResponse = await resend.emails.send({
