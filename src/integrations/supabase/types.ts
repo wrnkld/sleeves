@@ -96,33 +96,6 @@ export type Database = {
         }
         Relationships: []
       }
-      email_verification_tokens: {
-        Row: {
-          created_at: string
-          expires_at: string
-          id: string
-          token: string
-          used_at: string | null
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          expires_at: string
-          id?: string
-          token: string
-          used_at?: string | null
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          expires_at?: string
-          id?: string
-          token?: string
-          used_at?: string | null
-          user_id?: string
-        }
-        Relationships: []
-      }
       featured_releases: {
         Row: {
           album_id: string
@@ -291,7 +264,6 @@ export type Database = {
           avatar_url: string | null
           bio: string | null
           created_at: string
-          email_verified: boolean
           id: string
           username: string
         }
@@ -299,7 +271,6 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
-          email_verified?: boolean
           id: string
           username: string
         }
@@ -307,7 +278,6 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
-          email_verified?: boolean
           id?: string
           username?: string
         }
