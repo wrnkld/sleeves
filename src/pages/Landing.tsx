@@ -312,13 +312,14 @@ const Landing = () => {
               </div>
 
               {isLogin && (
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center gap-2">
                   <Checkbox
                     id="rememberMe"
                     checked={rememberMe}
                     onCheckedChange={(checked) => setRememberMe(checked === true)}
+                    className="h-4 w-4"
                   />
-                  <Label htmlFor="rememberMe" className="text-sm font-normal cursor-pointer">
+                  <Label htmlFor="rememberMe" className="text-sm font-normal cursor-pointer leading-none">
                     Remember me
                   </Label>
                 </div>
