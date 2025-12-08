@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Music, Trash2 } from "lucide-react";
+import { Music, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
 interface ReviewDetailSheetProps {
@@ -35,6 +35,10 @@ interface ReviewDetailSheetProps {
   canDelete?: boolean;
   onDelete?: () => Promise<void>;
   hideAlbumInfo?: boolean;
+  onPrevious?: () => void;
+  onNext?: () => void;
+  hasPrevious?: boolean;
+  hasNext?: boolean;
 }
 
 export function ReviewDetailSheet({
@@ -46,6 +50,10 @@ export function ReviewDetailSheet({
   canDelete,
   onDelete,
   hideAlbumInfo,
+  onPrevious,
+  onNext,
+  hasPrevious,
+  hasNext,
 }: ReviewDetailSheetProps) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -162,15 +170,36 @@ export function ReviewDetailSheet({
                 </div>
               )}
 
-              {!review.body && (
-                <p className="text-sm text-muted-foreground italic">No written review.</p>
-              )}
             </div>
 
             <DialogFooter className="flex-row justify-between">
-              <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
-                Done
-              </Button>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
+                  Done
+                </Button>
+                {(onPrevious || onNext) && (
+                  <>
+                    <Button 
+                      variant="outline" 
+                      size="icon" 
+                      className="h-8 w-8 rounded-lg"
+                      onClick={onPrevious}
+                      disabled={!hasPrevious}
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="icon" 
+                      className="h-8 w-8 rounded-lg"
+                      onClick={onNext}
+                      disabled={!hasNext}
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </Button>
+                  </>
+                )}
+              </div>
               {canDelete && onDelete && (
                 <Button 
                   variant="outline" 
