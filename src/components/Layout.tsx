@@ -58,9 +58,20 @@ const Layout = ({ children }: LayoutProps) => {
       }
     });
 
+    // Handle "Remember me" - sign out when browser closes if unchecked
+    const handleBeforeUnload = () => {
+      if (sessionStorage.getItem("signOutOnClose") === "true") {
+        supabase.auth.signOut();
+        sessionStorage.removeItem("signOutOnClose");
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
     return () => {
       mounted = false;
       subscription.unsubscribe();
+      window.removeEventListener("beforeunload", handleBeforeUnload);
     };
   }, [navigate]);
 
