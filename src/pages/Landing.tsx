@@ -165,7 +165,8 @@ const Landing = () => {
         setShowCheckEmail(true);
       }
     } catch (error: any) {
-      toast.error(error.message, { icon: <CircleAlert className="h-4 w-4" /> });
+      const message = error.message?.replace(" credentials", "") || "Login failed";
+      toast.error(message, { icon: <CircleAlert className="h-4 w-4" /> });
     } finally {
       setLoading(false);
     }
