@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Disc3 } from "lucide-react";
+import { Disc3, CircleAlert } from "lucide-react";
 import { toast } from "sonner";
 
 // Curated classic album covers
@@ -165,7 +165,7 @@ const Landing = () => {
         setShowCheckEmail(true);
       }
     } catch (error: any) {
-      toast.error(error.message);
+      toast.error(error.message, { icon: <CircleAlert className="h-4 w-4" /> });
     } finally {
       setLoading(false);
     }
@@ -175,7 +175,7 @@ const Landing = () => {
     e.preventDefault();
     
     if (!email) {
-      toast.error("Please enter your email");
+      toast.error("Please enter your email", { icon: <CircleAlert className="h-4 w-4" /> });
       return;
     }
 
@@ -191,7 +191,7 @@ const Landing = () => {
       toast.success("Check your email for the reset link");
       setShowForgotPassword(false);
     } catch (error: any) {
-      toast.error(error.message);
+      toast.error(error.message, { icon: <CircleAlert className="h-4 w-4" /> });
     } finally {
       setLoading(false);
     }
