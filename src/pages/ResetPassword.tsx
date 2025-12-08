@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,17 +11,17 @@ const ResetPassword = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  
+  const token = searchParams.get("token");
 
   useEffect(() => {
-    // Check if we have a valid session from the reset link
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!session) {
-        toast.error("Invalid or expired reset link");
-        navigate("/");
-      }
-    });
-  }, [navigate]);
+    if (!token) {
+      toast.error("Invalid reset link");
+      navigate("/");
+    }
+  }, [token, navigate]);
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,18 +39,25 @@ const ResetPassword = () => {
     setLoading(true);
 
     try {
-      const { error } = await supabase.auth.updateUser({ password });
+      const { data, error } = await supabase.functions.invoke("verify-reset-token", {
+        body: { token, newPassword: password },
+      });
 
       if (error) throw error;
+      if (data?.error) throw new Error(data.error);
 
       toast.success("Password updated successfully");
-      navigate("/feed");
+      navigate("/");
     } catch (error: any) {
-      toast.error(error.message);
+      toast.error(error.message || "Failed to reset password");
     } finally {
       setLoading(false);
     }
   };
+
+  if (!token) {
+    return null;
+  }
 
   return (
     <div className="h-screen w-screen overflow-hidden bg-background flex items-center justify-center">
