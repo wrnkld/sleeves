@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Disc3 } from "lucide-react";
 import { toast } from "sonner";
@@ -92,7 +91,6 @@ const Landing = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
-  const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const navigate = useNavigate();
@@ -134,14 +132,6 @@ const Landing = () => {
         });
 
         if (error) throw error;
-
-        // If "Remember me" is unchecked, sign out when browser closes
-        if (!rememberMe) {
-          sessionStorage.setItem("signOutOnClose", "true");
-        } else {
-          sessionStorage.removeItem("signOutOnClose");
-        }
-
         toast.success("Welcome back");
       } else {
         const usernameToUse = username || email.split("@")[0];
@@ -334,19 +324,6 @@ const Landing = () => {
                 />
               </div>
 
-              {isLogin && (
-                <div className="flex items-center gap-2">
-                  <Checkbox
-                    id="rememberMe"
-                    checked={rememberMe}
-                    onCheckedChange={(checked) => setRememberMe(checked === true)}
-                    className="h-4 w-4"
-                  />
-                  <Label htmlFor="rememberMe" className="text-sm font-normal cursor-pointer leading-none">
-                    Remember me
-                  </Label>
-                </div>
-              )}
 
               <Button type="submit" size="sm" className="w-full" disabled={loading}>
                 {loading ? "Loading..." : isLogin ? "Sign in" : "Sign up"}
