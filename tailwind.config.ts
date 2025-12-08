@@ -85,13 +85,10 @@ export default {
         },
         "pan": {
           "0%": {
-            transform: "translate(-25%, -25%) scale(1.02)",
-          },
-          "50%": {
-            transform: "translate(-12.5%, -37.5%) scale(1)",
+            transform: "translate(-25%, -25%)",
           },
           "100%": {
-            transform: "translate(0%, -50%) scale(1.02)",
+            transform: "translate(0%, -50%)",
           },
         },
         "spin-slow": {

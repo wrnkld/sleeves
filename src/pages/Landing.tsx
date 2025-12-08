@@ -235,7 +235,7 @@ const Landing = () => {
 
       {/* Center content box */}
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="bg-background/95 backdrop-blur-sm border border-border rounded-md p-8 md:p-12 space-y-6 w-full max-w-[26rem] mx-4 shadow-xl">
+        <div className="bg-background border border-border rounded-md p-8 md:p-12 space-y-6 w-full max-w-[26rem] mx-4">
           <div className="space-y-1 text-center">
             <Disc3 className="w-8 h-8 mx-auto" strokeWidth={1.5} />
             <h1 className="text-lg font-medium">Sleeves</h1>
