@@ -387,20 +387,22 @@ const List = () => {
                 </div>
               </div>
 
-              <div className="flex gap-2 pt-6">
-                <Button
-                  size="sm"
-                  onClick={async () => {
-                    await handleTitleSave();
-                    setIsEditDialogOpen(false);
-                  }}
-                  disabled={isSaving}
-                >
-                  Save
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
-                  Cancel
-                </Button>
+              <div className="flex justify-between w-full pt-6">
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    onClick={async () => {
+                      await handleTitleSave();
+                      setIsEditDialogOpen(false);
+                    }}
+                    disabled={isSaving}
+                  >
+                    Save
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+                    Cancel
+                  </Button>
+                </div>
                 <Button size="sm" variant="outline" onClick={() => setShowDeleteConfirm(true)}>
                   Delete list
                 </Button>

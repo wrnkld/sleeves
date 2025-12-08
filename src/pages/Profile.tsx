@@ -665,17 +665,19 @@ const Profile = () => {
                   <Label htmlFor="dark-mode">Dark mode</Label>
                 </div>
 
-                <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    onClick={handleSaveProfile}
-                    disabled={isSaving || !editedUsername.trim()}
-                  >
-                    {isSaving ? "Saving..." : "Save"}
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={() => setEditSheetOpen(false)}>
-                    Cancel
-                  </Button>
+                <div className="flex justify-between w-full">
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      onClick={handleSaveProfile}
+                      disabled={isSaving || !editedUsername.trim()}
+                    >
+                      {isSaving ? "Saving..." : "Save"}
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => setEditSheetOpen(false)}>
+                      Cancel
+                    </Button>
+                  </div>
                   <Button size="sm" variant="outline" onClick={() => setShowDeleteConfirmInEdit(true)}>
                     Delete account
                   </Button>
