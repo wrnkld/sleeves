@@ -135,7 +135,7 @@ const Landing = () => {
         toast.success("Welcome back");
       } else {
         const usernameToUse = username || email.split("@")[0];
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -148,18 +148,18 @@ const Landing = () => {
 
         if (error) throw error;
 
-        // Send welcome email via Resend
-        try {
-          await supabase.functions.invoke("send-email", {
-            body: {
-              to: email,
-              type: "welcome",
-              data: { username: usernameToUse },
-            },
-          });
-        } catch (emailError) {
-          console.error("Failed to send welcome email:", emailError);
-          // Don't block signup if email fails
+        // Send verification email via Resend
+        if (data.user) {
+          try {
+            await supabase.functions.invoke("send-verification-email", {
+              body: {
+                userId: data.user.id,
+                email: email,
+              },
+            });
+          } catch (emailError) {
+            console.error("Failed to send verification email:", emailError);
+          }
         }
 
         setShowCheckEmail(true);
