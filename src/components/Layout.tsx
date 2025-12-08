@@ -5,6 +5,7 @@ import { Session, User } from "@supabase/supabase-js";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Search, Disc3 } from "lucide-react";
+import { toast } from "sonner";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -15,6 +16,7 @@ const Layout = ({ children }: LayoutProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [username, setUsername] = useState<string>("");
   const [avatarUrl, setAvatarUrl] = useState<string>("");
+  const [emailVerified, setEmailVerified] = useState<boolean | null>(null);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
@@ -95,13 +97,30 @@ const Layout = ({ children }: LayoutProps) => {
   const loadProfile = async (userId: string) => {
     const { data } = await supabase
       .from("profiles")
-      .select("username, avatar_url")
+      .select("username, avatar_url, email_verified")
       .eq("id", userId)
       .single();
     
     if (data) {
       setUsername(data.username);
       setAvatarUrl(data.avatar_url || "");
+      setEmailVerified(data.email_verified ?? false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (!user?.email || !user?.id) return;
+    
+    try {
+      await supabase.functions.invoke("send-verification-email", {
+        body: {
+          userId: user.id,
+          email: user.email,
+        },
+      });
+      toast.success("Verification email sent");
+    } catch (error) {
+      console.error("Failed to resend verification:", error);
     }
   };
 
@@ -122,6 +141,42 @@ const Layout = ({ children }: LayoutProps) => {
 
   if (!user) {
     return null;
+  }
+
+  // Block unverified users
+  if (emailVerified === false) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="bg-background border border-border rounded-md p-8 md:p-12 space-y-6 w-full max-w-[26rem] mx-4 text-center">
+          <Disc3 className="w-8 h-8 mx-auto" strokeWidth={1.5} />
+          <div className="space-y-1">
+            <h1 className="text-lg font-medium">Verify your email</h1>
+            <p className="text-sm text-muted-foreground">
+              Check your inbox for a verification link. Once verified, you can start using Sleeves.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <button
+              onClick={handleResendVerification}
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Resend verification email
+            </button>
+            <div>
+              <button
+                onClick={async () => {
+                  await supabase.auth.signOut();
+                  navigate("/");
+                }}
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Sign out
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
