@@ -148,21 +148,22 @@ const Landing = () => {
 
         if (error) throw error;
 
-        // Send verification email via Resend
+        // Send welcome email via Resend
         if (data.user) {
           try {
-            await supabase.functions.invoke("send-verification-email", {
+            await supabase.functions.invoke("send-email", {
               body: {
-                userId: data.user.id,
-                email: email,
+                to: email,
+                type: "welcome",
+                data: { username: usernameToUse },
               },
             });
           } catch (emailError) {
-            console.error("Failed to send verification email:", emailError);
+            console.error("Failed to send welcome email:", emailError);
           }
         }
 
-        setShowCheckEmail(true);
+        toast.success("Account created");
       }
     } catch (error: any) {
       const message = error.message?.replace(" credentials", "") || "Login failed";
