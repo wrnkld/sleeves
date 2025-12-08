@@ -163,7 +163,7 @@ const Landing = () => {
           }
         }
 
-        toast.success("Account created");
+        toast.success("Welcome to Sleeves!");
       }
     } catch (error: any) {
       const message = error.message?.replace(" credentials", "") || "Login failed";
