@@ -143,18 +143,33 @@ const Landing = () => {
 
         toast.success("Welcome back");
       } else {
+        const usernameToUse = username || email.split("@")[0];
         const { error } = await supabase.auth.signUp({
           email,
           password,
           options: {
             data: {
-              username: username || email.split("@")[0],
+              username: usernameToUse,
             },
             emailRedirectTo: `${window.location.origin}/`,
           },
         });
 
         if (error) throw error;
+
+        // Send welcome email via Resend
+        try {
+          await supabase.functions.invoke("send-email", {
+            body: {
+              to: email,
+              type: "welcome",
+              data: { username: usernameToUse },
+            },
+          });
+        } catch (emailError) {
+          console.error("Failed to send welcome email:", emailError);
+          // Don't block signup if email fails
+        }
 
         setShowCheckEmail(true);
       }
