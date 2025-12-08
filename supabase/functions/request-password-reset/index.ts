@@ -87,9 +87,7 @@ const handler = async (req: Request): Promise<Response> => {
       throw new Error("Failed to create reset token");
     }
 
-    // Get the site URL from the request origin or use a default
-    const origin = req.headers.get("origin") || "https://sleeves.app";
-    const resetLink = `${origin}/reset-password?token=${token}`;
+    const resetLink = `https://sleeves.app/reset-password?token=${token}`;
 
     // Send email via Resend
     const emailResponse = await resend.emails.send({
