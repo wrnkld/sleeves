@@ -51,8 +51,8 @@ const handler = async (req: Request): Promise<Response> => {
       throw new Error("Failed to create verification token");
     }
 
-    // Build verification URL
-    const siteUrl = Deno.env.get("SITE_URL") || "https://sleeves.app";
+    // Build verification URL - use preview URL for now
+    const siteUrl = "https://d097c751-7aa6-45b4-818b-c9802ff7d88d.lovableproject.com";
     const verifyUrl = `${siteUrl}/verify-email?token=${token}`;
 
     // Send email via Resend
