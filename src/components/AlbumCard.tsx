@@ -13,7 +13,7 @@ interface AlbumCardProps {
 const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCardProps) => {
   return (
     <div 
-      className="cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
+      className="cursor-pointer overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none transition-all duration-500 ease-out hover:bg-gradient-to-br hover:from-accent/50 hover:via-accent/30 hover:to-transparent"
       onClick={onClick}
     >
       <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40">
