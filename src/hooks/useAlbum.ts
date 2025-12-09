@@ -1,0 +1,348 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { getAlbumDetails } from "@/lib/apple-music";
+
+interface Album {
+  id: string;
+  album_title: string;
+  artist_name: string;
+  year?: number;
+  artwork_url?: string;
+  apple_music_id: string;
+}
+
+interface AlbumDetails {
+  editorialNotes?: string;
+  tracks: {
+    id: string;
+    name: string;
+    durationMs: number;
+    trackNumber: number;
+  }[];
+}
+
+interface Review {
+  id: string;
+  rating: number;
+  body: string | null;
+  created_at: string;
+  user_id: string;
+  profiles: {
+    username: string;
+    avatar_url: string | null;
+  };
+}
+
+interface List {
+  id: string;
+  title: string;
+  description: string | null;
+  profiles: {
+    username: string;
+  };
+  artwork_url?: string | null;
+  album_count?: number;
+}
+
+export function useAlbum(albumSlug: string | undefined) {
+  const [album, setAlbum] = useState<Album | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [isCurrent, setIsCurrent] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [userReview, setUserReview] = useState<Review | null>(null);
+  const [lists, setLists] = useState<List[]>([]);
+  const [userLists, setUserLists] = useState<{ id: string; title: string; containsAlbum: boolean }[]>([]);
+  const [albumDetails, setAlbumDetails] = useState<AlbumDetails | null>(null);
+  const [loadingDetails, setLoadingDetails] = useState(false);
+
+  // Load album when slug changes
+  useEffect(() => {
+    if (!albumSlug) return;
+    
+    const loadAlbum = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("albums")
+          .select("*")
+          .eq("slug", albumSlug)
+          .maybeSingle();
+
+        if (error) throw error;
+        setAlbum(data);
+      } catch (error) {
+        console.error("Error loading album:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadAlbum();
+  }, [albumSlug]);
+
+  // Load reviews, lists, and check auth when album loads
+  useEffect(() => {
+    if (!album?.id) return;
+
+    const checkAuthAndStatuses = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user || !album?.id) return;
+
+      setUserId(user.id);
+
+      // Check favorite status
+      const { data: favoriteData } = await supabase
+        .from("statuses")
+        .select("*")
+        .eq("user_id", user.id)
+        .eq("album_id", album.id)
+        .eq("type", "favorite")
+        .maybeSingle();
+
+      setIsFavorite(!!favoriteData);
+
+      // Check current status
+      const { data: currentData } = await supabase
+        .from("statuses")
+        .select("*")
+        .eq("user_id", user.id)
+        .eq("album_id", album.id)
+        .eq("type", "current")
+        .maybeSingle();
+
+      setIsCurrent(!!currentData);
+
+      // Load user's review
+      const { data: reviewData } = await supabase
+        .from("reviews")
+        .select("*, profiles(username, avatar_url)")
+        .eq("user_id", user.id)
+        .eq("album_id", album.id)
+        .maybeSingle();
+
+      if (reviewData) {
+        setUserReview(reviewData as Review);
+      }
+    };
+
+    const loadReviews = async () => {
+      if (!album?.id) return;
+
+      const { data: reviewsData } = await supabase
+        .from("reviews")
+        .select("*, profiles(username, avatar_url)")
+        .eq("album_id", album.id)
+        .order("created_at", { ascending: false });
+
+      if (reviewsData) {
+        setReviews(reviewsData as Review[]);
+      }
+    };
+
+    const loadLists = async () => {
+      if (!album?.id) return;
+
+      const { data: listItemsData } = await supabase
+        .from("list_items")
+        .select("lists(id, title, description, user_id, profiles(username))")
+        .eq("album_id", album.id);
+
+      if (listItemsData) {
+        const listsWithDetails = await Promise.all(
+          listItemsData
+            .map((item: any) => item.lists)
+            .filter(Boolean)
+            .map(async (list: any) => {
+              const { data: firstItem } = await supabase
+                .from("list_items")
+                .select("albums(artwork_url)")
+                .eq("list_id", list.id)
+                .limit(1)
+                .single();
+
+              const { count } = await supabase
+                .from("list_items")
+                .select("*", { count: "exact", head: true })
+                .eq("list_id", list.id);
+
+              return {
+                ...list,
+                artwork_url: firstItem?.albums?.artwork_url || null,
+                album_count: count || 0,
+              };
+            })
+        );
+        setLists(listsWithDetails);
+      }
+    };
+
+    checkAuthAndStatuses();
+    loadReviews();
+    loadLists();
+  }, [album?.id]);
+
+  // Load album details when apple_music_id is available
+  useEffect(() => {
+    if (!album?.apple_music_id) return;
+
+    const loadAlbumDetails = async (appleId: string) => {
+      setLoadingDetails(true);
+      try {
+        const details = await getAlbumDetails(appleId);
+        if (details) {
+          setAlbumDetails({
+            editorialNotes: details.editorialNotes,
+            tracks: details.tracks,
+          });
+        }
+      } catch (error) {
+        console.error("Error loading album details:", error);
+      } finally {
+        setLoadingDetails(false);
+      }
+    };
+
+    loadAlbumDetails(album.apple_music_id);
+  }, [album?.apple_music_id]);
+
+  // Load user lists when userId and album are available
+  useEffect(() => {
+    if (!userId || !album?.id) return;
+
+    const loadUserLists = async () => {
+      const { data } = await supabase
+        .from("lists")
+        .select("id, title")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
+
+      if (data) {
+        // Check which lists already contain this album
+        const listsWithStatus = await Promise.all(
+          data.map(async (list) => {
+            const { data: listItems } = await supabase
+              .from("list_items")
+              .select("id")
+              .eq("list_id", list.id)
+              .eq("album_id", album.id)
+              .maybeSingle();
+
+            return {
+              ...list,
+              containsAlbum: !!listItems,
+            };
+          })
+        );
+        setUserLists(listsWithStatus);
+      }
+    };
+
+    loadUserLists();
+  }, [userId, album?.id]);
+
+  // Reload reviews function (for use in actions)
+  const reloadReviews = async () => {
+    if (!album?.id) return;
+
+    const { data: reviewsData } = await supabase
+      .from("reviews")
+      .select("*, profiles(username, avatar_url)")
+      .eq("album_id", album.id)
+      .order("created_at", { ascending: false });
+
+    if (reviewsData) {
+      setReviews(reviewsData as Review[]);
+    }
+  };
+
+  // Reload lists function (for use in actions)
+  const reloadLists = async () => {
+    if (!album?.id) return;
+
+    const { data: listItemsData } = await supabase
+      .from("list_items")
+      .select("lists(id, title, description, user_id, profiles(username))")
+      .eq("album_id", album.id);
+
+    if (listItemsData) {
+      const listsWithDetails = await Promise.all(
+        listItemsData
+          .map((item: any) => item.lists)
+          .filter(Boolean)
+          .map(async (list: any) => {
+            const { data: firstItem } = await supabase
+              .from("list_items")
+              .select("albums(artwork_url)")
+              .eq("list_id", list.id)
+              .limit(1)
+              .single();
+
+            const { count } = await supabase
+              .from("list_items")
+              .select("*", { count: "exact", head: true })
+              .eq("list_id", list.id);
+
+            return {
+              ...list,
+              artwork_url: firstItem?.albums?.artwork_url || null,
+              album_count: count || 0,
+            };
+          })
+      );
+      setLists(listsWithDetails);
+    }
+  };
+
+  // Reload user lists function (for use in actions)
+  const reloadUserLists = async () => {
+    if (!userId || !album?.id) return;
+
+    const { data } = await supabase
+      .from("lists")
+      .select("id, title")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
+
+    if (data) {
+      // Check which lists already contain this album
+      const listsWithStatus = await Promise.all(
+        data.map(async (list) => {
+          const { data: listItems } = await supabase
+            .from("list_items")
+            .select("id")
+            .eq("list_id", list.id)
+            .eq("album_id", album.id)
+            .maybeSingle();
+
+          return {
+            ...list,
+            containsAlbum: !!listItems,
+          };
+        })
+      );
+      setUserLists(listsWithStatus);
+    }
+  };
+
+  return {
+    album,
+    loading,
+    isFavorite,
+    isCurrent,
+    userId,
+    reviews,
+    userReview,
+    lists,
+    userLists,
+    albumDetails,
+    loadingDetails,
+    setIsFavorite,
+    setIsCurrent,
+    setUserReview,
+    reloadReviews,
+    reloadLists,
+    reloadUserLists,
+  };
+}
+

@@ -1,0 +1,315 @@
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { searchArtists } from "@/lib/apple-music";
+
+interface Album {
+  id: string;
+  album_title: string;
+  artist_name: string;
+  year?: number;
+  artwork_url?: string;
+  apple_music_id: string;
+}
+
+interface Review {
+  id: string;
+  rating: number;
+  body: string | null;
+  created_at: string;
+  user_id: string;
+  profiles: {
+    username: string;
+    avatar_url: string | null;
+  };
+}
+
+export function useAlbumActions(
+  album: Album | null,
+  userId: string | null,
+  isFavorite: boolean,
+  isCurrent: boolean,
+  setIsFavorite: (value: boolean) => void,
+  setIsCurrent: (value: boolean) => void,
+  setUserReview: (review: Review | null) => void,
+  reloadReviews: () => Promise<void>,
+  reloadLists: () => Promise<void>,
+  reloadUserLists: () => Promise<void>
+) {
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const toggleFavorite = async () => {
+    if (!userId || !album?.id) return;
+
+    try {
+      if (isFavorite) {
+        // Remove favorite
+        await supabase
+          .from("statuses")
+          .delete()
+          .eq("user_id", userId)
+          .eq("album_id", album.id)
+          .eq("type", "favorite");
+        
+        setIsFavorite(false);
+        toast.success("Removed from favorites");
+      } else {
+        // Add favorite
+        await supabase
+          .from("statuses")
+          .insert({
+            user_id: userId,
+            album_id: album.id,
+            type: "favorite",
+          });
+
+        // Log activity
+        await supabase.from("activities").insert({
+          user_id: userId,
+          type: "favorite",
+          album_id: album.id,
+        });
+        
+        setIsFavorite(true);
+        toast.success("Added to favorites");
+      }
+    } catch (error) {
+      console.error("Error toggling favorite:", error);
+      toast.error("Could not update");
+    }
+  };
+
+  const toggleCurrent = async () => {
+    if (!userId || !album?.id) return;
+
+    try {
+      if (isCurrent) {
+        // Remove current
+        await supabase
+          .from("statuses")
+          .delete()
+          .eq("user_id", userId)
+          .eq("album_id", album.id)
+          .eq("type", "current");
+        
+        setIsCurrent(false);
+        toast.success("Removed from current");
+      } else {
+        // Add current
+        await supabase
+          .from("statuses")
+          .insert({
+            user_id: userId,
+            album_id: album.id,
+            type: "current",
+          });
+
+        // Log activity
+        await supabase.from("activities").insert({
+          user_id: userId,
+          type: "current",
+          album_id: album.id,
+        });
+        
+        setIsCurrent(true);
+        toast.success("Added to current");
+      }
+    } catch (error) {
+      console.error("Error toggling current:", error);
+      toast.error("Could not update");
+    }
+  };
+
+  const handleReviewSubmit = async (rating: number, body: string) => {
+    if (!userId || !album?.id) return;
+
+    try {
+      const { data, error } = await supabase
+        .from("reviews")
+        .upsert({
+          user_id: userId,
+          album_id: album.id,
+          rating,
+          body: body || null,
+        }, {
+          onConflict: "user_id,album_id",
+        })
+        .select("*, profiles(username, avatar_url)")
+        .single();
+
+      if (error) throw error;
+
+      // Log activity
+      await supabase.from("activities").insert({
+        user_id: userId,
+        type: "review",
+        album_id: album.id,
+      });
+
+      toast.success("Review saved");
+      
+      // Update user review
+      setUserReview(data as Review);
+      
+      // Reload all reviews
+      await reloadReviews();
+      
+      // Close sheet and switch to reviews tab
+      setSearchParams({ tab: "reviews" });
+    } catch (error) {
+      console.error("Error saving review:", error);
+      toast.error("Failed to save review");
+    }
+  };
+
+  const handleAddToList = async (listId: string) => {
+    if (!userId || !album?.id) return;
+
+    try {
+      // Get the max position in the list
+      const { data: maxPosData } = await supabase
+        .from("list_items")
+        .select("position")
+        .eq("list_id", listId)
+        .order("position", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      
+      const nextPosition = maxPosData ? maxPosData.position + 1 : 0;
+
+      const { error } = await supabase.from("list_items").insert({
+        list_id: listId,
+        album_id: album.id,
+        position: nextPosition,
+      });
+
+      if (error) {
+        if (error.code === "23505") {
+          toast.error("Album already in list");
+        } else {
+          throw error;
+        }
+      } else {
+        await supabase.from("activities").insert({
+          user_id: userId,
+          type: "list_add",
+          album_id: album.id,
+          list_id: listId,
+        });
+
+        toast.success("Added to list");
+        await reloadLists(); // Refresh the lists tab
+        await reloadUserLists(); // Refresh the menu to show checkmarks
+      }
+    } catch (error) {
+      console.error("Error adding to list:", error);
+      toast.error("Failed to add to list");
+    }
+  };
+
+  const handleCreateList = async (newListTitle: string) => {
+    if (!userId || !newListTitle.trim()) return;
+
+    try {
+      const { error } = await supabase.from("lists").insert({
+        user_id: userId,
+        title: newListTitle.trim(),
+      });
+
+      if (error) throw error;
+
+      await supabase.from("activities").insert({
+        user_id: userId,
+        type: "list_create",
+      });
+
+      toast.success("List created");
+      await reloadUserLists();
+    } catch (error) {
+      console.error("Error creating list:", error);
+      toast.error("Failed to create list");
+    }
+  };
+
+  const handleArtistClick = async () => {
+    if (!album) return;
+    
+    try {
+      // First, check if artist already exists by name (fast local lookup)
+      const { data: existing } = await supabase
+        .from("artists")
+        .select("slug")
+        .ilike("name", album.artist_name)
+        .maybeSingle();
+
+      if (existing) {
+        navigate(`/artist/${existing.slug}`);
+        return;
+      }
+
+      // Only call API if artist doesn't exist locally
+      const artists = await searchArtists(album.artist_name);
+      if (artists.length === 0) {
+        toast.error("Artist not found");
+        return;
+      }
+
+      const artistId = artists[0].artistId;
+      const artistName = artists[0].name;
+
+      // Generate slug and insert new artist
+      const { data: slug } = await supabase.rpc('generate_artist_slug', {
+        artist_name: artistName
+      });
+
+      const { data, error } = await supabase
+        .from("artists")
+        .insert({
+          apple_music_id: artistId,
+          name: artistName,
+          slug: slug || '',
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      if (data) {
+        navigate(`/artist/${data.slug}`);
+      }
+    } catch (error) {
+      console.error("Error navigating to artist:", error);
+      toast.error("Could not load artist");
+    }
+  };
+
+  const handleDeleteReview = async (reviewId: string) => {
+    if (!userId) return;
+    
+    try {
+      await supabase
+        .from("reviews")
+        .delete()
+        .eq("id", reviewId);
+      
+      toast.success("Review deleted");
+      setUserReview(null);
+      await reloadReviews();
+    } catch (error) {
+      console.error("Error deleting review:", error);
+      toast.error("Failed to delete review");
+    }
+  };
+
+  return {
+    toggleFavorite,
+    toggleCurrent,
+    handleReviewSubmit,
+    handleAddToList,
+    handleCreateList,
+    handleArtistClick,
+    handleDeleteReview,
+  };
+}
+

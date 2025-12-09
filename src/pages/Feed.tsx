@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { createOrNavigateToAlbum } from "@/lib/album-utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface Activity {
@@ -103,33 +104,29 @@ const Feed = () => {
   };
 
   const handleNewReleaseClick = async (release: NewRelease) => {
-    // Check if album exists
-    let slug = albumSlugs[release.appleId];
+    // Check if album exists in our cached slugs
+    const cachedSlug = albumSlugs[release.appleId];
     
-    if (!slug) {
-      // Need to create album first
-      const { data: slugData } = await supabase.rpc("generate_album_slug", {
-        artist_name: release.artistName,
-        album_title: release.albumTitle,
-      });
-      
-      slug = slugData || `${release.artistName}-${release.albumTitle}`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      
-      const { error } = await supabase.from("albums").insert({
-        apple_music_id: release.appleId,
-        artist_name: release.artistName,
-        album_title: release.albumTitle,
-        artwork_url: release.artworkUrl,
-        slug,
-        year: 2025,
-      });
-      
-      if (!error) {
-        setAlbumSlugs(prev => ({ ...prev, [release.appleId]: slug }));
-      }
+    if (cachedSlug) {
+      // Album already exists, just navigate
+      navigate(`/album/${cachedSlug}`);
+      return;
     }
     
-    navigate(`/album/${slug}`);
+    // Use shared utility to create or navigate to album
+    // The utility will handle checking if it exists and creating it if needed
+    await createOrNavigateToAlbum(
+      {
+        appleId: release.appleId,
+        artistName: release.artistName,
+        albumTitle: release.albumTitle,
+        year: release.year,
+        artworkUrl: release.artworkUrl,
+      },
+      navigate
+    );
+    
+    // Note: Cache will be refreshed on next page load via loadAlbumSlugs()
   };
 
   const loadFeed = async () => {

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { searchAlbums, searchArtists, AlbumSearchResult, ArtistSearchResult } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
+import { createOrNavigateToAlbum } from "@/lib/album-utils";
 import AlbumGrid from "@/components/AlbumGrid";
 import ArtistGrid from "@/components/ArtistGrid";
 import ListGrid from "@/components/ListGrid";
@@ -123,52 +124,13 @@ const Search = () => {
     const album = albumResults.find(a => a.appleId === albumId);
     if (!album) return;
 
-    try {
-      // Check if album already exists
-      const { data: existing } = await supabase
-        .from("albums")
-        .select("slug")
-        .eq("apple_music_id", album.appleId)
-        .maybeSingle();
-
-      if (existing) {
-        navigate(`/album/${existing.slug}`);
-        return;
-      }
-
-      // Generate slug
-      const { data: slug } = await supabase.rpc('generate_album_slug', {
-        artist_name: album.artistName,
-        album_title: album.albumTitle
-      });
-
-      // Insert new album
-      const { data, error } = await supabase
-        .from("albums")
-        .insert({
-          apple_music_id: album.appleId,
-          artist_name: album.artistName,
-          album_title: album.albumTitle,
-          year: album.year,
-          artwork_url: album.artworkUrl,
-          slug: slug || '',
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      if (data) {
-        navigate(`/album/${data.slug}`);
-      }
-    } catch (error) {
-      console.error("Error saving album:", error);
+    await createOrNavigateToAlbum(album, navigate, (error) => {
       toast({
         title: "Error",
         description: "Could not save album. Please try again.",
         variant: "destructive",
       });
-    }
+    });
   };
 
   const handleArtistClick = async (artistId: string) => {
