@@ -24,7 +24,7 @@ const ReviewCard = ({ id, rating, body, user, album, onClick }: ReviewCardProps)
   return (
     <div
       onClick={onClick}
-      className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent py-4 px-3 md:py-16 md:px-10 transition-all duration-200 ease-out hover:scale-[1.02] hover:z-10"
+      className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent py-4 px-3 md:py-16 md:px-10 transition-colors duration-200 ease-out"
     >
       {/* Show user avatar for album page reviews */}
       {user && (
