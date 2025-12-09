@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowUpDown } from "lucide-react";
 
 const Artist = () => {
-  const { id } = useParams();
+  const { slug } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [artist, setArtist] = useState<ArtistInfo | null>(null);
@@ -25,19 +25,33 @@ const Artist = () => {
   }, [albums, sortNewestFirst]);
 
   useEffect(() => {
-    if (id) {
+    if (slug) {
       loadArtist();
     }
-  }, [id]);
+  }, [slug]);
 
   const loadArtist = async () => {
-    if (!id) return;
+    if (!slug) return;
 
     setLoading(true);
     try {
+      // Look up artist by slug to get apple_music_id
+      const { data: artistRecord } = await supabase
+        .from("artists")
+        .select("apple_music_id, name")
+        .eq("slug", slug)
+        .maybeSingle();
+
+      if (!artistRecord) {
+        setArtist(null);
+        setAlbums([]);
+        setLoading(false);
+        return;
+      }
+
       const [artistInfo, artistAlbums] = await Promise.all([
-        getArtistInfo(id),
-        getArtistAlbums(id),
+        getArtistInfo(artistRecord.apple_music_id),
+        getArtistAlbums(artistRecord.apple_music_id),
       ]);
 
       if (!artistInfo && artistAlbums.length === 0) {
