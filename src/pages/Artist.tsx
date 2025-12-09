@@ -8,14 +8,13 @@ import { Button } from "@/components/ui/button";
 import { ArrowUpDown } from "lucide-react";
 
 const Artist = () => {
-  const { id: slug } = useParams();
+  const { id } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [artist, setArtist] = useState<ArtistInfo | null>(null);
   const [albums, setAlbums] = useState<AlbumSearchResult[]>([]);
   const [loading, setLoading] = useState(true);
   const [sortNewestFirst, setSortNewestFirst] = useState(true);
-  const [appleId, setAppleId] = useState<string | null>(null);
 
   const sortedAlbums = useMemo(() => {
     return [...albums].sort((a, b) => {
@@ -26,45 +25,19 @@ const Artist = () => {
   }, [albums, sortNewestFirst]);
 
   useEffect(() => {
-    if (slug) {
-      loadArtistBySlug();
+    if (id) {
+      loadArtist();
     }
-  }, [slug]);
+  }, [id]);
 
-  const loadArtistBySlug = async () => {
-    if (!slug) return;
-    
+  const loadArtist = async () => {
+    if (!id) return;
+
     setLoading(true);
     try {
-      // Look up artist by slug
-      const { data: artistRecord, error } = await supabase
-        .from("artists")
-        .select("apple_music_id, name")
-        .eq("slug", slug)
-        .maybeSingle();
-
-      if (error || !artistRecord) {
-        setArtist(null);
-        setAlbums([]);
-        setLoading(false);
-        return;
-      }
-
-      setAppleId(artistRecord.apple_music_id);
-      loadArtist(artistRecord.apple_music_id);
-    } catch (error) {
-      console.error("Error loading artist by slug:", error);
-      setArtist(null);
-      setAlbums([]);
-      setLoading(false);
-    }
-  };
-
-  const loadArtist = async (artistAppleId: string) => {
-    try {
       const [artistInfo, artistAlbums] = await Promise.all([
-        getArtistInfo(artistAppleId),
-        getArtistAlbums(artistAppleId),
+        getArtistInfo(id),
+        getArtistAlbums(id),
       ]);
 
       if (!artistInfo && artistAlbums.length === 0) {
