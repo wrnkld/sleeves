@@ -11,7 +11,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={theme as ToasterProps["theme"]}
       position="bottom-center"
-      className="toaster group [&_[data-close-button]]:static [&_[data-close-button]]:order-last [&_[data-close-button]]:ml-auto [&_[data-close-button]]:shrink-0 [&_[data-close-button]]:translate-y-0 [&_[data-close-button]]:rounded-md [&_[data-close-button]]:border [&_[data-close-button]]:border-input [&_[data-close-button]]:bg-background [&_[data-close-button]]:hover:bg-accent [&_[data-close-button]]:transition-colors [&>li]:flex [&>li]:items-center"
+      className="toaster group [&_[data-close-button]]:static [&_[data-close-button]]:order-last [&_[data-close-button]]:ml-auto [&_[data-close-button]]:shrink-0 [&_[data-close-button]]:translate-y-0 [&_[data-close-button]]:!rounded-md [&_[data-close-button]]:!border [&_[data-close-button]]:!border-input [&_[data-close-button]]:!bg-background [&_[data-close-button]]:hover:!bg-accent [&_[data-close-button]]:!text-foreground [&_[data-close-button]]:transition-colors [&>li]:flex [&>li]:items-center"
       closeButton
       icons={{
         success: <Check className="w-4 h-4" />,
