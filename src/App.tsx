@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import Landing from "./pages/Landing";
 import ResetPassword from "./pages/ResetPassword";
@@ -18,6 +18,13 @@ import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
+// Wrapper component for Layout with Outlet
+const LayoutWrapper = () => (
+  <Layout>
+    <Outlet />
+  </Layout>
+);
+
 const App = () => (
   <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
     <QueryClientProvider client={queryClient}>
@@ -28,12 +35,14 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/feed" element={<Layout><Feed /></Layout>} />
-            <Route path="/search" element={<Layout><Search /></Layout>} />
-            <Route path="/album/:id" element={<Layout><Album /></Layout>} />
-            <Route path="/artist/:id" element={<Layout><Artist /></Layout>} />
-            <Route path="/u/:username" element={<Layout><Profile /></Layout>} />
-            <Route path="/list/:id" element={<Layout><List /></Layout>} />
+            <Route element={<LayoutWrapper />}>
+              <Route path="/feed" element={<Feed />} />
+              <Route path="/search" element={<Search />} />
+              <Route path="/album/:id" element={<Album />} />
+              <Route path="/artist/:id" element={<Artist />} />
+              <Route path="/u/:username" element={<Profile />} />
+              <Route path="/list/:id" element={<List />} />
+            </Route>
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
