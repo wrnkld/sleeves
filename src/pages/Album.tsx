@@ -419,23 +419,27 @@ const Album = () => {
     if (!album) return;
     
     try {
-      const artists = await searchArtists(album.artist_name);
-      if (artists.length === 0) return;
-
-      const artistId = artists[0].artistId;
-      const artistName = artists[0].name;
-
-      // Check if artist already exists
+      // First, check if artist already exists by name (fast local lookup)
       const { data: existing } = await supabase
         .from("artists")
         .select("slug")
-        .eq("apple_music_id", artistId)
+        .ilike("name", album.artist_name)
         .maybeSingle();
 
       if (existing) {
         navigate(`/artist/${existing.slug}`);
         return;
       }
+
+      // Only call API if artist doesn't exist locally
+      const artists = await searchArtists(album.artist_name);
+      if (artists.length === 0) {
+        toast.error("Artist not found");
+        return;
+      }
+
+      const artistId = artists[0].artistId;
+      const artistName = artists[0].name;
 
       // Generate slug and insert new artist
       const { data: slug } = await supabase.rpc('generate_artist_slug', {
@@ -459,6 +463,7 @@ const Album = () => {
       }
     } catch (error) {
       console.error("Error navigating to artist:", error);
+      toast.error("Could not load artist");
     }
   };
 
