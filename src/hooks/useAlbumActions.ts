@@ -37,7 +37,7 @@ export function useAlbumActions(
   reloadUserLists: () => Promise<void>
 ) {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [, setSearchParams] = useSearchParams();
 
   const toggleFavorite = async () => {
     if (!userId || !album?.id) return;

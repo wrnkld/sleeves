@@ -1,6 +1,5 @@
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import ReviewForm from "@/components/ReviewForm";
 import ListGrid from "@/components/ListGrid";
@@ -156,15 +155,10 @@ const Album = () => {
     if (!newListTitle.trim()) return;
 
     setCreatingList(true);
-    try {
-      await createList(newListTitle);
-      setNewListTitle("");
-      setCreateListDialogOpen(false);
-    } catch (error) {
-      // Error already handled in hook
-    } finally {
-      setCreatingList(false);
-    }
+    await createList(newListTitle);
+    setNewListTitle("");
+    setCreateListDialogOpen(false);
+    setCreatingList(false);
   };
 
   if (loading) {
