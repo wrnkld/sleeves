@@ -129,28 +129,24 @@ const Layout = ({ children }: LayoutProps) => {
               <Disc3 className="w-6 h-6" strokeWidth={1.5} />
             </Link>
             
-            <form 
-              action="#"
-              method="GET"
-              onSubmit={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                if (searchTerm.trim()) {
-                  navigate(`/search?q=${encodeURIComponent(searchTerm.trim())}`);
-                }
-                return false;
-              }}
-              className="relative flex-shrink-0"
-            >
+            <div className="relative flex-shrink-0">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
               <input 
                 type="text" 
                 placeholder="Search" 
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (searchTerm.trim()) {
+                      navigate(`/search?q=${encodeURIComponent(searchTerm.trim())}`);
+                    }
+                  }
+                }}
                 className="bg-transparent border-0 pl-8 pr-2 focus-visible:ring-0 focus-visible:ring-offset-0 h-7 text-base md:text-sm w-48 outline-none placeholder:text-muted-foreground"
               />
-            </form>
+            </div>
 
             <Link 
               to={username ? `/u/${username}` : "/feed"}
