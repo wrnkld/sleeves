@@ -27,13 +27,15 @@ const Layout = ({ children }: LayoutProps) => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!mounted) return;
       
+      if (!mounted) return;
+      
       setSession(session);
       setUser(session?.user ?? null);
       setIsLoading(false);
 
-      // Redirect to landing if not logged in
+      // Redirect to landing if not logged in - only on initial load
       if (!session) {
-        navigate("/", { replace: true });
+        window.location.href = "/";
       } else {
         // Fetch username and avatar if logged in
         loadProfile(session.user.id);
@@ -44,18 +46,18 @@ const Layout = ({ children }: LayoutProps) => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
       
-      // Only react to explicit auth events, not token refreshes
+      // Only react to explicit auth events, not token refreshes or other transient states
       if (event === 'SIGNED_OUT') {
         setSession(null);
         setUser(null);
-        navigate("/", { replace: true });
-      } else if (event === 'SIGNED_IN') {
+        // Use window.location for sign out to ensure clean state
+        window.location.href = "/";
+      } else if (event === 'SIGNED_IN' && session?.user) {
         setSession(session);
-        setUser(session?.user ?? null);
-        if (session?.user) {
-          loadProfile(session.user.id);
-        }
+        setUser(session.user);
+        loadProfile(session.user.id);
       }
+      // Ignore all other events (TOKEN_REFRESHED, USER_UPDATED, etc.)
     });
 
     return () => {
