@@ -171,8 +171,52 @@ const Search = () => {
     }
   };
 
-  const handleArtistClick = (artistId: string) => {
-    navigate(`/artist/${artistId}`);
+  const handleArtistClick = async (artistId: string) => {
+    const artist = artistResults.find(a => a.artistId === artistId);
+    if (!artist) return;
+
+    try {
+      // Check if artist already exists
+      const { data: existing } = await supabase
+        .from("artists")
+        .select("slug")
+        .eq("apple_music_id", artistId)
+        .maybeSingle();
+
+      if (existing) {
+        navigate(`/artist/${existing.slug}`);
+        return;
+      }
+
+      // Generate slug
+      const { data: slug } = await supabase.rpc('generate_artist_slug', {
+        artist_name: artist.name
+      });
+
+      // Insert new artist
+      const { data, error } = await supabase
+        .from("artists")
+        .insert({
+          apple_music_id: artistId,
+          name: artist.name,
+          slug: slug || '',
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      if (data) {
+        navigate(`/artist/${data.slug}`);
+      }
+    } catch (error) {
+      console.error("Error saving artist:", error);
+      toast({
+        title: "Error",
+        description: "Could not save artist. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   if (!query.trim()) {

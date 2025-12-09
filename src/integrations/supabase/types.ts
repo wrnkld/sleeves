@@ -96,6 +96,30 @@ export type Database = {
         }
         Relationships: []
       }
+      artists: {
+        Row: {
+          apple_music_id: string
+          created_at: string
+          id: string
+          name: string
+          slug: string
+        }
+        Insert: {
+          apple_music_id: string
+          created_at?: string
+          id?: string
+          name: string
+          slug: string
+        }
+        Update: {
+          apple_music_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          slug?: string
+        }
+        Relationships: []
+      }
       featured_releases: {
         Row: {
           album_id: string
@@ -373,6 +397,7 @@ export type Database = {
         Args: { album_title: string; artist_name: string }
         Returns: string
       }
+      generate_artist_slug: { Args: { artist_name: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never

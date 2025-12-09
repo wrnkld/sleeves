@@ -31,7 +31,7 @@ const App = () => (
             <Route path="/feed" element={<Layout><Feed /></Layout>} />
             <Route path="/search" element={<Layout><Search /></Layout>} />
             <Route path="/album/:id" element={<Layout><Album /></Layout>} />
-            <Route path="/artist/:id" element={<Layout><Artist /></Layout>} />
+            <Route path="/artist/:slug" element={<Layout><Artist /></Layout>} />
             <Route path="/u/:username" element={<Layout><Profile /></Layout>} />
             <Route path="/list/:id" element={<Layout><List /></Layout>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
