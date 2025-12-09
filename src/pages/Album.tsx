@@ -420,8 +420,42 @@ const Album = () => {
     
     try {
       const artists = await searchArtists(album.artist_name);
-      if (artists.length > 0) {
-        navigate(`/artist/${artists[0].artistId}`);
+      if (artists.length === 0) return;
+
+      const artistId = artists[0].artistId;
+      const artistName = artists[0].name;
+
+      // Check if artist already exists
+      const { data: existing } = await supabase
+        .from("artists")
+        .select("slug")
+        .eq("apple_music_id", artistId)
+        .maybeSingle();
+
+      if (existing) {
+        navigate(`/artist/${existing.slug}`);
+        return;
+      }
+
+      // Generate slug and insert new artist
+      const { data: slug } = await supabase.rpc('generate_artist_slug', {
+        artist_name: artistName
+      });
+
+      const { data, error } = await supabase
+        .from("artists")
+        .insert({
+          apple_music_id: artistId,
+          name: artistName,
+          slug: slug || '',
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      if (data) {
+        navigate(`/artist/${data.slug}`);
       }
     } catch (error) {
       console.error("Error navigating to artist:", error);
