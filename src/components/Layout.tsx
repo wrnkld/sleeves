@@ -3,7 +3,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-
+import { Input } from "@/components/ui/input";
 import { Search, Disc3 } from "lucide-react";
 
 interface LayoutProps {
@@ -27,15 +27,13 @@ const Layout = ({ children }: LayoutProps) => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!mounted) return;
       
-      if (!mounted) return;
-      
       setSession(session);
       setUser(session?.user ?? null);
       setIsLoading(false);
 
-      // Redirect to landing if not logged in - only on initial load
+      // Redirect to landing if not logged in
       if (!session) {
-        window.location.href = "/";
+        navigate("/", { replace: true });
       } else {
         // Fetch username and avatar if logged in
         loadProfile(session.user.id);
@@ -46,25 +44,25 @@ const Layout = ({ children }: LayoutProps) => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
       
-      // Only react to explicit auth events, not token refreshes or other transient states
+      // Only react to explicit auth events, not token refreshes
       if (event === 'SIGNED_OUT') {
         setSession(null);
         setUser(null);
-        // Use window.location for sign out to ensure clean state
-        window.location.href = "/";
-      } else if (event === 'SIGNED_IN' && session?.user) {
+        navigate("/", { replace: true });
+      } else if (event === 'SIGNED_IN') {
         setSession(session);
-        setUser(session.user);
-        loadProfile(session.user.id);
+        setUser(session?.user ?? null);
+        if (session?.user) {
+          loadProfile(session.user.id);
+        }
       }
-      // Ignore all other events (TOKEN_REFRESHED, USER_UPDATED, etc.)
     });
 
     return () => {
       mounted = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [navigate]);
 
   // Listen for profile updates
   useEffect(() => {
@@ -107,6 +105,12 @@ const Layout = ({ children }: LayoutProps) => {
     }
   };
 
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchTerm.trim()) {
+      navigate(`/search?q=${encodeURIComponent(searchTerm.trim())}`);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -129,24 +133,19 @@ const Layout = ({ children }: LayoutProps) => {
               <Disc3 className="w-6 h-6" strokeWidth={1.5} />
             </Link>
             
-            <div className="relative flex-shrink-0">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
-              <input 
-                type="text" 
-                placeholder="Search" 
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    if (searchTerm.trim()) {
-                      navigate(`/search?q=${encodeURIComponent(searchTerm.trim())}`);
-                    }
-                  }
-                }}
-                className="bg-transparent border-0 pl-8 pr-2 focus-visible:ring-0 focus-visible:ring-offset-0 h-7 text-base md:text-sm w-48 outline-none placeholder:text-muted-foreground"
-              />
-            </div>
+            <form onSubmit={handleSearch} className="flex-shrink-0">
+              <div className="relative">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+                <Input 
+                  type="search" 
+                  placeholder="Search" 
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  enterKeyHint="search"
+                  className="bg-transparent border-0 pl-8 pr-2 focus-visible:ring-0 focus-visible:ring-offset-0 h-7 text-base md:text-sm w-48"
+                />
+              </div>
+            </form>
 
             <Link 
               to={username ? `/u/${username}` : "/feed"}

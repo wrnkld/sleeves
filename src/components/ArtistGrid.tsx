@@ -27,7 +27,7 @@ const ArtistGrid = ({ artists, onArtistClick }: ArtistGridProps) => {
       {artists.map((artist) => (
         <div
           key={artist.id}
-          className="cursor-pointer hover:bg-accent overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none transition-colors duration-200 ease-out"
+          className="cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
           onClick={() => onArtistClick?.(artist.id)}
         >
           <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40">

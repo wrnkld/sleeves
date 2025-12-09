@@ -13,7 +13,7 @@ const ListCard = ({ id, title, artworkUrl, albumCount = 0, ownerUsername, onClic
   return (
     <div
       onClick={onClick}
-      className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent py-4 px-3 md:py-16 md:px-10 transition-colors duration-200 ease-out"
+      className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent transition-colors py-4 px-3 md:py-16 md:px-10"
     >
       <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40">
         {artworkUrl ? (
