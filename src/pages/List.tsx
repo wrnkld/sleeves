@@ -248,7 +248,7 @@ const List = () => {
       if (error) throw error;
 
       toast.success("List deleted");
-      navigate(`/u/${list.profiles.username}`);
+      navigate(`/u/${list.profiles.username}?tab=lists`);
     } catch (error) {
       console.error("Error deleting list:", error);
       toast.error("Failed to delete list");
