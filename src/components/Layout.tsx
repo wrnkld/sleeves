@@ -64,7 +64,7 @@ const Layout = ({ children }: LayoutProps) => {
       mounted = false;
       subscription.unsubscribe();
     };
-  }, [navigate]);
+  }, []);
 
   // Listen for profile updates
   useEffect(() => {
