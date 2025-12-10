@@ -15,9 +15,10 @@ interface AlbumGridProps {
   albums: Album[];
   onAlbumClick?: (slug: string) => void;
   emptyMessage?: string;
+  onStatusChange?: () => void;
 }
 
-const AlbumGrid = ({ albums, onAlbumClick, emptyMessage = "No albums found" }: AlbumGridProps) => {
+const AlbumGrid = ({ albums, onAlbumClick, emptyMessage = "No albums found", onStatusChange }: AlbumGridProps) => {
   if (albums.length === 0) {
     return (
       <div className="text-center text-muted-foreground py-8">
@@ -43,6 +44,7 @@ const AlbumGrid = ({ albums, onAlbumClick, emptyMessage = "No albums found" }: A
               artworkUrl: album.artwork_url || "",
               year: album.year || 0,
             } : undefined}
+            onStatusChange={onStatusChange}
           >
             <div>
               <AlbumCard

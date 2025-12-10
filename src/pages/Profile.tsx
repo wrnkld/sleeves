@@ -488,6 +488,7 @@ const Profile = () => {
             albums={favorites} 
             onAlbumClick={(slug) => navigate(`/album/${slug}`)}
             emptyMessage="No favorites yet"
+            onStatusChange={loadProfile}
           />
         </TabsContent>
         <TabsContent value="current" className="mt-6">
@@ -495,6 +496,7 @@ const Profile = () => {
             albums={current} 
             onAlbumClick={(slug) => navigate(`/album/${slug}`)}
             emptyMessage="No currents yet"
+            onStatusChange={loadProfile}
           />
         </TabsContent>
         <TabsContent value="lists" className="mt-6">

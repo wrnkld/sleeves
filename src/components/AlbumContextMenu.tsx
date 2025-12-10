@@ -21,9 +21,10 @@ interface AlbumContextMenuProps {
   children: React.ReactNode;
   albumId?: string;
   appleMusicData?: AppleMusicData;
+  onStatusChange?: () => void;
 }
 
-const AlbumContextMenu = ({ children, albumId, appleMusicData }: AlbumContextMenuProps) => {
+const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }: AlbumContextMenuProps) => {
   const [userId, setUserId] = useState<string | null>(null);
   const [isFavorite, setIsFavorite] = useState(false);
   const [isCurrent, setIsCurrent] = useState(false);
@@ -131,6 +132,7 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData }: AlbumContextMen
         
         setIsFavorite(false);
         toast.success("Removed from favorites");
+        onStatusChange?.();
       } else {
         await supabase
           .from("statuses")
@@ -148,6 +150,7 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData }: AlbumContextMen
         
         setIsFavorite(true);
         toast.success("Added to favorites");
+        onStatusChange?.();
       }
     } catch (error) {
       console.error("Error toggling favorite:", error);
@@ -175,6 +178,7 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData }: AlbumContextMen
         
         setIsCurrent(false);
         toast.success("Removed from current");
+        onStatusChange?.();
       } else {
         await supabase
           .from("statuses")
@@ -192,6 +196,7 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData }: AlbumContextMen
         
         setIsCurrent(true);
         toast.success("Added to current");
+        onStatusChange?.();
       }
     } catch (error) {
       console.error("Error toggling current:", error);
