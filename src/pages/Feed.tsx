@@ -4,7 +4,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { createOrNavigateToAlbum } from "@/lib/album-utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AlbumCard from "@/components/AlbumCard";
-import AlbumContextMenu from "@/components/AlbumContextMenu";
 
 interface Activity {
   id: string;
@@ -306,27 +305,15 @@ const Feed = () => {
         <TabsContent value="new">
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
             {newReleases.map((release) => (
-              <AlbumContextMenu
+              <AlbumCard
                 key={release.appleId}
-                appleMusicData={{
-                  appleId: release.appleId,
-                  artistName: release.artistName,
-                  albumTitle: release.albumTitle,
-                  artworkUrl: release.artworkUrl,
-                  year: release.year,
-                }}
-              >
-                <div>
-                  <AlbumCard
-                    id={release.appleId}
-                    title={release.albumTitle}
-                    artistName={release.artistName}
-                    year={release.year}
-                    coverUrl={release.artworkUrl}
-                    onClick={() => handleNewReleaseClick(release)}
-                  />
-                </div>
-              </AlbumContextMenu>
+                id={release.appleId}
+                title={release.albumTitle}
+                artistName={release.artistName}
+                year={release.year}
+                coverUrl={release.artworkUrl}
+                onClick={() => handleNewReleaseClick(release)}
+              />
             ))}
           </div>
         </TabsContent>
