@@ -202,7 +202,7 @@ const Landing = () => {
   if (checkingAuth) {
     return (
       <div className="h-screen w-screen bg-background flex items-center justify-center">
-        <Disc3 className="w-8 h-8 animate-spin" strokeWidth={1.5} />
+        <div className="py-8 text-center text-muted-foreground">Loading...</div>
       </div>
     );
   }

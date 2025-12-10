@@ -16,7 +16,6 @@ const Layout = ({ children }: LayoutProps) => {
   const [username, setUsername] = useState<string>("");
   const [avatarUrl, setAvatarUrl] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState<string>("");
-  const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -29,7 +28,6 @@ const Layout = ({ children }: LayoutProps) => {
       
       setSession(session);
       setUser(session?.user ?? null);
-      setIsLoading(false);
 
       // Redirect to landing if not logged in
       if (!session) {
@@ -112,14 +110,13 @@ const Layout = ({ children }: LayoutProps) => {
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Disc3 className="w-8 h-8 animate-spin" strokeWidth={1.5} />
-      </div>
-    );
+  // Don't render anything until we know auth status
+  // This prevents flash of unauthenticated content
+  if (!session && !user) {
+    return null;
   }
 
+  // If not logged in, redirect will happen, so return null
   if (!user) {
     return null;
   }
