@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Card } from "@/components/ui/card";
 import { Music } from "lucide-react";
 
 interface AlbumCardProps {
@@ -7,13 +7,15 @@ interface AlbumCardProps {
   artistName: string;
   year?: number;
   coverUrl?: string;
-  href?: string;
   onClick?: () => void;
 }
 
-const AlbumCard = ({ id, title, artistName, year, coverUrl, href, onClick }: AlbumCardProps) => {
-  const content = (
-    <>
+const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCardProps) => {
+  return (
+    <div 
+      className="cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
+      onClick={onClick}
+    >
       <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40">
         {coverUrl ? (
           <img 
@@ -32,22 +34,6 @@ const AlbumCard = ({ id, title, artistName, year, coverUrl, href, onClick }: Alb
         <p className="text-sm md:text-base font-medium truncate">{title}</p>
         <p className="text-xs md:text-sm text-muted-foreground">{year || '—'}</p>
       </div>
-    </>
-  );
-
-  const className = "block cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none";
-
-  if (href) {
-    return (
-      <Link to={href} className={className}>
-        {content}
-      </Link>
-    );
-  }
-
-  return (
-    <div className={className} onClick={onClick}>
-      {content}
     </div>
   );
 };

@@ -34,8 +34,7 @@ const AlbumGrid = ({ albums, onAlbumClick, emptyMessage = "No albums found" }: A
           artistName={album.artist_name}
           year={album.year || undefined}
           coverUrl={album.artwork_url || undefined}
-          href={album.slug ? `/album/${album.slug}` : undefined}
-          onClick={!album.slug ? () => onAlbumClick?.(album.id) : undefined}
+          onClick={() => onAlbumClick?.(album.slug || album.id)}
         />
       ))}
     </div>

@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { Music } from "lucide-react";
 
 interface Artist {
@@ -7,7 +6,6 @@ interface Artist {
   genre?: string;
   albumCount: number;
   artworkUrl?: string;
-  slug?: string;
 }
 
 interface ArtistGridProps {
@@ -24,56 +22,34 @@ const ArtistGrid = ({ artists, onArtistClick }: ArtistGridProps) => {
     );
   }
 
-  const className = "block cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none";
-
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-      {artists.map((artist) => {
-        const content = (
-          <>
-            <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40">
-              {artist.artworkUrl ? (
-                <img 
-                  src={artist.artworkUrl} 
-                  alt={artist.name}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                  <Music size={48} />
-                </div>
-              )}
-            </div>
-            <div className="space-y-1 text-center">
-              <p className="text-xs md:text-sm text-muted-foreground truncate">{artist.genre || '—'}</p>
-              <p className="text-sm md:text-base font-medium truncate">{artist.name}</p>
-              <p className="text-xs md:text-sm text-muted-foreground">{artist.albumCount} {artist.albumCount === 1 ? 'album' : 'albums'}</p>
-            </div>
-          </>
-        );
-
-        if (artist.slug) {
-          return (
-            <Link
-              key={artist.id}
-              to={`/artist/${artist.slug}`}
-              className={className}
-            >
-              {content}
-            </Link>
-          );
-        }
-
-        return (
-          <div
-            key={artist.id}
-            className={className}
-            onClick={() => onArtistClick?.(artist.id)}
-          >
-            {content}
+      {artists.map((artist) => (
+        <div
+          key={artist.id}
+          className="cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
+          onClick={() => onArtistClick?.(artist.id)}
+        >
+          <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40">
+            {artist.artworkUrl ? (
+              <img 
+                src={artist.artworkUrl} 
+                alt={artist.name}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                <Music size={48} />
+              </div>
+            )}
           </div>
-        );
-      })}
+          <div className="space-y-1 text-center">
+            <p className="text-xs md:text-sm text-muted-foreground truncate">{artist.genre || '—'}</p>
+            <p className="text-sm md:text-base font-medium truncate">{artist.name}</p>
+            <p className="text-xs md:text-sm text-muted-foreground">{artist.albumCount} {artist.albumCount === 1 ? 'album' : 'albums'}</p>
+          </div>
+        </div>
+      ))}
     </div>
   );
 };
