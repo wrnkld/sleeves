@@ -20,6 +20,14 @@ interface ListResult {
   album_count?: number;
 }
 
+interface PersonResult {
+  id: string;
+  username: string;
+  first_name: string | null;
+  last_name: string | null;
+  avatar_url: string | null;
+}
+
 const Search = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -28,6 +36,7 @@ const Search = () => {
   const [albumResults, setAlbumResults] = useState<AlbumSearchResult[]>([]);
   const [artistResults, setArtistResults] = useState<ArtistSearchResult[]>([]);
   const [listResults, setListResults] = useState<ListResult[]>([]);
+  const [peopleResults, setPeopleResults] = useState<PersonResult[]>([]);
   const [loading, setLoading] = useState(false);
   const query = searchParams.get("q") || "";
 
@@ -38,6 +47,7 @@ const Search = () => {
       setAlbumResults([]);
       setArtistResults([]);
       setListResults([]);
+      setPeopleResults([]);
     }
   }, [query]);
 
@@ -107,6 +117,18 @@ const Search = () => {
           })
         );
         setListResults(listsWithDetails);
+      }
+
+      // Search people in database
+      const { data: peopleData } = await supabase
+        .from("profiles")
+        .select("id, username, first_name, last_name, avatar_url")
+        .or(`username.ilike.%${term}%,first_name.ilike.%${term}%,last_name.ilike.%${term}%`)
+        .order("username", { ascending: true })
+        .limit(20);
+
+      if (peopleData) {
+        setPeopleResults(peopleData);
       }
     } catch (error) {
       console.error("Search error:", error);
@@ -202,6 +224,7 @@ const Search = () => {
             <TabsTrigger value="albums">Albums</TabsTrigger>
             <TabsTrigger value="artists">Artists</TabsTrigger>
             <TabsTrigger value="lists">Lists</TabsTrigger>
+            <TabsTrigger value="people">People</TabsTrigger>
           </TabsList>
         </div>
 
@@ -249,6 +272,45 @@ const Search = () => {
               onListClick={(listId) => navigate(`/list/${listId}`)}
               emptyMessage="No lists found"
             />
+          )}
+        </TabsContent>
+
+        <TabsContent value="people" className="mt-6">
+          {loading ? (
+            <div className="py-8 text-center text-muted-foreground">Searching...</div>
+          ) : peopleResults.length === 0 ? (
+            <div className="py-8 text-center text-muted-foreground">No people found</div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+              {peopleResults.map((person) => {
+                const realName = [person.first_name, person.last_name].filter(Boolean).join(" ");
+                return (
+                  <div
+                    key={person.id}
+                    className="py-4 px-3 md:py-16 md:px-10 border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent/50 transition-colors"
+                    onClick={() => navigate(`/u/${person.username}`)}
+                  >
+                    <div className="flex flex-col items-center">
+                      <div className="w-full aspect-square md:max-w-40 flex items-center justify-center mb-2">
+                        <div className="w-8 h-8 rounded-full bg-muted overflow-hidden flex items-center justify-center">
+                          {person.avatar_url ? (
+                            <img src={person.avatar_url} alt="" className="w-full h-full object-cover" />
+                          ) : (
+                            <span className="text-xs text-muted-foreground">
+                              {person.username[0]?.toUpperCase()}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <p className="text-sm font-medium truncate w-full text-center">{person.username}</p>
+                      {realName && (
+                        <p className="text-xs text-muted-foreground truncate w-full text-center">{realName}</p>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           )}
         </TabsContent>
       </Tabs>

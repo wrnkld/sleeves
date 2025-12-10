@@ -31,6 +31,8 @@ interface Profile {
   username: string;
   bio?: string;
   avatar_url?: string;
+  first_name?: string | null;
+  last_name?: string | null;
 }
 
 interface Album {
@@ -348,9 +350,25 @@ const Profile = () => {
               </AvatarFallback>
             </Avatar>
             <div>
-              <h1 className="text-2xl font-bold mb-2">{profile.username}</h1>
+              {(() => {
+                const realName = [profile.first_name, profile.last_name].filter(Boolean).join(" ");
+                return realName ? (
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <h1 className="text-2xl font-bold mb-2 cursor-default">{profile.username}</h1>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>{realName}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                ) : (
+                  <h1 className="text-2xl font-bold mb-2">{profile.username}</h1>
+                );
+              })()}
               <div className="flex gap-4 text-sm text-muted-foreground justify-center md:justify-start">
-                <button 
+                <button
                   onClick={() => { setFollowersModalType("followers"); setFollowersModalOpen(true); }}
                   className="hover:text-foreground transition-colors"
                 >
