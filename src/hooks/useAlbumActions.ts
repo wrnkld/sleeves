@@ -1,3 +1,4 @@
+import React from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -32,6 +33,7 @@ export function useAlbumActions(
   setIsFavorite: (value: boolean) => void,
   setIsCurrent: (value: boolean) => void,
   setUserReview: (review: Review | null) => void,
+  setUserLists: React.Dispatch<React.SetStateAction<{ id: string; title: string; containsAlbum: boolean }[]>>,
   reloadReviews: () => Promise<void>,
   reloadLists: () => Promise<void>,
   reloadUserLists: () => Promise<void>
@@ -166,6 +168,11 @@ export function useAlbumActions(
   const handleAddToList = async (listId: string) => {
     if (!userId || !album?.id) return;
 
+    // Optimistically update the checkmark
+    setUserLists(prev => prev.map(list => 
+      list.id === listId ? { ...list, containsAlbum: true } : list
+    ));
+
     try {
       // Get the max position in the list
       const { data: maxPosData } = await supabase
@@ -200,9 +207,12 @@ export function useAlbumActions(
 
         toast.success("Added to list");
         await reloadLists(); // Refresh the lists tab
-        await reloadUserLists(); // Refresh the menu to show checkmarks
       }
     } catch (error) {
+      // Revert optimistic update on error
+      setUserLists(prev => prev.map(list => 
+        list.id === listId ? { ...list, containsAlbum: false } : list
+      ));
       console.error("Error adding to list:", error);
       toast.error("Failed to add to list");
     }

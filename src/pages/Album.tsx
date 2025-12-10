@@ -107,6 +107,7 @@ const Album = () => {
     setIsFavorite,
     setIsCurrent,
     setUserReview,
+    setUserLists,
     reloadReviews,
     reloadLists,
     reloadUserLists,
@@ -128,6 +129,7 @@ const Album = () => {
     setIsFavorite,
     setIsCurrent,
     setUserReview,
+    setUserLists,
     reloadReviews,
     reloadLists,
     reloadUserLists
