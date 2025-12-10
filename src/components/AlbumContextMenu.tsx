@@ -9,15 +9,25 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 
-interface AlbumContextMenuProps {
-  children: React.ReactNode;
-  albumId: string;
+interface AppleMusicData {
+  appleId: string;
+  artistName: string;
+  albumTitle: string;
+  artworkUrl: string;
+  year: number;
 }
 
-const AlbumContextMenu = ({ children, albumId }: AlbumContextMenuProps) => {
+interface AlbumContextMenuProps {
+  children: React.ReactNode;
+  albumId?: string;
+  appleMusicData?: AppleMusicData;
+}
+
+const AlbumContextMenu = ({ children, albumId, appleMusicData }: AlbumContextMenuProps) => {
   const [userId, setUserId] = useState<string | null>(null);
   const [isFavorite, setIsFavorite] = useState(false);
   const [isCurrent, setIsCurrent] = useState(false);
+  const [resolvedAlbumId, setResolvedAlbumId] = useState<string | null>(albumId || null);
 
   useEffect(() => {
     const getUser = async () => {
@@ -27,19 +37,78 @@ const AlbumContextMenu = ({ children, albumId }: AlbumContextMenuProps) => {
     getUser();
   }, []);
 
+  useEffect(() => {
+    setResolvedAlbumId(albumId || null);
+  }, [albumId]);
+
+  const ensureAlbumExists = async (): Promise<string | null> => {
+    if (resolvedAlbumId) return resolvedAlbumId;
+    if (!appleMusicData) return null;
+
+    // Check if album exists by apple_music_id
+    const { data: existing } = await supabase
+      .from("albums")
+      .select("id")
+      .eq("apple_music_id", appleMusicData.appleId)
+      .maybeSingle();
+
+    if (existing) {
+      setResolvedAlbumId(existing.id);
+      return existing.id;
+    }
+
+    // Create new album
+    const { data: slug } = await supabase.rpc("generate_album_slug", {
+      album_title: appleMusicData.albumTitle,
+      artist_name: appleMusicData.artistName,
+    });
+
+    const { data: newAlbum, error } = await supabase
+      .from("albums")
+      .insert({
+        apple_music_id: appleMusicData.appleId,
+        album_title: appleMusicData.albumTitle,
+        artist_name: appleMusicData.artistName,
+        artwork_url: appleMusicData.artworkUrl,
+        year: appleMusicData.year,
+        slug: slug || "",
+      })
+      .select("id")
+      .single();
+
+    if (error) {
+      console.error("Error creating album:", error);
+      return null;
+    }
+
+    setResolvedAlbumId(newAlbum.id);
+    return newAlbum.id;
+  };
+
   const fetchStatuses = async () => {
-    if (!userId || !albumId) return;
+    const id = resolvedAlbumId || (appleMusicData ? await getAlbumIdIfExists() : null);
+    if (!userId || !id) return;
 
     const { data } = await supabase
       .from("statuses")
       .select("type")
       .eq("user_id", userId)
-      .eq("album_id", albumId);
+      .eq("album_id", id);
 
     if (data) {
       setIsFavorite(data.some(s => s.type === "favorite"));
       setIsCurrent(data.some(s => s.type === "current"));
     }
+  };
+
+  const getAlbumIdIfExists = async (): Promise<string | null> => {
+    if (!appleMusicData) return null;
+    const { data } = await supabase
+      .from("albums")
+      .select("id")
+      .eq("apple_music_id", appleMusicData.appleId)
+      .maybeSingle();
+    return data?.id || null;
   };
 
   const toggleFavorite = async () => {
@@ -48,13 +117,16 @@ const AlbumContextMenu = ({ children, albumId }: AlbumContextMenuProps) => {
       return;
     }
 
+    const id = await ensureAlbumExists();
+    if (!id) return;
+
     try {
       if (isFavorite) {
         await supabase
           .from("statuses")
           .delete()
           .eq("user_id", userId)
-          .eq("album_id", albumId)
+          .eq("album_id", id)
           .eq("type", "favorite");
         
         setIsFavorite(false);
@@ -64,14 +136,14 @@ const AlbumContextMenu = ({ children, albumId }: AlbumContextMenuProps) => {
           .from("statuses")
           .insert({
             user_id: userId,
-            album_id: albumId,
+            album_id: id,
             type: "favorite",
           });
 
         await supabase.from("activities").insert({
           user_id: userId,
           type: "favorite",
-          album_id: albumId,
+          album_id: id,
         });
         
         setIsFavorite(true);
@@ -89,13 +161,16 @@ const AlbumContextMenu = ({ children, albumId }: AlbumContextMenuProps) => {
       return;
     }
 
+    const id = await ensureAlbumExists();
+    if (!id) return;
+
     try {
       if (isCurrent) {
         await supabase
           .from("statuses")
           .delete()
           .eq("user_id", userId)
-          .eq("album_id", albumId)
+          .eq("album_id", id)
           .eq("type", "current");
         
         setIsCurrent(false);
@@ -105,14 +180,14 @@ const AlbumContextMenu = ({ children, albumId }: AlbumContextMenuProps) => {
           .from("statuses")
           .insert({
             user_id: userId,
-            album_id: albumId,
+            album_id: id,
             type: "current",
           });
 
         await supabase.from("activities").insert({
           user_id: userId,
           type: "current",
-          album_id: albumId,
+          album_id: id,
         });
         
         setIsCurrent(true);
