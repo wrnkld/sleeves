@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Music } from "lucide-react";
 
 interface ListCardProps {
@@ -6,15 +7,13 @@ interface ListCardProps {
   artworkUrl?: string | null;
   albumCount?: number;
   ownerUsername?: string;
+  href?: string;
   onClick?: () => void;
 }
 
-const ListCard = ({ id, title, artworkUrl, albumCount = 0, ownerUsername, onClick }: ListCardProps) => {
-  return (
-    <div
-      onClick={onClick}
-      className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent transition-colors py-4 px-3 md:py-16 md:px-10"
-    >
+const ListCard = ({ id, title, artworkUrl, albumCount = 0, ownerUsername, href, onClick }: ListCardProps) => {
+  const content = (
+    <>
       <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40">
         {artworkUrl ? (
           <img
@@ -39,6 +38,22 @@ const ListCard = ({ id, title, artworkUrl, albumCount = 0, ownerUsername, onClic
           </p>
         )}
       </div>
+    </>
+  );
+
+  const className = "block border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent transition-colors py-4 px-3 md:py-16 md:px-10";
+
+  if (href) {
+    return (
+      <Link to={href} className={className} onClick={onClick}>
+        {content}
+      </Link>
+    );
+  }
+
+  return (
+    <div onClick={onClick} className={className}>
+      {content}
     </div>
   );
 };
