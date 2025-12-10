@@ -38,6 +38,7 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
   const [isFavorite, setIsFavorite] = useState(false);
   const [isCurrent, setIsCurrent] = useState(false);
   const [resolvedAlbumId, setResolvedAlbumId] = useState<string | null>(albumId || null);
+  const [dialogAlbumId, setDialogAlbumId] = useState<string | null>(null);
   const [existingReview, setExistingReview] = useState<{ rating: number; body: string } | null>(null);
   const [reviewDialogOpen, setReviewDialogOpen] = useState(false);
   const [listDialogOpen, setListDialogOpen] = useState(false);
@@ -235,17 +236,18 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
     const id = await ensureAlbumExists();
     if (!id) return;
     
+    setDialogAlbumId(id);
     setReviewDialogOpen(true);
   };
 
   const handleReviewSubmit = async (rating: number, body: string) => {
-    if (!userId || !resolvedAlbumId) return;
+    if (!userId || !dialogAlbumId) return;
 
     const { error } = await supabase
       .from("reviews")
       .upsert({
         user_id: userId,
-        album_id: resolvedAlbumId,
+        album_id: dialogAlbumId,
         rating,
         body,
       }, {
@@ -263,7 +265,7 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
       await supabase.from("activities").insert({
         user_id: userId,
         type: "review",
-        album_id: resolvedAlbumId,
+        album_id: dialogAlbumId,
       });
     }
 
@@ -282,6 +284,7 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
     const id = await ensureAlbumExists();
     if (!id) return;
     
+    setDialogAlbumId(id);
     setListDialogOpen(true);
   };
 
@@ -330,9 +333,9 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
       </Dialog>
 
       {/* Add to List Dialog */}
-      {userId && resolvedAlbumId && (
+      {userId && dialogAlbumId && (
         <AddToListDialog
-          albumId={resolvedAlbumId}
+          albumId={dialogAlbumId}
           userId={userId}
           open={listDialogOpen}
           onOpenChange={setListDialogOpen}
