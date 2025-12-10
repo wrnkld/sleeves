@@ -355,23 +355,25 @@ const Profile = () => {
               </AvatarFallback>
             </Avatar>
             <div>
-              {(() => {
-                const realName = [profile.first_name, profile.last_name].filter(Boolean).join(" ");
-                return realName ? (
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <h1 className="text-2xl font-bold mb-2 cursor-default">{profile.username}</h1>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>{realName}</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                ) : (
-                  <h1 className="text-2xl font-bold mb-2">{profile.username}</h1>
-                );
-              })()}
+              <h1 className="text-2xl font-bold mb-2">
+                {(() => {
+                  const realName = [profile.first_name, profile.last_name].filter(Boolean).join(" ");
+                  return realName ? (
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <span className="cursor-default">{profile.username}</span>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{realName}</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  ) : (
+                    profile.username
+                  );
+                })()}
+              </h1>
               <div className="flex gap-4 text-sm text-muted-foreground justify-center md:justify-start">
                 <button
                   onClick={() => { setFollowersModalType("followers"); setFollowersModalOpen(true); }}
