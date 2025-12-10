@@ -45,7 +45,7 @@ const ListCard = ({ id, title, artworkUrl, albumCount = 0, ownerUsername, href, 
 
   if (href) {
     return (
-      <Link to={href} className={className} onClick={onClick}>
+      <Link to={href} className={className}>
         {content}
       </Link>
     );
