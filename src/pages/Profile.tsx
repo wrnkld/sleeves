@@ -365,7 +365,7 @@ const Profile = () => {
                           <span className="cursor-default">{profile.username}</span>
                         </TooltipTrigger>
                         <TooltipContent>
-                          <p>{realName}</p>
+                          <p className="font-normal">{realName}</p>
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
