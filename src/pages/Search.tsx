@@ -287,24 +287,24 @@ const Search = () => {
                 return (
                   <div
                     key={person.id}
-                    className="py-4 px-3 md:py-16 md:px-10 border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent/50 transition-colors"
+                    className="py-4 px-3 md:py-16 md:px-10 border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent transition-colors"
                     onClick={() => navigate(`/u/${person.username}`)}
                   >
-                    <div className="flex flex-col items-center">
-                      <div className="w-full aspect-square md:max-w-40 flex items-center justify-center mb-2">
-                        <div className="w-8 h-8 rounded-full bg-muted overflow-hidden flex items-center justify-center">
-                          {person.avatar_url ? (
-                            <img src={person.avatar_url} alt="" className="w-full h-full object-cover" />
-                          ) : (
-                            <span className="text-xs text-muted-foreground">
-                              {person.username[0]?.toUpperCase()}
-                            </span>
-                          )}
-                        </div>
+                    <div className="flex items-center justify-center mb-3">
+                      <div className="w-8 h-8 rounded-full bg-muted overflow-hidden flex items-center justify-center">
+                        {person.avatar_url ? (
+                          <img src={person.avatar_url} alt="" className="w-full h-full object-cover" />
+                        ) : (
+                          <span className="text-sm text-muted-foreground">
+                            {person.username[0]?.toUpperCase()}
+                          </span>
+                        )}
                       </div>
-                      <p className="text-sm font-medium truncate w-full text-center">{person.username}</p>
+                    </div>
+                    <div className="space-y-1 text-center">
+                      <p className="text-xs md:text-sm text-muted-foreground truncate">{person.username}</p>
                       {realName && (
-                        <p className="text-xs text-muted-foreground truncate w-full text-center">{realName}</p>
+                        <p className="text-sm md:text-base font-medium truncate">{realName}</p>
                       )}
                     </div>
                   </div>
