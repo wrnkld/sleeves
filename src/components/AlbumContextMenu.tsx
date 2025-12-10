@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Heart, Headphones, Check } from "lucide-react";
+import { Heart, Headphones, Check, PenLine, ListPlus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
@@ -7,7 +7,16 @@ import {
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuTrigger,
+  ContextMenuSeparator,
 } from "@/components/ui/context-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import ReviewForm from "@/components/ReviewForm";
+import AddToListDialog from "@/components/AddToListDialog";
 
 interface AppleMusicData {
   appleId: string;
@@ -29,6 +38,9 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
   const [isFavorite, setIsFavorite] = useState(false);
   const [isCurrent, setIsCurrent] = useState(false);
   const [resolvedAlbumId, setResolvedAlbumId] = useState<string | null>(albumId || null);
+  const [existingReview, setExistingReview] = useState<{ rating: number; body: string } | null>(null);
+  const [reviewDialogOpen, setReviewDialogOpen] = useState(false);
+  const [listDialogOpen, setListDialogOpen] = useState(false);
 
   useEffect(() => {
     const getUser = async () => {
@@ -100,6 +112,16 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
       setIsFavorite(data.some(s => s.type === "favorite"));
       setIsCurrent(data.some(s => s.type === "current"));
     }
+
+    // Also fetch existing review
+    const { data: reviewData } = await supabase
+      .from("reviews")
+      .select("rating, body")
+      .eq("user_id", userId)
+      .eq("album_id", id)
+      .maybeSingle();
+
+    setExistingReview(reviewData);
   };
 
   const getAlbumIdIfExists = async (): Promise<string | null> => {
@@ -204,24 +226,119 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
     }
   };
 
+  const handleWriteReview = async () => {
+    if (!userId) {
+      toast.error("Sign in to write a review");
+      return;
+    }
+    
+    const id = await ensureAlbumExists();
+    if (!id) return;
+    
+    setReviewDialogOpen(true);
+  };
+
+  const handleReviewSubmit = async (rating: number, body: string) => {
+    if (!userId || !resolvedAlbumId) return;
+
+    const { error } = await supabase
+      .from("reviews")
+      .upsert({
+        user_id: userId,
+        album_id: resolvedAlbumId,
+        rating,
+        body,
+      }, {
+        onConflict: "user_id,album_id",
+      });
+
+    if (error) {
+      console.error("Error saving review:", error);
+      toast.error("Failed to save review");
+      return;
+    }
+
+    // Log activity only for new reviews
+    if (!existingReview) {
+      await supabase.from("activities").insert({
+        user_id: userId,
+        type: "review",
+        album_id: resolvedAlbumId,
+      });
+    }
+
+    toast.success("Review saved");
+    setExistingReview({ rating, body });
+    setReviewDialogOpen(false);
+    onStatusChange?.();
+  };
+
+  const handleAddToList = async () => {
+    if (!userId) {
+      toast.error("Sign in to add to list");
+      return;
+    }
+    
+    const id = await ensureAlbumExists();
+    if (!id) return;
+    
+    setListDialogOpen(true);
+  };
+
   return (
-    <ContextMenu onOpenChange={(open) => open && fetchStatuses()}>
-      <ContextMenuTrigger asChild>
-        {children}
-      </ContextMenuTrigger>
-      <ContextMenuContent>
-        <ContextMenuItem onClick={toggleFavorite} className="gap-2">
-          <Heart className="h-4 w-4" />
-          Favorite
-          {isFavorite && <Check className="h-4 w-4 ml-auto" />}
-        </ContextMenuItem>
-        <ContextMenuItem onClick={toggleCurrent} className="gap-2">
-          <Headphones className="h-4 w-4" />
-          Current
-          {isCurrent && <Check className="h-4 w-4 ml-auto" />}
-        </ContextMenuItem>
-      </ContextMenuContent>
-    </ContextMenu>
+    <>
+      <ContextMenu onOpenChange={(open) => open && fetchStatuses()}>
+        <ContextMenuTrigger asChild>
+          {children}
+        </ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuItem onClick={toggleFavorite} className="gap-2">
+            <Heart className="h-4 w-4" />
+            Favorite
+            {isFavorite && <Check className="h-4 w-4 ml-auto" />}
+          </ContextMenuItem>
+          <ContextMenuItem onClick={toggleCurrent} className="gap-2">
+            <Headphones className="h-4 w-4" />
+            Current
+            {isCurrent && <Check className="h-4 w-4 ml-auto" />}
+          </ContextMenuItem>
+          <ContextMenuSeparator />
+          <ContextMenuItem onClick={handleWriteReview} className="gap-2">
+            <PenLine className="h-4 w-4" />
+            {existingReview ? "Edit review" : "Write review"}
+          </ContextMenuItem>
+          <ContextMenuItem onClick={handleAddToList} className="gap-2">
+            <ListPlus className="h-4 w-4" />
+            Add to list
+          </ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>
+
+      {/* Review Dialog */}
+      <Dialog open={reviewDialogOpen} onOpenChange={setReviewDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{existingReview ? "Edit review" : "Write review"}</DialogTitle>
+          </DialogHeader>
+          <ReviewForm
+            initialRating={existingReview?.rating || 0}
+            initialBody={existingReview?.body || ""}
+            onSubmit={handleReviewSubmit}
+            onCancel={() => setReviewDialogOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
+
+      {/* Add to List Dialog */}
+      {userId && resolvedAlbumId && (
+        <AddToListDialog
+          albumId={resolvedAlbumId}
+          userId={userId}
+          open={listDialogOpen}
+          onOpenChange={setListDialogOpen}
+        />
+      )}
+    </>
   );
 };
 
