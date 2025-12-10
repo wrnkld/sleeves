@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
+
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import AlbumGrid from "@/components/AlbumGrid";
 import ListGrid from "@/components/ListGrid";
@@ -17,7 +17,7 @@ import CreateListDialog from "@/components/CreateListDialog";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import { FollowersModal } from "@/components/FollowersModal";
 import ReviewForm from "@/components/ReviewForm";
-import { ListPlus, UserPen, LogOut } from "lucide-react";
+import { ListPlus, UserPen, LogOut, Moon, Check } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -98,7 +98,6 @@ const Profile = () => {
   const [showReviewDeleteConfirm, setShowReviewDeleteConfirm] = useState(false);
   const [showDeleteConfirmInEdit, setShowDeleteConfirmInEdit] = useState(false);
   const [isDeletingReview, setIsDeletingReview] = useState(false);
-  const [pendingTheme, setPendingTheme] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     loadProfile();
@@ -273,7 +272,6 @@ const Profile = () => {
       setEditedFirstName(profile.first_name || "");
       setEditedLastName(profile.last_name || "");
       setAvatarFile(null);
-      setPendingTheme(theme);
       setEditSheetOpen(true);
     }
   };
@@ -323,11 +321,6 @@ const Profile = () => {
         last_name: editedLastName.trim() || null,
         avatar_url: avatarUrl 
       });
-      
-      // Apply theme change only on save
-      if (pendingTheme) {
-        setTheme(pendingTheme);
-      }
       
       toast.success("Profile updated");
       setEditSheetOpen(false);
@@ -431,6 +424,22 @@ const Profile = () => {
                     </TooltipTrigger>
                     <TooltipContent>
                       <p>Edit profile</p>
+                    </TooltipContent>
+                  </Tooltip>
+                  
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                        className={`h-8 rounded-lg transition-all duration-200 ${theme === "dark" ? "bg-accent text-primary px-2 gap-1" : "w-8"}`}
+                      >
+                        <Moon className="w-4 h-4 flex-shrink-0" />
+                        {theme === "dark" && <Check className="w-3 h-3 flex-shrink-0" />}
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>{theme === "dark" ? "Light mode" : "Dark mode"}</p>
                     </TooltipContent>
                   </Tooltip>
                   
@@ -708,15 +717,6 @@ const Profile = () => {
                   />
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Switch
-                    id="dark-mode"
-                    checked={pendingTheme === "dark"}
-                    onCheckedChange={(checked) => setPendingTheme(checked ? "dark" : "light")}
-                    className="scale-75"
-                  />
-                  <Label htmlFor="dark-mode">Dark mode</Label>
-                </div>
 
                 <div className="flex justify-between w-full">
                   <div className="flex gap-2">
