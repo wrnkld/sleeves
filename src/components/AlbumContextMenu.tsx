@@ -55,6 +55,13 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
     setResolvedAlbumId(albumId || null);
   }, [albumId]);
 
+  // Pre-fetch statuses for known albums when user is available
+  useEffect(() => {
+    if (userId && albumId) {
+      fetchStatusesForAlbum(albumId);
+    }
+  }, [userId, albumId]);
+
   const ensureAlbumExists = async (): Promise<string | null> => {
     if (resolvedAlbumId) return resolvedAlbumId;
     if (!appleMusicData) return null;
@@ -99,8 +106,7 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
     return newAlbum.id;
   };
 
-  const fetchStatuses = async () => {
-    const id = resolvedAlbumId || (appleMusicData ? await getAlbumIdIfExists() : null);
+  const fetchStatusesForAlbum = async (id: string) => {
     if (!userId || !id) return;
 
     const { data } = await supabase
@@ -114,7 +120,6 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
       setIsCurrent(data.some(s => s.type === "current"));
     }
 
-    // Also fetch existing review
     const { data: reviewData } = await supabase
       .from("reviews")
       .select("rating, body")
@@ -123,6 +128,13 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
       .maybeSingle();
 
     setExistingReview(reviewData);
+  };
+
+  const fetchStatuses = async () => {
+    const id = resolvedAlbumId || (appleMusicData ? await getAlbumIdIfExists() : null);
+    if (id) {
+      await fetchStatusesForAlbum(id);
+    }
   };
 
   const getAlbumIdIfExists = async (): Promise<string | null> => {
