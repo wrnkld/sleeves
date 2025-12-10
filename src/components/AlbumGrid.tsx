@@ -8,6 +8,7 @@ interface Album {
   year?: number;
   artwork_url?: string;
   slug?: string;
+  apple_music_id?: string;
 }
 
 interface AlbumGridProps {
@@ -27,20 +28,35 @@ const AlbumGrid = ({ albums, onAlbumClick, emptyMessage = "No albums found" }: A
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-      {albums.map((album) => (
-        <AlbumContextMenu key={album.id} albumId={album.id}>
-          <div>
-            <AlbumCard
-              id={album.id}
-              title={album.album_title}
-              artistName={album.artist_name}
-              year={album.year || undefined}
-              coverUrl={album.artwork_url || undefined}
-              onClick={() => onAlbumClick?.(album.slug || album.id)}
-            />
-          </div>
-        </AlbumContextMenu>
-      ))}
+      {albums.map((album) => {
+        // Check if this is a database album (has slug) or Apple Music album (no slug, id is appleId)
+        const isDbAlbum = !!album.slug;
+        
+        return (
+          <AlbumContextMenu
+            key={album.id}
+            albumId={isDbAlbum ? album.id : undefined}
+            appleMusicData={!isDbAlbum ? {
+              appleId: album.apple_music_id || album.id,
+              artistName: album.artist_name,
+              albumTitle: album.album_title,
+              artworkUrl: album.artwork_url || "",
+              year: album.year || 0,
+            } : undefined}
+          >
+            <div>
+              <AlbumCard
+                id={album.id}
+                title={album.album_title}
+                artistName={album.artist_name}
+                year={album.year || undefined}
+                coverUrl={album.artwork_url || undefined}
+                onClick={() => onAlbumClick?.(album.slug || album.id)}
+              />
+            </div>
+          </AlbumContextMenu>
+        );
+      })}
     </div>
   );
 };
