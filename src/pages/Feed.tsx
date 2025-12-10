@@ -303,32 +303,57 @@ const Feed = () => {
 
         <TabsContent value="new">
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-            {newReleases.map((release) => (
-              <div
-                key={release.appleId}
-                className="cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
-                onClick={() => handleNewReleaseClick(release)}
-              >
-                <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40 overflow-hidden">
-                  <img
-                    src={release.artworkUrl}
-                    alt={release.albumTitle}
-                    className="w-full h-full object-cover"
-                  />
+            {newReleases.map((release) => {
+              const cachedSlug = albumSlugs[release.appleId];
+              const className = "block cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none";
+              
+              const content = (
+                <>
+                  <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40 overflow-hidden">
+                    <img
+                      src={release.artworkUrl}
+                      alt={release.albumTitle}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="space-y-1 text-center">
+                    <p className="text-xs md:text-sm text-muted-foreground truncate">
+                      {release.artistName}
+                    </p>
+                    <p className="text-sm md:text-base font-medium truncate">
+                      {release.albumTitle}
+                    </p>
+                    <p className="text-xs md:text-sm text-muted-foreground">
+                      {release.year}
+                    </p>
+                  </div>
+                </>
+              );
+
+              // If album is already in DB, use Link for cmd+click support
+              if (cachedSlug) {
+                return (
+                  <Link
+                    key={release.appleId}
+                    to={`/album/${cachedSlug}`}
+                    className={className}
+                  >
+                    {content}
+                  </Link>
+                );
+              }
+
+              // Otherwise, use onClick to create album first
+              return (
+                <div
+                  key={release.appleId}
+                  className={className}
+                  onClick={() => handleNewReleaseClick(release)}
+                >
+                  {content}
                 </div>
-                <div className="space-y-1 text-center">
-                  <p className="text-xs md:text-sm text-muted-foreground truncate">
-                    {release.artistName}
-                  </p>
-                  <p className="text-sm md:text-base font-medium truncate">
-                    {release.albumTitle}
-                  </p>
-                  <p className="text-xs md:text-sm text-muted-foreground">
-                    {release.year}
-                  </p>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </TabsContent>
 

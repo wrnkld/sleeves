@@ -58,7 +58,6 @@ const ArtistGrid = ({ artists, onArtistClick }: ArtistGridProps) => {
               key={artist.id}
               to={`/artist/${artist.slug}`}
               className={className}
-              onClick={() => onArtistClick?.(artist.id)}
             >
               {content}
             </Link>

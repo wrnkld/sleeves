@@ -39,7 +39,7 @@ const AlbumCard = ({ id, title, artistName, year, coverUrl, href, onClick }: Alb
 
   if (href) {
     return (
-      <Link to={href} className={className} onClick={onClick}>
+      <Link to={href} className={className}>
         {content}
       </Link>
     );
