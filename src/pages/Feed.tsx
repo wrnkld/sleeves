@@ -303,7 +303,7 @@ const Feed = () => {
 
         <TabsContent value="new">
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-            {newReleases.map((release) => {
+            {newReleases.map((release, index) => {
               const cachedSlug = albumSlugs[release.appleId];
               const className = "block cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none";
               
@@ -334,7 +334,7 @@ const Feed = () => {
               if (cachedSlug) {
                 return (
                   <Link
-                    key={release.appleId}
+                    key={`${release.appleId}-${index}`}
                     to={`/album/${cachedSlug}`}
                     className={className}
                   >
@@ -346,7 +346,7 @@ const Feed = () => {
               // Otherwise, use onClick to create album first
               return (
                 <div
-                  key={release.appleId}
+                  key={`${release.appleId}-${index}`}
                   className={className}
                   onClick={() => handleNewReleaseClick(release)}
                 >
