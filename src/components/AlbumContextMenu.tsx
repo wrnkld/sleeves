@@ -8,6 +8,9 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
   ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubTrigger,
+  ContextMenuSubContent,
 } from "@/components/ui/context-menu";
 import {
   Dialog,
@@ -15,8 +18,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import ReviewForm from "@/components/ReviewForm";
-import AddToListDialog from "@/components/AddToListDialog";
 
 interface AppleMusicData {
   appleId: string;
@@ -24,6 +28,12 @@ interface AppleMusicData {
   albumTitle: string;
   artworkUrl: string;
   year: number;
+}
+
+interface UserList {
+  id: string;
+  title: string;
+  containsAlbum: boolean;
 }
 
 interface AlbumContextMenuProps {
@@ -38,10 +48,11 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
   const [isFavorite, setIsFavorite] = useState(false);
   const [isCurrent, setIsCurrent] = useState(false);
   const [resolvedAlbumId, setResolvedAlbumId] = useState<string | null>(albumId || null);
-  const [dialogAlbumId, setDialogAlbumId] = useState<string | null>(null);
   const [existingReview, setExistingReview] = useState<{ rating: number; body: string } | null>(null);
   const [reviewDialogOpen, setReviewDialogOpen] = useState(false);
-  const [listDialogOpen, setListDialogOpen] = useState(false);
+  const [userLists, setUserLists] = useState<UserList[]>([]);
+  const [createListDialogOpen, setCreateListDialogOpen] = useState(false);
+  const [newListTitle, setNewListTitle] = useState("");
 
   useEffect(() => {
     const getUser = async () => {
@@ -66,7 +77,6 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
     if (resolvedAlbumId) return resolvedAlbumId;
     if (!appleMusicData) return null;
 
-    // Check if album exists by apple_music_id
     const { data: existing } = await supabase
       .from("albums")
       .select("id")
@@ -78,7 +88,6 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
       return existing.id;
     }
 
-    // Create new album
     const { data: slug } = await supabase.rpc("generate_album_slug", {
       album_title: appleMusicData.albumTitle,
       artist_name: appleMusicData.artistName,
@@ -130,10 +139,41 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
     setExistingReview(reviewData);
   };
 
+  const fetchUserLists = async (currentAlbumId: string | null) => {
+    if (!userId) return;
+
+    const { data: lists } = await supabase
+      .from("lists")
+      .select("id, title")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
+
+    if (!lists) return;
+
+    if (currentAlbumId) {
+      const { data: listItems } = await supabase
+        .from("list_items")
+        .select("list_id")
+        .eq("album_id", currentAlbumId);
+
+      const listIdsWithAlbum = new Set(listItems?.map(item => item.list_id) || []);
+
+      setUserLists(lists.map(list => ({
+        ...list,
+        containsAlbum: listIdsWithAlbum.has(list.id),
+      })));
+    } else {
+      setUserLists(lists.map(list => ({ ...list, containsAlbum: false })));
+    }
+  };
+
   const fetchStatuses = async () => {
     const id = resolvedAlbumId || (appleMusicData ? await getAlbumIdIfExists() : null);
     if (id) {
       await fetchStatusesForAlbum(id);
+      await fetchUserLists(id);
+    } else {
+      await fetchUserLists(null);
     }
   };
 
@@ -248,18 +288,18 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
     const id = await ensureAlbumExists();
     if (!id) return;
     
-    setDialogAlbumId(id);
     setReviewDialogOpen(true);
   };
 
   const handleReviewSubmit = async (rating: number, body: string) => {
-    if (!userId || !dialogAlbumId) return;
+    const id = resolvedAlbumId;
+    if (!userId || !id) return;
 
     const { error } = await supabase
       .from("reviews")
       .upsert({
         user_id: userId,
-        album_id: dialogAlbumId,
+        album_id: id,
         rating,
         body,
       }, {
@@ -272,12 +312,11 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
       return;
     }
 
-    // Log activity only for new reviews
     if (!existingReview) {
       await supabase.from("activities").insert({
         user_id: userId,
         type: "review",
-        album_id: dialogAlbumId,
+        album_id: id,
       });
     }
 
@@ -287,17 +326,103 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
     onStatusChange?.();
   };
 
-  const handleAddToList = async () => {
+  const handleAddToList = async (listId: string) => {
     if (!userId) {
       toast.error("Sign in to add to list");
       return;
     }
-    
+
     const id = await ensureAlbumExists();
     if (!id) return;
-    
-    setDialogAlbumId(id);
-    setListDialogOpen(true);
+
+    try {
+      const { data: maxPosData } = await supabase
+        .from("list_items")
+        .select("position")
+        .eq("list_id", listId)
+        .order("position", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      const nextPosition = maxPosData ? maxPosData.position + 1 : 0;
+
+      const { error } = await supabase.from("list_items").insert({
+        list_id: listId,
+        album_id: id,
+        position: nextPosition,
+      });
+
+      if (error) {
+        if (error.code === "23505") {
+          toast.error("Album already in list");
+        } else {
+          throw error;
+        }
+      } else {
+        await supabase.from("activities").insert({
+          user_id: userId,
+          type: "list_add",
+          album_id: id,
+          list_id: listId,
+        });
+
+        toast.success("Added to list");
+        onStatusChange?.();
+      }
+    } catch (error) {
+      console.error("Error adding to list:", error);
+      toast.error("Failed to add to list");
+    }
+  };
+
+  const handleCreateList = async () => {
+    if (!userId || !newListTitle.trim()) return;
+
+    const id = await ensureAlbumExists();
+    if (!id) return;
+
+    try {
+      const { data: newList, error: listError } = await supabase
+        .from("lists")
+        .insert({
+          user_id: userId,
+          title: newListTitle.trim(),
+        })
+        .select()
+        .single();
+
+      if (listError) throw listError;
+
+      const { error: itemError } = await supabase.from("list_items").insert({
+        list_id: newList.id,
+        album_id: id,
+        position: 0,
+      });
+
+      if (itemError) throw itemError;
+
+      await supabase.from("activities").insert([
+        {
+          user_id: userId,
+          type: "list_create",
+          list_id: newList.id,
+        },
+        {
+          user_id: userId,
+          type: "list_add",
+          album_id: id,
+          list_id: newList.id,
+        },
+      ]);
+
+      toast.success("List created");
+      setNewListTitle("");
+      setCreateListDialogOpen(false);
+      onStatusChange?.();
+    } catch (error) {
+      console.error("Error creating list:", error);
+      toast.error("Failed to create list");
+    }
   };
 
   return (
@@ -322,10 +447,40 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
             <PenLine className="h-4 w-4" />
             {existingReview ? "Edit review" : "Write review"}
           </ContextMenuItem>
-          <ContextMenuItem onClick={handleAddToList} className="gap-2">
-            <ListPlus className="h-4 w-4" />
-            Add to list
-          </ContextMenuItem>
+          <ContextMenuSub>
+            <ContextMenuSubTrigger className="gap-2">
+              <ListPlus className="h-4 w-4" />
+              Add to list
+            </ContextMenuSubTrigger>
+            <ContextMenuSubContent className="w-48">
+              <ContextMenuItem onClick={() => {
+                if (!userId) {
+                  toast.error("Sign in to create a list");
+                  return;
+                }
+                setCreateListDialogOpen(true);
+              }}>
+                New list
+              </ContextMenuItem>
+              <ContextMenuSeparator />
+              {userLists.length === 0 ? (
+                <ContextMenuItem disabled>No lists yet</ContextMenuItem>
+              ) : (
+                userLists.map((list) => (
+                  <ContextMenuItem
+                    key={list.id}
+                    onClick={() => handleAddToList(list.id)}
+                    className="flex items-center justify-between"
+                  >
+                    <span>{list.title}</span>
+                    {list.containsAlbum && (
+                      <Check className="w-4 h-4 text-muted-foreground" />
+                    )}
+                  </ContextMenuItem>
+                ))
+              )}
+            </ContextMenuSubContent>
+          </ContextMenuSub>
         </ContextMenuContent>
       </ContextMenu>
 
@@ -344,15 +499,30 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
         </DialogContent>
       </Dialog>
 
-      {/* Add to List Dialog */}
-      {userId && dialogAlbumId && (
-        <AddToListDialog
-          albumId={dialogAlbumId}
-          userId={userId}
-          open={listDialogOpen}
-          onOpenChange={setListDialogOpen}
-        />
-      )}
+      {/* Create List Dialog */}
+      <Dialog open={createListDialogOpen} onOpenChange={setCreateListDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create new list</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={(e) => { e.preventDefault(); handleCreateList(); }} className="space-y-4">
+            <Input
+              value={newListTitle}
+              onChange={(e) => setNewListTitle(e.target.value)}
+              placeholder="List name"
+              autoFocus
+            />
+            <div className="flex gap-2">
+              <Button type="submit" size="sm" disabled={!newListTitle.trim()}>
+                Create
+              </Button>
+              <Button type="button" size="sm" variant="outline" onClick={() => setCreateListDialogOpen(false)}>
+                Cancel
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };
