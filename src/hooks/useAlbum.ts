@@ -340,6 +340,7 @@ export function useAlbum(albumSlug: string | undefined) {
     setIsFavorite,
     setIsCurrent,
     setUserReview,
+    setUserLists,
     reloadReviews,
     reloadLists,
     reloadUserLists,

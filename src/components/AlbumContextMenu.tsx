@@ -332,8 +332,19 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
       return;
     }
 
+    // Optimistically update the checkmark immediately
+    setUserLists(prev => prev.map(list => 
+      list.id === listId ? { ...list, containsAlbum: true } : list
+    ));
+
     const id = await ensureAlbumExists();
-    if (!id) return;
+    if (!id) {
+      // Revert if album creation failed
+      setUserLists(prev => prev.map(list => 
+        list.id === listId ? { ...list, containsAlbum: false } : list
+      ));
+      return;
+    }
 
     try {
       const { data: maxPosData } = await supabase
@@ -353,6 +364,10 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
       });
 
       if (error) {
+        // Revert optimistic update on error
+        setUserLists(prev => prev.map(list => 
+          list.id === listId ? { ...list, containsAlbum: false } : list
+        ));
         if (error.code === "23505") {
           toast.error("Album already in list");
         } else {
@@ -370,6 +385,10 @@ const AlbumContextMenu = ({ children, albumId, appleMusicData, onStatusChange }:
         onStatusChange?.();
       }
     } catch (error) {
+      // Revert optimistic update on error
+      setUserLists(prev => prev.map(list => 
+        list.id === listId ? { ...list, containsAlbum: false } : list
+      ));
       console.error("Error adding to list:", error);
       toast.error("Failed to add to list");
     }
