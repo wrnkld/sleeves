@@ -87,6 +87,8 @@ const Profile = () => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [editSheetOpen, setEditSheetOpen] = useState(false);
   const [editedUsername, setEditedUsername] = useState("");
+  const [editedFirstName, setEditedFirstName] = useState("");
+  const [editedLastName, setEditedLastName] = useState("");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [followersModalOpen, setFollowersModalOpen] = useState(false);
@@ -268,6 +270,8 @@ const Profile = () => {
   const handleEditProfile = () => {
     if (profile) {
       setEditedUsername(profile.username);
+      setEditedFirstName(profile.first_name || "");
+      setEditedLastName(profile.last_name || "");
       setAvatarFile(null);
       setPendingTheme(theme);
       setEditSheetOpen(true);
@@ -304,13 +308,21 @@ const Profile = () => {
         .from('profiles')
         .update({
           username: editedUsername.trim(),
+          first_name: editedFirstName.trim() || null,
+          last_name: editedLastName.trim() || null,
           avatar_url: avatarUrl,
         })
         .eq('id', currentUserId);
 
       if (error) throw error;
 
-      setProfile({ ...profile, username: editedUsername.trim(), avatar_url: avatarUrl });
+      setProfile({ 
+        ...profile, 
+        username: editedUsername.trim(), 
+        first_name: editedFirstName.trim() || null,
+        last_name: editedLastName.trim() || null,
+        avatar_url: avatarUrl 
+      });
       
       // Apply theme change only on save
       if (pendingTheme) {
@@ -651,6 +663,29 @@ const Profile = () => {
               </DialogHeader>
               
               <div className="mt-6 space-y-6">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="first-name">First name</Label>
+                    <Input
+                      id="first-name"
+                      value={editedFirstName}
+                      onChange={(e) => setEditedFirstName(e.target.value)}
+                      placeholder="First name"
+                      className="mt-2"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="last-name">Last name</Label>
+                    <Input
+                      id="last-name"
+                      value={editedLastName}
+                      onChange={(e) => setEditedLastName(e.target.value)}
+                      placeholder="Last name"
+                      className="mt-2"
+                    />
+                  </div>
+                </div>
+
                 <div>
                   <Label htmlFor="username">Username</Label>
                   <Input
