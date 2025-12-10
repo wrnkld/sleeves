@@ -146,11 +146,15 @@ const AddToListDialog = ({ albumId, userId, open: externalOpen, onOpenChange }: 
     }
   };
 
+  const isControlled = externalOpen !== undefined;
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="outline">Add to List</Button>
-      </DialogTrigger>
+      {!isControlled && (
+        <DialogTrigger asChild>
+          <Button variant="outline">Add to List</Button>
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Add to List</DialogTitle>
