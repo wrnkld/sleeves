@@ -1,4 +1,5 @@
 import AlbumCard from "./AlbumCard";
+import AlbumContextMenu from "./AlbumContextMenu";
 
 interface Album {
   id: string;
@@ -27,15 +28,18 @@ const AlbumGrid = ({ albums, onAlbumClick, emptyMessage = "No albums found" }: A
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
       {albums.map((album) => (
-        <AlbumCard
-          key={album.id}
-          id={album.id}
-          title={album.album_title}
-          artistName={album.artist_name}
-          year={album.year || undefined}
-          coverUrl={album.artwork_url || undefined}
-          onClick={() => onAlbumClick?.(album.slug || album.id)}
-        />
+        <AlbumContextMenu key={album.id} albumId={album.id}>
+          <div>
+            <AlbumCard
+              id={album.id}
+              title={album.album_title}
+              artistName={album.artist_name}
+              year={album.year || undefined}
+              coverUrl={album.artwork_url || undefined}
+              onClick={() => onAlbumClick?.(album.slug || album.id)}
+            />
+          </div>
+        </AlbumContextMenu>
       ))}
     </div>
   );
