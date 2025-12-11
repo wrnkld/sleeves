@@ -10,24 +10,40 @@ interface LayoutProps {
   children: React.ReactNode;
 }
 
+/**
+ * Main layout component that wraps all authenticated pages.
+ * 
+ * Handles:
+ * - Authentication state management
+ * - User profile data (username, avatar)
+ * - Global search functionality
+ * - Real-time profile updates via Supabase subscriptions
+ * 
+ * Shows loading spinner while checking auth status to prevent flash of unauthenticated content.
+ * Redirects to landing page if user is not authenticated.
+ * 
+ * @param children - Page content to render
+ */
 const Layout = ({ children }: LayoutProps) => {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [username, setUsername] = useState<string>("");
   const [avatarUrl, setAvatarUrl] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState<string>("");
+  const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
     let mounted = true;
     
-    // Check for existing session first
+    // Check for existing session first (handles page refresh)
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!mounted) return;
       
       setSession(session);
       setUser(session?.user ?? null);
+      setIsLoading(false);
 
       // Redirect to landing if not logged in
       if (!session) {
@@ -39,6 +55,7 @@ const Layout = ({ children }: LayoutProps) => {
     });
 
     // Set up auth state listener - only handle explicit sign in/out events
+    // This prevents unnecessary re-renders on token refresh
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
       
@@ -62,7 +79,8 @@ const Layout = ({ children }: LayoutProps) => {
     };
   }, [navigate]);
 
-  // Listen for profile updates
+  // Listen for real-time profile updates (e.g., when user updates their profile)
+  // This keeps the header avatar/username in sync without page refresh
   useEffect(() => {
     if (!user?.id) return;
 
@@ -74,7 +92,7 @@ const Layout = ({ children }: LayoutProps) => {
           event: 'UPDATE',
           schema: 'public',
           table: 'profiles',
-          filter: `id=eq.${user.id}`,
+          filter: `id=eq.${user.id}`, // Only listen to updates for current user
         },
         (payload) => {
           if (payload.new) {
@@ -90,6 +108,10 @@ const Layout = ({ children }: LayoutProps) => {
     };
   }, [user?.id]);
 
+  /**
+   * Loads user profile data (username and avatar) from database.
+   * Called on initial load and when auth state changes.
+   */
   const loadProfile = async (userId: string) => {
     const { data } = await supabase
       .from("profiles")
@@ -110,10 +132,13 @@ const Layout = ({ children }: LayoutProps) => {
     }
   };
 
-  // Don't render anything until we know auth status
-  // This prevents flash of unauthenticated content
-  if (!session && !user) {
-    return null;
+  // Show loading state while checking auth
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Disc3 className="w-8 h-8 animate-spin" strokeWidth={1.5} />
+      </div>
+    );
   }
 
   // If not logged in, redirect will happen, so return null

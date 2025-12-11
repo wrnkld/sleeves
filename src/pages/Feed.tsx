@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { createOrNavigateToAlbum } from "@/lib/album-utils";
@@ -54,6 +54,10 @@ const newReleases: NewRelease[] = [
   { appleId: "1858332952", artistName: "JVKE & Forrest Frank", albumTitle: "this is what christmas feels like", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/22/b2/6e/22b26e20-4ba2-270f-2b80-24ef507b8d5a/199806664629.jpg/600x600bb.jpg", year: 2025 },
 ];
 
+/**
+ * Gets the display label for an activity type.
+ * Used to show what action a user took in the activity feed.
+ */
 const getActivityLabel = (activity: Activity): string => {
   switch (activity.type) {
     case "current":
@@ -70,6 +74,24 @@ const getActivityLabel = (activity: Activity): string => {
   }
 };
 
+/**
+ * Feed page component showing activity from followed users.
+ * 
+ * Features:
+ * - Activity feed from users you follow
+ * - New releases section
+ * - Tabbed interface (Activity / New Releases)
+ * 
+ * Activity types shown:
+ * - Favorite: User favorited an album
+ * - Current: User marked album as currently listening
+ * - Review: User reviewed an album
+ * - List operations: User created or added to a list
+ * 
+ * Activities are deduplicated (only most recent per list shown).
+ * 
+ * @returns Feed page component
+ */
 const Feed = () => {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
@@ -82,12 +104,7 @@ const Feed = () => {
     setSearchParams({ tab: value });
   };
 
-  useEffect(() => {
-    loadFeed();
-    loadAlbumSlugs();
-  }, []);
-
-  const loadAlbumSlugs = async () => {
+  const loadAlbumSlugs = useCallback(async () => {
     const appleIds = newReleases.map(r => r.appleId);
     const { data } = await supabase
       .from("albums")
@@ -101,7 +118,7 @@ const Feed = () => {
       });
       setAlbumSlugs(slugMap);
     }
-  };
+  }, []);
 
   const handleNewReleaseClick = async (release: NewRelease) => {
     // Check if album exists in our cached slugs
@@ -129,7 +146,7 @@ const Feed = () => {
     // Note: Cache will be refreshed on next page load via loadAlbumSlugs()
   };
 
-  const loadFeed = async () => {
+  const loadFeed = useCallback(async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
@@ -179,7 +196,12 @@ const Feed = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    loadFeed();
+    loadAlbumSlugs();
+  }, [loadFeed, loadAlbumSlugs]);
 
   const renderActivity = (activity: Activity) => {
     const username = activity.profiles.username;

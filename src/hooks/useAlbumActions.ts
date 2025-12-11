@@ -24,6 +24,31 @@ interface Review {
   };
 }
 
+/**
+ * Custom hook for album-related user actions.
+ * 
+ * Provides functions for:
+ * - Toggling favorite/current status
+ * - Submitting/updating reviews
+ * - Adding albums to lists
+ * - Creating new lists
+ * - Navigating to artist pages
+ * - Deleting reviews
+ * 
+ * All actions include optimistic UI updates and error handling.
+ * 
+ * @param album - Album data
+ * @param userId - Current user's ID
+ * @param isFavorite - Whether album is currently favorited
+ * @param isCurrent - Whether album is currently being listened to
+ * @param setIsFavorite - State setter for favorite status
+ * @param setIsCurrent - State setter for current status
+ * @param setUserReview - State setter for user's review
+ * @param reloadReviews - Function to reload reviews list
+ * @param reloadLists - Function to reload lists containing this album
+ * @param reloadUserLists - Function to reload user's own lists
+ * @returns Object containing all action handlers
+ */
 export function useAlbumActions(
   album: Album | null,
   userId: string | null,

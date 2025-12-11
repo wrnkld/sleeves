@@ -86,6 +86,22 @@ const formatDuration = (ms: number): string => {
   return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 };
 
+/**
+ * Album detail page component.
+ * 
+ * Features:
+ * - Album information and artwork
+ * - User actions (favorite, current, review, add to list)
+ * - Reviews from all users
+ * - Lists containing this album
+ * - Album details from Apple Music (editorial notes, tracks)
+ * 
+ * Uses custom hooks:
+ * - `useAlbum`: Manages album data, reviews, lists, and user relationship
+ * - `useAlbumActions`: Handles user interactions (favorite, review, etc.)
+ * 
+ * @returns Album detail page component
+ */
 const Album = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -215,7 +231,7 @@ const Album = () => {
                     <Button
                       variant="outline"
                       onClick={toggleFavorite}
-                      className={`h-8 rounded-lg transition-all duration-200 ${isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8"}`}
+                      className={`h-8 rounded-lg transition-colors duration-200 ${isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"}`}
                     >
                       <Heart className="w-4 h-4 flex-shrink-0" />
                       {isFavorite && <Check className="w-3 h-3 flex-shrink-0" />}
@@ -231,7 +247,7 @@ const Album = () => {
                     <Button
                       variant="outline"
                       onClick={toggleCurrent}
-                      className={`h-8 rounded-lg transition-all duration-200 ${isCurrent ? "bg-accent text-primary px-2 gap-1" : "w-8"}`}
+                      className={`h-8 rounded-lg transition-colors duration-200 ${isCurrent ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"}`}
                     >
                       <Headphones className="w-4 h-4 flex-shrink-0" />
                       {isCurrent && <Check className="w-3 h-3 flex-shrink-0" />}

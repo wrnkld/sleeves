@@ -44,6 +44,18 @@ interface List {
   album_count?: number;
 }
 
+/**
+ * Custom hook for managing album data and state.
+ * 
+ * Handles:
+ * - Loading album details from database
+ * - Fetching reviews and lists containing the album
+ * - Loading album details from Apple Music API (editorial notes, tracks)
+ * - Managing user's relationship to album (favorite, current, review)
+ * 
+ * @param albumSlug - URL slug of the album to load
+ * @returns Album data, reviews, lists, loading states, and user's relationship to album
+ */
 export function useAlbum(albumSlug: string | undefined) {
   const [album, setAlbum] = useState<Album | null>(null);
   const [loading, setLoading] = useState(true);

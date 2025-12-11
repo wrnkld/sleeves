@@ -1,4 +1,15 @@
-// Apple Music API helper (via edge function)
+/**
+ * Apple Music API integration via Supabase Edge Functions.
+ * 
+ * All Apple Music API calls go through a Supabase Edge Function to:
+ * - Keep API keys secure (server-side only)
+ * - Handle CORS
+ * - Provide a consistent interface
+ * 
+ * The edge function handles authentication with Apple Music API and returns
+ * standardized data structures.
+ */
+
 export interface AlbumSearchResult {
   appleId: string;
   artistName: string;
@@ -21,6 +32,13 @@ export interface ArtistInfo {
 
 const APPLE_MUSIC_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/apple-music`;
 
+/**
+ * Internal helper to call the Apple Music API via Supabase Edge Function.
+ * 
+ * @param body - Request body containing action and parameters
+ * @returns Promise resolving to API response data
+ * @throws Error if API request fails
+ */
 async function callAppleMusicAPI(body: Record<string, string>) {
   const response = await fetch(APPLE_MUSIC_URL, {
     method: 'POST',
@@ -36,6 +54,12 @@ async function callAppleMusicAPI(body: Record<string, string>) {
   return response.json();
 }
 
+/**
+ * Searches for albums on Apple Music.
+ * 
+ * @param term - Search query string
+ * @returns Array of album search results, or empty array on error
+ */
 export async function searchAlbums(term: string): Promise<AlbumSearchResult[]> {
   if (!term.trim()) return [];
 
@@ -56,6 +80,12 @@ export async function searchAlbums(term: string): Promise<AlbumSearchResult[]> {
   }
 }
 
+/**
+ * Searches for artists on Apple Music.
+ * 
+ * @param term - Search query string
+ * @returns Array of artist search results, or empty array on error
+ */
 export async function searchArtists(term: string): Promise<ArtistSearchResult[]> {
   if (!term.trim()) return [];
 
@@ -74,6 +104,12 @@ export async function searchArtists(term: string): Promise<ArtistSearchResult[]>
   }
 }
 
+/**
+ * Fetches detailed information about a specific artist.
+ * 
+ * @param artistId - Apple Music artist ID
+ * @returns Artist info object, or null if not found or on error
+ */
 export async function getArtistInfo(artistId: string): Promise<ArtistInfo | null> {
   try {
     const data = await callAppleMusicAPI({ action: 'getArtist', artistId });
@@ -94,6 +130,12 @@ export async function getArtistInfo(artistId: string): Promise<ArtistInfo | null
   }
 }
 
+/**
+ * Fetches all albums by a specific artist.
+ * 
+ * @param artistId - Apple Music artist ID
+ * @returns Array of albums by the artist, or empty array on error
+ */
 export async function getArtistAlbums(artistId: string): Promise<AlbumSearchResult[]> {
   try {
     const data = await callAppleMusicAPI({ action: 'getArtistAlbums', artistId });
@@ -112,6 +154,11 @@ export async function getArtistAlbums(artistId: string): Promise<AlbumSearchResu
   }
 }
 
+/**
+ * Fetches top charting albums from Apple Music.
+ * 
+ * @returns Array of top chart albums, or empty array on error
+ */
 export async function getTopCharts(): Promise<AlbumSearchResult[]> {
   try {
     const data = await callAppleMusicAPI({ action: 'topCharts' });
@@ -130,7 +177,16 @@ export async function getTopCharts(): Promise<AlbumSearchResult[]> {
   }
 }
 
-// New function to get album details with tracks and editorial notes
+/**
+ * Fetches detailed album information including tracks and editorial notes.
+ * 
+ * This is used on album detail pages to show:
+ * - Editorial notes (Apple Music's description)
+ * - Track listing with durations
+ * 
+ * @param albumId - Apple Music album ID
+ * @returns Album details object with tracks and notes, or null on error
+ */
 export async function getAlbumDetails(albumId: string) {
   try {
     const data = await callAppleMusicAPI({ action: 'getAlbum', albumId });

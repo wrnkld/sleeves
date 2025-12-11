@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { searchAlbums, searchArtists, AlbumSearchResult, ArtistSearchResult } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,6 +28,22 @@ interface PersonResult {
   avatar_url: string | null;
 }
 
+/**
+ * Search page component for finding albums, artists, lists, and people.
+ * 
+ * Features:
+ * - Multi-source search (Apple Music API + database)
+ * - Tabbed results (Albums, Artists, Lists, People)
+ * - Real-time search as user types (via URL query params)
+ * - Secure search with SQL injection prevention
+ * 
+ * Search behavior:
+ * - Albums & Artists: Searched via Apple Music API
+ * - Lists: Searched in database by title
+ * - People: Searched in database by username, first name, or last name
+ * 
+ * @returns Search page component
+ */
 const Search = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -40,20 +56,35 @@ const Search = () => {
   const [loading, setLoading] = useState(false);
   const query = searchParams.get("q") || "";
 
-  useEffect(() => {
-    if (query.trim()) {
-      performSearch(query);
-    } else {
-      setAlbumResults([]);
-      setArtistResults([]);
-      setListResults([]);
-      setPeopleResults([]);
-    }
-  }, [query]);
-
-  const performSearch = async (term: string) => {
+  /**
+   * Performs a multi-source search across albums, artists, lists, and people.
+   * 
+   * Security: Escapes special SQL LIKE characters to prevent injection attacks.
+   * 
+   * Search sources:
+   * 1. Albums & Artists: Apple Music API (external)
+   * 2. Lists: Database search by title
+   * 3. People: Database search by username, first name, or last name
+   * 
+   * @param term - Search query string (will be escaped for database queries)
+   */
+  const performSearch = useCallback(async (term: string) => {
     setLoading(true);
     try {
+      /**
+       * Escapes special characters for SQL LIKE patterns to prevent SQL injection.
+       * In SQL LIKE, % and _ are wildcards, and \ is the escape character.
+       * We escape these so they're treated as literal characters in the search.
+       */
+      const escapeLikePattern = (str: string): string => {
+        return str
+          .replace(/\\/g, '\\\\')  // Escape backslashes first (must be first)
+          .replace(/%/g, '\\%')     // Escape percent signs (wildcard)
+          .replace(/_/g, '\\_');    // Escape underscores (single char wildcard)
+      };
+
+      const escapedTerm = escapeLikePattern(term);
+      
       const [albums, artists] = await Promise.all([
         searchAlbums(term),
         searchArtists(term),
@@ -90,7 +121,7 @@ const Search = () => {
       const { data: listsData } = await supabase
         .from("lists")
         .select("id, title, profiles(username)")
-        .ilike("title", `%${term}%`)
+        .ilike("title", `%${escapedTerm}%`)
         .order("created_at", { ascending: false })
         .limit(20);
 
@@ -119,11 +150,11 @@ const Search = () => {
         setListResults(listsWithDetails);
       }
 
-      // Search people in database
+      // Search people in database - use escaped term to prevent SQL injection
       const { data: peopleData } = await supabase
         .from("profiles")
         .select("id, username, first_name, last_name, avatar_url")
-        .or(`username.ilike.%${term}%,first_name.ilike.%${term}%,last_name.ilike.%${term}%`)
+        .or(`username.ilike.%${escapedTerm}%,first_name.ilike.%${escapedTerm}%,last_name.ilike.%${escapedTerm}%`)
         .order("username", { ascending: true })
         .limit(20);
 
@@ -140,7 +171,18 @@ const Search = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
+
+  useEffect(() => {
+    if (query.trim()) {
+      performSearch(query);
+    } else {
+      setAlbumResults([]);
+      setArtistResults([]);
+      setListResults([]);
+      setPeopleResults([]);
+    }
+  }, [query, performSearch]);
 
   const handleAlbumClick = async (albumId: string) => {
     const album = albumResults.find(a => a.appleId === albumId);

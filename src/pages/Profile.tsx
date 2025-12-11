@@ -1,5 +1,5 @@
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useTheme } from "next-themes";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -66,6 +66,21 @@ interface Review {
   };
 }
 
+/**
+ * Profile page component displaying a user's profile information.
+ * 
+ * Features:
+ * - Profile header with avatar, name, username, and stats
+ * - Tabs for Favorites, Current, Lists, and Reviews
+ * - Edit profile functionality (for own profile)
+ * - Follow/unfollow functionality (for other users)
+ * - Real-time follower/following counts
+ * 
+ * The username is displayed with a tooltip showing the real name (first + last)
+ * if available. If no real name is set, just the username is shown.
+ * 
+ * @returns Profile page component
+ */
 const Profile = () => {
   const { username } = useParams();
   const navigate = useNavigate();
@@ -99,19 +114,28 @@ const Profile = () => {
   const [showDeleteConfirmInEdit, setShowDeleteConfirmInEdit] = useState(false);
   const [isDeletingReview, setIsDeletingReview] = useState(false);
 
-  useEffect(() => {
-    loadProfile();
-    loadCurrentUser();
-  }, [username]);
-
-  const loadCurrentUser = async () => {
+  /**
+   * Loads the current authenticated user's ID.
+   * Used to determine if the profile being viewed belongs to the current user.
+   */
+  const loadCurrentUser = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (user) {
       setCurrentUserId(user.id);
     }
-  };
+  }, []);
 
-  const loadProfile = async () => {
+  /**
+   * Loads all profile data including:
+   * - Profile information (username, bio, avatar, name)
+   * - Favorites and current albums
+   * - Lists with artwork and counts
+   * - Reviews
+   * - Follow status and counts
+   * 
+   * Uses multiple parallel queries for efficiency.
+   */
+  const loadProfile = useCallback(async () => {
     try {
       // Load profile
       const { data: profileData, error: profileError } = await supabase
@@ -148,6 +172,7 @@ const Profile = () => {
       }
 
       // Load lists with first album artwork and count
+      // The first album's artwork is used as the list cover image
       const { data: listsData } = await supabase
         .from("lists")
         .select("*")
@@ -156,8 +181,10 @@ const Profile = () => {
 
       if (listsData) {
         // Fetch first album artwork and count for each list
+        // This is done in parallel for all lists to improve performance
         const listsWithDetails = await Promise.all(
           listsData.map(async (list) => {
+            // Get the first album in the list for cover artwork
             const { data: listItem } = await supabase
               .from("list_items")
               .select("albums(artwork_url)")
@@ -165,6 +192,7 @@ const Profile = () => {
               .limit(1)
               .maybeSingle();
             
+            // Get total album count for the list
             const { count } = await supabase
               .from("list_items")
               .select("*", { count: "exact", head: true })
@@ -222,7 +250,12 @@ const Profile = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [username]);
+
+  useEffect(() => {
+    loadProfile();
+    loadCurrentUser();
+  }, [username, loadProfile, loadCurrentUser]);
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
@@ -276,6 +309,17 @@ const Profile = () => {
     }
   };
 
+  /**
+   * Saves profile changes including username, name, and avatar.
+   * 
+   * Security measures:
+   * - Validates file type (images only)
+   * - Validates file size (max 5MB)
+   * - Sanitizes file extension to prevent path traversal
+   * - Uses user ID in file path to ensure users can only upload to their own folder
+   * 
+   * @throws Error if validation fails or upload/update fails
+   */
   const handleSaveProfile = async () => {
     if (!currentUserId || !profile) return;
 
@@ -285,8 +329,35 @@ const Profile = () => {
 
       // Upload avatar if selected
       if (avatarFile) {
-        const fileExt = avatarFile.name.split('.').pop();
-        const fileName = `${currentUserId}/${Date.now()}.${fileExt}`;
+        // Validate file type (only images) - prevents malicious file uploads
+        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+        if (!allowedTypes.includes(avatarFile.type)) {
+          toast.error("Please upload a valid image file (JPEG, PNG, GIF, or WebP)");
+          setIsSaving(false);
+          return;
+        }
+
+        // Validate file size (max 5MB) - prevents storage abuse
+        const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+        if (avatarFile.size > maxSize) {
+          toast.error("Image size must be less than 5MB");
+          setIsSaving(false);
+          return;
+        }
+
+        // Safely extract file extension - handles files without extensions
+        const fileNameParts = avatarFile.name.split('.');
+        const fileExt = fileNameParts.length > 1 
+          ? fileNameParts[fileNameParts.length - 1].toLowerCase() 
+          : 'jpg'; // Default to jpg if no extension
+        
+        // Sanitize extension (only allow alphanumeric) - prevents path traversal attacks
+        const sanitizedExt = fileExt.replace(/[^a-z0-9]/g, '') || 'jpg';
+        
+        // Create safe filename with timestamp - ensures unique filenames
+        // Path structure: {userId}/{timestamp}.{ext} - RLS policies ensure users can only access their own folder
+        const timestamp = Date.now();
+        const fileName = `${currentUserId}/${timestamp}.${sanitizedExt}`;
         
         const { error: uploadError } = await supabase.storage
           .from('avatars')
@@ -297,6 +368,10 @@ const Profile = () => {
         const { data: { publicUrl } } = supabase.storage
           .from('avatars')
           .getPublicUrl(fileName);
+        
+        if (!publicUrl) {
+          throw new Error("Failed to get public URL for uploaded image");
+        }
         
         avatarUrl = publicUrl;
       }
@@ -365,7 +440,7 @@ const Profile = () => {
                           <span className="cursor-default">{profile.username}</span>
                         </TooltipTrigger>
                         <TooltipContent>
-                          <p className="font-normal">{realName}</p>
+                          <p>{realName}</p>
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
