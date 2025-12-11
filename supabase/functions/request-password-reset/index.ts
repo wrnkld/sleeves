@@ -95,20 +95,20 @@ const handler = async (req: Request): Promise<Response> => {
       to: [email],
       subject: "Reset your password",
       html: `
-        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
-          <h1 style="font-size: 24px; font-weight: 600; margin-bottom: 24px;">Reset your password</h1>
-          <p style="font-size: 16px; line-height: 1.6; color: #374151; margin-bottom: 16px;">
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; font-size: 16px;">
+          <p style="font-weight: 600; margin-bottom: 24px;">Reset your password</p>
+          <p style="line-height: 1.6; color: #374151; margin-bottom: 16px;">
             We received a request to reset your password. Click the link below to choose a new one:
           </p>
           <p style="margin-bottom: 24px;">
-            <a href="${resetLink}" style="display: inline-block; background-color: #18181b; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-size: 14px; font-weight: 500;">
+            <a href="${resetLink}" style="display: inline-block; background-color: #18181b; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 500;">
               Reset password
             </a>
           </p>
-          <p style="font-size: 14px; line-height: 1.6; color: #6b7280; margin-bottom: 16px;">
+          <p style="line-height: 1.6; color: #6b7280; margin-bottom: 16px;">
             This link expires in 1 hour. If you didn't request this, you can safely ignore this email.
           </p>
-          <p style="font-size: 14px; color: #6b7280;">
+          <p style="color: #6b7280;">
             — Sleeves
           </p>
         </div>
