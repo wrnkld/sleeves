@@ -7,6 +7,7 @@ interface Album {
   year?: number;
   artwork_url?: string;
   slug?: string;
+  apple_music_id?: string;
 }
 
 interface AlbumGridProps {

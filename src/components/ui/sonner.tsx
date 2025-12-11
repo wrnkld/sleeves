@@ -1,6 +1,6 @@
 import { useTheme } from "next-themes";
 import { Toaster as Sonner, toast } from "sonner";
-import { Check } from "lucide-react";
+import { Check, CircleAlert } from "lucide-react";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
@@ -15,6 +15,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
       closeButton
       icons={{
         success: <Check className="w-4 h-4" />,
+        error: <CircleAlert className="w-4 h-4" />,
+        warning: <CircleAlert className="w-4 h-4" />,
+        info: <CircleAlert className="w-4 h-4" />,
       }}
       toastOptions={{
         classNames: {

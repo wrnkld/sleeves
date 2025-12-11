@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { createOrNavigateToAlbum } from "@/lib/album-utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import AlbumCard from "@/components/AlbumCard";
 
 interface Activity {
   id: string;
@@ -326,30 +327,15 @@ const Feed = () => {
         <TabsContent value="new">
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
             {newReleases.map((release) => (
-              <div
+              <AlbumCard
                 key={release.appleId}
-                className="cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
+                id={release.appleId}
+                title={release.albumTitle}
+                artistName={release.artistName}
+                year={release.year}
+                coverUrl={release.artworkUrl}
                 onClick={() => handleNewReleaseClick(release)}
-              >
-                <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40 overflow-hidden">
-                  <img
-                    src={release.artworkUrl}
-                    alt={release.albumTitle}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="space-y-1 text-center">
-                  <p className="text-xs md:text-sm text-muted-foreground truncate">
-                    {release.artistName}
-                  </p>
-                  <p className="text-sm md:text-base font-medium truncate">
-                    {release.albumTitle}
-                  </p>
-                  <p className="text-xs md:text-sm text-muted-foreground">
-                    {release.year}
-                  </p>
-                </div>
-              </div>
+              />
             ))}
           </div>
         </TabsContent>
