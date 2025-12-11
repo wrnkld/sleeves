@@ -24,18 +24,18 @@ const emailTemplates = {
   welcome: (username: string) => ({
     subject: "Welcome to Sleeves",
     html: `
-      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
-        <h1 style="font-size: 24px; font-weight: 600; margin-bottom: 24px;">Welcome to Sleeves</h1>
-        <p style="font-size: 16px; line-height: 1.6; color: #374151; margin-bottom: 16px;">
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; font-size: 16px;">
+        <p style="font-weight: 600; margin-bottom: 24px;">Welcome to Sleeves</p>
+        <p style="line-height: 1.6; color: #374151; margin-bottom: 16px;">
           Hey${username ? ` ${username}` : ""},
         </p>
-        <p style="font-size: 16px; line-height: 1.6; color: #374151; margin-bottom: 16px;">
+        <p style="line-height: 1.6; color: #374151; margin-bottom: 16px;">
           Thank you for joining Sleeves. Track albums, make lists, and follow friends.
         </p>
-        <p style="font-size: 16px; line-height: 1.6; color: #374151; margin-bottom: 24px;">
+        <p style="line-height: 1.6; color: #374151; margin-bottom: 24px;">
           Have fun!
         </p>
-        <p style="font-size: 14px; color: #6b7280;">
+        <p style="color: #6b7280;">
           — Sleeves
         </p>
       </div>
@@ -45,21 +45,21 @@ const emailTemplates = {
   onboarding: (username: string) => ({
     subject: "Getting started with Sleeves",
     html: `
-      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
-        <h1 style="font-size: 24px; font-weight: 600; margin-bottom: 24px;">A few tips to get started</h1>
-        <p style="font-size: 16px; line-height: 1.6; color: #374151; margin-bottom: 16px;">
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; font-size: 16px;">
+        <p style="font-weight: 600; margin-bottom: 24px;">A few tips to get started</p>
+        <p style="line-height: 1.6; color: #374151; margin-bottom: 16px;">
           Hey${username ? ` ${username}` : ""},
         </p>
-        <p style="font-size: 16px; line-height: 1.6; color: #374151; margin-bottom: 16px;">
+        <p style="line-height: 1.6; color: #374151; margin-bottom: 16px;">
           Here's how to make the most of Sleeves:
         </p>
-        <ul style="font-size: 16px; line-height: 1.8; color: #374151; margin-bottom: 24px; padding-left: 20px;">
+        <ul style="line-height: 1.8; color: #374151; margin-bottom: 24px; padding-left: 20px;">
           <li><strong>Rate albums</strong> — Rate and review albums you've listened to</li>
           <li><strong>Mark as Current</strong> — Keep track of what you're spinning right now</li>
           <li><strong>Create lists</strong> — Organize albums into themed collections</li>
           <li><strong>Follow friends</strong> — See what others are listening to in your feed</li>
         </ul>
-        <p style="font-size: 14px; color: #6b7280;">
+        <p style="color: #6b7280;">
           — Sleeves
         </p>
       </div>
