@@ -34,6 +34,9 @@ interface NewRelease {
 }
 
 const newReleases: NewRelease[] = [
+  { appleId: "1832593364", artistName: "HEALTH", albumTitle: "CONFLICT DLC", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/00/60/10/00601067-bfad-a548-fab1-cb190624c3ed/25CRGIM51072.rgb.jpg/600x600bb.jpg", year: 2025 },
+  { appleId: "1839771042", artistName: "Juliana Hatfield", albumTitle: "Lightning Might Strike", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e2/f0/08/e2f00858-0dbd-21ca-e6b4-4e1baac5a474/Cover_Art_Juliana_Hatfield_Lightning_Might_Strike.jpg/600x600bb.jpg", year: 2025 },
+  { appleId: "1848436066", artistName: "Fuzz", albumTitle: "Fuzz's Fourth Dream: Singles, Demos And Rarities", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/50/f0/b2/50f0b276-0301-5d67-52bb-c93501d68e0d/657628456520.jpg/600x600bb.jpg", year: 2025 },
   { appleId: "1836212778", artistName: "Melody's Echo Chamber", albumTitle: "Unclouded", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f0/32/de/f032de08-dbff-3faf-bf7b-6093de321876/887828054169.png/600x600bb.jpg", year: 2025 },
   { appleId: "1852628084", artistName: "redveil", albumTitle: "sankofa", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c3/a9/ac/c3a9acb5-e202-f657-3bae-ecd04b237546/25SYMIM23734.rgb.jpg/600x600bb.jpg", year: 2025 },
   { appleId: "1846713536", artistName: "Dove Ellis", albumTitle: "Blizzard", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/df/ff/8b/dfff8bcf-5769-d787-8dc4-01592c08e5ad/198704795954_Cover.jpg/600x600bb.jpg", year: 2025 },
