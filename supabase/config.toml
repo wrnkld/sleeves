@@ -1,8 +1,5 @@
 project_id = "gxfyocrbevpevjisesio"
 
-[functions.new-releases]
-verify_jwt = false
-
 [functions.delete-user]
 verify_jwt = true
 
