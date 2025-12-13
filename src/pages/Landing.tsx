@@ -206,7 +206,7 @@ const Landing = () => {
   if (checkingAuth) {
     return (
       <div className="h-screen w-screen bg-background flex items-center justify-center">
-        <div className="py-8 text-center text-muted-foreground">Loading...</div>
+        <p className="text-muted-foreground">Loading...</p>
       </div>
     );
   }
