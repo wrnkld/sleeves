@@ -135,10 +135,8 @@ const Layout = ({ children }: LayoutProps) => {
   // Show loading state while checking auth
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background">
-        <div className="max-w-7xl mx-auto px-4 py-8">
-          <p className="text-muted-foreground">Loading...</p>
-        </div>
+      <div className="h-screen w-screen bg-background flex items-center justify-center">
+        <div className="py-8 text-center text-muted-foreground">Loading...</div>
       </div>
     );
   }
