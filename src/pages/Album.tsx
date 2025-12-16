@@ -398,7 +398,7 @@ const Album = () => {
                   )}
 
                   {!albumDetails?.editorialNotes && (!albumDetails?.tracks || albumDetails.tracks.length === 0) && (
-                    <p className="text-muted-foreground text-center">No details available</p>
+                    <p className="text-muted-foreground text-center py-8">No details available</p>
                   )}
                 </div>
               )}

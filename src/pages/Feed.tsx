@@ -36,7 +36,7 @@ interface NewRelease {
 const newReleases: NewRelease[] = [
   { appleId: "1859497204", artistName: "21 Savage", albumTitle: "WHAT HAPPENED TO THE STREETS?", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/04/cf/73/04cf7356-aec2-2569-da3e-0d7ad9a3d40d/196873915708.jpg/600x600bb.jpg", year: 2025 },
   { appleId: "1829533864", artistName: "This Is Lorelei", albumTitle: "Holo Boy", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e6/e9/24/e6e9248b-cb5e-235b-0645-da0d36cd1ba5/116623.jpg/600x600bb.jpg", year: 2025 },
-  { appleId: "1840941494", artistName: "Fred again..", albumTitle: "USB", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d8/5d/13/d85d131c-ba2e-7eb6-1846-fdb77c7ec1b6/5021732988607.jpg/600x600bb.jpg", year: 2025 },
+  { appleId: "1859959566", artistName: "Fred again..", albumTitle: "USB", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/72/3c/ed/723cedcb-a706-38bf-3cae-99b5e5da7e12/5026854314648.jpg/600x600bb.jpg", year: 2025 },
   { appleId: "1857807871", artistName: "Nas & DJ Premier", albumTitle: "Light-Years", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e7/a1/3c/e7a13c36-8dd1-bed9-fe95-b49f502e23e3/199806575727.jpg/600x600bb.jpg", year: 2025 },
   { appleId: "1854037601", artistName: "Conway the Machine", albumTitle: "You Can't Kill God With Bullets", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a6/a3/97/a6a39733-baeb-12d1-f30f-dc8727d0411b/8721416869105.png/600x600bb.jpg", year: 2025 },
   { appleId: "1844668036", artistName: "Leif", albumTitle: "Collide", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/9a/b8/1f/9ab81f5a-d6c7-8885-cbf3-0d5430fe4083/4062548127737.png/600x600bb.jpg", year: 2025 },
