@@ -5,6 +5,7 @@ import { Session, User } from "@supabase/supabase-js";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Search, Disc3 } from "lucide-react";
+import { OnboardingTour } from "@/components/OnboardingTour";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -31,6 +32,7 @@ const Layout = ({ children }: LayoutProps) => {
   const [avatarUrl, setAvatarUrl] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
+  const [isNewUser, setIsNewUser] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -69,6 +71,12 @@ const Layout = ({ children }: LayoutProps) => {
         setUser(session?.user ?? null);
         if (session?.user) {
           loadProfile(session.user.id);
+          // Check if this is a new signup (user created within last minute)
+          const createdAt = new Date(session.user.created_at);
+          const now = new Date();
+          if (now.getTime() - createdAt.getTime() < 60000) {
+            setIsNewUser(true);
+          }
         }
       }
     });
@@ -151,12 +159,16 @@ const Layout = ({ children }: LayoutProps) => {
       <header className="sticky top-0 z-50 pt-3">
         <div className="mx-auto w-fit px-4">
           <div className="flex items-center gap-2 px-2 py-1.5 bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm">
-            <Link to="/feed" className="hover:opacity-80 transition-opacity flex-shrink-0">
+            <Link 
+              id="onboarding-logo"
+              to="/feed" 
+              className="hover:opacity-80 transition-opacity flex-shrink-0"
+            >
               <Disc3 className="w-6 h-6" strokeWidth={1.5} />
             </Link>
             
             <form onSubmit={handleSearch} className="flex-shrink-0">
-              <div className="relative">
+              <div id="onboarding-search" className="relative">
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                 <Input 
                   type="search" 
@@ -170,6 +182,7 @@ const Layout = ({ children }: LayoutProps) => {
             </form>
 
             <Link 
+              id="onboarding-avatar"
               to={username ? `/u/${username}` : "/feed"}
               className="hover:opacity-80 transition-opacity flex-shrink-0"
             >
@@ -183,6 +196,8 @@ const Layout = ({ children }: LayoutProps) => {
           </div>
         </div>
       </header>
+
+      <OnboardingTour isNewUser={isNewUser} />
 
       <main className="max-w-7xl mx-auto px-4">{children}</main>
     </div>
