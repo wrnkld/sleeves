@@ -258,6 +258,7 @@ const Profile = () => {
   }, [username, loadProfile, loadCurrentUser]);
 
   const handleSignOut = async () => {
+    localStorage.removeItem("sleeves-onboarding-complete");
     await supabase.auth.signOut();
     navigate("/");
   };
@@ -284,7 +285,8 @@ const Profile = () => {
         throw new Error(error.error || 'Failed to delete account');
       }
       
-      // Sign out locally after successful deletion
+      // Clear onboarding flag and sign out locally after successful deletion
+      localStorage.removeItem("sleeves-onboarding-complete");
       await supabase.auth.signOut();
       
       toast.success("Account deleted");
