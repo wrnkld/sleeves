@@ -1,157 +1,113 @@
 import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-
-interface TourStep {
-  target: string;
-  title: string;
-  description: string;
-  position: "bottom" | "left" | "right";
-}
-
-const tourSteps: TourStep[] = [
-  {
-    target: "onboarding-logo",
-    title: "Home",
-    description: "Click to go to your feed",
-    position: "bottom",
-  },
-  {
-    target: "onboarding-search",
-    title: "Search",
-    description: "Find albums, artists, lists, and people",
-    position: "bottom",
-  },
-  {
-    target: "onboarding-avatar",
-    title: "Profile",
-    description: "View your profile and settings",
-    position: "bottom",
-  },
-];
 
 const TOUR_STORAGE_KEY = "sleeves-onboarding-complete";
 
 export const OnboardingTour = () => {
-  const [currentStep, setCurrentStep] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
-  const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 });
+  const [positions, setPositions] = useState<{
+    logo: { x: number; y: number };
+    search: { x: number; y: number };
+    avatar: { x: number; y: number };
+  } | null>(null);
 
   useEffect(() => {
-    // Show tour to any user who hasn't completed it
     if (!localStorage.getItem(TOUR_STORAGE_KEY)) {
-      // Small delay to ensure header is rendered
       const timer = setTimeout(() => {
+        calculatePositions();
         setIsVisible(true);
-        updateTooltipPosition(0);
-      }, 500);
+      }, 600);
       return () => clearTimeout(timer);
     }
   }, []);
 
-  const updateTooltipPosition = (stepIndex: number) => {
-    const step = tourSteps[stepIndex];
-    const element = document.getElementById(step.target);
-    
-    if (element) {
-      const rect = element.getBoundingClientRect();
-      const tooltipWidth = 200;
-      
-      let left = rect.left + rect.width / 2 - tooltipWidth / 2;
-      // Keep tooltip within viewport
-      left = Math.max(16, Math.min(left, window.innerWidth - tooltipWidth - 16));
-      
-      setTooltipPosition({
-        top: rect.bottom + 12,
-        left,
+  const calculatePositions = () => {
+    const logo = document.getElementById("onboarding-logo");
+    const search = document.getElementById("onboarding-search");
+    const avatar = document.getElementById("onboarding-avatar");
+
+    if (logo && search && avatar) {
+      const logoRect = logo.getBoundingClientRect();
+      const searchRect = search.getBoundingClientRect();
+      const avatarRect = avatar.getBoundingClientRect();
+
+      setPositions({
+        logo: { x: logoRect.left + logoRect.width / 2, y: logoRect.bottom + 8 },
+        search: { x: searchRect.left + searchRect.width / 2, y: searchRect.bottom + 8 },
+        avatar: { x: avatarRect.left + avatarRect.width / 2, y: avatarRect.bottom + 8 },
       });
     }
   };
 
-  const handleNext = () => {
-    if (currentStep < tourSteps.length - 1) {
-      const nextStep = currentStep + 1;
-      setCurrentStep(nextStep);
-      updateTooltipPosition(nextStep);
-    } else {
-      completeTour();
-    }
-  };
-
-  const completeTour = () => {
+  const dismiss = () => {
     localStorage.setItem(TOUR_STORAGE_KEY, "true");
     setIsVisible(false);
   };
 
-  if (!isVisible) return null;
-
-  const step = tourSteps[currentStep];
-  const isLastStep = currentStep === tourSteps.length - 1;
+  if (!isVisible || !positions) return null;
 
   return (
-    <>
-      {/* Overlay */}
+    <div 
+      className="fixed inset-0 z-[100] cursor-pointer"
+      onClick={dismiss}
+    >
+      {/* Hand-drawn arrow pointing to logo */}
       <div 
-        className="fixed inset-0 bg-black/50 z-[100]"
-        onClick={completeTour}
-      />
-      
-      {/* Highlight the current element */}
-      <HighlightElement targetId={step.target} />
-      
-      {/* Tooltip */}
-      <div
-        className="fixed z-[102] w-[200px] bg-popover border border-border rounded-md shadow-lg p-3"
-        style={{
-          top: tooltipPosition.top,
-          left: tooltipPosition.left,
-        }}
+        className="absolute animate-fade-in"
+        style={{ left: positions.logo.x - 20, top: positions.logo.y }}
       >
-        {/* Arrow */}
-        <div 
-          className="absolute -top-2 left-1/2 -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-b-8 border-l-transparent border-r-transparent border-b-border"
-        />
-        <div 
-          className="absolute -top-[7px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-b-8 border-l-transparent border-r-transparent border-b-popover"
-        />
-        
-        <p className="font-medium text-sm">{step.title}</p>
-        <p className="text-muted-foreground text-xs mt-1">{step.description}</p>
-        
-        <div className="flex items-center justify-between mt-3">
-          <span className="text-xs text-muted-foreground">
-            {currentStep + 1} / {tourSteps.length}
-          </span>
-          <Button size="sm" onClick={handleNext} className="h-7 text-xs">
-            {isLastStep ? "Done" : "Next"}
-          </Button>
-        </div>
+        <svg width="40" height="60" viewBox="0 0 40 60" fill="none" className="text-foreground">
+          <path 
+            d="M20 5 C18 15, 22 25, 20 40 M20 40 C15 35, 12 38, 10 33 M20 40 C25 35, 28 38, 30 33" 
+            stroke="currentColor" 
+            strokeWidth="2" 
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ strokeDasharray: "none" }}
+          />
+        </svg>
+        <span className="absolute top-[52px] left-1/2 -translate-x-1/2 text-xs text-foreground whitespace-nowrap font-medium">
+          home
+        </span>
       </div>
-    </>
-  );
-};
 
-const HighlightElement = ({ targetId }: { targetId: string }) => {
-  const [rect, setRect] = useState<DOMRect | null>(null);
+      {/* Hand-drawn arrow pointing to search */}
+      <div 
+        className="absolute animate-fade-in"
+        style={{ left: positions.search.x - 20, top: positions.search.y, animationDelay: "100ms" }}
+      >
+        <svg width="40" height="60" viewBox="0 0 40 60" fill="none" className="text-foreground">
+          <path 
+            d="M20 5 C22 12, 18 22, 20 40 M20 40 C14 36, 13 37, 9 32 M20 40 C26 36, 27 37, 31 32" 
+            stroke="currentColor" 
+            strokeWidth="2" 
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <span className="absolute top-[52px] left-1/2 -translate-x-1/2 text-xs text-foreground whitespace-nowrap font-medium">
+          search
+        </span>
+      </div>
 
-  useEffect(() => {
-    const element = document.getElementById(targetId);
-    if (element) {
-      setRect(element.getBoundingClientRect());
-    }
-  }, [targetId]);
-
-  if (!rect) return null;
-
-  return (
-    <div
-      className="fixed z-[101] rounded-full ring-4 ring-primary/50 bg-transparent pointer-events-none"
-      style={{
-        top: rect.top - 4,
-        left: rect.left - 4,
-        width: rect.width + 8,
-        height: rect.height + 8,
-      }}
-    />
+      {/* Hand-drawn arrow pointing to avatar */}
+      <div 
+        className="absolute animate-fade-in"
+        style={{ left: positions.avatar.x - 20, top: positions.avatar.y, animationDelay: "200ms" }}
+      >
+        <svg width="40" height="60" viewBox="0 0 40 60" fill="none" className="text-foreground">
+          <path 
+            d="M20 5 C19 14, 21 24, 20 40 M20 40 C16 34, 11 37, 8 33 M20 40 C24 34, 29 37, 32 33" 
+            stroke="currentColor" 
+            strokeWidth="2" 
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <span className="absolute top-[52px] left-1/2 -translate-x-1/2 text-xs text-foreground whitespace-nowrap font-medium">
+          you
+        </span>
+      </div>
+    </div>
   );
 };
 
