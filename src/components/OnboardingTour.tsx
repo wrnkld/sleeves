@@ -31,18 +31,14 @@ const tourSteps: TourStep[] = [
 
 const TOUR_STORAGE_KEY = "sleeves-onboarding-complete";
 
-interface OnboardingTourProps {
-  isNewUser?: boolean;
-}
-
-export const OnboardingTour = ({ isNewUser }: OnboardingTourProps) => {
+export const OnboardingTour = () => {
   const [currentStep, setCurrentStep] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
   const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 });
 
   useEffect(() => {
-    // Only show if new user and hasn't completed tour
-    if (isNewUser && !localStorage.getItem(TOUR_STORAGE_KEY)) {
+    // Show tour to any user who hasn't completed it
+    if (!localStorage.getItem(TOUR_STORAGE_KEY)) {
       // Small delay to ensure header is rendered
       const timer = setTimeout(() => {
         setIsVisible(true);
@@ -50,7 +46,7 @@ export const OnboardingTour = ({ isNewUser }: OnboardingTourProps) => {
       }, 500);
       return () => clearTimeout(timer);
     }
-  }, [isNewUser]);
+  }, []);
 
   const updateTooltipPosition = (stepIndex: number) => {
     const step = tourSteps[stepIndex];
