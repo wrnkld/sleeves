@@ -32,7 +32,7 @@ const Layout = ({ children }: LayoutProps) => {
   const [avatarUrl, setAvatarUrl] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
-  const [isNewUser, setIsNewUser] = useState(false);
+  
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -71,12 +71,6 @@ const Layout = ({ children }: LayoutProps) => {
         setUser(session?.user ?? null);
         if (session?.user) {
           loadProfile(session.user.id);
-          // Check if this is a new signup (user created within last minute)
-          const createdAt = new Date(session.user.created_at);
-          const now = new Date();
-          if (now.getTime() - createdAt.getTime() < 60000) {
-            setIsNewUser(true);
-          }
         }
       }
     });
@@ -197,7 +191,7 @@ const Layout = ({ children }: LayoutProps) => {
         </div>
       </header>
 
-      <OnboardingTour isNewUser={isNewUser} />
+      <OnboardingTour />
 
       <main className="max-w-7xl mx-auto px-4">{children}</main>
     </div>
