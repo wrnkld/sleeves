@@ -90,7 +90,7 @@ const Feed = () => {
   const [albumSlugs, setAlbumSlugs] = useState<Record<string, string>>({});
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const currentTab = searchParams.get("tab") || "activity";
+  const currentTab = searchParams.get("tab") || "new";
 
   const handleTabChange = (value: string) => {
     setSearchParams({ tab: value });
