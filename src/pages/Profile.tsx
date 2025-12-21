@@ -257,6 +257,53 @@ const Profile = () => {
     loadCurrentUser();
   }, [username, loadProfile, loadCurrentUser]);
 
+  // Real-time subscription for follower/following counts
+  useEffect(() => {
+    if (!profile?.id) return;
+
+    const channel = supabase
+      .channel(`follows-${profile.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'follows',
+          filter: `following=eq.${profile.id}`,
+        },
+        async () => {
+          // Refetch follower count when someone follows/unfollows this profile
+          const { count } = await supabase
+            .from("follows")
+            .select("*", { count: "exact", head: true })
+            .eq("following", profile.id);
+          setFollowerCount(count || 0);
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'follows',
+          filter: `follower=eq.${profile.id}`,
+        },
+        async () => {
+          // Refetch following count when this profile follows/unfollows someone
+          const { count } = await supabase
+            .from("follows")
+            .select("*", { count: "exact", head: true })
+            .eq("follower", profile.id);
+          setFollowingCount(count || 0);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [profile?.id]);
+
   const handleSignOut = async () => {
     localStorage.removeItem("sleeves-onboarding-complete");
     await supabase.auth.signOut();
