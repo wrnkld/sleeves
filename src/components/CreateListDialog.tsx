@@ -18,9 +18,10 @@ interface CreateListDialogProps {
   onListCreated?: () => void;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  albumIdToAdd?: string;
 }
 
-const CreateListDialog = ({ userId, onListCreated, open: externalOpen, onOpenChange }: CreateListDialogProps) => {
+const CreateListDialog = ({ userId, onListCreated, open: externalOpen, onOpenChange, albumIdToAdd }: CreateListDialogProps) => {
   const navigate = useNavigate();
   const [internalOpen, setInternalOpen] = useState(false);
   const open = externalOpen !== undefined ? externalOpen : internalOpen;
@@ -41,10 +42,27 @@ const CreateListDialog = ({ userId, onListCreated, open: externalOpen, onOpenCha
 
       if (error) throw error;
 
+      // Add album to list if provided
+      if (albumIdToAdd && data?.id) {
+        await supabase.from("list_items").insert({
+          list_id: data.id,
+          album_id: albumIdToAdd,
+          position: 0,
+        });
+
+        await supabase.from("activities").insert({
+          user_id: userId,
+          type: "list_add",
+          album_id: albumIdToAdd,
+          list_id: data.id,
+        });
+      }
+
       // Log activity
       await supabase.from("activities").insert({
         user_id: userId,
         type: "list_create",
+        list_id: data?.id,
       });
 
       toast.success("List created");
