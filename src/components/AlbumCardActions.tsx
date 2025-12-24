@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import CreateListDialog from "@/components/CreateListDialog";
 
 interface AlbumCardActionsProps {
   albumId: string;
@@ -40,6 +41,7 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
   const [menuOpen, setMenuOpen] = useState(false);
   const [userLists, setUserLists] = useState<UserList[]>([]);
   const [listsLoading, setListsLoading] = useState(false);
+  const [createListOpen, setCreateListOpen] = useState(false);
 
   useEffect(() => {
     const getUser = async () => {
@@ -156,61 +158,15 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
     }
   };
 
-  const handleCreateNewList = async (e: React.MouseEvent) => {
+  const handleOpenCreateList = (e: React.MouseEvent) => {
     e.stopPropagation();
-    
-    if (!userId) {
-      toast.error("Please sign in");
-      return;
-    }
+    setMenuOpen(false);
+    setCreateListOpen(true);
+  };
 
-    const listTitle = prompt("Enter list name:");
-    if (!listTitle?.trim()) return;
-
-    setLoading(true);
-    try {
-      const { data: newList, error: listError } = await supabase
-        .from("lists")
-        .insert({
-          user_id: userId,
-          title: listTitle.trim(),
-        })
-        .select()
-        .single();
-
-      if (listError) throw listError;
-
-      const { error: itemError } = await supabase.from("list_items").insert({
-        list_id: newList.id,
-        album_id: albumId,
-        position: 0,
-      });
-
-      if (itemError) throw itemError;
-
-      await supabase.from("activities").insert([
-        {
-          user_id: userId,
-          type: "list_create",
-          list_id: newList.id,
-        },
-        {
-          user_id: userId,
-          type: "list_add",
-          album_id: albumId,
-          list_id: newList.id,
-        },
-      ]);
-
-      toast.success("List created");
-      setMenuOpen(false);
-      onActionComplete?.();
-    } catch (error) {
-      console.error("Error creating list:", error);
-      toast.error("Failed to create list");
-    } finally {
-      setLoading(false);
-    }
+  const handleListCreated = () => {
+    setCreateListOpen(false);
+    onActionComplete?.();
   };
 
   const handleAddToList = async (listId: string, e: React.MouseEvent) => {
@@ -343,7 +299,7 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent className="w-56 bg-popover">
             <DropdownMenuItem 
-              onClick={handleCreateNewList}
+              onClick={handleOpenCreateList}
               className="cursor-pointer"
             >
               New list
@@ -372,6 +328,16 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
           </DropdownMenuSubContent>
         </DropdownMenuSub>
       </DropdownMenuContent>
+      
+      {userId && (
+        <CreateListDialog
+          userId={userId}
+          albumIdToAdd={albumId}
+          open={createListOpen}
+          onOpenChange={setCreateListOpen}
+          onListCreated={handleListCreated}
+        />
+      )}
     </DropdownMenu>
   );
 };
