@@ -23,7 +23,7 @@ const ArtistGrid = ({ artists, onArtistClick }: ArtistGridProps) => {
   if (artists.length === 0) {
     return (
       <div className="text-center text-muted-foreground py-8">
-        No artists found
+        No artists found.
       </div>
     );
   }
