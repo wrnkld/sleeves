@@ -274,22 +274,6 @@ const Album = () => {
                   </TooltipContent>
                 </Tooltip>
 
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => setReviewSheetOpen(true)}
-                      className="h-8 w-8 rounded-lg"
-                    >
-                      <PenLine className="w-4 h-4" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>{userReview ? "Edit review" : "Write review"}</p>
-                  </TooltipContent>
-                </Tooltip>
-
                 <DropdownMenu>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -328,6 +312,22 @@ const Album = () => {
                     )}
                   </DropdownMenuContent>
                 </DropdownMenu>
+
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => setReviewSheetOpen(true)}
+                      className="h-8 w-8 rounded-lg"
+                    >
+                      <PenLine className="w-4 h-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{userReview ? "Edit review" : "Write review"}</p>
+                  </TooltipContent>
+                </Tooltip>
               </div>
             </TooltipProvider>
           )}
