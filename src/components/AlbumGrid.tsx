@@ -16,7 +16,7 @@ interface AlbumGridProps {
   emptyMessage?: string;
 }
 
-const AlbumGrid = ({ albums, onAlbumClick, emptyMessage = "No albums found" }: AlbumGridProps) => {
+const AlbumGrid = ({ albums, onAlbumClick, emptyMessage = "No albums yet" }: AlbumGridProps) => {
   if (albums.length === 0) {
     return (
       <div className="text-center text-muted-foreground py-8">
