@@ -323,7 +323,7 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
               <DropdownMenuItem disabled>Loading...</DropdownMenuItem>
             )}
             {!listsLoading && userLists.length === 0 && (
-              <DropdownMenuItem disabled>No lists yet</DropdownMenuItem>
+              <DropdownMenuItem disabled>No lists yet.</DropdownMenuItem>
             )}
           </DropdownMenuSubContent>
         </DropdownMenuSub>

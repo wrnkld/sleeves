@@ -24,7 +24,7 @@ interface ReviewGridProps {
   emptyMessage?: string;
 }
 
-const ReviewGrid = ({ reviews, variant, onReviewClick, emptyMessage = "No reviews yet" }: ReviewGridProps) => {
+const ReviewGrid = ({ reviews, variant, onReviewClick, emptyMessage = "No reviews yet." }: ReviewGridProps) => {
   if (reviews.length === 0) {
     return (
       <div className="text-center text-muted-foreground py-8">
