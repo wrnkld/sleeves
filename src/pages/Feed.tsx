@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Heart, Disc3, ListPlus, Star } from "lucide-react";
+import { Heart, Headphones, ListPlus } from "lucide-react";
 
 interface Activity {
   id: string;
@@ -30,7 +30,7 @@ interface Activity {
 const getActivityDisplay = (activity: Activity): { label: string; icon: React.ReactNode } => {
   switch (activity.type) {
     case "current":
-      return { label: "Current", icon: <Disc3 className="w-4 h-4" /> };
+      return { label: "Current", icon: <Headphones className="w-4 h-4" /> };
     case "favorite":
       return { label: "Favorite", icon: <Heart className="w-4 h-4" /> };
     case "review":
