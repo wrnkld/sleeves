@@ -326,6 +326,7 @@ const Feed = () => {
                 year={release.year}
                 coverUrl={release.artworkUrl}
                 onClick={() => handleNewReleaseClick(release)}
+                showActions={false}
               />
             ))}
           </div>

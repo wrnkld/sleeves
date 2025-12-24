@@ -353,7 +353,7 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
             <ListPlus className="h-4 w-4 mr-2" />
             Add to list
           </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent className="w-48 bg-popover">
+          <DropdownMenuSubContent className="w-56 bg-popover">
             <DropdownMenuItem 
               onClick={handleCreateNewList}
               className="cursor-pointer"
