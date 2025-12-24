@@ -111,18 +111,9 @@ const Search = () => {
         })
       );
       
-      // Deduplicate artists by name (case-insensitive), keeping first occurrence
-      const uniqueArtists = artistsWithAlbums.reduce((acc, artist) => {
-        const existingIndex = acc.findIndex(
-          a => a.name.toLowerCase() === artist.name.toLowerCase()
-        );
-        if (existingIndex === -1) {
-          acc.push(artist);
-        }
-        return acc;
-      }, [] as typeof artistsWithAlbums);
-
-      setArtistResults(uniqueArtists as any);
+      // Note: don't dedupe artists by name; many different artists share the same name.
+      // If Apple Music returns duplicates, dedupe by ID at the API layer instead.
+      setArtistResults(artistsWithAlbums as any);
 
       // Search lists in database
       const { data: listsData } = await supabase
