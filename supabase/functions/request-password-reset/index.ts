@@ -9,6 +9,29 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// Simple in-memory rate limiting (per email, per 15 minutes)
+const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+const MAX_REQUESTS_PER_EMAIL = 3;
+const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+
+function checkRateLimit(email: string): boolean {
+  const now = Date.now();
+  const key = email.toLowerCase();
+  const record = rateLimitMap.get(key);
+  
+  if (!record || record.resetAt < now) {
+    rateLimitMap.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return true;
+  }
+  
+  if (record.count >= MAX_REQUESTS_PER_EMAIL) {
+    return false;
+  }
+  
+  record.count++;
+  return true;
+}
+
 // Generate a secure random token
 function generateToken(): string {
   const array = new Uint8Array(32);
@@ -31,7 +54,16 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    console.log("Password reset requested for:", email);
+    // Rate limiting check
+    if (!checkRateLimit(email)) {
+      console.log("Rate limit exceeded for password reset request");
+      return new Response(
+        JSON.stringify({ error: "Too many requests. Please try again later." }),
+        { status: 429, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    console.log("Password reset requested");
 
     // Create admin client to access auth.users
     const supabaseAdmin = createClient(
@@ -44,7 +76,7 @@ const handler = async (req: Request): Promise<Response> => {
     const { data: users, error: userError } = await supabaseAdmin.auth.admin.listUsers();
     
     if (userError) {
-      console.error("Error fetching users:", userError);
+      console.error("Error fetching users");
       // Don't reveal if user exists
       return new Response(
         JSON.stringify({ success: true }),
@@ -55,7 +87,7 @@ const handler = async (req: Request): Promise<Response> => {
     const user = users.users.find(u => u.email?.toLowerCase() === email.toLowerCase());
     
     if (!user) {
-      console.log("User not found, returning success anyway for security");
+      console.log("Password reset request processed");
       // Don't reveal if user exists - still return success
       return new Response(
         JSON.stringify({ success: true }),
@@ -83,7 +115,7 @@ const handler = async (req: Request): Promise<Response> => {
       });
 
     if (insertError) {
-      console.error("Error storing token:", insertError);
+      console.error("Error storing reset token");
       throw new Error("Failed to create reset token");
     }
 
@@ -115,16 +147,21 @@ const handler = async (req: Request): Promise<Response> => {
       `,
     });
 
-    console.log("Password reset email sent:", emailResponse);
+    // Only log success/failure status, not content
+    if (emailResponse.data?.id) {
+      console.log("Password reset email sent successfully");
+    } else {
+      console.log("Password reset email may have failed");
+    }
 
     return new Response(
       JSON.stringify({ success: true }),
       { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
     );
   } catch (error: any) {
-    console.error("Error in request-password-reset:", error);
+    console.error("Error in request-password-reset function");
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: "An error occurred processing your request" }),
       { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
     );
   }
