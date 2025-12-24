@@ -1,4 +1,4 @@
-import { Music } from "lucide-react";
+import { Disc } from "lucide-react";
 
 interface ListCardProps {
   id: string;
@@ -24,7 +24,7 @@ const ListCard = ({ id, title, artworkUrl, albumCount = 0, ownerUsername, onClic
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-            <Music size={48} />
+            <Disc size={48} />
           </div>
         )}
       </div>
