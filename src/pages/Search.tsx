@@ -295,6 +295,7 @@ const Search = () => {
                 artwork_url: album.artworkUrl,
               }))}
               onAlbumClick={handleAlbumClick}
+              isAppleMusicIds={true}
             />
           )}
         </TabsContent>
