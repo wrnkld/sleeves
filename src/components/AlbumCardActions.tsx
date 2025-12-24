@@ -324,23 +324,17 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
       <DropdownMenuContent align="end" className="w-56 bg-popover z-50">
         <DropdownMenuItem
           onClick={(e) => toggleStatus("favorite", e as unknown as React.MouseEvent)}
-          className="cursor-pointer flex items-center justify-between"
+          className="cursor-pointer flex items-center"
         >
-          <span className="flex items-center whitespace-nowrap">
-            <Heart className="h-4 w-4 mr-2 flex-shrink-0" />
-            {state.isFavorite ? "Remove from favorites" : "Add to favorites"}
-          </span>
-          {state.isFavorite && <Check className="h-4 w-4 ml-2 flex-shrink-0" />}
+          <Heart className="h-4 w-4 mr-2 flex-shrink-0" />
+          {state.isFavorite ? "Remove from favorites" : "Add to favorites"}
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={(e) => toggleStatus("current", e as unknown as React.MouseEvent)}
-          className="cursor-pointer flex items-center justify-between"
+          className="cursor-pointer flex items-center"
         >
-          <span className="flex items-center whitespace-nowrap">
-            <Headphones className="h-4 w-4 mr-2 flex-shrink-0" />
-            {state.isCurrent ? "Remove from current" : "Add to current"}
-          </span>
-          {state.isCurrent && <Check className="h-4 w-4 ml-2 flex-shrink-0" />}
+          <Headphones className="h-4 w-4 mr-2 flex-shrink-0" />
+          {state.isCurrent ? "Remove from current" : "Add to current"}
         </DropdownMenuItem>
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className="cursor-pointer">
