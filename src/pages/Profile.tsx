@@ -184,11 +184,12 @@ const Profile = () => {
         // This is done in parallel for all lists to improve performance
         const listsWithDetails = await Promise.all(
           listsData.map(async (list) => {
-            // Get the first album in the list for cover artwork
+            // Get the first album in the list (by position) for cover artwork
             const { data: listItem } = await supabase
               .from("list_items")
               .select("albums(artwork_url)")
               .eq("list_id", list.id)
+              .order("position", { ascending: true })
               .limit(1)
               .maybeSingle();
             
