@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Heart, Headphones, ListPlus, Check } from "lucide-react";
+import { Heart, Headphones, ListPlus, Check, X } from "lucide-react";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -17,6 +17,10 @@ interface AlbumCardActionsProps {
   albumId: string;
   onActionComplete?: () => void;
   children: React.ReactNode;
+  /** If provided, shows "Remove from list" instead of "Add to list" submenu */
+  currentListId?: string;
+  /** Whether user owns the current list (only relevant when currentListId is set) */
+  isListOwner?: boolean;
 }
 
 interface StatusState {
@@ -30,7 +34,7 @@ interface UserList {
   containsAlbum?: boolean;
 }
 
-const AlbumCardActions = ({ albumId, onActionComplete, children }: AlbumCardActionsProps) => {
+const AlbumCardActions = ({ albumId, onActionComplete, children, currentListId, isListOwner }: AlbumCardActionsProps) => {
   const [userId, setUserId] = useState<string | null>(null);
   const [state, setState] = useState<StatusState>({
     isFavorite: false,
@@ -275,41 +279,52 @@ const AlbumCardActions = ({ albumId, onActionComplete, children }: AlbumCardActi
             <Headphones className="h-4 w-4 mr-2 flex-shrink-0" />
             {state.isCurrent ? "Remove from current" : "Add to current"}
           </ContextMenuItem>
-          <ContextMenuSub>
-            <ContextMenuSubTrigger className="cursor-pointer">
-              <ListPlus className="h-4 w-4 mr-2" />
-              Add to list
-            </ContextMenuSubTrigger>
-            <ContextMenuSubContent className="w-56">
-              <ContextMenuItem 
-                onClick={handleOpenCreateList}
-                className="cursor-pointer"
-              >
-                New list
-              </ContextMenuItem>
-              {userLists.length > 0 && (
-                <>
-                  <ContextMenuSeparator />
-                  {userLists.map((list) => (
-                    <ContextMenuItem
-                      key={list.id}
-                      onClick={() => handleToggleList(list.id, list.containsAlbum)}
-                      className="cursor-pointer flex items-center justify-between"
-                    >
-                      <span className="truncate">{list.title}</span>
-                      {list.containsAlbum && <Check className="h-4 w-4 ml-2 flex-shrink-0" />}
-                    </ContextMenuItem>
-                  ))}
-                </>
-              )}
-              {listsLoading && (
-                <ContextMenuItem disabled>Loading...</ContextMenuItem>
-              )}
-              {!listsLoading && userLists.length === 0 && (
-                <ContextMenuItem disabled>No lists yet.</ContextMenuItem>
-              )}
-            </ContextMenuSubContent>
-          </ContextMenuSub>
+          {isListOwner && currentListId ? (
+            <ContextMenuItem
+              onClick={() => handleRemoveFromList(currentListId)}
+              className="cursor-pointer flex items-center"
+              disabled={loading}
+            >
+              <X className="h-4 w-4 mr-2 flex-shrink-0" />
+              Remove from list
+            </ContextMenuItem>
+          ) : (
+            <ContextMenuSub>
+              <ContextMenuSubTrigger className="cursor-pointer">
+                <ListPlus className="h-4 w-4 mr-2" />
+                Add to list
+              </ContextMenuSubTrigger>
+              <ContextMenuSubContent className="w-56">
+                <ContextMenuItem 
+                  onClick={handleOpenCreateList}
+                  className="cursor-pointer"
+                >
+                  New list
+                </ContextMenuItem>
+                {userLists.length > 0 && (
+                  <>
+                    <ContextMenuSeparator />
+                    {userLists.map((list) => (
+                      <ContextMenuItem
+                        key={list.id}
+                        onClick={() => handleToggleList(list.id, list.containsAlbum)}
+                        className="cursor-pointer flex items-center justify-between"
+                      >
+                        <span className="truncate">{list.title}</span>
+                        {list.containsAlbum && <Check className="h-4 w-4 ml-2 flex-shrink-0" />}
+                      </ContextMenuItem>
+                    ))}
+                  </>
+                )}
+                {listsLoading && (
+                  <ContextMenuItem disabled>Loading...</ContextMenuItem>
+                )}
+                {!listsLoading && userLists.length === 0 && (
+                  <ContextMenuItem disabled>No lists yet.</ContextMenuItem>
+                )}
+              </ContextMenuSubContent>
+            </ContextMenuSub>
+          )}
         </ContextMenuContent>
       </ContextMenu>
       

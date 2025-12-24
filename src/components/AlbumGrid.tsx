@@ -15,9 +15,11 @@ interface AlbumGridProps {
   onAlbumClick?: (slug: string) => void;
   emptyMessage?: string;
   onActionComplete?: () => void;
+  currentListId?: string;
+  isListOwner?: boolean;
 }
 
-const AlbumGrid = ({ albums, onAlbumClick, emptyMessage = "No albums yet.", onActionComplete }: AlbumGridProps) => {
+const AlbumGrid = ({ albums, onAlbumClick, emptyMessage = "No albums yet.", onActionComplete, currentListId, isListOwner }: AlbumGridProps) => {
   if (albums.length === 0) {
     return (
       <div className="text-center text-muted-foreground py-8">
@@ -38,6 +40,8 @@ const AlbumGrid = ({ albums, onAlbumClick, emptyMessage = "No albums yet.", onAc
           coverUrl={album.artwork_url || undefined}
           onClick={() => onAlbumClick?.(album.slug || album.id)}
           onActionComplete={onActionComplete}
+          currentListId={currentListId}
+          isListOwner={isListOwner}
         />
       ))}
     </div>
