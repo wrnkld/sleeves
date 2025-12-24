@@ -13,9 +13,11 @@ interface AlbumCardProps {
   onActionComplete?: () => void;
   currentListId?: string;
   isListOwner?: boolean;
+  /** For search results: pass Apple Music metadata so album can be created in DB on action */
+  isAppleMusicId?: boolean;
 }
 
-const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick, showActions = true, onActionComplete, currentListId, isListOwner }: AlbumCardProps) => {
+const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick, showActions = true, onActionComplete, currentListId, isListOwner, isAppleMusicId }: AlbumCardProps) => {
   const cardContent = (
     <div 
       className="group relative cursor-pointer hover:bg-accent transition-colors duration-300 ease-in-out overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
@@ -46,8 +48,22 @@ const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick, showActions
     return cardContent;
   }
 
+  const albumMeta = isAppleMusicId ? {
+    appleId: id,
+    artistName,
+    albumTitle: title,
+    year,
+    artworkUrl: coverUrl,
+  } : undefined;
+
   return (
-    <AlbumCardActions albumId={id} onActionComplete={onActionComplete} currentListId={currentListId} isListOwner={isListOwner}>
+    <AlbumCardActions 
+      albumId={id} 
+      onActionComplete={onActionComplete} 
+      currentListId={currentListId} 
+      isListOwner={isListOwner}
+      albumMeta={albumMeta}
+    >
       <ContextMenuTrigger asChild>
         {cardContent}
       </ContextMenuTrigger>

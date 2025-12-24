@@ -21,6 +21,14 @@ interface AlbumCardActionsProps {
   currentListId?: string;
   /** Whether user owns the current list (only relevant when currentListId is set) */
   isListOwner?: boolean;
+  /** Album metadata for creating album in DB if it doesn't exist (for search results) */
+  albumMeta?: {
+    appleId: string;
+    artistName: string;
+    albumTitle: string;
+    year?: number;
+    artworkUrl?: string;
+  };
 }
 
 interface StatusState {
@@ -34,8 +42,9 @@ interface UserList {
   containsAlbum?: boolean;
 }
 
-const AlbumCardActions = ({ albumId, onActionComplete, children, currentListId, isListOwner }: AlbumCardActionsProps) => {
+const AlbumCardActions = ({ albumId, onActionComplete, children, currentListId, isListOwner, albumMeta }: AlbumCardActionsProps) => {
   const [userId, setUserId] = useState<string | null>(null);
+  const [resolvedAlbumId, setResolvedAlbumId] = useState<string | null>(null);
   const [state, setState] = useState<StatusState>({
     isFavorite: false,
     isCurrent: false,
@@ -45,6 +54,63 @@ const AlbumCardActions = ({ albumId, onActionComplete, children, currentListId, 
   const [userLists, setUserLists] = useState<UserList[]>([]);
   const [listsLoading, setListsLoading] = useState(false);
   const [createListOpen, setCreateListOpen] = useState(false);
+
+  // Resolve albumId: if it's an Apple Music ID (albumMeta provided), get or create DB record
+  const ensureAlbumInDb = async (): Promise<string | null> => {
+    // If we already resolved it, return cached value
+    if (resolvedAlbumId) return resolvedAlbumId;
+
+    // If no albumMeta, assume albumId is already a UUID
+    if (!albumMeta) {
+      setResolvedAlbumId(albumId);
+      return albumId;
+    }
+
+    try {
+      // Check if album exists by Apple Music ID
+      const { data: existing } = await supabase
+        .from("albums")
+        .select("id")
+        .eq("apple_music_id", albumMeta.appleId)
+        .maybeSingle();
+
+      if (existing) {
+        setResolvedAlbumId(existing.id);
+        return existing.id;
+      }
+
+      // Create the album
+      const { data: slug } = await supabase.rpc('generate_album_slug', {
+        artist_name: albumMeta.artistName,
+        album_title: albumMeta.albumTitle
+      });
+
+      const { data: newAlbum, error } = await supabase
+        .from("albums")
+        .insert({
+          apple_music_id: albumMeta.appleId,
+          artist_name: albumMeta.artistName,
+          album_title: albumMeta.albumTitle,
+          year: albumMeta.year,
+          artwork_url: albumMeta.artworkUrl,
+          slug: slug || '',
+        })
+        .select("id")
+        .single();
+
+      if (error) throw error;
+
+      if (newAlbum) {
+        setResolvedAlbumId(newAlbum.id);
+        return newAlbum.id;
+      }
+
+      return null;
+    } catch (error) {
+      console.error("Error ensuring album in DB:", error);
+      return null;
+    }
+  };
 
   useEffect(() => {
     const getUser = async () => {
@@ -124,12 +190,18 @@ const AlbumCardActions = ({ albumId, onActionComplete, children, currentListId, 
     const isActive = state[key];
 
     try {
+      const dbAlbumId = await ensureAlbumInDb();
+      if (!dbAlbumId) {
+        toast.error("Could not save album");
+        return;
+      }
+
       if (isActive) {
         await supabase
           .from("statuses")
           .delete()
           .eq("user_id", userId)
-          .eq("album_id", albumId)
+          .eq("album_id", dbAlbumId)
           .eq("type", type);
 
         setState((prev) => ({ ...prev, [key]: false }));
@@ -138,14 +210,14 @@ const AlbumCardActions = ({ albumId, onActionComplete, children, currentListId, 
       } else {
         await supabase.from("statuses").insert({
           user_id: userId,
-          album_id: albumId,
+          album_id: dbAlbumId,
           type,
         });
 
         await supabase.from("activities").insert({
           user_id: userId,
           type,
-          album_id: albumId,
+          album_id: dbAlbumId,
         });
 
         setState((prev) => ({ ...prev, [key]: true }));
@@ -179,6 +251,12 @@ const AlbumCardActions = ({ albumId, onActionComplete, children, currentListId, 
 
     setLoading(true);
     try {
+      const dbAlbumId = await ensureAlbumInDb();
+      if (!dbAlbumId) {
+        toast.error("Could not save album");
+        return;
+      }
+
       const { data: maxPosData } = await supabase
         .from("list_items")
         .select("position")
@@ -191,7 +269,7 @@ const AlbumCardActions = ({ albumId, onActionComplete, children, currentListId, 
 
       const { error } = await supabase.from("list_items").insert({
         list_id: listId,
-        album_id: albumId,
+        album_id: dbAlbumId,
         position: nextPosition,
       });
 
@@ -200,7 +278,7 @@ const AlbumCardActions = ({ albumId, onActionComplete, children, currentListId, 
       await supabase.from("activities").insert({
         user_id: userId,
         type: "list_add",
-        album_id: albumId,
+        album_id: dbAlbumId,
         list_id: listId,
       });
 
@@ -227,11 +305,17 @@ const AlbumCardActions = ({ albumId, onActionComplete, children, currentListId, 
 
     setLoading(true);
     try {
+      const dbAlbumId = await ensureAlbumInDb();
+      if (!dbAlbumId) {
+        toast.error("Could not find album");
+        return;
+      }
+
       const { error } = await supabase
         .from("list_items")
         .delete()
         .eq("list_id", listId)
-        .eq("album_id", albumId);
+        .eq("album_id", dbAlbumId);
 
       if (error) throw error;
 
@@ -332,6 +416,7 @@ const AlbumCardActions = ({ albumId, onActionComplete, children, currentListId, 
         <CreateListDialog
           userId={userId}
           albumIdToAdd={albumId}
+          albumMeta={albumMeta}
           open={createListOpen}
           onOpenChange={setCreateListOpen}
           onListCreated={handleListCreated}

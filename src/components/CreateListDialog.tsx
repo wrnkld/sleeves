@@ -13,15 +13,25 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
+interface AlbumMeta {
+  appleId: string;
+  artistName: string;
+  albumTitle: string;
+  year?: number;
+  artworkUrl?: string;
+}
+
 interface CreateListDialogProps {
   userId: string;
   onListCreated?: () => void;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   albumIdToAdd?: string;
+  /** Album metadata for creating album in DB if it doesn't exist */
+  albumMeta?: AlbumMeta;
 }
 
-const CreateListDialog = ({ userId, onListCreated, open: externalOpen, onOpenChange, albumIdToAdd }: CreateListDialogProps) => {
+const CreateListDialog = ({ userId, onListCreated, open: externalOpen, onOpenChange, albumIdToAdd, albumMeta }: CreateListDialogProps) => {
   const navigate = useNavigate();
   const [internalOpen, setInternalOpen] = useState(false);
   const open = externalOpen !== undefined ? externalOpen : internalOpen;
@@ -35,6 +45,43 @@ const CreateListDialog = ({ userId, onListCreated, open: externalOpen, onOpenCha
 
     setLoading(true);
     try {
+      // Resolve album ID if we have albumMeta (Apple Music ID needs to be converted to DB UUID)
+      let resolvedAlbumId = albumIdToAdd;
+      if (albumMeta && albumIdToAdd) {
+        // Check if album exists
+        const { data: existing } = await supabase
+          .from("albums")
+          .select("id")
+          .eq("apple_music_id", albumMeta.appleId)
+          .maybeSingle();
+
+        if (existing) {
+          resolvedAlbumId = existing.id;
+        } else {
+          // Create the album
+          const { data: slug } = await supabase.rpc('generate_album_slug', {
+            artist_name: albumMeta.artistName,
+            album_title: albumMeta.albumTitle
+          });
+
+          const { data: newAlbum, error: albumError } = await supabase
+            .from("albums")
+            .insert({
+              apple_music_id: albumMeta.appleId,
+              artist_name: albumMeta.artistName,
+              album_title: albumMeta.albumTitle,
+              year: albumMeta.year,
+              artwork_url: albumMeta.artworkUrl,
+              slug: slug || '',
+            })
+            .select("id")
+            .single();
+
+          if (albumError) throw albumError;
+          resolvedAlbumId = newAlbum?.id;
+        }
+      }
+
       const { data, error } = await supabase.from("lists").insert({
         user_id: userId,
         title: title.trim(),
@@ -43,17 +90,17 @@ const CreateListDialog = ({ userId, onListCreated, open: externalOpen, onOpenCha
       if (error) throw error;
 
       // Add album to list if provided
-      if (albumIdToAdd && data?.id) {
+      if (resolvedAlbumId && data?.id) {
         await supabase.from("list_items").insert({
           list_id: data.id,
-          album_id: albumIdToAdd,
+          album_id: resolvedAlbumId,
           position: 0,
         });
 
         await supabase.from("activities").insert({
           user_id: userId,
           type: "list_add",
-          album_id: albumIdToAdd,
+          album_id: resolvedAlbumId,
           list_id: data.id,
         });
       }

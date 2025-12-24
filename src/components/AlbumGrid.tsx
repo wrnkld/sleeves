@@ -17,9 +17,11 @@ interface AlbumGridProps {
   onActionComplete?: () => void;
   currentListId?: string;
   isListOwner?: boolean;
+  /** If true, album IDs are Apple Music IDs and need DB resolution for actions */
+  isAppleMusicIds?: boolean;
 }
 
-const AlbumGrid = ({ albums, onAlbumClick, emptyMessage = "No albums yet.", onActionComplete, currentListId, isListOwner }: AlbumGridProps) => {
+const AlbumGrid = ({ albums, onAlbumClick, emptyMessage = "No albums yet.", onActionComplete, currentListId, isListOwner, isAppleMusicIds }: AlbumGridProps) => {
   if (albums.length === 0) {
     return (
       <div className="text-center text-muted-foreground py-8">
@@ -42,6 +44,7 @@ const AlbumGrid = ({ albums, onAlbumClick, emptyMessage = "No albums yet.", onAc
           onActionComplete={onActionComplete}
           currentListId={currentListId}
           isListOwner={isListOwner}
+          isAppleMusicId={isAppleMusicIds}
         />
       ))}
     </div>
