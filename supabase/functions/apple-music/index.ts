@@ -116,7 +116,7 @@ serve(async (req) => {
         const encodedTerm = encodeURIComponent(searchTerm ?? "");
 
         const albumsUrl = `${baseUrl}/catalog/us/search?term=${encodedTerm}&types=albums&limit=25`;
-        const artistsUrl = `${baseUrl}/catalog/us/search?term=${encodedTerm}&types=artists&limit=50`;
+        const artistsUrl = `${baseUrl}/catalog/us/search?term=${encodedTerm}&types=artists&limit=25`;
 
         const [albumsResponse, artistsResponse] = await Promise.all([
           fetch(albumsUrl, { headers }),
