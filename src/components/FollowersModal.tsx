@@ -106,7 +106,7 @@ export function FollowersModal({
             <div className="py-8 text-center text-sm text-muted-foreground">Loading...</div>
           ) : users.length === 0 ? (
             <p className="text-sm text-muted-foreground mt-2">
-              {type === "followers" ? "No followers yet" : "Not following anyone yet"}
+              {type === "followers" ? "No followers yet." : "Not following anyone yet."}
             </p>
           ) : (
             <div className="border rounded-md overflow-hidden mt-2">

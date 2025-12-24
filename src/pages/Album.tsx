@@ -294,7 +294,7 @@ const Album = () => {
                     <DropdownMenuSeparator />
                     {userLists.length === 0 ? (
                       <DropdownMenuItem disabled>
-                        No lists yet
+                        No lists yet.
                       </DropdownMenuItem>
                     ) : (
                       userLists.map((list) => (
@@ -429,7 +429,7 @@ const Album = () => {
                     setReviewDetailOpen(true);
                   }
                 }}
-                emptyMessage="No reviews yet"
+                emptyMessage="No reviews yet."
               />
             </TabsContent>
             <TabsContent value="lists" className="mt-6">
@@ -437,7 +437,7 @@ const Album = () => {
                 lists={lists}
                 showOwner
                 onListClick={(listId) => navigate(`/list/${listId}`)}
-                emptyMessage="No lists yet"
+                emptyMessage="No lists yet."
               />
             </TabsContent>
           </Tabs>
