@@ -329,7 +329,7 @@ const Search = () => {
               lists={listResults}
               showOwner
               onListClick={(listId) => navigate(`/list/${listId}`)}
-              emptyMessage="No lists found"
+              emptyMessage="No lists found."
             />
           )}
         </TabsContent>
@@ -338,7 +338,7 @@ const Search = () => {
           {loading ? (
             <div className="py-8 text-center text-muted-foreground">Searching...</div>
           ) : peopleResults.length === 0 ? (
-            <div className="py-8 text-center text-muted-foreground">No people found</div>
+            <div className="py-8 text-center text-muted-foreground">No people found.</div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {peopleResults.map((person) => {
