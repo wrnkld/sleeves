@@ -23,27 +23,80 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const { subject, html, userIds }: BroadcastRequest = await req.json();
-
-    if (!subject || !html) {
-      throw new Error("Subject and html content are required");
+    // Get the authorization header
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      console.error("No authorization header provided");
+      return new Response(
+        JSON.stringify({ error: "Unauthorized - no authorization header" }),
+        { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
     }
 
-    // Create admin client to access auth.users
+    // Create a Supabase client with the user's auth context
+    const supabaseClient = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+      { global: { headers: { Authorization: authHeader } } }
+    );
+
+    // Get the authenticated user
+    const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+    
+    if (authError || !user) {
+      console.error("Auth error:", authError?.message);
+      return new Response(
+        JSON.stringify({ error: "Unauthorized - invalid token" }),
+        { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    // Check if user has admin role using service role client
     const supabaseAdmin = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
       { auth: { autoRefreshToken: false, persistSession: false } }
     );
 
+    const { data: roleData, error: roleError } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .eq("role", "admin")
+      .maybeSingle();
+
+    if (roleError) {
+      console.error("Error checking admin role:", roleError.message);
+      return new Response(
+        JSON.stringify({ error: "Error verifying admin privileges" }),
+        { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    if (!roleData) {
+      console.warn(`Unauthorized access attempt by user ${user.id}`);
+      return new Response(
+        JSON.stringify({ error: "Forbidden - admin access required" }),
+        { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    console.log(`Admin user ${user.id} authorized for broadcast email`);
+
+    const { subject, html, userIds }: BroadcastRequest = await req.json();
+
+    if (!subject || !html) {
+      throw new Error("Subject and html content are required");
+    }
+
     let emails: string[] = [];
 
     if (userIds && userIds.length > 0) {
       // Get specific users by ID
       for (const userId of userIds) {
-        const { data: user } = await supabaseAdmin.auth.admin.getUserById(userId);
-        if (user?.user?.email) {
-          emails.push(user.user.email);
+        const { data: userData } = await supabaseAdmin.auth.admin.getUserById(userId);
+        if (userData?.user?.email) {
+          emails.push(userData.user.email);
         }
       }
     } else {
