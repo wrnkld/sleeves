@@ -6,6 +6,28 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// Simple in-memory rate limiting (per token, per hour)
+const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+const MAX_ATTEMPTS_PER_TOKEN = 10;
+const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
+
+function checkRateLimit(token: string): boolean {
+  const now = Date.now();
+  const record = rateLimitMap.get(token);
+  
+  if (!record || record.resetAt < now) {
+    rateLimitMap.set(token, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return true;
+  }
+  
+  if (record.count >= MAX_ATTEMPTS_PER_TOKEN) {
+    return false;
+  }
+  
+  record.count++;
+  return true;
+}
+
 const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -28,7 +50,16 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    console.log("Verifying reset token...");
+    // Rate limiting check
+    if (!checkRateLimit(token)) {
+      console.log("Rate limit exceeded for token verification");
+      return new Response(
+        JSON.stringify({ error: "Too many attempts. Please try again later." }),
+        { status: 429, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    console.log("Verifying reset token");
 
     const supabaseAdmin = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
@@ -45,7 +76,7 @@ const handler = async (req: Request): Promise<Response> => {
       .single();
 
     if (tokenError || !tokenData) {
-      console.log("Token not found or already used");
+      console.log("Invalid or already used reset token");
       return new Response(
         JSON.stringify({ error: "Invalid or expired reset link" }),
         { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
@@ -54,7 +85,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Check if token is expired
     if (new Date(tokenData.expires_at) < new Date()) {
-      console.log("Token expired");
+      console.log("Reset token expired");
       return new Response(
         JSON.stringify({ error: "Reset link has expired" }),
         { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
@@ -68,7 +99,7 @@ const handler = async (req: Request): Promise<Response> => {
     );
 
     if (updateError) {
-      console.error("Error updating password:", updateError);
+      console.error("Error updating password");
       return new Response(
         JSON.stringify({ error: "Failed to update password" }),
         { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
@@ -81,16 +112,16 @@ const handler = async (req: Request): Promise<Response> => {
       .update({ used_at: new Date().toISOString() })
       .eq("id", tokenData.id);
 
-    console.log("Password reset successful for user:", tokenData.user_id);
+    console.log("Password reset completed successfully");
 
     return new Response(
       JSON.stringify({ success: true }),
       { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
     );
   } catch (error: any) {
-    console.error("Error in verify-reset-token:", error);
+    console.error("Error in verify-reset-token function");
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: "An error occurred processing your request" }),
       { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
     );
   }
