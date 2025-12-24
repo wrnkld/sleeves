@@ -112,12 +112,67 @@ serve(async (req) => {
         break;
 
       case 'search':
-        // Search for albums
-        response = await fetch(
-          `${baseUrl}/catalog/us/search?term=${encodeURIComponent(searchTerm)}&types=albums,artists&limit=25`,
+        // Search for albums, artists, and songs (songs will be mapped to albums)
+        const searchResponse = await fetch(
+          `${baseUrl}/catalog/us/search?term=${encodeURIComponent(searchTerm)}&types=albums,artists,songs&limit=25`,
           { headers }
         );
-        break;
+        
+        if (!searchResponse.ok) {
+          console.error('Apple Music search error:', searchResponse.status);
+          return new Response(
+            JSON.stringify({ error: `Apple Music API error: ${searchResponse.status}` }),
+            { status: searchResponse.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+        
+        const searchData = await searchResponse.json();
+        
+        // Extract albums from song results and merge with album results
+        const albumResults = searchData.results?.albums?.data || [];
+        const songResults = searchData.results?.songs?.data || [];
+        
+        // Get unique album IDs from song results
+        const albumIdsFromSongs = new Set<string>();
+        const songAlbumMap: Record<string, any> = {};
+        
+        for (const song of songResults) {
+          const albumData = song.relationships?.albums?.data?.[0];
+          if (albumData && !albumIdsFromSongs.has(albumData.id)) {
+            albumIdsFromSongs.add(albumData.id);
+            // Store basic album info from song relationship
+            songAlbumMap[albumData.id] = {
+              id: albumData.id,
+              type: 'albums',
+              attributes: {
+                artistName: song.attributes.artistName,
+                name: song.attributes.albumName,
+                releaseDate: song.attributes.releaseDate,
+                artwork: song.attributes.artwork,
+              }
+            };
+          }
+        }
+        
+        // Merge: existing albums + albums from songs (deduplicated)
+        const existingAlbumIds = new Set(albumResults.map((a: any) => a.id));
+        const mergedAlbums = [...albumResults];
+        
+        for (const [albumId, albumInfo] of Object.entries(songAlbumMap)) {
+          if (!existingAlbumIds.has(albumId)) {
+            mergedAlbums.push(albumInfo);
+          }
+        }
+        
+        // Return merged results
+        return new Response(JSON.stringify({
+          results: {
+            albums: { data: mergedAlbums },
+            artists: searchData.results?.artists || { data: [] },
+          }
+        }), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
 
       case 'topCharts':
         // Get top albums chart (without chart parameter, uses default)
