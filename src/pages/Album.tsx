@@ -7,7 +7,7 @@ import ReviewGrid from "@/components/ReviewGrid";
 import { toast } from "sonner";
 import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
-import { Heart, PenLine, ListPlus, Headphones, Check, Star, Plus, Trash2 } from "lucide-react";
+import { Heart, PenLine, ListPlus, Headphones, Check, Star, Plus, Trash2, ExternalLink } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -225,98 +225,122 @@ const Album = () => {
             )}
           </div>
 
-          {userId && (
-            <TooltipProvider>
-              <div className="flex gap-2 justify-center md:justify-start mt-4 md:mt-0">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      onClick={toggleFavorite}
-                      className={`h-8 rounded-lg transition-colors duration-200 ${isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"}`}
-                    >
-                      <Heart className="w-4 h-4 flex-shrink-0" />
-                      {isFavorite && <Check className="w-3 h-3 flex-shrink-0" />}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>{isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
-                  </TooltipContent>
-                </Tooltip>
-
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      onClick={toggleCurrent}
-                      className={`h-8 rounded-lg transition-colors duration-200 ${isCurrent ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"}`}
-                    >
-                      <Headphones className="w-4 h-4 flex-shrink-0" />
-                      {isCurrent && <Check className="w-3 h-3 flex-shrink-0" />}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>{isCurrent ? "Remove from current" : "Add to current"}</p>
-                  </TooltipContent>
-                </Tooltip>
-
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => setReviewSheetOpen(true)}
-                      className="h-8 w-8 rounded-lg"
-                    >
-                      <PenLine className="w-4 h-4" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>{userReview ? "Edit review" : "Write review"}</p>
-                  </TooltipContent>
-                </Tooltip>
-
-                <DropdownMenu>
+          <TooltipProvider>
+            <div className="flex gap-2 justify-center md:justify-start mt-4 md:mt-0">
+              {userId && (
+                <>
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg">
-                          <ListPlus className="w-4 h-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
+                      <Button
+                        variant="outline"
+                        onClick={toggleFavorite}
+                        className={`h-8 rounded-lg transition-colors duration-200 ${isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"}`}
+                      >
+                        <Heart className="w-4 h-4 flex-shrink-0" />
+                        {isFavorite && <Check className="w-3 h-3 flex-shrink-0" />}
+                      </Button>
                     </TooltipTrigger>
                     <TooltipContent>
-                      <p>Add to list</p>
+                      <p>{isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
                     </TooltipContent>
                   </Tooltip>
-                  <DropdownMenuContent align="end" className="w-56 rounded-lg">
-                    <DropdownMenuItem onClick={() => setCreateListDialogOpen(true)}>
-                      New list
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    {userLists.length === 0 ? (
-                      <DropdownMenuItem disabled>
-                        No lists yet
+
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        onClick={toggleCurrent}
+                        className={`h-8 rounded-lg transition-colors duration-200 ${isCurrent ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"}`}
+                      >
+                        <Headphones className="w-4 h-4 flex-shrink-0" />
+                        {isCurrent && <Check className="w-3 h-3 flex-shrink-0" />}
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>{isCurrent ? "Remove from current" : "Add to current"}</p>
+                    </TooltipContent>
+                  </Tooltip>
+
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => setReviewSheetOpen(true)}
+                        className="h-8 w-8 rounded-lg"
+                      >
+                        <PenLine className="w-4 h-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>{userReview ? "Edit review" : "Write review"}</p>
+                    </TooltipContent>
+                  </Tooltip>
+
+                  <DropdownMenu>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg">
+                            <ListPlus className="w-4 h-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Add to list</p>
+                      </TooltipContent>
+                    </Tooltip>
+                    <DropdownMenuContent align="end" className="w-56 rounded-lg">
+                      <DropdownMenuItem onClick={() => setCreateListDialogOpen(true)}>
+                        New list
                       </DropdownMenuItem>
-                    ) : (
-                      userLists.map((list) => (
-                        <DropdownMenuItem
-                          key={list.id}
-                          onClick={() => handleAddToList(list.id)}
-                          className="flex items-center justify-between"
-                        >
-                          <span>{list.title}</span>
-                          {list.containsAlbum && (
-                            <Check className="w-4 h-4 text-muted-foreground" />
-                          )}
+                      <DropdownMenuSeparator />
+                      {userLists.length === 0 ? (
+                        <DropdownMenuItem disabled>
+                          No lists yet
                         </DropdownMenuItem>
-                      ))
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            </TooltipProvider>
-          )}
+                      ) : (
+                        userLists.map((list) => (
+                          <DropdownMenuItem
+                            key={list.id}
+                            onClick={() => handleAddToList(list.id)}
+                            className="flex items-center justify-between"
+                          >
+                            <span>{list.title}</span>
+                            {list.containsAlbum && (
+                              <Check className="w-4 h-4 text-muted-foreground" />
+                            )}
+                          </DropdownMenuItem>
+                        ))
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </>
+              )}
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-8 w-8 rounded-lg"
+                    asChild
+                  >
+                    <a
+                      href={`https://music.apple.com/album/${album.apple_music_id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Open in Apple Music</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
+          </TooltipProvider>
         </div>
 
         {/* Tabs for Reviews and Lists */}
