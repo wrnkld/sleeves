@@ -171,7 +171,7 @@ const Feed = () => {
                   <p className="text-xs md:text-sm text-muted-foreground truncate">
                     {activity.profiles.username}
                   </p>
-                  <p className="text-xs md:text-sm text-muted-foreground flex items-center justify-center gap-1">
+                  <p className="text-xs md:text-sm text-muted-foreground flex items-center justify-center gap-1.5">
                     {getActivityDisplay(activity).icon}
                     {getActivityDisplay(activity).label}
                   </p>
