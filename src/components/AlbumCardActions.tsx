@@ -4,13 +4,16 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import AddToListDialog from "@/components/AddToListDialog";
 
 interface AlbumCardActionsProps {
   albumId: string;
@@ -22,6 +25,12 @@ interface StatusState {
   isCurrent: boolean;
 }
 
+interface UserList {
+  id: string;
+  title: string;
+  containsAlbum?: boolean;
+}
+
 const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) => {
   const [userId, setUserId] = useState<string | null>(null);
   const [state, setState] = useState<StatusState>({
@@ -29,8 +38,9 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
     isCurrent: false,
   });
   const [loading, setLoading] = useState(false);
-  const [listDialogOpen, setListDialogOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [userLists, setUserLists] = useState<UserList[]>([]);
+  const [listsLoading, setListsLoading] = useState(false);
 
   useEffect(() => {
     const getUser = async () => {
@@ -60,6 +70,46 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
 
     loadStatuses();
   }, [albumId, userId]);
+
+  const loadUserLists = async () => {
+    if (!userId) return;
+    
+    setListsLoading(true);
+    try {
+      // Get user's lists
+      const { data: lists } = await supabase
+        .from("lists")
+        .select("id, title")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
+
+      if (lists) {
+        // Check which lists contain this album
+        const { data: listItems } = await supabase
+          .from("list_items")
+          .select("list_id")
+          .eq("album_id", albumId)
+          .in("list_id", lists.map(l => l.id));
+
+        const listIdsWithAlbum = new Set(listItems?.map(i => i.list_id) || []);
+
+        setUserLists(lists.map(list => ({
+          ...list,
+          containsAlbum: listIdsWithAlbum.has(list.id)
+        })));
+      }
+    } catch (error) {
+      console.error("Error loading lists:", error);
+    } finally {
+      setListsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (menuOpen && userId) {
+      loadUserLists();
+    }
+  }, [menuOpen, userId, albumId]);
 
   const toggleStatus = async (type: "favorite" | "current", e: React.MouseEvent) => {
     e.stopPropagation();
@@ -109,10 +159,114 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
     }
   };
 
-  const handleAddToList = (e: React.MouseEvent) => {
+  const handleCreateNewList = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    setMenuOpen(false);
-    setListDialogOpen(true);
+    
+    if (!userId) {
+      toast.error("Please sign in");
+      return;
+    }
+
+    const listTitle = prompt("Enter list name:");
+    if (!listTitle?.trim()) return;
+
+    setLoading(true);
+    try {
+      const { data: newList, error: listError } = await supabase
+        .from("lists")
+        .insert({
+          user_id: userId,
+          title: listTitle.trim(),
+        })
+        .select()
+        .single();
+
+      if (listError) throw listError;
+
+      const { error: itemError } = await supabase.from("list_items").insert({
+        list_id: newList.id,
+        album_id: albumId,
+        position: 0,
+      });
+
+      if (itemError) throw itemError;
+
+      await supabase.from("activities").insert([
+        {
+          user_id: userId,
+          type: "list_create",
+          list_id: newList.id,
+        },
+        {
+          user_id: userId,
+          type: "list_add",
+          album_id: albumId,
+          list_id: newList.id,
+        },
+      ]);
+
+      toast.success("List created");
+      setMenuOpen(false);
+      onActionComplete?.();
+    } catch (error) {
+      console.error("Error creating list:", error);
+      toast.error("Failed to create list");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAddToList = async (listId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    
+    if (!userId) {
+      toast.error("Please sign in");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      // Get the max position in the list
+      const { data: maxPosData } = await supabase
+        .from("list_items")
+        .select("position")
+        .eq("list_id", listId)
+        .order("position", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      
+      const nextPosition = maxPosData ? maxPosData.position + 1 : 0;
+
+      const { error } = await supabase.from("list_items").insert({
+        list_id: listId,
+        album_id: albumId,
+        position: nextPosition,
+      });
+
+      if (error) {
+        if (error.code === "23505") {
+          toast.error("Album already in list");
+        } else {
+          throw error;
+        }
+      } else {
+        await supabase.from("activities").insert({
+          user_id: userId,
+          type: "list_add",
+          album_id: albumId,
+          list_id: listId,
+        });
+
+        toast.success("Added to list");
+        setMenuOpen(false);
+        onActionComplete?.();
+      }
+    } catch (error) {
+      console.error("Error adding to list:", error);
+      toast.error("Failed to add to list");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleButtonClick = (e: React.MouseEvent) => {
@@ -120,53 +274,72 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
   };
 
   return (
-    <>
-      <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="secondary"
-            size="icon"
-            className="h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity absolute top-2 right-2 z-10 bg-background/90 hover:bg-background shadow-md"
-            onClick={handleButtonClick}
-            disabled={loading}
-          >
-            <Plus className="h-4 w-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-48 bg-popover z-50">
-          <DropdownMenuItem
-            onClick={(e) => toggleStatus("favorite", e as unknown as React.MouseEvent)}
-            className="cursor-pointer"
-          >
-            <Heart className={`h-4 w-4 mr-2 ${state.isFavorite ? "fill-current text-red-500" : ""}`} />
-            Add to favorites
-            {state.isFavorite && <Check className="h-4 w-4 ml-auto" />}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={(e) => toggleStatus("current", e as unknown as React.MouseEvent)}
-            className="cursor-pointer"
-          >
-            <Headphones className={`h-4 w-4 mr-2 ${state.isCurrent ? "text-primary" : ""}`} />
-            Add to current
-            {state.isCurrent && <Check className="h-4 w-4 ml-auto" />}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={handleAddToList} className="cursor-pointer">
+    <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="secondary"
+          size="icon"
+          className="h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity absolute top-2 right-2 z-10 bg-background/90 hover:bg-background shadow-md"
+          onClick={handleButtonClick}
+          disabled={loading}
+        >
+          <Plus className="h-4 w-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-48 bg-popover z-50">
+        <DropdownMenuItem
+          onClick={(e) => toggleStatus("favorite", e as unknown as React.MouseEvent)}
+          className="cursor-pointer"
+        >
+          <Heart className={`h-4 w-4 mr-2 ${state.isFavorite ? "fill-current text-red-500" : ""}`} />
+          Add to favorites
+          {state.isFavorite && <Check className="h-4 w-4 ml-auto" />}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={(e) => toggleStatus("current", e as unknown as React.MouseEvent)}
+          className="cursor-pointer"
+        >
+          <Headphones className={`h-4 w-4 mr-2 ${state.isCurrent ? "text-primary" : ""}`} />
+          Add to current
+          {state.isCurrent && <Check className="h-4 w-4 ml-auto" />}
+        </DropdownMenuItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger className="cursor-pointer">
             <ListPlus className="h-4 w-4 mr-2" />
-            Add to List
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-
-      {userId && (
-        <AddToListDialog
-          albumId={albumId}
-          userId={userId}
-          open={listDialogOpen}
-          onOpenChange={setListDialogOpen}
-        />
-      )}
-    </>
+            Add to list
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent className="w-48 bg-popover">
+            <DropdownMenuItem 
+              onClick={handleCreateNewList}
+              className="cursor-pointer"
+            >
+              New list
+            </DropdownMenuItem>
+            {userLists.length > 0 && (
+              <>
+                <DropdownMenuSeparator />
+                {userLists.map((list) => (
+                  <DropdownMenuItem
+                    key={list.id}
+                    onClick={(e) => handleAddToList(list.id, e as unknown as React.MouseEvent)}
+                    className="cursor-pointer flex items-center justify-between"
+                  >
+                    <span className="truncate">{list.title}</span>
+                    {list.containsAlbum && <Check className="h-4 w-4 ml-2 flex-shrink-0" />}
+                  </DropdownMenuItem>
+                ))}
+              </>
+            )}
+            {listsLoading && (
+              <DropdownMenuItem disabled>Loading...</DropdownMenuItem>
+            )}
+            {!listsLoading && userLists.length === 0 && (
+              <DropdownMenuItem disabled>No lists yet</DropdownMenuItem>
+            )}
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 };
 
