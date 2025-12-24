@@ -115,7 +115,7 @@ serve(async (req) => {
         // Search for albums, artists, and songs (songs will be mapped to albums)
         // Use per-type limits to ensure songs aren't underrepresented.
         const searchUrl = `${baseUrl}/catalog/us/search?term=${encodeURIComponent(searchTerm)}` +
-          `&types=albums,artists,songs&limit[albums]=25&limit[artists]=25&limit[songs]=25`;
+          `&types=albums,artists,songs&limit[albums]=25&limit[artists]=50&limit[songs]=25`;
 
         const searchResponse = await fetch(searchUrl, { headers });
 
