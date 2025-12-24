@@ -95,9 +95,9 @@ const Search = () => {
       const { albums, artists } = await searchAppleMusic(term);
       setAlbumResults(albums);
       
-      // Enrich artists with album counts (first 20 to balance speed vs. rate limits)
+      // Enrich artists with album counts (all 25 Apple Music artist results)
       const { getArtistAlbums } = await import("@/lib/apple-music");
-      const ENRICH_LIMIT = 20;
+      const ENRICH_LIMIT = 25;
       
       const artistsWithAlbums = await Promise.all(
         artists.map(async (artist, index) => {
