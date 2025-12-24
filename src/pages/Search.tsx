@@ -8,6 +8,13 @@ import ArtistGrid from "@/components/ArtistGrid";
 import ListGrid from "@/components/ListGrid";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
+import { User } from "lucide-react";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 
 
 interface ListResult {
@@ -337,29 +344,41 @@ const Search = () => {
               {peopleResults.map((person) => {
                 const realName = [person.first_name, person.last_name].filter(Boolean).join(" ");
                 return (
-                  <div
-                    key={person.id}
-                    className="py-4 px-3 md:py-16 md:px-10 border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent transition-colors"
-                    onClick={() => navigate(`/u/${person.username}`)}
-                  >
-                    <div className="flex items-center justify-center mb-3">
-                      <div className="w-8 h-8 rounded-full bg-muted overflow-hidden flex items-center justify-center">
-                        {person.avatar_url ? (
-                          <img src={person.avatar_url} alt="" className="w-full h-full object-cover" />
-                        ) : (
-                          <span className="text-sm text-muted-foreground">
-                            {person.username[0]?.toUpperCase()}
-                          </span>
-                        )}
+                  <ContextMenu key={person.id}>
+                    <ContextMenuTrigger>
+                      <div
+                        className="py-4 px-3 md:py-16 md:px-10 border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent transition-colors"
+                        onClick={() => navigate(`/u/${person.username}`)}
+                      >
+                        <div className="flex items-center justify-center mb-3">
+                          <div className="w-8 h-8 rounded-full bg-muted overflow-hidden flex items-center justify-center">
+                            {person.avatar_url ? (
+                              <img src={person.avatar_url} alt="" className="w-full h-full object-cover" />
+                            ) : (
+                              <span className="text-sm text-muted-foreground">
+                                {person.username[0]?.toUpperCase()}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="space-y-1 text-center">
+                          <p className="text-xs md:text-sm text-muted-foreground truncate">{person.username}</p>
+                          {realName && (
+                            <p className="text-sm md:text-base font-medium truncate">{realName}</p>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                    <div className="space-y-1 text-center">
-                      <p className="text-xs md:text-sm text-muted-foreground truncate">{person.username}</p>
-                      {realName && (
-                        <p className="text-sm md:text-base font-medium truncate">{realName}</p>
-                      )}
-                    </div>
-                  </div>
+                    </ContextMenuTrigger>
+                    <ContextMenuContent className="w-48">
+                      <ContextMenuItem
+                        onClick={() => navigate(`/u/${person.username}`)}
+                        className="cursor-pointer flex items-center"
+                      >
+                        <User className="h-4 w-4 mr-2" />
+                        View profile
+                      </ContextMenuItem>
+                    </ContextMenuContent>
+                  </ContextMenu>
                 );
               })}
             </div>

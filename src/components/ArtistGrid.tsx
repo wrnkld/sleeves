@@ -1,4 +1,4 @@
-import { Music, User } from "lucide-react";
+import { Music, Mic2 } from "lucide-react";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -62,7 +62,7 @@ const ArtistGrid = ({ artists, onArtistClick }: ArtistGridProps) => {
               onClick={() => onArtistClick?.(artist.id)}
               className="cursor-pointer flex items-center"
             >
-              <User className="h-4 w-4 mr-2" />
+              <Mic2 className="h-4 w-4 mr-2" />
               View artist
             </ContextMenuItem>
           </ContextMenuContent>
