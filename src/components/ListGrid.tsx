@@ -1,4 +1,4 @@
-import { Pencil, ListMusic } from "lucide-react";
+import { Pencil, ListPlus } from "lucide-react";
 import ListCard from "./ListCard";
 import {
   ContextMenu,
@@ -60,7 +60,7 @@ const ListGrid = ({
               onClick={() => onListClick?.(list.id)}
               className="cursor-pointer flex items-center"
             >
-              <ListMusic className="h-4 w-4 mr-2" />
+              <ListPlus className="h-4 w-4 mr-2" />
               View list
             </ContextMenuItem>
             {isOwner && onEditClick && (
