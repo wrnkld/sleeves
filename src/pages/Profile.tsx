@@ -627,7 +627,6 @@ const Profile = () => {
             onListClick={(listId) => navigate(`/list/${listId}`)}
             emptyMessage="No lists yet."
             isOwner={currentUserId === profile.id}
-            onListUpdated={loadProfile}
           />
         </TabsContent>
         <TabsContent value="reviews" className="mt-6">
@@ -647,7 +646,6 @@ const Profile = () => {
             }}
             emptyMessage="No reviews yet."
             isOwner={currentUserId === profile.id}
-            onReviewUpdated={loadProfile}
           />
         </TabsContent>
       </Tabs>
