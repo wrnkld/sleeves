@@ -131,7 +131,6 @@ const ReviewGrid = ({
         {reviews.map((review) => {
           const cardContent = (
             <ReviewCard
-              key={review.id}
               id={review.id}
               rating={review.rating}
               body={review.body}
@@ -168,7 +167,7 @@ const ReviewGrid = ({
             );
           }
 
-          return cardContent;
+          return <div key={review.id}>{cardContent}</div>;
         })}
       </div>
 

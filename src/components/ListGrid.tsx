@@ -131,7 +131,6 @@ const ListGrid = ({
         {lists.map((list) => {
           const cardContent = (
             <ListCard
-              key={list.id}
               id={list.id}
               title={list.title}
               artworkUrl={list.artwork_url}
@@ -160,7 +159,7 @@ const ListGrid = ({
             );
           }
 
-          return cardContent;
+          return <div key={list.id}>{cardContent}</div>;
         })}
       </div>
 
