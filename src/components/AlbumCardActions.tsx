@@ -243,29 +243,70 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
         position: nextPosition,
       });
 
-      if (error) {
-        if (error.code === "23505") {
-          toast.error("Album already in list");
-        } else {
-          throw error;
-        }
-      } else {
-        await supabase.from("activities").insert({
-          user_id: userId,
-          type: "list_add",
-          album_id: albumId,
-          list_id: listId,
-        });
+      if (error) throw error;
 
-        toast.success("Added to list");
-        setMenuOpen(false);
-        onActionComplete?.();
-      }
+      await supabase.from("activities").insert({
+        user_id: userId,
+        type: "list_add",
+        album_id: albumId,
+        list_id: listId,
+      });
+
+      // Update local state
+      setUserLists(prev => prev.map(list => 
+        list.id === listId ? { ...list, containsAlbum: true } : list
+      ));
+
+      toast.success("Added to list");
+      setMenuOpen(false);
+      onActionComplete?.();
     } catch (error) {
       console.error("Error adding to list:", error);
       toast.error("Failed to add to list");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleRemoveFromList = async (listId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    
+    if (!userId) {
+      toast.error("Please sign in");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { error } = await supabase
+        .from("list_items")
+        .delete()
+        .eq("list_id", listId)
+        .eq("album_id", albumId);
+
+      if (error) throw error;
+
+      // Update local state
+      setUserLists(prev => prev.map(list => 
+        list.id === listId ? { ...list, containsAlbum: false } : list
+      ));
+
+      toast.success("Removed from list");
+      setMenuOpen(false);
+      onActionComplete?.();
+    } catch (error) {
+      console.error("Error removing from list:", error);
+      toast.error("Failed to remove from list");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleToggleList = async (listId: string, containsAlbum: boolean | undefined, e: React.MouseEvent) => {
+    if (containsAlbum) {
+      await handleRemoveFromList(listId, e);
+    } else {
+      await handleAddToList(listId, e);
     }
   };
 
@@ -286,22 +327,26 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
           <Plus className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48 bg-popover z-50">
+      <DropdownMenuContent align="end" className="w-56 bg-popover z-50">
         <DropdownMenuItem
           onClick={(e) => toggleStatus("favorite", e as unknown as React.MouseEvent)}
-          className="cursor-pointer"
+          className="cursor-pointer flex items-center justify-between"
         >
-          <Heart className={`h-4 w-4 mr-2 ${state.isFavorite ? "fill-current text-red-500" : ""}`} />
-          {state.isFavorite ? "Remove from favorites" : "Add to favorites"}
-          {state.isFavorite && <Check className="h-4 w-4 ml-auto" />}
+          <span className="flex items-center whitespace-nowrap">
+            <Heart className="h-4 w-4 mr-2 flex-shrink-0" />
+            {state.isFavorite ? "Remove from favorites" : "Add to favorites"}
+          </span>
+          {state.isFavorite && <Check className="h-4 w-4 ml-2 flex-shrink-0" />}
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={(e) => toggleStatus("current", e as unknown as React.MouseEvent)}
-          className="cursor-pointer"
+          className="cursor-pointer flex items-center justify-between"
         >
-          <Headphones className={`h-4 w-4 mr-2 ${state.isCurrent ? "text-primary" : ""}`} />
-          {state.isCurrent ? "Remove from current" : "Add to current"}
-          {state.isCurrent && <Check className="h-4 w-4 ml-auto" />}
+          <span className="flex items-center whitespace-nowrap">
+            <Headphones className="h-4 w-4 mr-2 flex-shrink-0" />
+            {state.isCurrent ? "Remove from current" : "Add to current"}
+          </span>
+          {state.isCurrent && <Check className="h-4 w-4 ml-2 flex-shrink-0" />}
         </DropdownMenuItem>
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className="cursor-pointer">
@@ -321,7 +366,7 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
                 {userLists.map((list) => (
                   <DropdownMenuItem
                     key={list.id}
-                    onClick={(e) => handleAddToList(list.id, e as unknown as React.MouseEvent)}
+                    onClick={(e) => handleToggleList(list.id, list.containsAlbum, e as unknown as React.MouseEvent)}
                     className="cursor-pointer flex items-center justify-between"
                   >
                     <span className="truncate">{list.title}</span>
