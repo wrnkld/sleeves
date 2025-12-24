@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Plus, Heart, Headphones, ListPlus, Check } from "lucide-react";
 import {
   DropdownMenu,
@@ -51,7 +51,7 @@ const AlbumCardActions = ({ albumId, onActionComplete, albumData }: AlbumCardAct
   const [userLists, setUserLists] = useState<UserList[]>([]);
   const [listsLoading, setListsLoading] = useState(false);
   // Track the resolved database UUID (may differ from albumId if albumData is provided)
-  const resolvedAlbumIdRef = useRef<string | null>(null);
+  const [resolvedAlbumId, setResolvedAlbumId] = useState<string | null>(null);
 
   // Helper to check if albumId looks like a UUID
   const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
@@ -59,11 +59,11 @@ const AlbumCardActions = ({ albumId, onActionComplete, albumData }: AlbumCardAct
   // Resolves the database UUID, creating the album if necessary
   const getResolvedAlbumId = async (): Promise<string | null> => {
     // If we already resolved it, return cached
-    if (resolvedAlbumIdRef.current) return resolvedAlbumIdRef.current;
+    if (resolvedAlbumId) return resolvedAlbumId;
     
     // If albumId is already a UUID, use it directly
     if (isUuid(albumId)) {
-      resolvedAlbumIdRef.current = albumId;
+      setResolvedAlbumId(albumId);
       return albumId;
     }
     
@@ -75,7 +75,7 @@ const AlbumCardActions = ({ albumId, onActionComplete, albumData }: AlbumCardAct
     
     const dbId = await ensureAlbumExists(albumData);
     if (dbId) {
-      resolvedAlbumIdRef.current = dbId;
+      setResolvedAlbumId(dbId);
     }
     return dbId;
   };
@@ -88,15 +88,16 @@ const AlbumCardActions = ({ albumId, onActionComplete, albumData }: AlbumCardAct
     getUser();
   }, []);
 
+  // Load statuses when we have a resolved album ID
   useEffect(() => {
-    // Only load statuses if albumId is a valid UUID
-    if (!albumId || !userId || !isUuid(albumId)) return;
+    const effectiveAlbumId = resolvedAlbumId || (isUuid(albumId) ? albumId : null);
+    if (!effectiveAlbumId || !userId) return;
 
     const loadStatuses = async () => {
       const { data } = await supabase
         .from("statuses")
         .select("type")
-        .eq("album_id", albumId)
+        .eq("album_id", effectiveAlbumId)
         .eq("user_id", userId);
 
       if (data) {
@@ -108,7 +109,7 @@ const AlbumCardActions = ({ albumId, onActionComplete, albumData }: AlbumCardAct
     };
 
     loadStatuses();
-  }, [albumId, userId]);
+  }, [albumId, userId, resolvedAlbumId]);
 
   const loadUserLists = async () => {
     if (!userId) return;
@@ -124,7 +125,7 @@ const AlbumCardActions = ({ albumId, onActionComplete, albumData }: AlbumCardAct
 
       if (lists) {
         // Only check list contents if we have a valid UUID
-        const resolvedId = isUuid(albumId) ? albumId : resolvedAlbumIdRef.current;
+        const resolvedId = isUuid(albumId) ? albumId : resolvedAlbumId;
         
         if (resolvedId) {
           const { data: listItems } = await supabase
@@ -342,7 +343,7 @@ const AlbumCardActions = ({ albumId, onActionComplete, albumData }: AlbumCardAct
 
     setLoading(true);
     try {
-      const resolvedId = resolvedAlbumIdRef.current || (isUuid(albumId) ? albumId : null);
+      const resolvedId = resolvedAlbumId || (isUuid(albumId) ? albumId : null);
       if (!resolvedId) {
         toast.error("Album not found");
         return;
