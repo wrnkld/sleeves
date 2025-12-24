@@ -17,8 +17,7 @@ const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick, showActions
       className="group relative cursor-pointer hover:bg-accent transition-colors duration-300 ease-in-out overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
       onClick={onClick}
     >
-      {showActions && <AlbumCardActions albumId={id} />}
-      <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40">
+      <div className="relative aspect-square bg-muted mx-auto mb-3 md:max-w-40">
         {coverUrl ? (
           <img 
             src={coverUrl} 
@@ -30,6 +29,7 @@ const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick, showActions
             <Music size={48} />
           </div>
         )}
+        {showActions && <AlbumCardActions albumId={id} />}
       </div>
       <div className="space-y-1 text-center">
         <p className="text-xs md:text-sm text-muted-foreground truncate">{artistName}</p>

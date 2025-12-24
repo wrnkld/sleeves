@@ -270,7 +270,7 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
         <Button
           variant="secondary"
           size="icon"
-          className="h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity absolute top-2 right-2 z-10 bg-background/90 hover:bg-background shadow-md"
+          className="h-7 w-7 rounded-md opacity-0 group-hover:opacity-100 transition-opacity absolute top-1/2 -translate-y-1/2 -right-3.5 z-10 bg-background hover:bg-accent border border-border"
           onClick={handleButtonClick}
           disabled={loading}
         >
