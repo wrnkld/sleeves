@@ -344,11 +344,12 @@ const List = () => {
 
                   <div>
                     <label className="text-sm font-medium block">Albums</label>
-                    <p className="text-sm text-muted-foreground mt-1">Drag to reorder. First album is the cover.</p>
                     {editedAlbums.length === 0 ? (
-                      <p className="text-sm text-muted-foreground mt-2">No albums in this list yet.</p>
+                      <p className="text-sm text-muted-foreground mt-2">No albums yet</p>
                     ) : (
-                      <div ref={albumListRef} className="border rounded-md overflow-hidden mt-2">
+                      <>
+                        <p className="text-sm text-muted-foreground mt-1">Drag to reorder. First album is the cover.</p>
+                        <div ref={albumListRef} className="border rounded-md overflow-hidden mt-2">
                         {editedAlbums.map((album, index) => (
                           <div 
                             key={album.id}
@@ -382,7 +383,8 @@ const List = () => {
                             </Button>
                           </div>
                         ))}
-                      </div>
+                        </div>
+                      </>
                     )}
                   </div>
                 </div>
