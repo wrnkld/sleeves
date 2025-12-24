@@ -268,9 +268,9 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
     <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
       <DropdownMenuTrigger asChild>
         <Button
-          variant="secondary"
+          variant="outline"
           size="icon"
-          className="h-7 w-7 rounded-md opacity-0 group-hover:opacity-100 transition-opacity absolute -bottom-3.5 right-0 z-10 bg-background hover:bg-accent border border-border"
+          className="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-0 right-1/2 translate-x-1/2 translate-y-1/2 z-10"
           onClick={handleButtonClick}
           disabled={loading}
         >
