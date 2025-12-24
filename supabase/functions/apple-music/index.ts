@@ -112,28 +112,43 @@ serve(async (req) => {
         break;
 
       case 'search': {
-        // Search for albums, artists, and songs (songs will be mapped to albums)
-        // Use per-type limits to ensure songs aren't underrepresented.
-        const searchUrl = `${baseUrl}/catalog/us/search?term=${encodeURIComponent(searchTerm)}` +
-          `&types=albums,artists,songs&limit[albums]=25&limit[artists]=50&limit[songs]=25`;
+        // Apple Music search API appears to ignore per-type limits like limit[artists].
+        // To reliably fetch more artists, we query artists separately.
+        const encodedTerm = encodeURIComponent(searchTerm);
 
-        const searchResponse = await fetch(searchUrl, { headers });
+        const albumsSongsUrl = `${baseUrl}/catalog/us/search?term=${encodedTerm}&types=albums,songs&limit=25`;
+        const artistsUrl = `${baseUrl}/catalog/us/search?term=${encodedTerm}&types=artists&limit=50`;
 
-        if (!searchResponse.ok) {
-          console.error('Apple Music search error:', searchResponse.status);
+        const [albumsSongsResponse, artistsResponse] = await Promise.all([
+          fetch(albumsSongsUrl, { headers }),
+          fetch(artistsUrl, { headers }),
+        ]);
+
+        if (!albumsSongsResponse.ok) {
+          console.error('Apple Music search (albums/songs) error:', albumsSongsResponse.status);
           return new Response(
-            JSON.stringify({ error: `Apple Music API error: ${searchResponse.status}` }),
-            { status: searchResponse.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+            JSON.stringify({ error: `Apple Music API error: ${albumsSongsResponse.status}` }),
+            { status: albumsSongsResponse.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
           );
         }
 
-        const searchData = await searchResponse.json();
+        if (!artistsResponse.ok) {
+          console.error('Apple Music search (artists) error:', artistsResponse.status);
+          return new Response(
+            JSON.stringify({ error: `Apple Music API error: ${artistsResponse.status}` }),
+            { status: artistsResponse.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
 
-        const albumResults = searchData.results?.albums?.data || [];
-        const songResults = searchData.results?.songs?.data || [];
+        const albumsSongsData = await albumsSongsResponse.json();
+        const artistsData = await artistsResponse.json();
+
+        const albumResults = albumsSongsData.results?.albums?.data || [];
+        const songResults = albumsSongsData.results?.songs?.data || [];
+        const artistResults = artistsData.results?.artists || { data: [] };
 
         console.log(
-          `Apple Music search '${searchTerm}': albums=${albumResults.length} songs=${songResults.length}`
+          `Apple Music search '${searchTerm}': albums=${albumResults.length} songs=${songResults.length} artists=${artistResults.data?.length || 0}`
         );
 
         const parseAlbumIdFromSongUrl = (url?: string): string | null => {
@@ -178,7 +193,7 @@ serve(async (req) => {
           JSON.stringify({
             results: {
               albums: { data: mergedAlbums },
-              artists: searchData.results?.artists || { data: [] },
+              artists: artistResults,
             },
           }),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
