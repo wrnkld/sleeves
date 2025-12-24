@@ -1,5 +1,5 @@
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import DOMPurify from "dompurify";
 import { Button } from "@/components/ui/button";
 import ReviewForm from "@/components/ReviewForm";
@@ -168,6 +168,16 @@ const Album = () => {
   const [reviewDetailOpen, setReviewDetailOpen] = useState(false);
   const [showReviewDeleteConfirm, setShowReviewDeleteConfirm] = useState(false);
   const [isDeletingReview, setIsDeletingReview] = useState(false);
+
+  // Auto-open review dialog when ?edit=true is in URL (for editing from profile page)
+  useEffect(() => {
+    if (searchParams.get('edit') === 'true' && userId && userReview) {
+      setReviewSheetOpen(true);
+      // Remove the edit param from URL
+      searchParams.delete('edit');
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [searchParams, userId, userReview]);
 
   // Sanitize editorial notes to prevent XSS attacks
   const sanitizedEditorialNotes = useMemo(() => {

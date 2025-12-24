@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import AlbumGrid from "@/components/AlbumGrid";
@@ -36,6 +36,7 @@ interface Album {
 
 const List = () => {
   const { id } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const [list, setList] = useState<List | null>(null);
   const [albums, setAlbums] = useState<Album[]>([]);
@@ -56,6 +57,16 @@ const List = () => {
     loadList();
     loadCurrentUser();
   }, [id]);
+
+  // Auto-open edit dialog when ?edit=true is in URL
+  useEffect(() => {
+    if (searchParams.get('edit') === 'true' && list && currentUserId === list.user_id) {
+      handleEditClick();
+      // Remove the edit param from URL
+      searchParams.delete('edit');
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [searchParams, list, currentUserId]);
 
   const loadCurrentUser = async () => {
     const { data: { user } } = await supabase.auth.getUser();
