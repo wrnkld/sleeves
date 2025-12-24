@@ -111,13 +111,14 @@ serve(async (req) => {
         );
         break;
 
-      case 'search':
+      case 'search': {
         // Search for albums, artists, and songs (songs will be mapped to albums)
-        const searchResponse = await fetch(
-          `${baseUrl}/catalog/us/search?term=${encodeURIComponent(searchTerm)}&types=albums,artists,songs&limit=25`,
-          { headers }
-        );
-        
+        // Use per-type limits to ensure songs aren't underrepresented.
+        const searchUrl = `${baseUrl}/catalog/us/search?term=${encodeURIComponent(searchTerm)}` +
+          `&types=albums,artists,songs&limit[albums]=25&limit[artists]=25&limit[songs]=25`;
+
+        const searchResponse = await fetch(searchUrl, { headers });
+
         if (!searchResponse.ok) {
           console.error('Apple Music search error:', searchResponse.status);
           return new Response(
@@ -125,54 +126,65 @@ serve(async (req) => {
             { status: searchResponse.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
           );
         }
-        
+
         const searchData = await searchResponse.json();
-        
-        // Extract albums from song results and merge with album results
+
         const albumResults = searchData.results?.albums?.data || [];
         const songResults = searchData.results?.songs?.data || [];
-        
-        // Get unique album IDs from song results
-        const albumIdsFromSongs = new Set<string>();
+
+        console.log(
+          `Apple Music search '${searchTerm}': albums=${albumResults.length} songs=${songResults.length}`
+        );
+
+        const parseAlbumIdFromSongUrl = (url?: string): string | null => {
+          if (!url) return null;
+          // Example: https://music.apple.com/us/album/frontwards/1589187341?i=1589187345
+          const match = url.match(/\/album\/[^/]+\/(\d+)(?:\?|$)/);
+          return match?.[1] ?? null;
+        };
+
+        // Build album stubs from song results (deduplicated)
         const songAlbumMap: Record<string, any> = {};
-        
+
         for (const song of songResults) {
-          const albumData = song.relationships?.albums?.data?.[0];
-          if (albumData && !albumIdsFromSongs.has(albumData.id)) {
-            albumIdsFromSongs.add(albumData.id);
-            // Store basic album info from song relationship
-            songAlbumMap[albumData.id] = {
-              id: albumData.id,
-              type: 'albums',
-              attributes: {
-                artistName: song.attributes.artistName,
-                name: song.attributes.albumName,
-                releaseDate: song.attributes.releaseDate,
-                artwork: song.attributes.artwork,
-              }
-            };
-          }
+          const albumIdFromRelationship = song.relationships?.albums?.data?.[0]?.id as string | undefined;
+          const albumIdFromUrl = parseAlbumIdFromSongUrl(song.attributes?.url);
+          const albumId = albumIdFromRelationship || albumIdFromUrl;
+
+          if (!albumId) continue;
+          if (songAlbumMap[albumId]) continue;
+
+          songAlbumMap[albumId] = {
+            id: albumId,
+            type: 'albums',
+            attributes: {
+              artistName: song.attributes?.artistName,
+              name: song.attributes?.albumName,
+              releaseDate: song.attributes?.releaseDate,
+              artwork: song.attributes?.artwork,
+            },
+          };
         }
-        
+
         // Merge: existing albums + albums from songs (deduplicated)
         const existingAlbumIds = new Set(albumResults.map((a: any) => a.id));
         const mergedAlbums = [...albumResults];
-        
+
         for (const [albumId, albumInfo] of Object.entries(songAlbumMap)) {
-          if (!existingAlbumIds.has(albumId)) {
-            mergedAlbums.push(albumInfo);
-          }
+          if (!existingAlbumIds.has(albumId)) mergedAlbums.push(albumInfo);
         }
-        
-        // Return merged results
-        return new Response(JSON.stringify({
-          results: {
-            albums: { data: mergedAlbums },
-            artists: searchData.results?.artists || { data: [] },
-          }
-        }), {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
+
+        return new Response(
+          JSON.stringify({
+            results: {
+              albums: { data: mergedAlbums },
+              artists: searchData.results?.artists || { data: [] },
+            },
+          }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
 
       case 'topCharts':
         // Get top albums chart (without chart parameter, uses default)
