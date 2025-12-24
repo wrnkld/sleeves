@@ -61,7 +61,8 @@ export function useQuickActions(albumId: string | null, userId: string | null) {
           .eq("type", type);
 
         setState((prev) => ({ ...prev, [key]: false }));
-        toast.success(`Removed from ${type}`);
+        const label = type === "favorite" ? "favorites" : "current";
+        toast.success(`Removed from ${label}`);
       } else {
         await supabase.from("statuses").insert({
           user_id: userId,
@@ -76,7 +77,8 @@ export function useQuickActions(albumId: string | null, userId: string | null) {
         });
 
         setState((prev) => ({ ...prev, [key]: true }));
-        toast.success(`Added to ${type}`);
+        const label = type === "favorite" ? "favorites" : "current";
+        toast.success(`Added to ${label}`);
       }
     } catch (error) {
       console.error(`Error toggling ${type}:`, error);

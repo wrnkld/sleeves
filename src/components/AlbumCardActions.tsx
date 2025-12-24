@@ -129,7 +129,8 @@ const AlbumCardActions = ({ albumId, onActionComplete, children }: AlbumCardActi
           .eq("type", type);
 
         setState((prev) => ({ ...prev, [key]: false }));
-        toast.success(`Removed from ${type}`);
+        const label = type === "favorite" ? "favorites" : "current";
+        toast.success(`Removed from ${label}`);
       } else {
         await supabase.from("statuses").insert({
           user_id: userId,
@@ -144,7 +145,8 @@ const AlbumCardActions = ({ albumId, onActionComplete, children }: AlbumCardActi
         });
 
         setState((prev) => ({ ...prev, [key]: true }));
-        toast.success(`Added to ${type}`);
+        const label = type === "favorite" ? "favorites" : "current";
+        toast.success(`Added to ${label}`);
       }
       onActionComplete?.();
     } catch (error) {

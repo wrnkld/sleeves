@@ -14,9 +14,10 @@ interface AlbumGridProps {
   albums: Album[];
   onAlbumClick?: (slug: string) => void;
   emptyMessage?: string;
+  onActionComplete?: () => void;
 }
 
-const AlbumGrid = ({ albums, onAlbumClick, emptyMessage = "No albums yet." }: AlbumGridProps) => {
+const AlbumGrid = ({ albums, onAlbumClick, emptyMessage = "No albums yet.", onActionComplete }: AlbumGridProps) => {
   if (albums.length === 0) {
     return (
       <div className="text-center text-muted-foreground py-8">
@@ -36,6 +37,7 @@ const AlbumGrid = ({ albums, onAlbumClick, emptyMessage = "No albums yet." }: Al
           year={album.year || undefined}
           coverUrl={album.artwork_url || undefined}
           onClick={() => onAlbumClick?.(album.slug || album.id)}
+          onActionComplete={onActionComplete}
         />
       ))}
     </div>
