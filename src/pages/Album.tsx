@@ -1,6 +1,5 @@
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { useState, useMemo, useEffect } from "react";
-import DOMPurify from "dompurify";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import ReviewForm from "@/components/ReviewForm";
 import ListGrid from "@/components/ListGrid";
@@ -38,13 +37,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import { RatingDistribution } from "@/components/RatingDistribution";
-
-// DOMPurify configuration for safe HTML rendering
-const SANITIZE_CONFIG = {
-  ALLOWED_TAGS: ['p', 'br', 'b', 'i', 'em', 'strong', 'a'],
-  ALLOWED_ATTR: ['href'],
-  ALLOWED_URI_REGEXP: /^https?:\/\//i,
-};
 
 interface Album {
   id: string;
@@ -169,22 +161,6 @@ const Album = () => {
   const [showReviewDeleteConfirm, setShowReviewDeleteConfirm] = useState(false);
   const [isDeletingReview, setIsDeletingReview] = useState(false);
 
-  // Auto-open review dialog when ?edit=true is in URL (for editing from profile page)
-  useEffect(() => {
-    if (searchParams.get('edit') === 'true' && userId && userReview) {
-      setReviewSheetOpen(true);
-      // Remove the edit param from URL
-      searchParams.delete('edit');
-      setSearchParams(searchParams, { replace: true });
-    }
-  }, [searchParams, userId, userReview]);
-
-  // Sanitize editorial notes to prevent XSS attacks
-  const sanitizedEditorialNotes = useMemo(() => {
-    if (!albumDetails?.editorialNotes) return null;
-    return DOMPurify.sanitize(albumDetails.editorialNotes, SANITIZE_CONFIG);
-  }, [albumDetails?.editorialNotes]);
-
   // Wrapper for review submit that also closes the dialog
   const handleReviewSubmit = async (rating: number, body: string) => {
     await submitReview(rating, body);
@@ -284,6 +260,22 @@ const Album = () => {
                   </TooltipContent>
                 </Tooltip>
 
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => setReviewSheetOpen(true)}
+                      className="h-8 w-8 rounded-lg"
+                    >
+                      <PenLine className="w-4 h-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{userReview ? "Edit review" : "Write review"}</p>
+                  </TooltipContent>
+                </Tooltip>
+
                 <DropdownMenu>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -304,7 +296,7 @@ const Album = () => {
                     <DropdownMenuSeparator />
                     {userLists.length === 0 ? (
                       <DropdownMenuItem disabled>
-                        No lists yet.
+                        No lists yet
                       </DropdownMenuItem>
                     ) : (
                       userLists.map((list) => (
@@ -322,22 +314,6 @@ const Album = () => {
                     )}
                   </DropdownMenuContent>
                 </DropdownMenu>
-
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => setReviewSheetOpen(true)}
-                      className="h-8 w-8 rounded-lg"
-                    >
-                      <PenLine className="w-4 h-4" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>{userReview ? "Edit review" : "Write review"}</p>
-                  </TooltipContent>
-                </Tooltip>
               </div>
             </TooltipProvider>
           )}
@@ -359,13 +335,13 @@ const Album = () => {
             <TabsContent value="details" className="mt-6">
               {loadingDetails ? (
                 <div className="py-8 text-center text-muted-foreground">Loading...</div>
-              ) : sanitizedEditorialNotes && albumDetails?.tracks && albumDetails.tracks.length > 0 ? (
+              ) : albumDetails?.editorialNotes && albumDetails?.tracks && albumDetails.tracks.length > 0 ? (
                 /* Side-by-side layout when both editorial and tracks exist */
                 <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12">
                   {/* Editorial Notes */}
                   <div>
                     <p className="text-muted-foreground leading-relaxed text-sm" 
-                       dangerouslySetInnerHTML={{ __html: sanitizedEditorialNotes }} 
+                       dangerouslySetInnerHTML={{ __html: albumDetails.editorialNotes }} 
                     />
                   </div>
                   
@@ -392,10 +368,10 @@ const Album = () => {
               ) : (
                 /* Centered layout for tracks only or empty state */
                 <div className="max-w-2xl mx-auto space-y-8">
-                  {sanitizedEditorialNotes && (
+                  {albumDetails?.editorialNotes && (
                     <div>
                       <p className="text-muted-foreground leading-relaxed text-sm" 
-                         dangerouslySetInnerHTML={{ __html: sanitizedEditorialNotes }} 
+                         dangerouslySetInnerHTML={{ __html: albumDetails.editorialNotes }} 
                       />
                     </div>
                   )}
@@ -421,7 +397,7 @@ const Album = () => {
                     </div>
                   )}
 
-                  {!sanitizedEditorialNotes && (!albumDetails?.tracks || albumDetails.tracks.length === 0) && (
+                  {!albumDetails?.editorialNotes && (!albumDetails?.tracks || albumDetails.tracks.length === 0) && (
                     <p className="text-muted-foreground text-center py-8">No details available</p>
                   )}
                 </div>
@@ -439,7 +415,7 @@ const Album = () => {
                     setReviewDetailOpen(true);
                   }
                 }}
-                emptyMessage="No reviews yet."
+                emptyMessage="No reviews yet"
               />
             </TabsContent>
             <TabsContent value="lists" className="mt-6">
@@ -447,7 +423,7 @@ const Album = () => {
                 lists={lists}
                 showOwner
                 onListClick={(listId) => navigate(`/list/${listId}`)}
-                emptyMessage="No lists yet."
+                emptyMessage="No lists yet"
               />
             </TabsContent>
           </Tabs>

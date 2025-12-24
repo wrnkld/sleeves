@@ -10,28 +10,6 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-// Simple in-memory rate limiting (per admin, per 5 minutes)
-const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
-const MAX_REQUESTS_PER_ADMIN = 1;
-const RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
-
-function checkRateLimit(userId: string): boolean {
-  const now = Date.now();
-  const record = rateLimitMap.get(userId);
-  
-  if (!record || record.resetAt < now) {
-    rateLimitMap.set(userId, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return true;
-  }
-  
-  if (record.count >= MAX_REQUESTS_PER_ADMIN) {
-    return false;
-  }
-  
-  record.count++;
-  return true;
-}
-
 interface BroadcastRequest {
   subject: string;
   html: string;
@@ -45,89 +23,27 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    // Get the authorization header
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      console.error("No authorization header provided");
-      return new Response(
-        JSON.stringify({ error: "Unauthorized - no authorization header" }),
-        { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
-    }
-
-    // Create a Supabase client with the user's auth context
-    const supabaseClient = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_ANON_KEY") ?? "",
-      { global: { headers: { Authorization: authHeader } } }
-    );
-
-    // Get the authenticated user
-    const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
-    
-    if (authError || !user) {
-      console.error("Authentication failed");
-      return new Response(
-        JSON.stringify({ error: "Unauthorized - invalid token" }),
-        { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
-    }
-
-    // Check if user has admin role using service role client
-    const supabaseAdmin = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-      { auth: { autoRefreshToken: false, persistSession: false } }
-    );
-
-    const { data: roleData, error: roleError } = await supabaseAdmin
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", user.id)
-      .eq("role", "admin")
-      .maybeSingle();
-
-    if (roleError) {
-      console.error("Error checking admin role");
-      return new Response(
-        JSON.stringify({ error: "Error verifying admin privileges" }),
-        { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
-    }
-
-    if (!roleData) {
-      console.warn("Unauthorized access attempt for broadcast email");
-      return new Response(
-        JSON.stringify({ error: "Forbidden - admin access required" }),
-        { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
-    }
-
-    // Rate limiting check for admin
-    if (!checkRateLimit(user.id)) {
-      console.log("Rate limit exceeded for broadcast email");
-      return new Response(
-        JSON.stringify({ error: "Too many requests. Please wait before sending another broadcast." }),
-        { status: 429, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
-    }
-
-    console.log("Admin authorized for broadcast email");
-
     const { subject, html, userIds }: BroadcastRequest = await req.json();
 
     if (!subject || !html) {
       throw new Error("Subject and html content are required");
     }
 
+    // Create admin client to access auth.users
+    const supabaseAdmin = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      { auth: { autoRefreshToken: false, persistSession: false } }
+    );
+
     let emails: string[] = [];
 
     if (userIds && userIds.length > 0) {
       // Get specific users by ID
       for (const userId of userIds) {
-        const { data: userData } = await supabaseAdmin.auth.admin.getUserById(userId);
-        if (userData?.user?.email) {
-          emails.push(userData.user.email);
+        const { data: user } = await supabaseAdmin.auth.admin.getUserById(userId);
+        if (user?.user?.email) {
+          emails.push(user.user.email);
         }
       }
     } else {
@@ -135,7 +51,7 @@ const handler = async (req: Request): Promise<Response> => {
       const { data: usersData, error: usersError } = await supabaseAdmin.auth.admin.listUsers();
       
       if (usersError) {
-        throw new Error("Failed to fetch users");
+        throw new Error(`Failed to fetch users: ${usersError.message}`);
       }
 
       emails = usersData.users
@@ -144,12 +60,10 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     console.log(`Sending broadcast email to ${emails.length} users`);
+    console.log(`Subject: ${subject}`);
 
     // Send emails in batches to avoid rate limits
     const results = [];
-    let successCount = 0;
-    let failCount = 0;
-
     for (const email of emails) {
       try {
         const result = await resend.emails.send({
@@ -158,13 +72,16 @@ const handler = async (req: Request): Promise<Response> => {
           subject,
           html,
         });
-        results.push({ success: true });
-        successCount++;
+        results.push({ email, success: true, id: result.data?.id });
+        console.log(`Email sent to ${email}`);
       } catch (emailError: any) {
-        results.push({ success: false });
-        failCount++;
+        results.push({ email, success: false, error: emailError.message });
+        console.error(`Failed to send to ${email}:`, emailError.message);
       }
     }
+
+    const successCount = results.filter(r => r.success).length;
+    const failCount = results.filter(r => !r.success).length;
 
     console.log(`Broadcast complete: ${successCount} sent, ${failCount} failed`);
 
@@ -173,6 +90,7 @@ const handler = async (req: Request): Promise<Response> => {
         totalUsers: emails.length,
         sent: successCount,
         failed: failCount,
+        results,
       }),
       {
         status: 200,
@@ -180,9 +98,9 @@ const handler = async (req: Request): Promise<Response> => {
       }
     );
   } catch (error: any) {
-    console.error("Error in broadcast-email function");
+    console.error("Error in broadcast-email function:", error);
     return new Response(
-      JSON.stringify({ error: "An error occurred processing your request" }),
+      JSON.stringify({ error: error.message }),
       {
         status: 500,
         headers: { "Content-Type": "application/json", ...corsHeaders },

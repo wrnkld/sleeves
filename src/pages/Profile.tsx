@@ -1,5 +1,5 @@
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useTheme } from "next-themes";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -17,7 +17,7 @@ import CreateListDialog from "@/components/CreateListDialog";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import { FollowersModal } from "@/components/FollowersModal";
 import ReviewForm from "@/components/ReviewForm";
-import { ListPlus, UserPen, LogOut, Moon, Check, X, GripVertical } from "lucide-react";
+import { ListPlus, UserPen, LogOut, Moon, Check } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -25,12 +25,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { toast } from "sonner";
-import { z } from "zod";
-
-const listTitleSchema = z.string()
-  .trim()
-  .min(1, "Title cannot be empty")
-  .max(100, "Title must be less than 100 characters");
 
 interface Profile {
   id: string;
@@ -119,19 +113,6 @@ const Profile = () => {
   const [showReviewDeleteConfirm, setShowReviewDeleteConfirm] = useState(false);
   const [showDeleteConfirmInEdit, setShowDeleteConfirmInEdit] = useState(false);
   const [isDeletingReview, setIsDeletingReview] = useState(false);
-  
-  // Edit list state
-  const [editListOpen, setEditListOpen] = useState(false);
-  const [editingList, setEditingList] = useState<List | null>(null);
-  const [editedListTitle, setEditedListTitle] = useState("");
-  const [editedListAlbums, setEditedListAlbums] = useState<Album[]>([]);
-  const [showListDeleteConfirm, setShowListDeleteConfirm] = useState(false);
-  const [isSavingList, setIsSavingList] = useState(false);
-  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
-  const touchStartY = useRef<number>(0);
-  const albumListRef = useRef<HTMLDivElement>(null);
-  const dragTargetIndex = useRef<number | null>(null);
-  const isDragging = useRef<boolean>(false);
 
   /**
    * Loads the current authenticated user's ID.
@@ -475,188 +456,6 @@ const Profile = () => {
     }
   };
 
-  // Edit list handlers
-  const handleEditListClick = async (list: List) => {
-    setEditingList(list);
-    setEditedListTitle(list.title);
-    setShowListDeleteConfirm(false);
-    
-    // Load albums for this list
-    const { data: itemsData } = await supabase
-      .from("list_items")
-      .select("albums(*), position")
-      .eq("list_id", list.id)
-      .order("position", { ascending: true });
-    
-    if (itemsData) {
-      setEditedListAlbums(itemsData.map((item: any) => item.albums).filter(Boolean));
-    } else {
-      setEditedListAlbums([]);
-    }
-    
-    setEditListOpen(true);
-  };
-
-  const handleListSave = async () => {
-    if (!editingList || !currentUserId) return;
-
-    try {
-      const validatedTitle = listTitleSchema.parse(editedListTitle);
-      
-      setIsSavingList(true);
-      
-      // Update title
-      const { error: titleError } = await supabase
-        .from("lists")
-        .update({ title: validatedTitle })
-        .eq("id", editingList.id)
-        .eq("user_id", currentUserId);
-
-      if (titleError) throw titleError;
-
-      // Get original albums to find removed ones
-      const { data: originalItems } = await supabase
-        .from("list_items")
-        .select("album_id")
-        .eq("list_id", editingList.id);
-      
-      const originalAlbumIds = originalItems?.map(item => item.album_id) || [];
-      const currentAlbumIds = editedListAlbums.map(a => a.id);
-      const removedAlbumIds = originalAlbumIds.filter(id => !currentAlbumIds.includes(id));
-
-      // Delete removed albums
-      if (removedAlbumIds.length > 0) {
-        await supabase
-          .from("list_items")
-          .delete()
-          .eq("list_id", editingList.id)
-          .in("album_id", removedAlbumIds);
-      }
-
-      // Update positions for remaining albums
-      for (let i = 0; i < editedListAlbums.length; i++) {
-        await supabase
-          .from("list_items")
-          .update({ position: i })
-          .eq("list_id", editingList.id)
-          .eq("album_id", editedListAlbums[i].id);
-      }
-
-      toast.success("List updated");
-      loadProfile();
-      setEditListOpen(false);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        toast.error(error.errors[0].message);
-      } else {
-        console.error("Error updating list:", error);
-        toast.error("Failed to update list");
-      }
-    } finally {
-      setIsSavingList(false);
-    }
-  };
-
-  const handleDeleteList = async () => {
-    if (!editingList || !currentUserId) return;
-
-    try {
-      const { error } = await supabase
-        .from("lists")
-        .delete()
-        .eq("id", editingList.id)
-        .eq("user_id", currentUserId);
-
-      if (error) throw error;
-
-      toast.success("List deleted");
-      loadProfile();
-      setEditListOpen(false);
-    } catch (error) {
-      console.error("Error deleting list:", error);
-      toast.error("Failed to delete list");
-    }
-  };
-
-  const handleRemoveAlbum = (albumId: string) => {
-    setEditedListAlbums(editedListAlbums.filter(album => album.id !== albumId));
-  };
-
-  const handleDragStart = (index: number) => {
-    setDraggedIndex(index);
-  };
-
-  const handleDragOver = (e: React.DragEvent, index: number) => {
-    e.preventDefault();
-    if (draggedIndex === null || draggedIndex === index) return;
-    
-    const newAlbums = [...editedListAlbums];
-    const draggedAlbum = newAlbums[draggedIndex];
-    newAlbums.splice(draggedIndex, 1);
-    newAlbums.splice(index, 0, draggedAlbum);
-    setEditedListAlbums(newAlbums);
-    setDraggedIndex(index);
-  };
-
-  const handleDragEnd = () => {
-    setDraggedIndex(null);
-  };
-
-  const handleTouchStart = (e: React.TouchEvent, index: number) => {
-    e.preventDefault();
-    touchStartY.current = e.touches[0].clientY;
-    isDragging.current = true;
-    dragTargetIndex.current = index;
-    setDraggedIndex(index);
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (!isDragging.current || draggedIndex === null || !albumListRef.current) return;
-    e.preventDefault();
-    
-    const touchY = e.touches[0].clientY;
-    const albumItems = albumListRef.current.querySelectorAll('[data-album-item]');
-    
-    let newTargetIndex = draggedIndex;
-    
-    for (let i = 0; i < albumItems.length; i++) {
-      const item = albumItems[i];
-      const rect = item.getBoundingClientRect();
-      const itemMiddle = rect.top + rect.height / 2;
-      
-      if (touchY < itemMiddle) {
-        newTargetIndex = i;
-        break;
-      } else if (i === albumItems.length - 1) {
-        newTargetIndex = albumItems.length - 1;
-      }
-    }
-    
-    if (newTargetIndex !== dragTargetIndex.current) {
-      dragTargetIndex.current = newTargetIndex;
-      
-      const newAlbums = [...editedListAlbums];
-      const draggedAlbum = newAlbums[draggedIndex];
-      newAlbums.splice(draggedIndex, 1);
-      newAlbums.splice(newTargetIndex, 0, draggedAlbum);
-      setEditedListAlbums(newAlbums);
-      setDraggedIndex(newTargetIndex);
-    }
-  };
-
-  const handleTouchEnd = () => {
-    isDragging.current = false;
-    dragTargetIndex.current = null;
-    setDraggedIndex(null);
-  };
-
-  // Edit review handler
-  const handleEditReviewClick = (review: Review) => {
-    setEditingReview(review);
-    setShowReviewDeleteConfirm(false);
-    setEditReviewOpen(true);
-  };
-
   if (loading) {
     return <div className="py-8 text-center text-muted-foreground">Loading...</div>;
   }
@@ -812,25 +611,21 @@ const Profile = () => {
           <AlbumGrid 
             albums={favorites} 
             onAlbumClick={(slug) => navigate(`/album/${slug}`)}
-            emptyMessage="No favorites yet."
-            onActionComplete={loadProfile}
+            emptyMessage="No favorites yet"
           />
         </TabsContent>
         <TabsContent value="current" className="mt-6">
           <AlbumGrid 
             albums={current} 
             onAlbumClick={(slug) => navigate(`/album/${slug}`)}
-            emptyMessage="No currents yet."
-            onActionComplete={loadProfile}
+            emptyMessage="No currents yet"
           />
         </TabsContent>
         <TabsContent value="lists" className="mt-6">
           <ListGrid
             lists={lists}
             onListClick={(listId) => navigate(`/list/${listId}`)}
-            emptyMessage="No lists yet."
-            isOwner={currentUserId === profile.id}
-            onEditClick={handleEditListClick}
+            emptyMessage="No lists yet"
           />
         </TabsContent>
         <TabsContent value="reviews" className="mt-6">
@@ -840,25 +635,16 @@ const Profile = () => {
             onReviewClick={(review) => {
               const fullReview = reviews.find(r => r.id === review.id);
               if (fullReview) {
+                // Navigate to album page reviews tab for editing
                 if (currentUserId === profile.id) {
-                  // For owners, open edit modal
-                  handleEditReviewClick(fullReview);
+                  navigate(`/album/${fullReview.albums.slug}?tab=reviews`);
                 } else {
-                  // For non-owners, show review detail sheet
                   setSelectedReview(fullReview);
                   setReviewDetailOpen(true);
                 }
               }
             }}
-            emptyMessage="No reviews yet."
-            isOwner={currentUserId === profile.id}
-            onEditClick={handleEditReviewClick}
-            onGoToAlbum={(review) => {
-              const slug = review.albums?.slug;
-              if (slug) {
-                navigate(`/album/${slug}`);
-              }
-            }}
+            emptyMessage="No reviews yet"
           />
         </TabsContent>
       </Tabs>
@@ -874,120 +660,6 @@ const Profile = () => {
           open={createListOpen}
           onOpenChange={setCreateListOpen}
         />
-      )}
-
-      {/* Edit List Dialog */}
-      {editingList && (
-        <Dialog open={editListOpen} onOpenChange={(open) => {
-          if (!open) {
-            setShowListDeleteConfirm(false);
-          }
-          setEditListOpen(open);
-        }}>
-          <DialogContent className="sm:max-w-md max-h-[90vh] flex flex-col">
-            <DialogHeader>
-              <DialogTitle>{showListDeleteConfirm ? "Delete list" : "Edit list"}</DialogTitle>
-            </DialogHeader>
-            
-            {showListDeleteConfirm ? (
-              <>
-                <p className="text-sm text-muted-foreground">
-                  Are you sure you want to delete this list? This action cannot be undone.
-                </p>
-                <div className="flex gap-2 pt-6">
-                  <Button size="sm" onClick={handleDeleteList}>
-                    Delete
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={() => setShowListDeleteConfirm(false)}>
-                    Cancel
-                  </Button>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="flex-1 overflow-y-auto -mx-6 px-6">
-                  <div className="mt-6 space-y-6">
-                    <div>
-                      <label className="text-sm font-medium block">Name</label>
-                      <Input
-                        value={editedListTitle}
-                        onChange={(e) => setEditedListTitle(e.target.value)}
-                        placeholder="List name"
-                        className="mt-2"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="text-sm font-medium block">Albums</label>
-                      {editedListAlbums.length === 0 ? (
-                        <p className="text-sm text-muted-foreground mt-2">No albums yet.</p>
-                      ) : (
-                        <>
-                          <p className="text-sm text-muted-foreground mt-1">Drag to reorder. First album is the cover.</p>
-                          <div ref={albumListRef} className="border rounded-md overflow-hidden mt-2">
-                            {editedListAlbums.map((album, index) => (
-                              <div 
-                                key={album.id}
-                                data-album-item
-                                className={`flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 border-b last:border-b-0 bg-background touch-none
-                                  ${draggedIndex === index ? 'opacity-60 bg-muted' : ''}
-                                `}
-                                draggable
-                                onDragStart={() => handleDragStart(index)}
-                                onDragOver={(e) => handleDragOver(e, index)}
-                                onDragEnd={handleDragEnd}
-                                onTouchStart={(e) => handleTouchStart(e, index)}
-                                onTouchMove={handleTouchMove}
-                                onTouchEnd={handleTouchEnd}
-                              >
-                                <GripVertical className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0 text-muted-foreground cursor-grab active:cursor-grabbing" />
-                                {album.artwork_url && (
-                                  <img src={album.artwork_url} alt={album.album_title} className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 object-cover rounded-sm" />
-                                )}
-                                <div className="flex-1 min-w-0 overflow-hidden">
-                                  <p className="text-xs sm:text-sm font-medium truncate">{album.album_title}</p>
-                                  <p className="text-[10px] sm:text-xs text-muted-foreground truncate">{album.artist_name}</p>
-                                </div>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="flex-shrink-0 h-7 w-7 sm:h-8 sm:w-8"
-                                  onClick={() => handleRemoveAlbum(album.id)}
-                                >
-                                  <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                                </Button>
-                              </div>
-                            ))}
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex justify-between w-full pt-6">
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      onClick={async () => {
-                        await handleListSave();
-                      }}
-                      disabled={isSavingList}
-                    >
-                      Save
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => setEditListOpen(false)}>
-                      Cancel
-                    </Button>
-                  </div>
-                  <Button size="sm" variant="outline" onClick={() => setShowListDeleteConfirm(true)}>
-                    Delete list
-                  </Button>
-                </div>
-              </>
-            )}
-          </DialogContent>
-        </Dialog>
       )}
 
       {/* Edit Review Dialog (own profile) */}

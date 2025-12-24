@@ -54,33 +54,6 @@ async function callAppleMusicAPI(body: Record<string, string>) {
   return response.json();
 }
 
-export async function searchAppleMusic(term: string): Promise<{
-  albums: AlbumSearchResult[];
-  artists: ArtistSearchResult[];
-}> {
-  if (!term.trim()) return { albums: [], artists: [] };
-
-  const data = await callAppleMusicAPI({ action: 'search', searchTerm: term });
-
-  const albumsRaw = data.results?.albums?.data || [];
-  const artistsRaw = data.results?.artists?.data || [];
-
-  return {
-    albums: albumsRaw.map((item: any) => ({
-      appleId: item.id,
-      artistName: item.attributes.artistName,
-      albumTitle: item.attributes.name,
-      year: item.attributes.releaseDate ? new Date(item.attributes.releaseDate).getFullYear() : undefined,
-      artworkUrl: item.attributes.artwork?.url?.replace('{w}x{h}', '600x600'),
-    })),
-    artists: artistsRaw.map((item: any) => ({
-      artistId: item.id,
-      name: item.attributes.name,
-      genre: item.attributes.genreNames?.[0],
-    })),
-  };
-}
-
 /**
  * Searches for albums on Apple Music.
  * 

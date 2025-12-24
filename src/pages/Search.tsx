@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { searchAppleMusic, AlbumSearchResult, ArtistSearchResult } from "@/lib/apple-music";
+import { searchAlbums, searchArtists, AlbumSearchResult, ArtistSearchResult } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
 import { createOrNavigateToAlbum } from "@/lib/album-utils";
 import AlbumGrid from "@/components/AlbumGrid";
@@ -8,13 +8,6 @@ import ArtistGrid from "@/components/ArtistGrid";
 import ListGrid from "@/components/ListGrid";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { User } from "lucide-react";
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger,
-} from "@/components/ui/context-menu";
 
 
 interface ListResult {
@@ -92,22 +85,16 @@ const Search = () => {
 
       const escapedTerm = escapeLikePattern(term);
       
-      const { albums, artists } = await searchAppleMusic(term);
+      const [albums, artists] = await Promise.all([
+        searchAlbums(term),
+        searchArtists(term),
+      ]);
       setAlbumResults(albums);
       
-      // Enrich artists with album counts (all 25 Apple Music artist results)
+      // Fetch album counts for each artist
       const { getArtistAlbums } = await import("@/lib/apple-music");
-      const ENRICH_LIMIT = 25;
-      
       const artistsWithAlbums = await Promise.all(
-        artists.map(async (artist, index) => {
-          if (index >= ENRICH_LIMIT) {
-            return {
-              ...artist,
-              albumCount: undefined,
-              artworkUrl: undefined,
-            };
-          }
+        artists.map(async (artist) => {
           const artistAlbums = await getArtistAlbums(artist.artistId);
           return {
             ...artist,
@@ -116,8 +103,19 @@ const Search = () => {
           };
         })
       );
+      
+      // Deduplicate artists by name (case-insensitive), keeping first occurrence
+      const uniqueArtists = artistsWithAlbums.reduce((acc, artist) => {
+        const existingIndex = acc.findIndex(
+          a => a.name.toLowerCase() === artist.name.toLowerCase()
+        );
+        if (existingIndex === -1) {
+          acc.push(artist);
+        }
+        return acc;
+      }, [] as typeof artistsWithAlbums);
 
-      setArtistResults(artistsWithAlbums as any);
+      setArtistResults(uniqueArtists as any);
 
       // Search lists in database
       const { data: listsData } = await supabase
@@ -295,7 +293,6 @@ const Search = () => {
                 artwork_url: album.artworkUrl,
               }))}
               onAlbumClick={handleAlbumClick}
-              isAppleMusicIds={true}
             />
           )}
         </TabsContent>
@@ -309,7 +306,7 @@ const Search = () => {
                 id: artist.artistId,
                 name: artist.name,
                 genre: artist.genre,
-                albumCount: (artist as any).albumCount,
+                albumCount: (artist as any).albumCount || 0,
                 artworkUrl: (artist as any).artworkUrl,
               }))}
               onArtistClick={handleArtistClick}
@@ -325,7 +322,7 @@ const Search = () => {
               lists={listResults}
               showOwner
               onListClick={(listId) => navigate(`/list/${listId}`)}
-              emptyMessage="No lists found."
+              emptyMessage="No lists found"
             />
           )}
         </TabsContent>
@@ -334,47 +331,35 @@ const Search = () => {
           {loading ? (
             <div className="py-8 text-center text-muted-foreground">Searching...</div>
           ) : peopleResults.length === 0 ? (
-            <div className="py-8 text-center text-muted-foreground">No people found.</div>
+            <div className="py-8 text-center text-muted-foreground">No people found</div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {peopleResults.map((person) => {
                 const realName = [person.first_name, person.last_name].filter(Boolean).join(" ");
                 return (
-                  <ContextMenu key={person.id}>
-                    <ContextMenuTrigger>
-                      <div
-                        className="py-4 px-3 md:py-16 md:px-10 border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent transition-colors"
-                        onClick={() => navigate(`/u/${person.username}`)}
-                      >
-                        <div className="flex items-center justify-center mb-3">
-                          <div className="w-8 h-8 rounded-full bg-muted overflow-hidden flex items-center justify-center">
-                            {person.avatar_url ? (
-                              <img src={person.avatar_url} alt="" className="w-full h-full object-cover" />
-                            ) : (
-                              <span className="text-sm text-muted-foreground">
-                                {person.username[0]?.toUpperCase()}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        <div className="space-y-1 text-center">
-                          <p className="text-xs md:text-sm text-muted-foreground truncate">{person.username}</p>
-                          {realName && (
-                            <p className="text-sm md:text-base font-medium truncate">{realName}</p>
-                          )}
-                        </div>
+                  <div
+                    key={person.id}
+                    className="py-4 px-3 md:py-16 md:px-10 border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent transition-colors"
+                    onClick={() => navigate(`/u/${person.username}`)}
+                  >
+                    <div className="flex items-center justify-center mb-3">
+                      <div className="w-8 h-8 rounded-full bg-muted overflow-hidden flex items-center justify-center">
+                        {person.avatar_url ? (
+                          <img src={person.avatar_url} alt="" className="w-full h-full object-cover" />
+                        ) : (
+                          <span className="text-sm text-muted-foreground">
+                            {person.username[0]?.toUpperCase()}
+                          </span>
+                        )}
                       </div>
-                    </ContextMenuTrigger>
-                    <ContextMenuContent className="w-48">
-                      <ContextMenuItem
-                        onClick={() => navigate(`/u/${person.username}`)}
-                        className="cursor-pointer flex items-center"
-                      >
-                        <User className="h-4 w-4 mr-2" />
-                        View profile
-                      </ContextMenuItem>
-                    </ContextMenuContent>
-                  </ContextMenu>
+                    </div>
+                    <div className="space-y-1 text-center">
+                      <p className="text-xs md:text-sm text-muted-foreground truncate">{person.username}</p>
+                      {realName && (
+                        <p className="text-sm md:text-base font-medium truncate">{realName}</p>
+                      )}
+                    </div>
+                  </div>
                 );
               })}
             </div>

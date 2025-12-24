@@ -1,6 +1,5 @@
+import { Card } from "@/components/ui/card";
 import { Music } from "lucide-react";
-import AlbumCardActions from "@/components/AlbumCardActions";
-import { ContextMenuTrigger } from "@/components/ui/context-menu";
 
 interface AlbumCardProps {
   id: string;
@@ -9,18 +8,12 @@ interface AlbumCardProps {
   year?: number;
   coverUrl?: string;
   onClick?: () => void;
-  showActions?: boolean;
-  onActionComplete?: () => void;
-  currentListId?: string;
-  isListOwner?: boolean;
-  /** For search results: pass Apple Music metadata so album can be created in DB on action */
-  isAppleMusicId?: boolean;
 }
 
-const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick, showActions = true, onActionComplete, currentListId, isListOwner, isAppleMusicId }: AlbumCardProps) => {
-  const cardContent = (
+const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCardProps) => {
+  return (
     <div 
-      className="group relative cursor-pointer hover:bg-accent transition-colors duration-300 ease-in-out overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
+      className="cursor-pointer hover:bg-accent transition-colors duration-300 ease-in-out overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
       onClick={onClick}
     >
       <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40">
@@ -42,32 +35,6 @@ const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick, showActions
         <p className="text-xs md:text-sm text-muted-foreground">{year || '—'}</p>
       </div>
     </div>
-  );
-
-  if (!showActions) {
-    return cardContent;
-  }
-
-  const albumMeta = isAppleMusicId ? {
-    appleId: id,
-    artistName,
-    albumTitle: title,
-    year,
-    artworkUrl: coverUrl,
-  } : undefined;
-
-  return (
-    <AlbumCardActions 
-      albumId={id} 
-      onActionComplete={onActionComplete} 
-      currentListId={currentListId} 
-      isListOwner={isListOwner}
-      albumMeta={albumMeta}
-    >
-      <ContextMenuTrigger asChild>
-        {cardContent}
-      </ContextMenuTrigger>
-    </AlbumCardActions>
   );
 };
 

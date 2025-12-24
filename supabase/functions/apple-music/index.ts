@@ -6,34 +6,6 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// Simple in-memory rate limiting (per IP, per minute)
-const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
-const MAX_REQUESTS_PER_IP = 50;
-const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
-
-function checkRateLimit(ip: string): boolean {
-  const now = Date.now();
-  const record = rateLimitMap.get(ip);
-  
-  if (!record || record.resetAt < now) {
-    rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return true;
-  }
-  
-  if (record.count >= MAX_REQUESTS_PER_IP) {
-    return false;
-  }
-  
-  record.count++;
-  return true;
-}
-
-function getClientIP(req: Request): string {
-  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || 
-         req.headers.get("x-real-ip") || 
-         "unknown";
-}
-
 async function generateAppleMusicToken(): Promise<string> {
   const teamId = Deno.env.get('APPLE_TEAM_ID');
   const keyId = Deno.env.get('APPLE_KEY_ID');
@@ -62,19 +34,9 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  // Rate limiting check
-  const clientIP = getClientIP(req);
-  if (!checkRateLimit(clientIP)) {
-    console.log("Rate limit exceeded for Apple Music API");
-    return new Response(
-      JSON.stringify({ error: "Too many requests. Please try again later." }),
-      { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
-  }
-
   try {
     const { action, albumId, artistId, searchTerm } = await req.json();
-    console.log('Apple Music API request:', action);
+    console.log('Apple Music API request:', { action, albumId, artistId, searchTerm });
 
     const token = await generateAppleMusicToken();
     const baseUrl = 'https://api.music.apple.com/v1';
@@ -111,53 +73,13 @@ serve(async (req) => {
         );
         break;
 
-      case 'search': {
-        // Apple Music search API can be finicky; keep requests simple and resilient.
-        const encodedTerm = encodeURIComponent(searchTerm ?? "");
-
-        const albumsUrl = `${baseUrl}/catalog/us/search?term=${encodedTerm}&types=albums&limit=25`;
-        const artistsUrl = `${baseUrl}/catalog/us/search?term=${encodedTerm}&types=artists&limit=25`;
-
-        const [albumsResponse, artistsResponse] = await Promise.all([
-          fetch(albumsUrl, { headers }),
-          fetch(artistsUrl, { headers }),
-        ]);
-
-        let albumsData: any = null;
-        if (albumsResponse.ok) {
-          albumsData = await albumsResponse.json();
-        } else {
-          const t = await albumsResponse.text();
-          console.error('Apple Music search (albums) error:', albumsResponse.status, t);
-        }
-
-        // Artist search can fail for some queries; treat as empty rather than failing the whole request
-        let artistsData: any = null;
-        if (artistsResponse.ok) {
-          artistsData = await artistsResponse.json();
-        } else {
-          const t = await artistsResponse.text();
-          console.warn('Apple Music search (artists) error:', artistsResponse.status, t);
-        }
-
-        const albumResults = albumsData?.results?.albums?.data || [];
-        const artistResults = artistsData?.results?.artists || { data: [] };
-
-        console.log(
-          `Apple Music search '${searchTerm}': albums=${albumResults.length} artists=${artistResults.data?.length || 0}`
+      case 'search':
+        // Search for albums
+        response = await fetch(
+          `${baseUrl}/catalog/us/search?term=${encodeURIComponent(searchTerm)}&types=albums,artists&limit=25`,
+          { headers }
         );
-
-        return new Response(
-          JSON.stringify({
-            results: {
-              albums: { data: albumResults },
-              artists: artistResults,
-            },
-          }),
-          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-
+        break;
 
       case 'topCharts':
         // Get top albums chart (without chart parameter, uses default)
@@ -175,7 +97,8 @@ serve(async (req) => {
     }
 
     if (!response.ok) {
-      console.error('Apple Music API error:', response.status);
+      const errorText = await response.text();
+      console.error('Apple Music API error:', response.status, errorText);
       
       // Handle 404 for artist albums - return empty data instead of error
       if (response.status === 404 && action === 'getArtistAlbums') {
@@ -185,7 +108,7 @@ serve(async (req) => {
       }
       
       return new Response(
-        JSON.stringify({ error: `Apple Music API error: ${response.status}` }),
+        JSON.stringify({ error: `Apple Music API error: ${response.status}`, details: errorText }),
         { status: response.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -198,9 +121,10 @@ serve(async (req) => {
     });
 
   } catch (error) {
-    console.error('Error in apple-music function');
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    console.error('Error in apple-music function:', errorMessage);
     return new Response(
-      JSON.stringify({ error: 'An error occurred processing your request' }),
+      JSON.stringify({ error: errorMessage }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }

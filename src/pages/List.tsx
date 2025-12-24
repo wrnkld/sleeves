@@ -1,4 +1,4 @@
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import AlbumGrid from "@/components/AlbumGrid";
@@ -36,7 +36,6 @@ interface Album {
 
 const List = () => {
   const { id } = useParams();
-  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const [list, setList] = useState<List | null>(null);
   const [albums, setAlbums] = useState<Album[]>([]);
@@ -57,16 +56,6 @@ const List = () => {
     loadList();
     loadCurrentUser();
   }, [id]);
-
-  // Auto-open edit dialog when ?edit=true is in URL
-  useEffect(() => {
-    if (searchParams.get('edit') === 'true' && list && currentUserId === list.user_id) {
-      handleEditClick();
-      // Remove the edit param from URL
-      searchParams.delete('edit');
-      setSearchParams(searchParams, { replace: true });
-    }
-  }, [searchParams, list, currentUserId]);
 
   const loadCurrentUser = async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -315,9 +304,6 @@ const List = () => {
       <AlbumGrid 
         albums={albums}
         onAlbumClick={(slug) => navigate(`/album/${slug}`)}
-        onActionComplete={loadList}
-        currentListId={list.id}
-        isListOwner={isOwner}
       />
 
       {/* Edit Dialog */}
@@ -357,11 +343,10 @@ const List = () => {
 
                   <div>
                     <label className="text-sm font-medium block">Albums</label>
+                    <p className="text-sm text-muted-foreground mt-1">Drag to reorder. First album is the cover.</p>
                     {editedAlbums.length === 0 ? (
-                      <p className="text-sm text-muted-foreground mt-2">No albums yet.</p>
+                      <p className="text-sm text-muted-foreground mt-2">No albums in this list yet.</p>
                     ) : (
-                      <>
-                        <p className="text-sm text-muted-foreground mt-1">Drag to reorder. First album is the cover.</p>
                       <div ref={albumListRef} className="border rounded-md overflow-hidden mt-2">
                         {editedAlbums.map((album, index) => (
                           <div 
@@ -397,7 +382,6 @@ const List = () => {
                           </div>
                         ))}
                       </div>
-                      </>
                     )}
                   </div>
                 </div>

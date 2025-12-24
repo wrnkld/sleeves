@@ -1,13 +1,6 @@
-import { Pencil, ListPlus } from "lucide-react";
 import ListCard from "./ListCard";
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger,
-} from "@/components/ui/context-menu";
 
-interface ListItem {
+interface List {
   id: string;
   title: string;
   artwork_url?: string | null;
@@ -16,23 +9,13 @@ interface ListItem {
 }
 
 interface ListGridProps {
-  lists: ListItem[];
+  lists: List[];
   showOwner?: boolean;
   onListClick?: (listId: string) => void;
   emptyMessage?: string;
-  isOwner?: boolean;
-  onEditClick?: (list: ListItem) => void;
 }
 
-const ListGrid = ({ 
-  lists, 
-  showOwner = false, 
-  onListClick, 
-  emptyMessage = "No lists found",
-  isOwner = false,
-  onEditClick,
-}: ListGridProps) => {
-
+const ListGrid = ({ lists, showOwner = false, onListClick, emptyMessage = "No lists found" }: ListGridProps) => {
   if (lists.length === 0) {
     return (
       <div className="text-center text-muted-foreground py-8">
@@ -44,36 +27,15 @@ const ListGrid = ({
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
       {lists.map((list) => (
-        <ContextMenu key={list.id}>
-          <ContextMenuTrigger>
-            <ListCard
-              id={list.id}
-              title={list.title}
-              artworkUrl={list.artwork_url}
-              albumCount={list.album_count}
-              ownerUsername={showOwner ? list.profiles?.username : undefined}
-              onClick={() => onListClick?.(list.id)}
-            />
-          </ContextMenuTrigger>
-          <ContextMenuContent className="w-48">
-            <ContextMenuItem
-              onClick={() => onListClick?.(list.id)}
-              className="cursor-pointer flex items-center"
-            >
-              <ListPlus className="h-4 w-4 mr-2" />
-              View list
-            </ContextMenuItem>
-            {isOwner && onEditClick && (
-              <ContextMenuItem
-                onClick={() => onEditClick(list)}
-                className="cursor-pointer flex items-center"
-              >
-                <Pencil className="h-4 w-4 mr-2" />
-                Edit list
-              </ContextMenuItem>
-            )}
-          </ContextMenuContent>
-        </ContextMenu>
+        <ListCard
+          key={list.id}
+          id={list.id}
+          title={list.title}
+          artworkUrl={list.artwork_url}
+          albumCount={list.album_count}
+          ownerUsername={showOwner ? list.profiles?.username : undefined}
+          onClick={() => onListClick?.(list.id)}
+        />
       ))}
     </div>
   );

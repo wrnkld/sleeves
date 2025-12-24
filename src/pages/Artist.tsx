@@ -126,7 +126,6 @@ const Artist = () => {
             artwork_url: album.artworkUrl,
           }))}
           onAlbumClick={handleAlbumClick}
-          isAppleMusicIds={true}
       />
     </div>
   );
