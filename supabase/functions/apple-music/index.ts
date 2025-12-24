@@ -116,7 +116,7 @@ serve(async (req) => {
         // To reliably fetch more artists, we query artists separately.
         const encodedTerm = encodeURIComponent(searchTerm);
 
-        const albumsSongsUrl = `${baseUrl}/catalog/us/search?term=${encodedTerm}&types=albums,songs&limit=50`;
+        const albumsSongsUrl = `${baseUrl}/catalog/us/search?term=${encodedTerm}&types=albums,songs&limit=25`;
         const artistsUrl = `${baseUrl}/catalog/us/search?term=${encodedTerm}&types=artists&limit=50`;
 
         const [albumsSongsResponse, artistsResponse] = await Promise.all([
