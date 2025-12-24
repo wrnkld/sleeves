@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Heart, Headphones, ListPlus } from "lucide-react";
 import AlbumCardActions from "@/components/AlbumCardActions";
+import { ContextMenuTrigger } from "@/components/ui/context-menu";
 
 interface Activity {
   id: string;
@@ -147,18 +148,11 @@ const Feed = () => {
 
             const isListActivity = activity.type === "list_add" || activity.type === "list_create";
 
-            return (
+            const cardContent = (
               <div
-                key={activity.id}
                 className="group relative cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
                 onClick={handleActivityClick}
               >
-                {!isListActivity && activity.albums && (
-                  <AlbumCardActions 
-                    albumId={activity.albums.id} 
-                    onActionComplete={loadFeed}
-                  />
-                )}
                 <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40 overflow-hidden">
                   {activity.albums?.artwork_url ? (
                     <img
@@ -187,6 +181,22 @@ const Feed = () => {
                 </div>
               </div>
             );
+
+            if (!isListActivity && activity.albums) {
+              return (
+                <AlbumCardActions 
+                  key={activity.id}
+                  albumId={activity.albums.id} 
+                  onActionComplete={loadFeed}
+                >
+                  <ContextMenuTrigger asChild>
+                    {cardContent}
+                  </ContextMenuTrigger>
+                </AlbumCardActions>
+              );
+            }
+
+            return <div key={activity.id}>{cardContent}</div>;
           })}
         </div>
       )}
