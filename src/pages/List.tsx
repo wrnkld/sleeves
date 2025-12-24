@@ -315,6 +315,9 @@ const List = () => {
       <AlbumGrid 
         albums={albums}
         onAlbumClick={(slug) => navigate(`/album/${slug}`)}
+        onActionComplete={loadList}
+        currentListId={list.id}
+        isListOwner={isOwner}
       />
 
       {/* Edit Dialog */}

@@ -11,9 +11,11 @@ interface AlbumCardProps {
   onClick?: () => void;
   showActions?: boolean;
   onActionComplete?: () => void;
+  currentListId?: string;
+  isListOwner?: boolean;
 }
 
-const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick, showActions = true, onActionComplete }: AlbumCardProps) => {
+const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick, showActions = true, onActionComplete, currentListId, isListOwner }: AlbumCardProps) => {
   const cardContent = (
     <div 
       className="group relative cursor-pointer hover:bg-accent transition-colors duration-300 ease-in-out overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
@@ -45,7 +47,7 @@ const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick, showActions
   }
 
   return (
-    <AlbumCardActions albumId={id} onActionComplete={onActionComplete}>
+    <AlbumCardActions albumId={id} onActionComplete={onActionComplete} currentListId={currentListId} isListOwner={isListOwner}>
       <ContextMenuTrigger asChild>
         {cardContent}
       </ContextMenuTrigger>
