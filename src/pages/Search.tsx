@@ -150,11 +150,21 @@ const Search = () => {
         setListResults(listsWithDetails);
       }
 
-      // Search people in database - use escaped term to prevent SQL injection
+      // Search people in database - split search terms to match first + last name combinations
+      const searchTerms = term.trim().split(/\s+/).filter(Boolean);
+      const escapedTerms = searchTerms.map(t => escapeLikePattern(t));
+      
+      // Build OR conditions for each word matching any name field
+      const orConditions = escapedTerms.flatMap(t => [
+        `username.ilike.%${t}%`,
+        `first_name.ilike.%${t}%`,
+        `last_name.ilike.%${t}%`
+      ]).join(',');
+
       const { data: peopleData } = await supabase
         .from("profiles")
         .select("id, username, first_name, last_name, avatar_url")
-        .or(`username.ilike.%${escapedTerm}%,first_name.ilike.%${escapedTerm}%,last_name.ilike.%${escapedTerm}%`)
+        .or(orConditions)
         .order("username", { ascending: true })
         .limit(20);
 
