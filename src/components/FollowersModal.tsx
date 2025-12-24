@@ -136,7 +136,12 @@ export function FollowersModal({
                       currentUserId={currentUserId}
                       initialIsFollowing={user.isFollowedByCurrentUser || false}
                       onFollowChange={() => {
-                        loadUsers();
+                        // Optimistic update - toggle the follow state locally
+                        setUsers(prev => prev.map(u => 
+                          u.id === user.id 
+                            ? { ...u, isFollowedByCurrentUser: !u.isFollowedByCurrentUser }
+                            : u
+                        ));
                         onFollowChange?.();
                       }}
                     />
