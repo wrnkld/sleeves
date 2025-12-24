@@ -74,9 +74,9 @@ serve(async (req) => {
         break;
 
       case 'search':
-        // Search for albums
+        // Search for albums, artists, and songs (songs include album relationships)
         response = await fetch(
-          `${baseUrl}/catalog/us/search?term=${encodeURIComponent(searchTerm)}&types=albums,artists&limit=25`,
+          `${baseUrl}/catalog/us/search?term=${encodeURIComponent(searchTerm)}&types=albums,artists,songs&limit=25&include[songs]=albums`,
           { headers }
         );
         break;

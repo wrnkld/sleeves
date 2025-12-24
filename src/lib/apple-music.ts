@@ -66,14 +66,37 @@ export async function searchAlbums(term: string): Promise<AlbumSearchResult[]> {
   try {
     const data = await callAppleMusicAPI({ action: 'search', searchTerm: term });
     
-    const albums = data.results?.albums?.data || [];
-    return albums.map((item: any) => ({
+    // Get albums from direct album search
+    const directAlbums = data.results?.albums?.data || [];
+    const albumResults: AlbumSearchResult[] = directAlbums.map((item: any) => ({
       appleId: item.id,
       artistName: item.attributes.artistName,
       albumTitle: item.attributes.name,
       year: item.attributes.releaseDate ? new Date(item.attributes.releaseDate).getFullYear() : undefined,
       artworkUrl: item.attributes.artwork?.url?.replace('{w}x{h}', '600x600'),
     }));
+    
+    // Get albums from song search results (songs matching the search term)
+    const songs = data.results?.songs?.data || [];
+    const songAlbums: AlbumSearchResult[] = [];
+    const seenAlbumIds = new Set(albumResults.map(a => a.appleId));
+    
+    for (const song of songs) {
+      const album = song.relationships?.albums?.data?.[0];
+      if (album && !seenAlbumIds.has(album.id)) {
+        seenAlbumIds.add(album.id);
+        songAlbums.push({
+          appleId: album.id,
+          artistName: album.attributes.artistName,
+          albumTitle: album.attributes.name,
+          year: album.attributes.releaseDate ? new Date(album.attributes.releaseDate).getFullYear() : undefined,
+          artworkUrl: album.attributes.artwork?.url?.replace('{w}x{h}', '600x600'),
+        });
+      }
+    }
+    
+    // Return direct album matches first, then albums found via songs
+    return [...albumResults, ...songAlbums];
   } catch (error) {
     console.error('Error searching albums:', error);
     return [];
