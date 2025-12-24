@@ -30,14 +30,14 @@ interface Activity {
 const getActivityDisplay = (activity: Activity): { label: string; icon: React.ReactNode } => {
   switch (activity.type) {
     case "current":
-      return { label: "Current", icon: <Disc3 className="w-3 h-3" /> };
+      return { label: "Current", icon: <Disc3 className="w-4 h-4" /> };
     case "favorite":
-      return { label: "Favorite", icon: <Heart className="w-3 h-3" /> };
+      return { label: "Favorite", icon: <Heart className="w-4 h-4" /> };
     case "review":
-      return { label: "Review", icon: <Star className="w-3 h-3" /> };
+      return { label: "★★★★★", icon: null };
     case "list_add":
     case "list_create":
-      return { label: activity.lists?.title || "List", icon: <ListPlus className="w-3 h-3" /> };
+      return { label: activity.lists?.title || "List", icon: <ListPlus className="w-4 h-4" /> };
     default:
       return { label: activity.type, icon: null };
   }
