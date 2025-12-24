@@ -129,8 +129,39 @@ const ReviewGrid = ({
     <>
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
         {reviews.map((review) => {
-          const cardContent = (
+          if (isOwner && variant === "profile") {
+            return (
+              <ContextMenu key={review.id}>
+                <ContextMenuTrigger>
+                  <ReviewCard
+                    id={review.id}
+                    rating={review.rating}
+                    body={review.body}
+                    album={{
+                      id: review.albums?.id || "",
+                      album_title: review.albums?.album_title || "",
+                      artist_name: review.albums?.artist_name || "",
+                      artwork_url: review.albums?.artwork_url,
+                    }}
+                    onClick={() => onReviewClick?.(review)}
+                  />
+                </ContextMenuTrigger>
+                <ContextMenuContent className="w-48">
+                  <ContextMenuItem
+                    onClick={() => handleEditClick(review)}
+                    className="cursor-pointer flex items-center"
+                  >
+                    <Pencil className="h-4 w-4 mr-2" />
+                    Edit review
+                  </ContextMenuItem>
+                </ContextMenuContent>
+              </ContextMenu>
+            );
+          }
+
+          return (
             <ReviewCard
+              key={review.id}
               id={review.id}
               rating={review.rating}
               body={review.body}
@@ -147,27 +178,6 @@ const ReviewGrid = ({
               onClick={() => onReviewClick?.(review)}
             />
           );
-
-          if (isOwner && variant === "profile") {
-            return (
-              <ContextMenu key={review.id}>
-                <ContextMenuTrigger asChild>
-                  {cardContent}
-                </ContextMenuTrigger>
-                <ContextMenuContent className="w-48">
-                  <ContextMenuItem
-                    onClick={() => handleEditClick(review)}
-                    className="cursor-pointer flex items-center"
-                  >
-                    <Pencil className="h-4 w-4 mr-2" />
-                    Edit review
-                  </ContextMenuItem>
-                </ContextMenuContent>
-              </ContextMenu>
-            );
-          }
-
-          return <div key={review.id}>{cardContent}</div>;
         })}
       </div>
 

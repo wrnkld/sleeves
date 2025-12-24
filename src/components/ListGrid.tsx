@@ -129,22 +129,18 @@ const ListGrid = ({
     <>
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
         {lists.map((list) => {
-          const cardContent = (
-            <ListCard
-              id={list.id}
-              title={list.title}
-              artworkUrl={list.artwork_url}
-              albumCount={list.album_count}
-              ownerUsername={showOwner ? list.profiles?.username : undefined}
-              onClick={() => onListClick?.(list.id)}
-            />
-          );
-
           if (isOwner) {
             return (
               <ContextMenu key={list.id}>
-                <ContextMenuTrigger asChild>
-                  {cardContent}
+                <ContextMenuTrigger>
+                  <ListCard
+                    id={list.id}
+                    title={list.title}
+                    artworkUrl={list.artwork_url}
+                    albumCount={list.album_count}
+                    ownerUsername={showOwner ? list.profiles?.username : undefined}
+                    onClick={() => onListClick?.(list.id)}
+                  />
                 </ContextMenuTrigger>
                 <ContextMenuContent className="w-48">
                   <ContextMenuItem
@@ -159,7 +155,17 @@ const ListGrid = ({
             );
           }
 
-          return <div key={list.id}>{cardContent}</div>;
+          return (
+            <ListCard
+              key={list.id}
+              id={list.id}
+              title={list.title}
+              artworkUrl={list.artwork_url}
+              albumCount={list.album_count}
+              ownerUsername={showOwner ? list.profiles?.username : undefined}
+              onClick={() => onListClick?.(list.id)}
+            />
+          );
         })}
       </div>
 
