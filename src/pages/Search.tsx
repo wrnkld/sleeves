@@ -98,23 +98,14 @@ const Search = () => {
       ]);
       setAlbumResults(albums);
       
-      // Fetch album counts/artwork for artists. Limit to 10 to avoid rate-limits.
-      const { getArtistAlbums } = await import("@/lib/apple-music");
-      const ARTIST_DISPLAY_LIMIT = 10;
-      const artistsToEnrich = artists.slice(0, ARTIST_DISPLAY_LIMIT);
-      
-      const artistsWithAlbums = await Promise.all(
-        artistsToEnrich.map(async (artist) => {
-          const artistAlbums = await getArtistAlbums(artist.artistId);
-          return {
-            ...artist,
-            albumCount: artistAlbums.length,
-            artworkUrl: artistAlbums[0]?.artworkUrl,
-          };
-        })
-      );
+      // Show all artists (up to 50) without enrichment - album counts fetched on click
+      const artistsWithPlaceholder = artists.map((artist) => ({
+        ...artist,
+        albumCount: undefined,
+        artworkUrl: undefined,
+      }));
 
-      setArtistResults(artistsWithAlbums as any);
+      setArtistResults(artistsWithPlaceholder as any);
 
       // Search lists in database
       const { data: listsData } = await supabase
