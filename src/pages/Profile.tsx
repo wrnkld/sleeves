@@ -844,9 +844,13 @@ const Profile = () => {
                 if (currentUserId !== profile.id) {
                   setSelectedReview(fullReview);
                   setReviewDetailOpen(true);
+                } else {
+                  // For owners, navigate to album detail page (reviews tab)
+                  const slug = fullReview.albums?.slug;
+                  if (slug) {
+                    navigate(`/album/${slug}?tab=reviews`);
+                  }
                 }
-                // For owners, clicking goes to album detail
-                // Context menu handles editing
               }
             }}
             emptyMessage="No reviews yet."
