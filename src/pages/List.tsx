@@ -355,7 +355,7 @@ const List = () => {
                   <div>
                     <label className="text-sm font-medium block">Albums</label>
                     {editedAlbums.length === 0 ? (
-                      <p className="text-sm text-muted-foreground mt-2">No albums in this list yet.</p>
+                      <p className="text-sm text-muted-foreground mt-2">No albums yet.</p>
                     ) : (
                       <>
                         <p className="text-sm text-muted-foreground mt-1">Drag to reorder. First album is the cover.</p>
