@@ -840,22 +840,25 @@ const Profile = () => {
             onReviewClick={(review) => {
               const fullReview = reviews.find(r => r.id === review.id);
               if (fullReview) {
-                // For non-owners, show review detail sheet
-                if (currentUserId !== profile.id) {
+                if (currentUserId === profile.id) {
+                  // For owners, open edit modal
+                  handleEditReviewClick(fullReview);
+                } else {
+                  // For non-owners, show review detail sheet
                   setSelectedReview(fullReview);
                   setReviewDetailOpen(true);
-                } else {
-                  // For owners, navigate to album detail page (reviews tab)
-                  const slug = fullReview.albums?.slug;
-                  if (slug) {
-                    navigate(`/album/${slug}?tab=reviews`);
-                  }
                 }
               }
             }}
             emptyMessage="No reviews yet."
             isOwner={currentUserId === profile.id}
             onEditClick={handleEditReviewClick}
+            onGoToAlbum={(review) => {
+              const slug = review.albums?.slug;
+              if (slug) {
+                navigate(`/album/${slug}`);
+              }
+            }}
           />
         </TabsContent>
       </Tabs>

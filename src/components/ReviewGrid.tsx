@@ -1,4 +1,4 @@
-import { Pencil } from "lucide-react";
+import { Pencil, Disc3 } from "lucide-react";
 import ReviewCard from "./ReviewCard";
 import {
   ContextMenu,
@@ -32,6 +32,7 @@ interface ReviewGridProps {
   emptyMessage?: string;
   isOwner?: boolean;
   onEditClick?: (review: Review) => void;
+  onGoToAlbum?: (review: Review) => void;
 }
 
 const ReviewGrid = ({ 
@@ -41,6 +42,7 @@ const ReviewGrid = ({
   emptyMessage = "No reviews yet.",
   isOwner = false,
   onEditClick,
+  onGoToAlbum,
 }: ReviewGridProps) => {
 
   if (reviews.length === 0) {
@@ -54,7 +56,8 @@ const ReviewGrid = ({
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
       {reviews.map((review) => {
-        if (isOwner && variant === "profile" && onEditClick) {
+        // For profile variant, always show context menu with "Go to album"
+        if (variant === "profile" && onGoToAlbum) {
           return (
             <ContextMenu key={review.id}>
               <ContextMenuTrigger>
@@ -73,12 +76,21 @@ const ReviewGrid = ({
               </ContextMenuTrigger>
               <ContextMenuContent className="w-48">
                 <ContextMenuItem
-                  onClick={() => onEditClick(review)}
+                  onClick={() => onGoToAlbum(review)}
                   className="cursor-pointer flex items-center"
                 >
-                  <Pencil className="h-4 w-4 mr-2" />
-                  Edit review
+                  <Disc3 className="h-4 w-4 mr-2" />
+                  Go to album
                 </ContextMenuItem>
+                {isOwner && onEditClick && (
+                  <ContextMenuItem
+                    onClick={() => onEditClick(review)}
+                    className="cursor-pointer flex items-center"
+                  >
+                    <Pencil className="h-4 w-4 mr-2" />
+                    Edit review
+                  </ContextMenuItem>
+                )}
               </ContextMenuContent>
             </ContextMenu>
           );
