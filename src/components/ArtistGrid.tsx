@@ -10,7 +10,7 @@ interface Artist {
   id: string;
   name: string;
   genre?: string;
-  albumCount: number;
+  albumCount?: number;
   artworkUrl?: string;
 }
 
@@ -41,7 +41,8 @@ const ArtistGrid = ({ artists, onArtistClick }: ArtistGridProps) => {
                 {artist.artworkUrl ? (
                   <img 
                     src={artist.artworkUrl} 
-                    alt={artist.name}
+                    alt={`${artist.name} artist artwork`}
+                    loading="lazy"
                     className="w-full h-full object-cover"
                   />
                 ) : (
@@ -53,7 +54,11 @@ const ArtistGrid = ({ artists, onArtistClick }: ArtistGridProps) => {
               <div className="space-y-1 text-center">
                 <p className="text-xs md:text-sm text-muted-foreground truncate">{artist.genre || '—'}</p>
                 <p className="text-sm md:text-base font-medium truncate">{artist.name}</p>
-                <p className="text-xs md:text-sm text-muted-foreground">{artist.albumCount} {artist.albumCount === 1 ? 'album' : 'albums'}</p>
+                <p className="text-xs md:text-sm text-muted-foreground">
+                  {artist.albumCount == null
+                    ? "Album count —"
+                    : `${artist.albumCount} ${artist.albumCount === 1 ? "album" : "albums"}`}
+                </p>
               </div>
             </div>
           </ContextMenuTrigger>

@@ -112,86 +112,45 @@ serve(async (req) => {
         break;
 
       case 'search': {
-        // Apple Music search API appears to ignore per-type limits like limit[artists].
-        // To reliably fetch more artists, we query artists separately.
-        const encodedTerm = encodeURIComponent(searchTerm);
+        // Apple Music search API can be finicky; keep requests simple and resilient.
+        const encodedTerm = encodeURIComponent(searchTerm ?? "");
 
-        const albumsSongsUrl = `${baseUrl}/catalog/us/search?term=${encodedTerm}&types=albums,songs&limit=25`;
+        const albumsUrl = `${baseUrl}/catalog/us/search?term=${encodedTerm}&types=albums&limit=25`;
         const artistsUrl = `${baseUrl}/catalog/us/search?term=${encodedTerm}&types=artists&limit=50`;
 
-        const [albumsSongsResponse, artistsResponse] = await Promise.all([
-          fetch(albumsSongsUrl, { headers }),
+        const [albumsResponse, artistsResponse] = await Promise.all([
+          fetch(albumsUrl, { headers }),
           fetch(artistsUrl, { headers }),
         ]);
 
-        if (!albumsSongsResponse.ok) {
-          console.error('Apple Music search (albums/songs) error:', albumsSongsResponse.status);
-          return new Response(
-            JSON.stringify({ error: `Apple Music API error: ${albumsSongsResponse.status}` }),
-            { status: albumsSongsResponse.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-          );
-        }
-
-        // Artist search can fail for long/unusual queries; treat as empty rather than failing
-        let artistResults = { data: [] };
-        if (artistsResponse.ok) {
-          const artistsData = await artistsResponse.json();
-          artistResults = artistsData.results?.artists || { data: [] };
+        let albumsData: any = null;
+        if (albumsResponse.ok) {
+          albumsData = await albumsResponse.json();
         } else {
-          console.warn('Apple Music search (artists) returned:', artistsResponse.status, '- treating as empty');
+          const t = await albumsResponse.text();
+          console.error('Apple Music search (albums) error:', albumsResponse.status, t);
         }
 
-        const albumsSongsData = await albumsSongsResponse.json();
+        // Artist search can fail for some queries; treat as empty rather than failing the whole request
+        let artistsData: any = null;
+        if (artistsResponse.ok) {
+          artistsData = await artistsResponse.json();
+        } else {
+          const t = await artistsResponse.text();
+          console.warn('Apple Music search (artists) error:', artistsResponse.status, t);
+        }
 
-        const albumResults = albumsSongsData.results?.albums?.data || [];
-        const songResults = albumsSongsData.results?.songs?.data || [];
+        const albumResults = albumsData?.results?.albums?.data || [];
+        const artistResults = artistsData?.results?.artists || { data: [] };
 
         console.log(
-          `Apple Music search '${searchTerm}': albums=${albumResults.length} songs=${songResults.length} artists=${artistResults.data?.length || 0}`
+          `Apple Music search '${searchTerm}': albums=${albumResults.length} artists=${artistResults.data?.length || 0}`
         );
-
-        const parseAlbumIdFromSongUrl = (url?: string): string | null => {
-          if (!url) return null;
-          // Example: https://music.apple.com/us/album/frontwards/1589187341?i=1589187345
-          const match = url.match(/\/album\/[^/]+\/(\d+)(?:\?|$)/);
-          return match?.[1] ?? null;
-        };
-
-        // Build album stubs from song results (deduplicated)
-        const songAlbumMap: Record<string, any> = {};
-
-        for (const song of songResults) {
-          const albumIdFromRelationship = song.relationships?.albums?.data?.[0]?.id as string | undefined;
-          const albumIdFromUrl = parseAlbumIdFromSongUrl(song.attributes?.url);
-          const albumId = albumIdFromRelationship || albumIdFromUrl;
-
-          if (!albumId) continue;
-          if (songAlbumMap[albumId]) continue;
-
-          songAlbumMap[albumId] = {
-            id: albumId,
-            type: 'albums',
-            attributes: {
-              artistName: song.attributes?.artistName,
-              name: song.attributes?.albumName,
-              releaseDate: song.attributes?.releaseDate,
-              artwork: song.attributes?.artwork,
-            },
-          };
-        }
-
-        // Merge: existing albums + albums from songs (deduplicated)
-        const existingAlbumIds = new Set(albumResults.map((a: any) => a.id));
-        const mergedAlbums = [...albumResults];
-
-        for (const [albumId, albumInfo] of Object.entries(songAlbumMap)) {
-          if (!existingAlbumIds.has(albumId)) mergedAlbums.push(albumInfo);
-        }
 
         return new Response(
           JSON.stringify({
             results: {
-              albums: { data: mergedAlbums },
+              albums: { data: albumResults },
               artists: artistResults,
             },
           }),

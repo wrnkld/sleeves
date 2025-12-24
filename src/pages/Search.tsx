@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { searchAlbums, searchArtists, AlbumSearchResult, ArtistSearchResult } from "@/lib/apple-music";
+import { searchAppleMusic, AlbumSearchResult, ArtistSearchResult } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
 import { createOrNavigateToAlbum } from "@/lib/album-utils";
 import AlbumGrid from "@/components/AlbumGrid";
@@ -92,15 +92,12 @@ const Search = () => {
 
       const escapedTerm = escapeLikePattern(term);
       
-      const [albums, artists] = await Promise.all([
-        searchAlbums(term),
-        searchArtists(term),
-      ]);
+      const { albums, artists } = await searchAppleMusic(term);
       setAlbumResults(albums);
       
-      // Enrich artists with album counts (first 15 to balance speed vs. rate limits)
+      // Enrich artists with album counts (first 20 to balance speed vs. rate limits)
       const { getArtistAlbums } = await import("@/lib/apple-music");
-      const ENRICH_LIMIT = 15;
+      const ENRICH_LIMIT = 20;
       
       const artistsWithAlbums = await Promise.all(
         artists.map(async (artist, index) => {
@@ -311,7 +308,7 @@ const Search = () => {
                 id: artist.artistId,
                 name: artist.name,
                 genre: artist.genre,
-                albumCount: (artist as any).albumCount || 0,
+                albumCount: (artist as any).albumCount,
                 artworkUrl: (artist as any).artworkUrl,
               }))}
               onArtistClick={handleArtistClick}
