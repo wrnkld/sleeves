@@ -1,5 +1,5 @@
-import { Card } from "@/components/ui/card";
 import { Music } from "lucide-react";
+import AlbumCardActions from "@/components/AlbumCardActions";
 
 interface AlbumCardProps {
   id: string;
@@ -8,14 +8,16 @@ interface AlbumCardProps {
   year?: number;
   coverUrl?: string;
   onClick?: () => void;
+  showActions?: boolean;
 }
 
-const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCardProps) => {
+const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick, showActions = true }: AlbumCardProps) => {
   return (
     <div 
-      className="cursor-pointer hover:bg-accent transition-colors duration-300 ease-in-out overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
+      className="group relative cursor-pointer hover:bg-accent transition-colors duration-300 ease-in-out overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
       onClick={onClick}
     >
+      {showActions && <AlbumCardActions albumId={id} />}
       <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40">
         {coverUrl ? (
           <img 
