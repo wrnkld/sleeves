@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, Heart, Disc, BookmarkPlus, ListPlus, Check } from "lucide-react";
+import { Plus, Heart, Headphones, ListPlus, Check } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,7 +20,6 @@ interface AlbumCardActionsProps {
 interface StatusState {
   isFavorite: boolean;
   isCurrent: boolean;
-  isWant: boolean;
 }
 
 const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) => {
@@ -28,7 +27,6 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
   const [state, setState] = useState<StatusState>({
     isFavorite: false,
     isCurrent: false,
-    isWant: false,
   });
   const [loading, setLoading] = useState(false);
   const [listDialogOpen, setListDialogOpen] = useState(false);
@@ -56,7 +54,6 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
         setState({
           isFavorite: data.some((s) => s.type === "favorite"),
           isCurrent: data.some((s) => s.type === "current"),
-          isWant: data.some((s) => s.type === "want"),
         });
       }
     };
@@ -64,7 +61,7 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
     loadStatuses();
   }, [albumId, userId]);
 
-  const toggleStatus = async (type: "favorite" | "current" | "want", e: React.MouseEvent) => {
+  const toggleStatus = async (type: "favorite" | "current", e: React.MouseEvent) => {
     e.stopPropagation();
     
     if (!userId) {
@@ -73,7 +70,7 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
     }
 
     setLoading(true);
-    const key = type === "favorite" ? "isFavorite" : type === "current" ? "isCurrent" : "isWant";
+    const key = type === "favorite" ? "isFavorite" : "isCurrent";
     const isActive = state[key];
 
     try {
@@ -142,24 +139,16 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
             className="cursor-pointer"
           >
             <Heart className={`h-4 w-4 mr-2 ${state.isFavorite ? "fill-current text-red-500" : ""}`} />
-            Favorite
+            Add to favorites
             {state.isFavorite && <Check className="h-4 w-4 ml-auto" />}
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={(e) => toggleStatus("current", e as unknown as React.MouseEvent)}
             className="cursor-pointer"
           >
-            <Disc className={`h-4 w-4 mr-2 ${state.isCurrent ? "text-primary" : ""}`} />
-            Currently Listening
+            <Headphones className={`h-4 w-4 mr-2 ${state.isCurrent ? "text-primary" : ""}`} />
+            Add to current
             {state.isCurrent && <Check className="h-4 w-4 ml-auto" />}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={(e) => toggleStatus("want", e as unknown as React.MouseEvent)}
-            className="cursor-pointer"
-          >
-            <BookmarkPlus className={`h-4 w-4 mr-2 ${state.isWant ? "text-primary" : ""}`} />
-            Want to Listen
-            {state.isWant && <Check className="h-4 w-4 ml-auto" />}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={handleAddToList} className="cursor-pointer">
