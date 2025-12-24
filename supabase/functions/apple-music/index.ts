@@ -132,20 +132,19 @@ serve(async (req) => {
           );
         }
 
-        if (!artistsResponse.ok) {
-          console.error('Apple Music search (artists) error:', artistsResponse.status);
-          return new Response(
-            JSON.stringify({ error: `Apple Music API error: ${artistsResponse.status}` }),
-            { status: artistsResponse.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-          );
+        // Artist search can fail for long/unusual queries; treat as empty rather than failing
+        let artistResults = { data: [] };
+        if (artistsResponse.ok) {
+          const artistsData = await artistsResponse.json();
+          artistResults = artistsData.results?.artists || { data: [] };
+        } else {
+          console.warn('Apple Music search (artists) returned:', artistsResponse.status, '- treating as empty');
         }
 
         const albumsSongsData = await albumsSongsResponse.json();
-        const artistsData = await artistsResponse.json();
 
         const albumResults = albumsSongsData.results?.albums?.data || [];
         const songResults = albumsSongsData.results?.songs?.data || [];
-        const artistResults = artistsData.results?.artists || { data: [] };
 
         console.log(
           `Apple Music search '${searchTerm}': albums=${albumResults.length} songs=${songResults.length} artists=${artistResults.data?.length || 0}`
