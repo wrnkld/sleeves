@@ -326,7 +326,13 @@ const Feed = () => {
                 year={release.year}
                 coverUrl={release.artworkUrl}
                 onClick={() => handleNewReleaseClick(release)}
-                showActions={false}
+                albumData={{
+                  appleId: release.appleId,
+                  artistName: release.artistName,
+                  albumTitle: release.albumTitle,
+                  year: release.year,
+                  artworkUrl: release.artworkUrl,
+                }}
               />
             ))}
           </div>

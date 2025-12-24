@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Plus, Heart, Headphones, ListPlus, Check } from "lucide-react";
 import {
   DropdownMenu,
@@ -14,10 +14,19 @@ import {
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { ensureAlbumExists } from "@/lib/album-utils";
 
 interface AlbumCardActionsProps {
   albumId: string;
   onActionComplete?: () => void;
+  /** For albums that may not exist in DB yet (e.g., new releases from Apple Music) */
+  albumData?: {
+    appleId: string;
+    artistName: string;
+    albumTitle: string;
+    year?: number;
+    artworkUrl?: string;
+  };
 }
 
 interface StatusState {
@@ -31,7 +40,7 @@ interface UserList {
   containsAlbum?: boolean;
 }
 
-const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) => {
+const AlbumCardActions = ({ albumId, onActionComplete, albumData }: AlbumCardActionsProps) => {
   const [userId, setUserId] = useState<string | null>(null);
   const [state, setState] = useState<StatusState>({
     isFavorite: false,
@@ -41,6 +50,35 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
   const [menuOpen, setMenuOpen] = useState(false);
   const [userLists, setUserLists] = useState<UserList[]>([]);
   const [listsLoading, setListsLoading] = useState(false);
+  // Track the resolved database UUID (may differ from albumId if albumData is provided)
+  const resolvedAlbumIdRef = useRef<string | null>(null);
+
+  // Helper to check if albumId looks like a UUID
+  const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+
+  // Resolves the database UUID, creating the album if necessary
+  const getResolvedAlbumId = async (): Promise<string | null> => {
+    // If we already resolved it, return cached
+    if (resolvedAlbumIdRef.current) return resolvedAlbumIdRef.current;
+    
+    // If albumId is already a UUID, use it directly
+    if (isUuid(albumId)) {
+      resolvedAlbumIdRef.current = albumId;
+      return albumId;
+    }
+    
+    // Need to create/find the album using albumData
+    if (!albumData) {
+      toast.error("Cannot perform action on this album");
+      return null;
+    }
+    
+    const dbId = await ensureAlbumExists(albumData);
+    if (dbId) {
+      resolvedAlbumIdRef.current = dbId;
+    }
+    return dbId;
+  };
 
   useEffect(() => {
     const getUser = async () => {
@@ -51,7 +89,8 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
   }, []);
 
   useEffect(() => {
-    if (!albumId || !userId) return;
+    // Only load statuses if albumId is a valid UUID
+    if (!albumId || !userId || !isUuid(albumId)) return;
 
     const loadStatuses = async () => {
       const { data } = await supabase
@@ -84,19 +123,26 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
         .order("created_at", { ascending: false });
 
       if (lists) {
-        // Check which lists contain this album
-        const { data: listItems } = await supabase
-          .from("list_items")
-          .select("list_id")
-          .eq("album_id", albumId)
-          .in("list_id", lists.map(l => l.id));
+        // Only check list contents if we have a valid UUID
+        const resolvedId = isUuid(albumId) ? albumId : resolvedAlbumIdRef.current;
+        
+        if (resolvedId) {
+          const { data: listItems } = await supabase
+            .from("list_items")
+            .select("list_id")
+            .eq("album_id", resolvedId)
+            .in("list_id", lists.map(l => l.id));
 
-        const listIdsWithAlbum = new Set(listItems?.map(i => i.list_id) || []);
+          const listIdsWithAlbum = new Set(listItems?.map(i => i.list_id) || []);
 
-        setUserLists(lists.map(list => ({
-          ...list,
-          containsAlbum: listIdsWithAlbum.has(list.id)
-        })));
+          setUserLists(lists.map(list => ({
+            ...list,
+            containsAlbum: listIdsWithAlbum.has(list.id)
+          })));
+        } else {
+          // Album not in DB yet, so not in any lists
+          setUserLists(lists.map(list => ({ ...list, containsAlbum: false })));
+        }
       }
     } catch (error) {
       console.error("Error loading lists:", error);
@@ -124,12 +170,18 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
     const isActive = state[key];
 
     try {
+      const resolvedId = await getResolvedAlbumId();
+      if (!resolvedId) {
+        toast.error("Could not save album");
+        return;
+      }
+
       if (isActive) {
         await supabase
           .from("statuses")
           .delete()
           .eq("user_id", userId)
-          .eq("album_id", albumId)
+          .eq("album_id", resolvedId)
           .eq("type", type);
 
         setState((prev) => ({ ...prev, [key]: false }));
@@ -137,14 +189,14 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
       } else {
         await supabase.from("statuses").insert({
           user_id: userId,
-          album_id: albumId,
+          album_id: resolvedId,
           type,
         });
 
         await supabase.from("activities").insert({
           user_id: userId,
           type,
-          album_id: albumId,
+          album_id: resolvedId,
         });
 
         setState((prev) => ({ ...prev, [key]: true }));
@@ -172,6 +224,12 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
 
     setLoading(true);
     try {
+      const resolvedId = await getResolvedAlbumId();
+      if (!resolvedId) {
+        toast.error("Could not save album");
+        return;
+      }
+
       const { data: newList, error: listError } = await supabase
         .from("lists")
         .insert({
@@ -185,7 +243,7 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
 
       const { error: itemError } = await supabase.from("list_items").insert({
         list_id: newList.id,
-        album_id: albumId,
+        album_id: resolvedId,
         position: 0,
       });
 
@@ -200,7 +258,7 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
         {
           user_id: userId,
           type: "list_add",
-          album_id: albumId,
+          album_id: resolvedId,
           list_id: newList.id,
         },
       ]);
@@ -226,6 +284,12 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
 
     setLoading(true);
     try {
+      const resolvedId = await getResolvedAlbumId();
+      if (!resolvedId) {
+        toast.error("Could not save album");
+        return;
+      }
+
       // Get the max position in the list
       const { data: maxPosData } = await supabase
         .from("list_items")
@@ -239,7 +303,7 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
 
       const { error } = await supabase.from("list_items").insert({
         list_id: listId,
-        album_id: albumId,
+        album_id: resolvedId,
         position: nextPosition,
       });
 
@@ -248,7 +312,7 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
       await supabase.from("activities").insert({
         user_id: userId,
         type: "list_add",
-        album_id: albumId,
+        album_id: resolvedId,
         list_id: listId,
       });
 
@@ -278,11 +342,17 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
 
     setLoading(true);
     try {
+      const resolvedId = resolvedAlbumIdRef.current || (isUuid(albumId) ? albumId : null);
+      if (!resolvedId) {
+        toast.error("Album not found");
+        return;
+      }
+
       const { error } = await supabase
         .from("list_items")
         .delete()
         .eq("list_id", listId)
-        .eq("album_id", albumId);
+        .eq("album_id", resolvedId);
 
       if (error) throw error;
 
