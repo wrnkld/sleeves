@@ -626,6 +626,8 @@ const Profile = () => {
             lists={lists}
             onListClick={(listId) => navigate(`/list/${listId}`)}
             emptyMessage="No lists yet."
+            isOwner={currentUserId === profile.id}
+            onListUpdated={loadProfile}
           />
         </TabsContent>
         <TabsContent value="reviews" className="mt-6">
@@ -635,16 +637,17 @@ const Profile = () => {
             onReviewClick={(review) => {
               const fullReview = reviews.find(r => r.id === review.id);
               if (fullReview) {
-                // Navigate to album page reviews tab for editing
-                if (currentUserId === profile.id) {
-                  navigate(`/album/${fullReview.albums.slug}?tab=reviews`);
-                } else {
+                // For non-owners, show review detail sheet
+                if (currentUserId !== profile.id) {
                   setSelectedReview(fullReview);
                   setReviewDetailOpen(true);
                 }
+                // For owners, context menu handles editing
               }
             }}
             emptyMessage="No reviews yet."
+            isOwner={currentUserId === profile.id}
+            onReviewUpdated={loadProfile}
           />
         </TabsContent>
       </Tabs>
