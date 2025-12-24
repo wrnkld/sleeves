@@ -252,7 +252,12 @@ const Profile = () => {
     }
   }, [username]);
 
+  // Reset state when navigating to a different profile
   useEffect(() => {
+    setFollowerCount(0);
+    setFollowingCount(0);
+    setProfile(null);
+    setLoading(true);
     loadProfile();
     loadCurrentUser();
   }, [username, loadProfile, loadCurrentUser]);
