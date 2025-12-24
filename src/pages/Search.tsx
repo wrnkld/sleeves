@@ -98,19 +98,13 @@ const Search = () => {
       ]);
       setAlbumResults(albums);
       
-      // Fetch album counts/artwork for a small subset of artists to avoid rate-limits.
+      // Fetch album counts/artwork for artists. Limit to 10 to avoid rate-limits.
       const { getArtistAlbums } = await import("@/lib/apple-music");
-      const ARTIST_ENRICH_LIMIT = 10;
+      const ARTIST_DISPLAY_LIMIT = 10;
+      const artistsToEnrich = artists.slice(0, ARTIST_DISPLAY_LIMIT);
+      
       const artistsWithAlbums = await Promise.all(
-        artists.map(async (artist, index) => {
-          if (index >= ARTIST_ENRICH_LIMIT) {
-            return {
-              ...artist,
-              albumCount: 0,
-              artworkUrl: undefined,
-            };
-          }
-
+        artistsToEnrich.map(async (artist) => {
           const artistAlbums = await getArtistAlbums(artist.artistId);
           return {
             ...artist,
@@ -120,8 +114,6 @@ const Search = () => {
         })
       );
 
-      // Note: don't dedupe artists by name; many different artists share the same name.
-      // If Apple Music returns duplicates, dedupe by ID at the API layer instead.
       setArtistResults(artistsWithAlbums as any);
 
       // Search lists in database
