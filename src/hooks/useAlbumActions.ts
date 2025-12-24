@@ -232,6 +232,7 @@ export function useAlbumActions(
 
         toast.success("Added to list");
         await reloadLists(); // Refresh the lists tab
+        navigate(`/list/${listId}`);
       }
     } catch (error) {
       // Revert optimistic update on error
