@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router-dom";
 import { Pencil } from "lucide-react";
 import ReviewCard from "./ReviewCard";
 import {
@@ -32,6 +31,7 @@ interface ReviewGridProps {
   onReviewClick?: (review: Review) => void;
   emptyMessage?: string;
   isOwner?: boolean;
+  onEditClick?: (review: Review) => void;
 }
 
 const ReviewGrid = ({ 
@@ -40,15 +40,8 @@ const ReviewGrid = ({
   onReviewClick, 
   emptyMessage = "No reviews yet.",
   isOwner = false,
+  onEditClick,
 }: ReviewGridProps) => {
-  const navigate = useNavigate();
-
-  const handleEditClick = (review: Review) => {
-    // Navigate to album detail page with edit=true param to auto-open edit modal
-    if (review.albums?.slug) {
-      navigate(`/album/${review.albums.slug}?edit=true`);
-    }
-  };
 
   if (reviews.length === 0) {
     return (
@@ -61,7 +54,7 @@ const ReviewGrid = ({
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
       {reviews.map((review) => {
-        if (isOwner && variant === "profile") {
+        if (isOwner && variant === "profile" && onEditClick) {
           return (
             <ContextMenu key={review.id}>
               <ContextMenuTrigger>
@@ -80,7 +73,7 @@ const ReviewGrid = ({
               </ContextMenuTrigger>
               <ContextMenuContent className="w-48">
                 <ContextMenuItem
-                  onClick={() => handleEditClick(review)}
+                  onClick={() => onEditClick(review)}
                   className="cursor-pointer flex items-center"
                 >
                   <Pencil className="h-4 w-4 mr-2" />

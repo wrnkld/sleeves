@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router-dom";
 import { Pencil } from "lucide-react";
 import ListCard from "./ListCard";
 import {
@@ -22,6 +21,7 @@ interface ListGridProps {
   onListClick?: (listId: string) => void;
   emptyMessage?: string;
   isOwner?: boolean;
+  onEditClick?: (list: List) => void;
 }
 
 const ListGrid = ({ 
@@ -30,13 +30,8 @@ const ListGrid = ({
   onListClick, 
   emptyMessage = "No lists found",
   isOwner = false,
+  onEditClick,
 }: ListGridProps) => {
-  const navigate = useNavigate();
-
-  const handleEditClick = (listId: string) => {
-    // Navigate to list detail page with edit=true param to auto-open edit modal
-    navigate(`/list/${listId}?edit=true`);
-  };
 
   if (lists.length === 0) {
     return (
@@ -49,7 +44,7 @@ const ListGrid = ({
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
       {lists.map((list) => {
-        if (isOwner) {
+        if (isOwner && onEditClick) {
           return (
             <ContextMenu key={list.id}>
               <ContextMenuTrigger>
@@ -64,7 +59,7 @@ const ListGrid = ({
               </ContextMenuTrigger>
               <ContextMenuContent className="w-48">
                 <ContextMenuItem
-                  onClick={() => handleEditClick(list.id)}
+                  onClick={() => onEditClick(list)}
                   className="cursor-pointer flex items-center"
                 >
                   <Pencil className="h-4 w-4 mr-2" />
