@@ -1,5 +1,6 @@
 import { Music } from "lucide-react";
 import AlbumCardActions from "@/components/AlbumCardActions";
+import { ContextMenuTrigger } from "@/components/ui/context-menu";
 
 interface AlbumCardProps {
   id: string;
@@ -12,12 +13,12 @@ interface AlbumCardProps {
 }
 
 const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick, showActions = true }: AlbumCardProps) => {
-  return (
+  const cardContent = (
     <div 
       className="group relative cursor-pointer hover:bg-accent transition-colors duration-300 ease-in-out overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
       onClick={onClick}
     >
-      <div className="relative aspect-square bg-muted mx-auto mb-3 md:max-w-40">
+      <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40">
         {coverUrl ? (
           <img 
             src={coverUrl} 
@@ -29,7 +30,6 @@ const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick, showActions
             <Music size={48} />
           </div>
         )}
-        {showActions && <AlbumCardActions albumId={id} />}
       </div>
       <div className="space-y-1 text-center">
         <p className="text-xs md:text-sm text-muted-foreground truncate">{artistName}</p>
@@ -37,6 +37,18 @@ const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick, showActions
         <p className="text-xs md:text-sm text-muted-foreground">{year || '—'}</p>
       </div>
     </div>
+  );
+
+  if (!showActions) {
+    return cardContent;
+  }
+
+  return (
+    <AlbumCardActions albumId={id}>
+      <ContextMenuTrigger asChild>
+        {cardContent}
+      </ContextMenuTrigger>
+    </AlbumCardActions>
   );
 };
 

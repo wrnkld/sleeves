@@ -1,16 +1,14 @@
 import { useState, useEffect } from "react";
-import { MoreHorizontal, Heart, Headphones, ListPlus, Check } from "lucide-react";
+import { Heart, Headphones, ListPlus, Check } from "lucide-react";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
+} from "@/components/ui/context-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import CreateListDialog from "@/components/CreateListDialog";
@@ -18,6 +16,7 @@ import CreateListDialog from "@/components/CreateListDialog";
 interface AlbumCardActionsProps {
   albumId: string;
   onActionComplete?: () => void;
+  children: React.ReactNode;
 }
 
 interface StatusState {
@@ -31,7 +30,7 @@ interface UserList {
   containsAlbum?: boolean;
 }
 
-const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) => {
+const AlbumCardActions = ({ albumId, onActionComplete, children }: AlbumCardActionsProps) => {
   const [userId, setUserId] = useState<string | null>(null);
   const [state, setState] = useState<StatusState>({
     isFavorite: false,
@@ -110,9 +109,7 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
     }
   }, [menuOpen, userId, albumId]);
 
-  const toggleStatus = async (type: "favorite" | "current", e: React.MouseEvent) => {
-    e.stopPropagation();
-    
+  const toggleStatus = async (type: "favorite" | "current") => {
     if (!userId) {
       toast.error("Please sign in");
       return;
@@ -158,8 +155,7 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
     }
   };
 
-  const handleOpenCreateList = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleOpenCreateList = () => {
     setMenuOpen(false);
     setCreateListOpen(true);
   };
@@ -169,9 +165,7 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
     onActionComplete?.();
   };
 
-  const handleAddToList = async (listId: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    
+  const handleAddToList = async (listId: string) => {
     if (!userId) {
       toast.error("Please sign in");
       return;
@@ -219,9 +213,7 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
     }
   };
 
-  const handleRemoveFromList = async (listId: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    
+  const handleRemoveFromList = async (listId: string) => {
     if (!userId) {
       toast.error("Please sign in");
       return;
@@ -252,82 +244,72 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
     }
   };
 
-  const handleToggleList = async (listId: string, containsAlbum: boolean | undefined, e: React.MouseEvent) => {
+  const handleToggleList = async (listId: string, containsAlbum: boolean | undefined) => {
     if (containsAlbum) {
-      await handleRemoveFromList(listId, e);
+      await handleRemoveFromList(listId);
     } else {
-      await handleAddToList(listId, e);
+      await handleAddToList(listId);
     }
   };
 
-  const handleButtonClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-  };
-
   return (
-    <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          size="icon"
-          className="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-0 right-1/2 translate-x-1/2 translate-y-1/2 z-10"
-          onClick={handleButtonClick}
-          disabled={loading}
-        >
-          <MoreHorizontal className="h-4 w-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56 bg-popover z-50">
-        <DropdownMenuItem
-          onClick={(e) => toggleStatus("favorite", e as unknown as React.MouseEvent)}
-          className="cursor-pointer flex items-center"
-        >
-          <Heart className="h-4 w-4 mr-2 flex-shrink-0" />
-          {state.isFavorite ? "Remove from favorites" : "Add to favorites"}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={(e) => toggleStatus("current", e as unknown as React.MouseEvent)}
-          className="cursor-pointer flex items-center"
-        >
-          <Headphones className="h-4 w-4 mr-2 flex-shrink-0" />
-          {state.isCurrent ? "Remove from current" : "Add to current"}
-        </DropdownMenuItem>
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger className="cursor-pointer">
-            <ListPlus className="h-4 w-4 mr-2" />
-            Add to list
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent className="w-56 bg-popover">
-            <DropdownMenuItem 
-              onClick={handleOpenCreateList}
-              className="cursor-pointer"
-            >
-              New list
-            </DropdownMenuItem>
-            {userLists.length > 0 && (
-              <>
-                <DropdownMenuSeparator />
-                {userLists.map((list) => (
-                  <DropdownMenuItem
-                    key={list.id}
-                    onClick={(e) => handleToggleList(list.id, list.containsAlbum, e as unknown as React.MouseEvent)}
-                    className="cursor-pointer flex items-center justify-between"
-                  >
-                    <span className="truncate">{list.title}</span>
-                    {list.containsAlbum && <Check className="h-4 w-4 ml-2 flex-shrink-0" />}
-                  </DropdownMenuItem>
-                ))}
-              </>
-            )}
-            {listsLoading && (
-              <DropdownMenuItem disabled>Loading...</DropdownMenuItem>
-            )}
-            {!listsLoading && userLists.length === 0 && (
-              <DropdownMenuItem disabled>No lists yet.</DropdownMenuItem>
-            )}
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
-      </DropdownMenuContent>
+    <>
+      <ContextMenu onOpenChange={setMenuOpen}>
+        {children}
+        <ContextMenuContent className="w-56">
+          <ContextMenuItem
+            onClick={() => toggleStatus("favorite")}
+            className="cursor-pointer flex items-center"
+            disabled={loading}
+          >
+            <Heart className="h-4 w-4 mr-2 flex-shrink-0" />
+            {state.isFavorite ? "Remove from favorites" : "Add to favorites"}
+          </ContextMenuItem>
+          <ContextMenuItem
+            onClick={() => toggleStatus("current")}
+            className="cursor-pointer flex items-center"
+            disabled={loading}
+          >
+            <Headphones className="h-4 w-4 mr-2 flex-shrink-0" />
+            {state.isCurrent ? "Remove from current" : "Add to current"}
+          </ContextMenuItem>
+          <ContextMenuSub>
+            <ContextMenuSubTrigger className="cursor-pointer">
+              <ListPlus className="h-4 w-4 mr-2" />
+              Add to list
+            </ContextMenuSubTrigger>
+            <ContextMenuSubContent className="w-56">
+              <ContextMenuItem 
+                onClick={handleOpenCreateList}
+                className="cursor-pointer"
+              >
+                New list
+              </ContextMenuItem>
+              {userLists.length > 0 && (
+                <>
+                  <ContextMenuSeparator />
+                  {userLists.map((list) => (
+                    <ContextMenuItem
+                      key={list.id}
+                      onClick={() => handleToggleList(list.id, list.containsAlbum)}
+                      className="cursor-pointer flex items-center justify-between"
+                    >
+                      <span className="truncate">{list.title}</span>
+                      {list.containsAlbum && <Check className="h-4 w-4 ml-2 flex-shrink-0" />}
+                    </ContextMenuItem>
+                  ))}
+                </>
+              )}
+              {listsLoading && (
+                <ContextMenuItem disabled>Loading...</ContextMenuItem>
+              )}
+              {!listsLoading && userLists.length === 0 && (
+                <ContextMenuItem disabled>No lists yet.</ContextMenuItem>
+              )}
+            </ContextMenuSubContent>
+          </ContextMenuSub>
+        </ContextMenuContent>
+      </ContextMenu>
       
       {userId && (
         <CreateListDialog
@@ -338,7 +320,7 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
           onListCreated={handleListCreated}
         />
       )}
-    </DropdownMenu>
+    </>
   );
 };
 
