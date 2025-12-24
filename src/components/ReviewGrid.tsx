@@ -1,4 +1,4 @@
-import { Pencil, Disc3 } from "lucide-react";
+import { Pencil, Disc3, Eye } from "lucide-react";
 import ReviewCard from "./ReviewCard";
 import {
   ContextMenu,
@@ -82,13 +82,21 @@ const ReviewGrid = ({
                   <Disc3 className="h-4 w-4 mr-2" />
                   Go to album
                 </ContextMenuItem>
-                {isOwner && onEditClick && (
+                {isOwner && onEditClick ? (
                   <ContextMenuItem
                     onClick={() => onEditClick(review)}
                     className="cursor-pointer flex items-center"
                   >
                     <Pencil className="h-4 w-4 mr-2" />
                     Edit review
+                  </ContextMenuItem>
+                ) : onReviewClick && (
+                  <ContextMenuItem
+                    onClick={() => onReviewClick(review)}
+                    className="cursor-pointer flex items-center"
+                  >
+                    <Eye className="h-4 w-4 mr-2" />
+                    Read review
                   </ContextMenuItem>
                 )}
               </ContextMenuContent>
