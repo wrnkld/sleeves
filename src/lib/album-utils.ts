@@ -73,3 +73,53 @@ export async function createOrNavigateToAlbum(
   }
 }
 
+/**
+ * Ensures an album exists in the database and returns its UUID.
+ * Creates the album if it doesn't exist.
+ * 
+ * @param albumData - Album data including apple music id and metadata
+ * @returns Promise resolving to the database UUID of the album
+ */
+export async function ensureAlbumExists(
+  albumData: { appleId: string; artistName: string; albumTitle: string; year?: number; artworkUrl?: string }
+): Promise<string | null> {
+  try {
+    // Check if album already exists
+    const { data: existing } = await supabase
+      .from("albums")
+      .select("id")
+      .eq("apple_music_id", albumData.appleId)
+      .maybeSingle();
+
+    if (existing) {
+      return existing.id;
+    }
+
+    // Generate slug
+    const { data: slug } = await supabase.rpc('generate_album_slug', {
+      artist_name: albumData.artistName,
+      album_title: albumData.albumTitle
+    });
+
+    // Insert new album
+    const { data, error } = await supabase
+      .from("albums")
+      .insert({
+        apple_music_id: albumData.appleId,
+        artist_name: albumData.artistName,
+        album_title: albumData.albumTitle,
+        year: albumData.year,
+        artwork_url: albumData.artworkUrl,
+        slug: slug || '',
+      })
+      .select("id")
+      .single();
+
+    if (error) throw error;
+    return data?.id || null;
+  } catch (error) {
+    console.error("Error ensuring album exists:", error);
+    return null;
+  }
+}
+
