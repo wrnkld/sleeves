@@ -292,7 +292,7 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
           className="cursor-pointer"
         >
           <Heart className={`h-4 w-4 mr-2 ${state.isFavorite ? "fill-current text-red-500" : ""}`} />
-          Add to favorites
+          {state.isFavorite ? "Remove from favorites" : "Add to favorites"}
           {state.isFavorite && <Check className="h-4 w-4 ml-auto" />}
         </DropdownMenuItem>
         <DropdownMenuItem
@@ -300,7 +300,7 @@ const AlbumCardActions = ({ albumId, onActionComplete }: AlbumCardActionsProps) 
           className="cursor-pointer"
         >
           <Headphones className={`h-4 w-4 mr-2 ${state.isCurrent ? "text-primary" : ""}`} />
-          Add to current
+          {state.isCurrent ? "Remove from current" : "Add to current"}
           {state.isCurrent && <Check className="h-4 w-4 ml-auto" />}
         </DropdownMenuItem>
         <DropdownMenuSub>
