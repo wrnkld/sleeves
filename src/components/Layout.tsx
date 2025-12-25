@@ -3,9 +3,9 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Input } from "@/components/ui/input";
-import { Search, Disc3 } from "lucide-react";
+import { Disc3 } from "lucide-react";
 import { OnboardingTour } from "@/components/OnboardingTour";
+import { SearchAutocomplete } from "@/components/SearchAutocomplete";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -30,7 +30,6 @@ const Layout = ({ children }: LayoutProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [username, setUsername] = useState<string>("");
   const [avatarUrl, setAvatarUrl] = useState<string>("");
-  const [searchTerm, setSearchTerm] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
   
   const navigate = useNavigate();
@@ -127,12 +126,7 @@ const Layout = ({ children }: LayoutProps) => {
     }
   };
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchTerm.trim()) {
-      navigate(`/search?q=${encodeURIComponent(searchTerm.trim())}`);
-    }
-  };
+  // searchTerm state and handleSearch removed - now handled by SearchAutocomplete
 
   // Show loading state while checking auth
   if (isLoading) {
@@ -161,19 +155,7 @@ const Layout = ({ children }: LayoutProps) => {
               <Disc3 className="w-6 h-6" strokeWidth={1.5} />
             </Link>
             
-            <form onSubmit={handleSearch} className="flex-shrink-0">
-              <div id="onboarding-search" className="relative">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-                <Input 
-                  type="search" 
-                  placeholder="Search" 
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  enterKeyHint="search"
-                  className="bg-transparent border-0 pl-8 pr-2 focus-visible:ring-0 focus-visible:ring-offset-0 h-7 text-base md:text-sm w-48"
-                />
-              </div>
-            </form>
+            <SearchAutocomplete userId={user?.id || null} />
 
             <Link 
               id="onboarding-avatar"
