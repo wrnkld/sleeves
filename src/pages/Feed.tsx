@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { Headphones, Heart, ListPlus } from "lucide-react";
 
 interface Activity {
   id: string;
@@ -26,19 +27,19 @@ interface Activity {
  * Gets the display label for an activity type.
  * Used to show what action a user took in the activity feed.
  */
-const getActivityLabel = (activity: Activity): string => {
+const getActivityLabel = (activity: Activity): { label: string; icon: React.ReactNode | null } => {
   switch (activity.type) {
     case "current":
-      return "Current";
+      return { label: "Current", icon: <Headphones className="w-3 h-3" /> };
     case "favorite":
-      return "Favorite";
+      return { label: "Favorite", icon: <Heart className="w-3 h-3" /> };
     case "review":
-      return "★★★★★";
+      return { label: "★★★★★", icon: null };
     case "list_add":
     case "list_create":
-      return activity.lists?.title || "List";
+      return { label: activity.lists?.title || "List", icon: <ListPlus className="w-3 h-3" /> };
     default:
-      return activity.type;
+      return { label: activity.type, icon: null };
   }
 };
 
@@ -163,8 +164,9 @@ const Feed = () => {
                   <p className="text-xs md:text-sm text-muted-foreground truncate">
                     {activity.profiles.username}
                   </p>
-                  <p className="text-xs md:text-sm text-muted-foreground">
-                    {getActivityLabel(activity)}
+                  <p className="text-xs md:text-sm text-muted-foreground flex items-center justify-center gap-1">
+                    {getActivityLabel(activity).icon}
+                    {getActivityLabel(activity).label}
                   </p>
                 </div>
               </div>
