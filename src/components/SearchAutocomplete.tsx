@@ -135,7 +135,7 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
 
       {/* Dropdown */}
       {isOpen && (
-        <div className="absolute top-full -left-2 mt-0 w-80 bg-popover border border-border rounded-md shadow-lg overflow-hidden z-50">
+        <div className="absolute top-full -left-2 mt-0 w-80 bg-popover border border-border rounded-md shadow-lg z-50">
           {isLoading && results.length === 0 ? (
             <div className="p-4 text-sm text-muted-foreground text-center">
               Searching...
@@ -145,7 +145,7 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
               No results found
             </div>
           ) : (
-            <ul className="max-h-96 overflow-y-auto">
+            <ul className="max-h-96 overflow-y-auto rounded-md">
               <TooltipProvider>
                 {results.map((album, index) => (
                   <li
@@ -200,7 +200,7 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
                               />
                             </button>
                           </TooltipTrigger>
-                          <TooltipContent>
+                          <TooltipContent side="left">
                             <p>{album.status.isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
                           </TooltipContent>
                         </Tooltip>
@@ -219,7 +219,7 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
                               <Headphones className="w-4 h-4" />
                             </button>
                           </TooltipTrigger>
-                          <TooltipContent>
+                          <TooltipContent side="left">
                             <p>{album.status.isCurrent ? "Remove from current" : "Add to current"}</p>
                           </TooltipContent>
                         </Tooltip>
