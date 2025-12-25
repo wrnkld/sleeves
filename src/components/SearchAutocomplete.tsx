@@ -2,6 +2,12 @@ import { useRef, useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, Heart, Headphones, Music } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useSearchAutocomplete, AlbumWithStatus } from "@/hooks/useSearchAutocomplete";
 import { createOrNavigateToAlbum } from "@/lib/album-utils";
 import { cn } from "@/lib/utils";
@@ -129,7 +135,7 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
 
       {/* Dropdown */}
       {isOpen && (
-        <div className="absolute top-full left-0 mt-2 w-80 bg-popover border border-border rounded-lg shadow-lg overflow-hidden z-50">
+        <div className="absolute top-full -left-[1px] -mt-[1px] w-80 bg-popover border border-border rounded-md shadow-lg overflow-hidden z-50">
           {isLoading && results.length === 0 ? (
             <div className="p-4 text-sm text-muted-foreground text-center">
               Searching...
@@ -140,75 +146,88 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
             </div>
           ) : (
             <ul className="max-h-96 overflow-y-auto">
-              {results.map((album, index) => (
-                <li
-                  key={album.appleId}
-                  className={cn(
-                    "flex items-center gap-3 px-3 py-2 cursor-pointer transition-colors",
-                    index === selectedIndex ? "bg-accent" : "hover:bg-accent/50"
-                  )}
-                  onClick={() => handleAlbumClick(album)}
-                  onMouseEnter={() => setSelectedIndex(index)}
-                >
-                  {/* Album artwork */}
-                  <div className="w-10 h-10 flex-shrink-0 bg-muted rounded overflow-hidden">
-                    {album.artworkUrl ? (
-                      <img
-                        src={album.artworkUrl}
-                        alt=""
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                        <Music size={16} />
+              <TooltipProvider>
+                {results.map((album, index) => (
+                  <li
+                    key={album.appleId}
+                    className={cn(
+                      "flex items-center gap-3 px-3 py-2 cursor-pointer transition-colors duration-300 ease-in-out",
+                      index === selectedIndex ? "bg-accent" : "hover:bg-accent"
+                    )}
+                    onClick={() => handleAlbumClick(album)}
+                    onMouseEnter={() => setSelectedIndex(index)}
+                  >
+                    {/* Album artwork */}
+                    <div className="w-10 h-10 flex-shrink-0 bg-muted rounded overflow-hidden">
+                      {album.artworkUrl ? (
+                        <img
+                          src={album.artworkUrl}
+                          alt=""
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                          <Music size={16} />
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Album info */}
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{album.albumTitle}</p>
+                      <p className="text-xs text-muted-foreground truncate">
+                        {album.artistName} {album.year && `• ${album.year}`}
+                      </p>
+                    </div>
+
+                    {/* Action buttons */}
+                    {userId && (
+                      <div className="flex items-center gap-1 flex-shrink-0">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <button
+                              type="button"
+                              onClick={(e) => handleFavoriteClick(e, album)}
+                              className={cn(
+                                "p-1.5 rounded-md transition-colors duration-300 ease-in-out",
+                                album.status.isFavorite
+                                  ? "text-red-500 bg-red-500/10"
+                                  : "text-muted-foreground hover:text-foreground hover:bg-accent"
+                              )}
+                            >
+                              <Heart
+                                className={cn("w-4 h-4", album.status.isFavorite && "fill-current")}
+                              />
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>{album.status.isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <button
+                              type="button"
+                              onClick={(e) => handleCurrentClick(e, album)}
+                              className={cn(
+                                "p-1.5 rounded-md transition-colors duration-300 ease-in-out",
+                                album.status.isCurrent
+                                  ? "text-primary bg-primary/10"
+                                  : "text-muted-foreground hover:text-foreground hover:bg-accent"
+                              )}
+                            >
+                              <Headphones className="w-4 h-4" />
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>{album.status.isCurrent ? "Remove from current" : "Add to current"}</p>
+                          </TooltipContent>
+                        </Tooltip>
                       </div>
                     )}
-                  </div>
-
-                  {/* Album info */}
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">{album.albumTitle}</p>
-                    <p className="text-xs text-muted-foreground truncate">
-                      {album.artistName} {album.year && `• ${album.year}`}
-                    </p>
-                  </div>
-
-                  {/* Action buttons */}
-                  {userId && (
-                    <div className="flex items-center gap-1 flex-shrink-0">
-                      <button
-                        type="button"
-                        onClick={(e) => handleFavoriteClick(e, album)}
-                        className={cn(
-                          "p-1.5 rounded-full transition-colors",
-                          album.status.isFavorite
-                            ? "text-red-500 bg-red-500/10"
-                            : "text-muted-foreground hover:text-foreground hover:bg-accent"
-                        )}
-                        title={album.status.isFavorite ? "Remove from favorites" : "Add to favorites"}
-                      >
-                        <Heart
-                          size={14}
-                          className={album.status.isFavorite ? "fill-current" : ""}
-                        />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => handleCurrentClick(e, album)}
-                        className={cn(
-                          "p-1.5 rounded-full transition-colors",
-                          album.status.isCurrent
-                            ? "text-primary bg-primary/10"
-                            : "text-muted-foreground hover:text-foreground hover:bg-accent"
-                        )}
-                        title={album.status.isCurrent ? "Remove from current" : "Add to current"}
-                      >
-                        <Headphones size={14} />
-                      </button>
-                    </div>
-                  )}
-                </li>
-              ))}
+                  </li>
+                ))}
+              </TooltipProvider>
               
               {/* View all results link */}
               {query.trim() && (
