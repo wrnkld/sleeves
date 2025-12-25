@@ -30,14 +30,14 @@ interface Activity {
 const getActivityLabel = (activity: Activity): { label: string; icon: React.ReactNode | null } => {
   switch (activity.type) {
     case "current":
-      return { label: "Current", icon: <Headphones className="w-3 h-3" /> };
+      return { label: "Current", icon: <Headphones className="w-4 h-4" /> };
     case "favorite":
-      return { label: "Favorite", icon: <Heart className="w-3 h-3" /> };
+      return { label: "Favorite", icon: <Heart className="w-4 h-4" /> };
     case "review":
       return { label: "★★★★★", icon: null };
     case "list_add":
     case "list_create":
-      return { label: activity.lists?.title || "List", icon: <ListPlus className="w-3 h-3" /> };
+      return { label: activity.lists?.title || "List", icon: <ListPlus className="w-4 h-4" /> };
     default:
       return { label: activity.type, icon: null };
   }
@@ -164,7 +164,7 @@ const Feed = () => {
                   <p className="text-xs md:text-sm text-muted-foreground truncate">
                     {activity.profiles.username}
                   </p>
-                  <p className="text-xs md:text-sm text-muted-foreground flex items-center justify-center gap-1">
+                  <p className="text-xs md:text-sm text-muted-foreground flex items-center justify-center gap-2">
                     {getActivityLabel(activity).icon}
                     {getActivityLabel(activity).label}
                   </p>
