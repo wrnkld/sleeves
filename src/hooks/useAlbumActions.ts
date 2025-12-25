@@ -244,23 +244,47 @@ export function useAlbumActions(
   };
 
   const handleCreateList = async (newListTitle: string) => {
-    if (!userId || !newListTitle.trim()) return;
+    if (!userId || !album || !newListTitle.trim()) return;
 
     try {
-      const { error } = await supabase.from("lists").insert({
-        user_id: userId,
-        title: newListTitle.trim(),
+      const { data: newList, error: listError } = await supabase
+        .from("lists")
+        .insert({
+          user_id: userId,
+          title: newListTitle.trim(),
+        })
+        .select()
+        .single();
+
+      if (listError) throw listError;
+
+      // Add the album to the new list
+      const { error: itemError } = await supabase.from("list_items").insert({
+        list_id: newList.id,
+        album_id: album.id,
+        position: 0,
       });
 
-      if (error) throw error;
+      if (itemError) throw itemError;
 
-      await supabase.from("activities").insert({
-        user_id: userId,
-        type: "list_create",
-      });
+      // Log both activities
+      await supabase.from("activities").insert([
+        {
+          user_id: userId,
+          type: "list_create",
+          list_id: newList.id,
+        },
+        {
+          user_id: userId,
+          type: "list_add",
+          album_id: album.id,
+          list_id: newList.id,
+        },
+      ]);
 
-      toast.success("List created");
+      toast.success("List created and album added");
       await reloadUserLists();
+      await reloadLists();
     } catch (error) {
       console.error("Error creating list:", error);
       toast.error("Failed to create list");
