@@ -170,8 +170,9 @@ export function useAlbum(albumSlug: string | undefined) {
                 .from("list_items")
                 .select("albums(artwork_url)")
                 .eq("list_id", list.id)
+                .order("position", { ascending: true })
                 .limit(1)
-                .single();
+                .maybeSingle();
 
               const { count } = await supabase
                 .from("list_items")
@@ -287,8 +288,9 @@ export function useAlbum(albumSlug: string | undefined) {
               .from("list_items")
               .select("albums(artwork_url)")
               .eq("list_id", list.id)
+              .order("position", { ascending: true })
               .limit(1)
-              .single();
+              .maybeSingle();
 
             const { count } = await supabase
               .from("list_items")
