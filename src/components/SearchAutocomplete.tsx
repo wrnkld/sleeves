@@ -200,7 +200,7 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
                               />
                             </button>
                           </TooltipTrigger>
-                          <TooltipContent side="left">
+                          <TooltipContent side="top">
                             <p>{album.status.isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
                           </TooltipContent>
                         </Tooltip>
@@ -219,7 +219,7 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
                               <Headphones className="w-4 h-4" />
                             </button>
                           </TooltipTrigger>
-                          <TooltipContent side="left">
+                          <TooltipContent side="top">
                             <p>{album.status.isCurrent ? "Remove from current" : "Add to current"}</p>
                           </TooltipContent>
                         </Tooltip>
