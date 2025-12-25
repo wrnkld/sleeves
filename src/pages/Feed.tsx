@@ -2,13 +2,18 @@ import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Headphones, Heart, ListPlus } from "lucide-react";
+import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 
 interface Activity {
   id: string;
   type: string;
   created_at: string;
+  user_id: string;
+  album_id: string | null;
   profiles: {
     username: string;
+    avatar_url?: string | null;
+    id: string;
   };
   albums?: {
     id: string;
@@ -16,11 +21,19 @@ interface Activity {
     artist_name: string;
     artwork_url: string | null;
     slug: string;
+    year?: number | null;
   } | null;
   lists?: {
     id: string;
     title: string;
   } | null;
+}
+
+interface ReviewData {
+  id: string;
+  rating: number;
+  body: string | null;
+  created_at: string;
 }
 
 /**
@@ -50,6 +63,11 @@ const getActivityLabel = (activity: Activity): { label: string; icon: React.Reac
 const Feed = () => {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedReview, setSelectedReview] = useState<{
+    review: ReviewData;
+    album: Activity["albums"];
+    user: Activity["profiles"];
+  } | null>(null);
   const navigate = useNavigate();
 
   const loadFeed = useCallback(async () => {
@@ -73,8 +91,8 @@ const Feed = () => {
         .from("activities")
         .select(`
           *,
-          profiles(username),
-          albums(id, album_title, artist_name, artwork_url, slug),
+          profiles(id, username, avatar_url),
+          albums(id, album_title, artist_name, artwork_url, slug, year),
           lists(id, title)
         `)
         .in("user_id", followingIds)
@@ -121,17 +139,27 @@ const Feed = () => {
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
           {activities.filter(a => a.albums || a.lists).map((activity) => {
-            const handleActivityClick = () => {
+            const handleActivityClick = async () => {
               if (activity.type === "list_add" || activity.type === "list_create") {
                 if (activity.lists) {
                   navigate(`/list/${activity.lists.id}`);
                 }
-              } else if (activity.type === "favorite" && activity.albums) {
-                navigate(`/album/${activity.albums.slug}`);
-              } else if (activity.type === "current" && activity.albums) {
-                navigate(`/album/${activity.albums.slug}`);
               } else if (activity.type === "review" && activity.albums) {
-                navigate(`/album/${activity.albums.slug}?tab=reviews`);
+                // Fetch the review and open modal
+                const { data: reviewData } = await supabase
+                  .from("reviews")
+                  .select("id, rating, body, created_at")
+                  .eq("user_id", activity.user_id)
+                  .eq("album_id", activity.album_id)
+                  .maybeSingle();
+                
+                if (reviewData) {
+                  setSelectedReview({
+                    review: reviewData,
+                    album: activity.albums,
+                    user: activity.profiles,
+                  });
+                }
               } else if (activity.albums) {
                 navigate(`/album/${activity.albums.slug}`);
               }
@@ -173,6 +201,25 @@ const Feed = () => {
             );
           })}
         </div>
+      )}
+
+      {selectedReview && selectedReview.album && (
+        <ReviewDetailSheet
+          open={!!selectedReview}
+          onOpenChange={(open) => !open && setSelectedReview(null)}
+          review={selectedReview.review}
+          album={{
+            album_title: selectedReview.album.album_title,
+            artist_name: selectedReview.album.artist_name,
+            artwork_url: selectedReview.album.artwork_url,
+            year: selectedReview.album.year ?? undefined,
+          }}
+          user={{
+            id: selectedReview.user.id,
+            username: selectedReview.user.username,
+            avatar_url: selectedReview.user.avatar_url,
+          }}
+        />
       )}
     </div>
   );
