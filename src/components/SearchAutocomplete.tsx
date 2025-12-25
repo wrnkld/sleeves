@@ -135,7 +135,7 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
 
       {/* Dropdown */}
       {isOpen && (
-        <div className="absolute top-[calc(100%+6px)] -left-12 w-80 bg-popover border border-border rounded-md shadow-lg z-50">
+        <div className="absolute top-[calc(100%+6px)] -left-6 w-80 bg-popover border border-border rounded-md shadow-lg z-50">
           {isLoading && results.length === 0 ? (
             <div className="p-4 text-sm text-muted-foreground text-center">
               Searching...
