@@ -228,19 +228,6 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
                   </li>
                 ))}
               </TooltipProvider>
-              
-              {/* View all results link */}
-              {query.trim() && (
-                <li
-                  className="px-3 py-2 text-sm text-muted-foreground hover:bg-accent/50 cursor-pointer border-t border-border"
-                  onClick={() => {
-                    setIsOpen(false);
-                    navigate(`/search?q=${encodeURIComponent(query.trim())}`);
-                  }}
-                >
-                  View all results for "{query}"
-                </li>
-              )}
             </ul>
           )}
         </div>
