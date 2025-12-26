@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { MagnifyingGlass, Heart, Headphones, MusicNote } from "@phosphor-icons/react";
+import { MagnifyingGlass, Heart, Headphones, MusicNote, X } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import {
   Tooltip,
@@ -114,6 +114,14 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
     toggleCurrent(album);
   };
 
+  // Clear the search input
+  const handleClear = () => {
+    setQuery("");
+    setIsOpen(false);
+    setSelectedIndex(-1);
+    inputRef.current?.focus();
+  };
+
   return (
     <div ref={containerRef} className="relative" id="onboarding-search">
       <form onSubmit={handleSubmit}>
@@ -121,16 +129,26 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
           <MagnifyingGlass className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <Input
             ref={inputRef}
-            type="search"
+            type="text"
             placeholder="Search"
             value={query}
             onChange={handleChange}
             onKeyDown={handleKeyDown}
             onFocus={() => query.trim() && results.length > 0 && setIsOpen(true)}
             enterKeyHint="search"
-            className="bg-transparent border-0 pl-8 pr-2 focus-visible:ring-0 focus-visible:ring-offset-0 h-7 text-base md:text-sm w-48"
+            className="bg-transparent border-0 pl-8 pr-7 focus-visible:ring-0 focus-visible:ring-offset-0 h-7 text-base md:text-sm w-48"
             autoComplete="off"
           />
+          {query && (
+            <button
+              type="button"
+              onClick={handleClear}
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 text-muted-foreground hover:text-foreground transition-colors"
+              aria-label="Clear search"
+            >
+              <X size={14} />
+            </button>
+          )}
         </div>
       </form>
 
