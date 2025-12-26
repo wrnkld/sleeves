@@ -17,7 +17,7 @@ import CreateListDialog from "@/components/CreateListDialog";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import { FollowersModal } from "@/components/FollowersModal";
 import ReviewForm from "@/components/ReviewForm";
-import { ListPlus, UserPen, LogOut, Moon, Check } from "lucide-react";
+import { ListPlus, UserCircle, SignOut, Moon, Check } from "@phosphor-icons/react";
 import {
   Tooltip,
   TooltipContent,
@@ -535,7 +535,7 @@ const Profile = () => {
                         onClick={() => setCreateListOpen(true)}
                         className="h-8 w-8 rounded-lg"
                       >
-                        <ListPlus className="w-4 h-4" />
+                        <ListPlus size={16} />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -551,7 +551,7 @@ const Profile = () => {
                         onClick={handleEditProfile}
                         className="h-8 w-8 rounded-lg"
                       >
-                        <UserPen className="w-4 h-4" />
+                        <UserCircle size={16} />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -564,10 +564,9 @@ const Profile = () => {
                       <Button
                         variant="outline"
                         onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                        className={`h-8 rounded-lg transition-all duration-200 ${theme === "dark" ? "bg-accent text-primary px-2 gap-1" : "w-8"}`}
+                        className={`h-8 w-8 rounded-lg transition-all duration-200 ${theme === "dark" ? "bg-accent text-primary" : ""}`}
                       >
-                        <Moon className="w-4 h-4 flex-shrink-0" />
-                        {theme === "dark" && <Check className="w-3 h-3 flex-shrink-0" />}
+                        <Moon size={16} weight={theme === "dark" ? "fill" : "regular"} />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -583,7 +582,7 @@ const Profile = () => {
                         onClick={handleSignOut}
                         className="h-8 w-8 rounded-lg"
                       >
-                        <LogOut className="w-4 h-4" />
+                        <SignOut size={16} />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>

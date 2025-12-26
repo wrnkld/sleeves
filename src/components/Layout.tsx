@@ -3,7 +3,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Disc3 } from "lucide-react";
+import { VinylRecord } from "@phosphor-icons/react";
 import { OnboardingTour } from "@/components/OnboardingTour";
 import { SearchAutocomplete } from "@/components/SearchAutocomplete";
 
@@ -152,7 +152,7 @@ const Layout = ({ children }: LayoutProps) => {
               to="/feed" 
               className="hover:opacity-80 transition-opacity flex-shrink-0"
             >
-              <Disc3 className="w-6 h-6" strokeWidth={1.5} />
+              <VinylRecord size={24} />
             </Link>
             
             <SearchAutocomplete userId={user?.id || null} />
