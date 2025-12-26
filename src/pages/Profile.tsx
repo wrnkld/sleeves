@@ -263,12 +263,12 @@ const Profile = () => {
     loadCurrentUser();
   }, [username, loadProfile, loadCurrentUser]);
 
-  // Real-time subscription for follower/following counts
+  // Real-time subscription for follower/following counts and statuses (favorites/current)
   useEffect(() => {
     if (!profile?.id) return;
 
     const channel = supabase
-      .channel(`follows-${profile.id}`)
+      .channel(`profile-${profile.id}`)
       .on(
         'postgres_changes',
         {
@@ -301,6 +301,40 @@ const Profile = () => {
             .select("*", { count: "exact", head: true })
             .eq("follower", profile.id);
           setFollowingCount(count || 0);
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'statuses',
+          filter: `user_id=eq.${profile.id}`,
+        },
+        async () => {
+          // Refetch favorites when statuses change
+          const { data: favoritesData } = await supabase
+            .from("statuses")
+            .select("albums(*)")
+            .eq("user_id", profile.id)
+            .eq("type", "favorite")
+            .order("created_at", { ascending: false });
+
+          if (favoritesData) {
+            setFavorites(favoritesData.map((s: any) => s.albums).filter(Boolean));
+          }
+
+          // Refetch current when statuses change
+          const { data: currentData } = await supabase
+            .from("statuses")
+            .select("albums(*)")
+            .eq("user_id", profile.id)
+            .eq("type", "current")
+            .order("created_at", { ascending: false });
+
+          if (currentData) {
+            setCurrent(currentData.map((s: any) => s.albums).filter(Boolean));
+          }
         }
       )
       .subscribe();
