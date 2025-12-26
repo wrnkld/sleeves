@@ -535,7 +535,7 @@ const Profile = () => {
                         onClick={() => setCreateListOpen(true)}
                         className="h-8 w-8 rounded-lg"
                       >
-                        <ListPlus size={16} />
+                        <ListPlus size={16} weight="bold" />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -551,7 +551,7 @@ const Profile = () => {
                         onClick={handleEditProfile}
                         className="h-8 w-8 rounded-lg"
                       >
-                        <UserCircle size={16} />
+                        <UserCircle size={16} weight="bold" />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -566,7 +566,7 @@ const Profile = () => {
                         onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
                         className={`h-8 w-8 rounded-lg transition-all duration-200 ${theme === "dark" ? "bg-accent text-primary" : ""}`}
                       >
-                        <Moon size={16} weight={theme === "dark" ? "fill" : "regular"} />
+                        <Moon size={16} weight={theme === "dark" ? "fill" : "bold"} />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -582,7 +582,7 @@ const Profile = () => {
                         onClick={handleSignOut}
                         className="h-8 w-8 rounded-lg"
                       >
-                        <SignOut size={16} />
+                        <SignOut size={16} weight="bold" />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>
