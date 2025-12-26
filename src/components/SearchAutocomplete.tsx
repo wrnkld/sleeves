@@ -193,7 +193,7 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
                               className={cn(
                                 "p-1.5 rounded-md transition-colors duration-300 ease-in-out",
                                 album.status.isFavorite
-                                  ? "text-red-500 bg-red-500/10"
+                                  ? "bg-accent"
                                   : "text-muted-foreground hover:text-foreground hover:bg-accent"
                               )}
                             >
@@ -215,7 +215,7 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
                               className={cn(
                                 "p-1.5 rounded-md transition-colors duration-300 ease-in-out",
                                 album.status.isCurrent
-                                  ? "text-primary bg-primary/10"
+                                  ? "bg-accent"
                                   : "text-muted-foreground hover:text-foreground hover:bg-accent"
                               )}
                             >
