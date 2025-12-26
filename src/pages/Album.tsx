@@ -7,7 +7,7 @@ import ReviewGrid from "@/components/ReviewGrid";
 import { toast } from "sonner";
 import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
-import { Heart, PencilSimple, ListPlus, Headphones, Check, Star, Plus, Trash } from "@phosphor-icons/react";
+import { Heart, PencilSimple, ListPlus, Headphones, Check, Star, Plus, Trash, VinylRecord } from "@phosphor-icons/react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -257,6 +257,14 @@ const Album = () => {
                     <p>{isCurrent ? "Remove from current" : "Add to current"}</p>
                   </TooltipContent>
                 </Tooltip>
+
+                {/* TEMP: VinylRecord comparison */}
+                <Button
+                  variant="outline"
+                  className="h-8 w-8 rounded-lg bg-transparent"
+                >
+                  <VinylRecord size={16} />
+                </Button>
 
                 <Tooltip>
                   <TooltipTrigger asChild>
