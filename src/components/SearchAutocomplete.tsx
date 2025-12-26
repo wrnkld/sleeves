@@ -31,6 +31,7 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [selectedIndex, setSelectedIndex] = useState(-1);
+  const [hoverIndex, setHoverIndex] = useState(-1);
 
   const {
     query,
@@ -152,10 +153,11 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
                     key={album.appleId}
                     className={cn(
                       "flex items-center gap-3 px-3 py-2 cursor-pointer transition-colors duration-300 ease-in-out",
-                      index === selectedIndex ? "bg-accent" : "hover:bg-accent"
+                      index === selectedIndex ? "bg-accent" : index === hoverIndex ? "bg-accent/50" : ""
                     )}
                     onClick={() => handleAlbumClick(album)}
-                    onMouseEnter={() => setSelectedIndex(index)}
+                    onMouseEnter={() => setHoverIndex(index)}
+                    onMouseLeave={() => setHoverIndex(-1)}
                   >
                     {/* Album artwork */}
                     <div className="w-10 h-10 flex-shrink-0 bg-muted rounded overflow-hidden">
