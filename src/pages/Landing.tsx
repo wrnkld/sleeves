@@ -243,7 +243,7 @@ const Landing = () => {
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="bg-background border border-border rounded-md p-8 md:p-12 space-y-6 w-full max-w-[26rem] mx-4">
           <div className="space-y-1 text-center">
-            <VinylRecord size={32} />
+            <VinylRecord size={32} className="mx-auto" />
             <h1 className="text-lg font-medium">Sleeves</h1>
             <p className="text-sm text-muted-foreground">
               {showCheckEmail
