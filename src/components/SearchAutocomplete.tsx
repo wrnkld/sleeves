@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { MagnifyingGlass, Heart, Headphones, MusicNote, X } from "@phosphor-icons/react";
+import { MagnifyingGlass, Heart, Headphones, MusicNote, X, ListPlus } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import {
   Tooltip,
@@ -11,6 +11,7 @@ import {
 import { useSearchAutocomplete, AlbumWithStatus } from "@/hooks/useSearchAutocomplete";
 import { createOrNavigateToAlbum } from "@/lib/album-utils";
 import { cn } from "@/lib/utils";
+import AddToListDialog from "@/components/AddToListDialog";
 
 interface SearchAutocompleteProps {
   userId: string | null;
@@ -32,6 +33,7 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const [hoverIndex, setHoverIndex] = useState(-1);
+  const [listDialogAlbumId, setListDialogAlbumId] = useState<string | null>(null);
 
   const {
     query,
@@ -43,6 +45,7 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
     search,
     toggleFavorite,
     toggleCurrent,
+    ensureAlbumExists,
   } = useSearchAutocomplete(userId);
 
   // Handle input change
@@ -112,6 +115,14 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
   const handleCurrentClick = (e: React.MouseEvent, album: AlbumWithStatus) => {
     e.stopPropagation();
     toggleCurrent(album);
+  };
+
+  const handleListClick = async (e: React.MouseEvent, album: AlbumWithStatus) => {
+    e.stopPropagation();
+    const albumId = album.dbId || await ensureAlbumExists(album);
+    if (albumId) {
+      setListDialogAlbumId(albumId);
+    }
   };
 
   // Clear the search input
@@ -244,6 +255,20 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
                             <p>{album.status.isCurrent ? "Remove from current" : "Add to current"}</p>
                           </TooltipContent>
                         </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <button
+                              type="button"
+                              onClick={(e) => handleListClick(e, album)}
+                              className="p-1.5 rounded-md transition-colors duration-300 ease-in-out text-muted-foreground hover:text-foreground hover:bg-accent"
+                            >
+                              <ListPlus size={16} />
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent side="top">
+                            <p>Add to list</p>
+                          </TooltipContent>
+                        </Tooltip>
                       </div>
                     )}
                   </li>
@@ -252,6 +277,16 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
             </ul>
           )}
         </div>
+      )}
+
+      {/* Add to List Dialog */}
+      {listDialogAlbumId && userId && (
+        <AddToListDialog
+          albumId={listDialogAlbumId}
+          userId={userId}
+          open={!!listDialogAlbumId}
+          onOpenChange={(open) => !open && setListDialogAlbumId(null)}
+        />
       )}
     </div>
   );
