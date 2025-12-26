@@ -251,6 +251,7 @@ export function useSearchAutocomplete(userId: string | null) {
     search,
     toggleFavorite,
     toggleCurrent,
+    ensureAlbumExists,
   };
 }
 
