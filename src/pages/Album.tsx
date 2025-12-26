@@ -7,7 +7,7 @@ import ReviewGrid from "@/components/ReviewGrid";
 import { toast } from "sonner";
 import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
-import { Heart, PencilLine, ListPlus, Headphones, Check, Star, Plus, Trash } from "@phosphor-icons/react";
+import { Heart, PencilSimple, ListPlus, Headphones, Check, Star, Plus, Trash } from "@phosphor-icons/react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -266,7 +266,7 @@ const Album = () => {
                       onClick={() => setReviewSheetOpen(true)}
                       className="h-8 w-8 rounded-lg"
                     >
-                      <PencilLine size={16} />
+                      <PencilSimple size={16} />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
