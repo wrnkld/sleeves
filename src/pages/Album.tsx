@@ -258,14 +258,6 @@ const Album = () => {
                   </TooltipContent>
                 </Tooltip>
 
-                {/* TEMP: VinylRecord comparison */}
-                <Button
-                  variant="outline"
-                  className="h-8 w-8 rounded-lg bg-transparent"
-                >
-                  <VinylRecord size={16} />
-                </Button>
-
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
