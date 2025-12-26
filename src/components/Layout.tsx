@@ -152,7 +152,7 @@ const Layout = ({ children }: LayoutProps) => {
               to="/feed" 
               className="hover:opacity-80 transition-opacity flex-shrink-0"
             >
-              <VinylRecord size={24} weight="bold" />
+              <VinylRecord size={24} />
             </Link>
             
             <SearchAutocomplete userId={user?.id || null} />

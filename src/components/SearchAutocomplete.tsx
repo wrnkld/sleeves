@@ -137,11 +137,7 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
     <div ref={containerRef} className="relative" id="onboarding-search">
       <form onSubmit={handleSubmit}>
         <div className="relative">
-          <MagnifyingGlass
-            size={14}
-            weight="bold"
-            className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
-          />
+          <MagnifyingGlass className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <Input
             ref={inputRef}
             type="text"
@@ -161,7 +157,7 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
               className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 text-muted-foreground hover:text-foreground transition-colors"
               aria-label="Clear search"
             >
-              <X size={14} weight="bold" />
+              <X size={14} />
             </button>
           )}
         </div>
@@ -201,9 +197,9 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                          <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                            <MusicNote size={16} weight="bold" />
-                          </div>
+                        <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                          <MusicNote size={16} />
+                        </div>
                       )}
                     </div>
 
@@ -232,7 +228,7 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
                             >
                               <Heart
                                 size={16}
-                                weight={album.status.isFavorite ? "fill" : "bold"}
+                                weight={album.status.isFavorite ? "fill" : "regular"}
                               />
                             </button>
                           </TooltipTrigger>
@@ -252,10 +248,7 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
                                   : "text-muted-foreground hover:text-foreground hover:bg-accent"
                               )}
                             >
-                              <Headphones
-                                size={16}
-                                weight={album.status.isCurrent ? "fill" : "bold"}
-                              />
+                              <Headphones size={16} weight={album.status.isCurrent ? "fill" : "regular"} />
                             </button>
                           </TooltipTrigger>
                           <TooltipContent side="top">
@@ -269,7 +262,7 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
                               onClick={(e) => handleListClick(e, album)}
                               className="p-1.5 rounded-md transition-colors duration-300 ease-in-out text-muted-foreground hover:text-foreground hover:bg-accent"
                             >
-                              <ListPlus size={16} weight="bold" />
+                              <ListPlus size={16} />
                             </button>
                           </TooltipTrigger>
                           <TooltipContent side="top">
