@@ -7,7 +7,7 @@ import ReviewGrid from "@/components/ReviewGrid";
 import { toast } from "sonner";
 import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
-import { Heart, PenLine, ListPlus, Headphones, Check, Star, Plus, Trash2 } from "lucide-react";
+import { Heart, PencilLine, ListPlus, Headphones, Check, Star, Plus, Trash } from "@phosphor-icons/react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -233,10 +233,9 @@ const Album = () => {
                     <Button
                       variant="outline"
                       onClick={toggleFavorite}
-                      className={`h-8 rounded-lg transition-colors duration-200 ${isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"}`}
+                      className={`h-8 w-8 rounded-lg transition-colors duration-200 ${isFavorite ? "bg-accent text-primary" : "bg-transparent"}`}
                     >
-                      <Heart className="w-4 h-4 flex-shrink-0" />
-                      {isFavorite && <Check className="w-3 h-3 flex-shrink-0" />}
+                      <Heart size={16} weight={isFavorite ? "fill" : "regular"} />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
@@ -249,10 +248,9 @@ const Album = () => {
                     <Button
                       variant="outline"
                       onClick={toggleCurrent}
-                      className={`h-8 rounded-lg transition-colors duration-200 ${isCurrent ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"}`}
+                      className={`h-8 w-8 rounded-lg transition-colors duration-200 ${isCurrent ? "bg-accent text-primary" : "bg-transparent"}`}
                     >
-                      <Headphones className="w-4 h-4 flex-shrink-0" />
-                      {isCurrent && <Check className="w-3 h-3 flex-shrink-0" />}
+                      <Headphones size={16} weight={isCurrent ? "fill" : "regular"} />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
@@ -268,7 +266,7 @@ const Album = () => {
                       onClick={() => setReviewSheetOpen(true)}
                       className="h-8 w-8 rounded-lg"
                     >
-                      <PenLine className="w-4 h-4" />
+                      <PencilLine size={16} />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
@@ -281,7 +279,7 @@ const Album = () => {
                     <TooltipTrigger asChild>
                       <DropdownMenuTrigger asChild>
                         <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg">
-                          <ListPlus className="w-4 h-4" />
+                          <ListPlus size={16} />
                         </Button>
                       </DropdownMenuTrigger>
                     </TooltipTrigger>
@@ -307,7 +305,7 @@ const Album = () => {
                         >
                           <span>{list.title}</span>
                           {list.containsAlbum && (
-                            <Check className="w-4 h-4 text-muted-foreground" />
+                            <Check size={16} className="text-muted-foreground" />
                           )}
                         </DropdownMenuItem>
                       ))

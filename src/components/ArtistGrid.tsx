@@ -1,4 +1,4 @@
-import { Music } from "lucide-react";
+import { MusicNote } from "@phosphor-icons/react";
 
 interface Artist {
   id: string;
@@ -40,7 +40,7 @@ const ArtistGrid = ({ artists, onArtistClick }: ArtistGridProps) => {
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                  <Music size={48} />
+                  <MusicNote size={48} />
                 </div>
               )}
             </div>

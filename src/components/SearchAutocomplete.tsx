@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, Heart, Headphones, Music } from "lucide-react";
+import { MagnifyingGlass, Heart, Headphones, MusicNote } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import {
   Tooltip,
@@ -118,7 +118,7 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
     <div ref={containerRef} className="relative" id="onboarding-search">
       <form onSubmit={handleSubmit}>
         <div className="relative">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+          <MagnifyingGlass className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <Input
             ref={inputRef}
             type="search"
@@ -169,7 +169,7 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                          <Music size={16} />
+                          <MusicNote size={16} />
                         </div>
                       )}
                     </div>
@@ -198,7 +198,8 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
                               )}
                             >
                               <Heart
-                                className={cn("w-4 h-4", album.status.isFavorite && "fill-current")}
+                                size={16}
+                                weight={album.status.isFavorite ? "fill" : "regular"}
                               />
                             </button>
                           </TooltipTrigger>
@@ -218,7 +219,7 @@ export function SearchAutocomplete({ userId }: SearchAutocompleteProps) {
                                   : "text-muted-foreground hover:text-foreground hover:bg-accent"
                               )}
                             >
-                              <Headphones className="w-4 h-4" />
+                              <Headphones size={16} weight={album.status.isCurrent ? "fill" : "regular"} />
                             </button>
                           </TooltipTrigger>
                           <TooltipContent side="top">

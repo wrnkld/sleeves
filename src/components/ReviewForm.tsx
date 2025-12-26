@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Star } from "lucide-react";
+import { Star } from "@phosphor-icons/react";
 import {
   Tooltip,
   TooltipContent,
@@ -87,12 +87,13 @@ const ReviewForm = ({ initialRating = 0, initialBody = "", onSubmit, onCancel, o
                   </TooltipContent>
                 </Tooltip>
                 {/* Background star (grey) */}
-                <Star className="w-5 h-5 fill-muted-foreground/40 text-muted-foreground/40 absolute top-0 left-0" strokeWidth={0} />
+                <Star size={20} weight="fill" className="text-muted-foreground/40 absolute top-0 left-0" />
                 {/* Filled star with clip for half */}
                 {displayRating >= value - 0.5 && (
                   <Star 
-                    className="w-5 h-5 fill-foreground text-foreground absolute top-0 left-0" 
-                    strokeWidth={0}
+                    size={20}
+                    weight="fill"
+                    className="text-foreground absolute top-0 left-0" 
                     style={{ 
                       clipPath: displayRating >= value ? 'none' : 'inset(0 50% 0 0)' 
                     }}
