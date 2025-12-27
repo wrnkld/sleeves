@@ -1,5 +1,6 @@
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useState } from "react";
+import DOMPurify from "dompurify";
 import { Button } from "@/components/ui/button";
 import ReviewForm from "@/components/ReviewForm";
 import ListGrid from "@/components/ListGrid";
@@ -341,7 +342,7 @@ const Album = () => {
                   {/* Editorial Notes */}
                   <div>
                     <p className="text-muted-foreground leading-relaxed text-sm" 
-                       dangerouslySetInnerHTML={{ __html: albumDetails.editorialNotes }} 
+                       dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(albumDetails.editorialNotes, { ALLOWED_TAGS: ['p', 'strong', 'em', 'br', 'a', 'i', 'b'], ALLOWED_ATTR: ['href', 'target', 'rel'] }) }} 
                     />
                   </div>
                   
@@ -371,7 +372,7 @@ const Album = () => {
                   {albumDetails?.editorialNotes && (
                     <div>
                       <p className="text-muted-foreground leading-relaxed text-sm" 
-                         dangerouslySetInnerHTML={{ __html: albumDetails.editorialNotes }} 
+                         dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(albumDetails.editorialNotes, { ALLOWED_TAGS: ['p', 'strong', 'em', 'br', 'a', 'i', 'b'], ALLOWED_ATTR: ['href', 'target', 'rel'] }) }} 
                       />
                     </div>
                   )}
