@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { VinylRecord, WarningCircle } from "@phosphor-icons/react";
+import { Disc3, CircleAlert } from "lucide-react";
 import { toast } from "sonner";
 
 // Curated classic album covers
@@ -171,7 +171,7 @@ const Landing = () => {
       }
     } catch (error: any) {
       const message = error.message?.replace(" credentials", "") || "Login failed";
-      toast.error(message, { icon: <WarningCircle size={16} /> });
+      toast.error(message, { icon: <CircleAlert className="h-4 w-4" /> });
     } finally {
       setLoading(false);
     }
@@ -181,7 +181,7 @@ const Landing = () => {
     e.preventDefault();
     
     if (!email) {
-      toast.error("Please enter your email", { icon: <WarningCircle size={16} /> });
+      toast.error("Please enter your email", { icon: <CircleAlert className="h-4 w-4" /> });
       return;
     }
 
@@ -197,7 +197,7 @@ const Landing = () => {
       toast.success("Check your email for the reset link");
       setShowForgotPassword(false);
     } catch (error: any) {
-      toast.error(error.message, { icon: <WarningCircle size={16} /> });
+      toast.error(error.message, { icon: <CircleAlert className="h-4 w-4" /> });
     } finally {
       setLoading(false);
     }
@@ -243,7 +243,7 @@ const Landing = () => {
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="bg-background border border-border rounded-md p-8 md:p-12 space-y-6 w-full max-w-[26rem] mx-4">
           <div className="space-y-1 text-center">
-            <VinylRecord size={32} className="mx-auto" />
+            <Disc3 className="w-8 h-8 mx-auto" strokeWidth={1.5} />
             <h1 className="text-lg font-medium">Sleeves</h1>
             <p className="text-sm text-muted-foreground">
               {showCheckEmail

@@ -17,7 +17,7 @@ import CreateListDialog from "@/components/CreateListDialog";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import { FollowersModal } from "@/components/FollowersModal";
 import ReviewForm from "@/components/ReviewForm";
-import { ListPlus, User, SignOut, Moon, Check } from "@phosphor-icons/react";
+import { ListPlus, UserPen, LogOut, Moon, Check } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -263,12 +263,12 @@ const Profile = () => {
     loadCurrentUser();
   }, [username, loadProfile, loadCurrentUser]);
 
-  // Real-time subscription for follower/following counts and statuses (favorites/current)
+  // Real-time subscription for follower/following counts
   useEffect(() => {
     if (!profile?.id) return;
 
     const channel = supabase
-      .channel(`profile-${profile.id}`)
+      .channel(`follows-${profile.id}`)
       .on(
         'postgres_changes',
         {
@@ -301,40 +301,6 @@ const Profile = () => {
             .select("*", { count: "exact", head: true })
             .eq("follower", profile.id);
           setFollowingCount(count || 0);
-        }
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'statuses',
-          filter: `user_id=eq.${profile.id}`,
-        },
-        async () => {
-          // Refetch favorites when statuses change
-          const { data: favoritesData } = await supabase
-            .from("statuses")
-            .select("albums(*)")
-            .eq("user_id", profile.id)
-            .eq("type", "favorite")
-            .order("created_at", { ascending: false });
-
-          if (favoritesData) {
-            setFavorites(favoritesData.map((s: any) => s.albums).filter(Boolean));
-          }
-
-          // Refetch current when statuses change
-          const { data: currentData } = await supabase
-            .from("statuses")
-            .select("albums(*)")
-            .eq("user_id", profile.id)
-            .eq("type", "current")
-            .order("created_at", { ascending: false });
-
-          if (currentData) {
-            setCurrent(currentData.map((s: any) => s.albums).filter(Boolean));
-          }
         }
       )
       .subscribe();
@@ -569,7 +535,7 @@ const Profile = () => {
                         onClick={() => setCreateListOpen(true)}
                         className="h-8 w-8 rounded-lg"
                       >
-                        <ListPlus size={16} />
+                        <ListPlus className="w-4 h-4" />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -585,7 +551,7 @@ const Profile = () => {
                         onClick={handleEditProfile}
                         className="h-8 w-8 rounded-lg"
                       >
-                        <User size={16} />
+                        <UserPen className="w-4 h-4" />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -598,9 +564,10 @@ const Profile = () => {
                       <Button
                         variant="outline"
                         onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                        className={`h-8 w-8 rounded-lg transition-all duration-200 ${theme === "dark" ? "bg-accent text-primary" : ""}`}
+                        className={`h-8 rounded-lg transition-all duration-200 ${theme === "dark" ? "bg-accent text-primary px-2 gap-1" : "w-8"}`}
                       >
-                        <Moon size={16} weight={theme === "dark" ? "fill" : "regular"} />
+                        <Moon className="w-4 h-4 flex-shrink-0" />
+                        {theme === "dark" && <Check className="w-3 h-3 flex-shrink-0" />}
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -616,7 +583,7 @@ const Profile = () => {
                         onClick={handleSignOut}
                         className="h-8 w-8 rounded-lg"
                       >
-                        <SignOut size={16} />
+                        <LogOut className="w-4 h-4" />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>

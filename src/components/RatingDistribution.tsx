@@ -4,7 +4,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Star } from "@phosphor-icons/react";
+import { Star } from "lucide-react";
 
 interface RatingDistributionProps {
   reviews: Array<{ rating: number }>;
@@ -31,7 +31,7 @@ export function RatingDistribution({ reviews }: RatingDistributionProps) {
   return (
     <div className="flex items-end gap-1.5 md:gap-2">
       {/* Left: Single star */}
-      <Star size={12} weight="fill" className="text-foreground self-end" />
+      <Star className="w-2.5 h-2.5 md:w-3 md:h-3 fill-foreground text-foreground self-end" />
       
       {/* Middle: Chart */}
       <TooltipProvider delayDuration={0}>
@@ -66,7 +66,7 @@ export function RatingDistribution({ reviews }: RatingDistributionProps) {
         <span className="text-sm md:text-lg font-medium leading-none">{averageRating}</span>
         <div className="flex gap-px md:gap-0.5">
           {[...Array(5)].map((_, i) => (
-            <Star key={i} size={12} weight="fill" className="text-foreground" />
+            <Star key={i} className="w-2.5 h-2.5 md:w-3 md:h-3 fill-foreground text-foreground" />
           ))}
         </div>
       </div>

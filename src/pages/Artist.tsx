@@ -6,7 +6,7 @@ import { createOrNavigateToAlbum } from "@/lib/album-utils";
 import AlbumGrid from "@/components/AlbumGrid";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
-import { ArrowsDownUp } from "@phosphor-icons/react";
+import { ArrowUpDown } from "lucide-react";
 
 const Artist = () => {
   const { slug } = useParams();
@@ -112,7 +112,7 @@ const Artist = () => {
           onClick={() => setSortNewestFirst(!sortNewestFirst)}
           className="self-center md:self-auto"
         >
-          <ArrowsDownUp size={16} className="mr-2" />
+          <ArrowUpDown className="w-4 h-4 mr-2" />
           {sortNewestFirst ? "Newest first" : "Oldest first"}
         </Button>
       </div>

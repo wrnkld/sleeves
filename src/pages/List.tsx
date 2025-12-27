@@ -5,7 +5,7 @@ import AlbumGrid from "@/components/AlbumGrid";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Pencil, X, DotsSixVertical } from "@phosphor-icons/react";
+import { Pencil, X, GripVertical } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -279,7 +279,7 @@ const List = () => {
               size="sm"
               onClick={handleEditClick}
             >
-              <Pencil size={16} className="mr-2" />
+              <Pencil className="h-4 w-4 mr-2" />
               Edit list
             </Button>
           ) : (
@@ -365,7 +365,7 @@ const List = () => {
                             onTouchMove={handleTouchMove}
                             onTouchEnd={handleTouchEnd}
                           >
-                            <DotsSixVertical size={16} className="flex-shrink-0 text-muted-foreground cursor-grab active:cursor-grabbing" />
+                            <GripVertical className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0 text-muted-foreground cursor-grab active:cursor-grabbing" />
                             {album.artwork_url && (
                               <img src={album.artwork_url} alt={album.album_title} className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 object-cover rounded-sm" />
                             )}
@@ -379,7 +379,7 @@ const List = () => {
                               className="flex-shrink-0 h-7 w-7 sm:h-8 sm:w-8"
                               onClick={() => handleRemoveAlbum(album.id)}
                             >
-                              <X size={14} />
+                              <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                             </Button>
                           </div>
                         ))}
