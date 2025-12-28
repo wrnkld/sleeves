@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Disc3, CircleAlert } from "lucide-react";
 import { toast } from "sonner";
-
+import { useTheme } from "next-themes";
 // Curated classic album covers
 const albumCovers = [
   "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/02/ae/4c/02ae4c7d-593c-8705-b505-5f2f53742062/00602547819406.rgb.jpg/600x600bb.jpg", // Louvin Brothers - Satan Is Real
@@ -94,10 +94,21 @@ const Landing = () => {
   const [loading, setLoading] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const navigate = useNavigate();
+  const { theme, setTheme } = useTheme();
+  const savedThemeRef = useRef<string | undefined>(undefined);
 
-  // Landing page uses light mode styling via explicit classes, not by forcing theme change
-  // This preserves user's theme preference across login/logout
-
+  // Force light mode on landing page, restore user's theme when leaving
+  useEffect(() => {
+    savedThemeRef.current = theme;
+    setTheme("light");
+    
+    return () => {
+      // Restore the user's preferred theme when unmounting
+      if (savedThemeRef.current && savedThemeRef.current !== "light") {
+        setTheme(savedThemeRef.current);
+      }
+    };
+  }, []);
   useEffect(() => {
     // Check if user is already logged in
     supabase.auth.getSession().then(({ data: { session } }) => {
