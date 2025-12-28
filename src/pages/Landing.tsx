@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useTheme } from "next-themes";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -84,7 +83,6 @@ const gridCovers = Array.from({ length: totalCells }, (_, i) => shuffled[i % shu
 
 const Landing = () => {
   const [searchParams] = useSearchParams();
-  const { setTheme } = useTheme();
   const [isLogin, setIsLogin] = useState(searchParams.get("mode") !== "signup");
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [showCheckEmail, setShowCheckEmail] = useState(false);
@@ -97,10 +95,8 @@ const Landing = () => {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const navigate = useNavigate();
 
-  // Always force light mode on landing page
-  useEffect(() => {
-    setTheme("light");
-  }, [setTheme]);
+  // Landing page uses light mode styling via explicit classes, not by forcing theme change
+  // This preserves user's theme preference across login/logout
 
   useEffect(() => {
     // Check if user is already logged in
