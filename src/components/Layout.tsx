@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
-import { getSession, getProfileHeaderData } from "@/api/profiles";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Search, Disc3 } from "lucide-react";
@@ -41,7 +40,7 @@ const Layout = ({ children }: LayoutProps) => {
     let mounted = true;
     
     // Check for existing session first (handles page refresh)
-    getSession().then((session) => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
       if (!mounted) return;
       
       setSession(session);
@@ -116,14 +115,15 @@ const Layout = ({ children }: LayoutProps) => {
    * Called on initial load and when auth state changes.
    */
   const loadProfile = async (userId: string) => {
-    try {
-      const data = await getProfileHeaderData(userId);
-      if (data) {
-        setUsername(data.username);
-        setAvatarUrl(data.avatar_url || "");
-      }
-    } catch (error) {
-      console.error("Error loading profile:", error);
+    const { data } = await supabase
+      .from("profiles")
+      .select("username, avatar_url")
+      .eq("id", userId)
+      .single();
+    
+    if (data) {
+      setUsername(data.username);
+      setAvatarUrl(data.avatar_url || "");
     }
   };
 

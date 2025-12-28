@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { follow, unfollow } from "@/api/follows";
 import { Check } from "lucide-react";
 
 interface FollowButtonProps {
@@ -29,12 +29,25 @@ const FollowButton = ({
     try {
       if (isFollowing) {
         // Unfollow
-        await unfollow(currentUserId, profileUserId);
+        const { error } = await supabase
+          .from("follows")
+          .delete()
+          .eq("follower", currentUserId)
+          .eq("following", profileUserId);
+
+        if (error) throw error;
         setIsFollowing(false);
         toast.success("Unfollowed");
       } else {
         // Follow
-        await follow(currentUserId, profileUserId);
+        const { error } = await supabase
+          .from("follows")
+          .insert({
+            follower: currentUserId,
+            following: profileUserId,
+          });
+
+        if (error) throw error;
         setIsFollowing(true);
         toast.success("Following");
       }

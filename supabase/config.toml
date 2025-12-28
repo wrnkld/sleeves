@@ -4,7 +4,7 @@ project_id = "gxfyocrbevpevjisesio"
 verify_jwt = true
 
 [functions.apple-music]
-verify_jwt = true
+verify_jwt = false
 
 [functions.send-email]
 verify_jwt = true
