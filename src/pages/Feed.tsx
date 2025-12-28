@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Headphones, Heart, ListPlus } from "lucide-react";
+import { Headphones, Heart, ListPlus, Star } from "lucide-react";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 
 interface Activity {
@@ -10,6 +10,7 @@ interface Activity {
   created_at: string;
   user_id: string;
   album_id: string | null;
+  rating?: number | null;
   profiles: {
     username: string;
     avatar_url?: string | null;
@@ -37,17 +38,42 @@ interface ReviewData {
 }
 
 /**
+ * Renders star rating with half-star support
+ */
+const StarRating = ({ rating }: { rating: number }) => (
+  <div className="flex items-center justify-center gap-0.5">
+    {[1, 2, 3, 4, 5].map((value) => {
+      const isFull = value <= rating;
+      const isHalf = !isFull && value - 0.5 <= rating;
+      return (
+        <div key={value} className="relative w-4 h-4">
+          <Star className="w-4 h-4 fill-muted-foreground/40 absolute" strokeWidth={0} />
+          {isFull && (
+            <Star className="w-4 h-4 fill-foreground absolute" strokeWidth={0} />
+          )}
+          {isHalf && (
+            <div className="absolute overflow-hidden w-[50%] h-full">
+              <Star className="w-4 h-4 fill-foreground" strokeWidth={0} />
+            </div>
+          )}
+        </div>
+      );
+    })}
+  </div>
+);
+
+/**
  * Gets the display label for an activity type.
  * Used to show what action a user took in the activity feed.
  */
-const getActivityLabel = (activity: Activity): { label: string; icon: React.ReactNode | null } => {
+const getActivityLabel = (activity: Activity): { label: string; icon: React.ReactNode | null; isRating?: boolean } => {
   switch (activity.type) {
     case "current":
       return { label: "Current", icon: <Headphones className="w-4 h-4" /> };
     case "favorite":
       return { label: "Favorite", icon: <Heart className="w-4 h-4" /> };
     case "review":
-      return { label: "★★★★★", icon: null };
+      return { label: "", icon: null, isRating: true };
     case "list_add":
     case "list_create":
       return { label: activity.lists?.title || "List", icon: <ListPlus className="w-4 h-4" /> };
@@ -192,10 +218,14 @@ const Feed = () => {
                   <p className="text-xs md:text-sm text-muted-foreground truncate">
                     {activity.profiles.username}
                   </p>
-                  <p className="text-xs md:text-sm text-muted-foreground flex items-center justify-center gap-2">
-                    {getActivityLabel(activity).icon}
-                    {getActivityLabel(activity).label}
-                  </p>
+                  {getActivityLabel(activity).isRating && activity.rating ? (
+                    <StarRating rating={activity.rating} />
+                  ) : (
+                    <p className="text-xs md:text-sm text-muted-foreground flex items-center justify-center gap-2">
+                      {getActivityLabel(activity).icon}
+                      {getActivityLabel(activity).label}
+                    </p>
+                  )}
                 </div>
               </div>
             );
