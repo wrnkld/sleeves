@@ -60,6 +60,14 @@ const getActivityLabel = (activity: Activity): { label: string; icon: React.Reac
  * Feed page component showing activity from followed users.
  * Activities are deduplicated (only most recent per list shown).
  */
+const CenteredState = ({ children }: { children: React.ReactNode }) => (
+  <div className="fixed inset-0 flex items-center justify-center pointer-events-none">
+    <p className="text-muted-foreground" role="status" aria-live="polite">
+      {children}
+    </p>
+  </div>
+);
+
 const Feed = () => {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
@@ -72,7 +80,9 @@ const Feed = () => {
 
   const loadFeed = useCallback(async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) return;
 
       const { data: followsData } = await supabase
@@ -89,12 +99,14 @@ const Feed = () => {
 
       const { data: activitiesData } = await supabase
         .from("activities")
-        .select(`
+        .select(
+          `
           *,
           profiles(id, username, avatar_url),
           albums(id, album_title, artist_name, artwork_url, slug, year),
           lists(id, title)
-        `)
+        `
+        )
         .in("user_id", followingIds)
         .order("created_at", { ascending: false })
         .limit(50);
@@ -102,17 +114,19 @@ const Feed = () => {
       if (activitiesData) {
         // Deduplicate: keep only the most recent activity per list
         const seenListIds = new Set<string>();
-        const deduplicatedActivities = (activitiesData as Activity[]).filter(activity => {
-          if (activity.type === "list_add" || activity.type === "list_create") {
-            if (activity.lists?.id) {
-              if (seenListIds.has(activity.lists.id)) {
-                return false;
+        const deduplicatedActivities = (activitiesData as Activity[]).filter(
+          (activity) => {
+            if (activity.type === "list_add" || activity.type === "list_create") {
+              if (activity.lists?.id) {
+                if (seenListIds.has(activity.lists.id)) {
+                  return false;
+                }
+                seenListIds.add(activity.lists.id);
               }
-              seenListIds.add(activity.lists.id);
             }
+            return true;
           }
-          return true;
-        });
+        );
         setActivities(deduplicatedActivities);
       }
     } catch (error) {
@@ -127,83 +141,88 @@ const Feed = () => {
   }, [loadFeed]);
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <p className="text-muted-foreground">Loading...</p>
-      </div>
-    );
+    return <CenteredState>Loading...</CenteredState>;
   }
 
   return (
-    <div className="p-8">
-      {activities.length === 0 ? (
-        <p className="text-muted-foreground text-center py-8">
-          Follow people to see activity
-        </p>
-      ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-          {activities.filter(a => a.albums || a.lists).map((activity) => {
-            const handleActivityClick = async () => {
-              if (activity.type === "list_add" || activity.type === "list_create") {
-                if (activity.lists) {
-                  navigate(`/list/${activity.lists.id}`);
-                }
-              } else if (activity.type === "review" && activity.albums) {
-                // Fetch the review and open modal
-                const { data: reviewData } = await supabase
-                  .from("reviews")
-                  .select("id, rating, body, created_at")
-                  .eq("user_id", activity.user_id)
-                  .eq("album_id", activity.album_id)
-                  .maybeSingle();
-                
-                if (reviewData) {
-                  setSelectedReview({
-                    review: reviewData,
-                    album: activity.albums,
-                    user: activity.profiles,
-                  });
-                }
-              } else if (activity.albums) {
-                navigate(`/album/${activity.albums.slug}`);
-              }
-            };
+    <section aria-labelledby="feed-title" className="relative">
+      <h1 id="feed-title" className="sr-only">
+        Activity feed
+      </h1>
 
-            return (
-              <div
-                key={activity.id}
-                className="cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
-                onClick={handleActivityClick}
-              >
-                <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40 overflow-hidden">
-                  {activity.albums?.artwork_url ? (
-                    <img
-                      src={activity.albums.artwork_url}
-                      alt={activity.albums.album_title}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-muted" />
-                  )}
-                </div>
-                <div className="space-y-1 text-center">
-                  <p className="text-xs md:text-sm text-muted-foreground truncate">
-                    {activity.albums?.artist_name}
-                  </p>
-                  <p className="text-sm md:text-base font-medium truncate">
-                    {activity.albums?.album_title}
-                  </p>
-                  <p className="text-xs md:text-sm text-muted-foreground truncate">
-                    {activity.profiles.username}
-                  </p>
-                  <p className="text-xs md:text-sm text-muted-foreground flex items-center justify-center gap-2">
-                    {getActivityLabel(activity).icon}
-                    {getActivityLabel(activity).label}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
+      {activities.length === 0 ? (
+        <CenteredState>
+          Search albums above. Follow people to see their activity.
+        </CenteredState>
+      ) : (
+        <div className="p-8">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
+            {activities
+              .filter((a) => a.albums || a.lists)
+              .map((activity) => {
+                const handleActivityClick = async () => {
+                  if (activity.type === "list_add" || activity.type === "list_create") {
+                    if (activity.lists) {
+                      navigate(`/list/${activity.lists.id}`);
+                    }
+                  } else if (activity.type === "review" && activity.albums) {
+                    // Fetch the review and open modal
+                    const { data: reviewData } = await supabase
+                      .from("reviews")
+                      .select("id, rating, body, created_at")
+                      .eq("user_id", activity.user_id)
+                      .eq("album_id", activity.album_id)
+                      .maybeSingle();
+
+                    if (reviewData) {
+                      setSelectedReview({
+                        review: reviewData,
+                        album: activity.albums,
+                        user: activity.profiles,
+                      });
+                    }
+                  } else if (activity.albums) {
+                    navigate(`/album/${activity.albums.slug}`);
+                  }
+                };
+
+                return (
+                  <div
+                    key={activity.id}
+                    className="cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
+                    onClick={handleActivityClick}
+                  >
+                    <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40 overflow-hidden">
+                      {activity.albums?.artwork_url ? (
+                        <img
+                          src={activity.albums.artwork_url}
+                          alt={activity.albums.album_title}
+                          className="w-full h-full object-cover"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-muted" />
+                      )}
+                    </div>
+                    <div className="space-y-1 text-center">
+                      <p className="text-xs md:text-sm text-muted-foreground truncate">
+                        {activity.albums?.artist_name}
+                      </p>
+                      <p className="text-sm md:text-base font-medium truncate">
+                        {activity.albums?.album_title}
+                      </p>
+                      <p className="text-xs md:text-sm text-muted-foreground truncate">
+                        {activity.profiles.username}
+                      </p>
+                      <p className="text-xs md:text-sm text-muted-foreground flex items-center justify-center gap-2">
+                        {getActivityLabel(activity).icon}
+                        {getActivityLabel(activity).label}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
         </div>
       )}
 
@@ -225,7 +244,7 @@ const Feed = () => {
           }}
         />
       )}
-    </div>
+    </section>
   );
 };
 
