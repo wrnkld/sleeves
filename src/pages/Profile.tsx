@@ -463,7 +463,7 @@ const Profile = () => {
   };
 
   if (loading) {
-    return <div className="py-8 text-center text-muted-foreground">Loading...</div>;
+    return <div className="p-8"><div className="py-8 text-center text-muted-foreground">Loading...</div></div>;
   }
 
   if (!profile) {
