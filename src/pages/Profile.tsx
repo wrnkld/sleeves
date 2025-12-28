@@ -2,6 +2,7 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useState, useCallback } from "react";
 import { useTheme } from "next-themes";
 import { supabase } from "@/integrations/supabase/client";
+import { getCurrentUser, getProfileByUsername, updateProfile, getSession } from "@/api/profiles";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -119,9 +120,13 @@ const Profile = () => {
    * Used to determine if the profile being viewed belongs to the current user.
    */
   const loadCurrentUser = useCallback(async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user) {
-      setCurrentUserId(user.id);
+    try {
+      const user = await getCurrentUser();
+      if (user) {
+        setCurrentUserId(user.id);
+      }
+    } catch (error) {
+      // User not authenticated, that's okay
     }
   }, []);
 
@@ -138,13 +143,7 @@ const Profile = () => {
   const loadProfile = useCallback(async () => {
     try {
       // Load profile
-      const { data: profileData, error: profileError } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("username", username)
-        .single();
-
-      if (profileError) throw profileError;
+      const profileData = await getProfileByUsername(username);
       setProfile(profileData);
 
       // Load favorites
@@ -221,16 +220,20 @@ const Profile = () => {
       }
 
       // Check if current user follows this profile
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user && user.id !== profileData.id) {
-        const { data: followData } = await supabase
-          .from("follows")
-          .select("*")
-          .eq("follower", user.id)
-          .eq("following", profileData.id)
-          .maybeSingle();
+      try {
+        const user = await getCurrentUser();
+        if (user && user.id !== profileData.id) {
+          const { data: followData } = await supabase
+            .from("follows")
+            .select("*")
+            .eq("follower", user.id)
+            .eq("following", profileData.id)
+            .maybeSingle();
 
-        setIsFollowing(!!followData);
+          setIsFollowing(!!followData);
+        }
+      } catch (error) {
+        // User not authenticated, that's okay
       }
 
       // Load follower/following counts
@@ -322,7 +325,7 @@ const Profile = () => {
     setIsDeleting(true);
     try {
       // Call edge function to delete user
-      const { data: { session } } = await supabase.auth.getSession();
+      const session = await getSession();
       if (!session) throw new Error("No session");
 
       const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/delete-user`, {
@@ -432,24 +435,19 @@ const Profile = () => {
       }
 
       // Update profile
-      const { error } = await supabase
-        .from('profiles')
-        .update({
-          username: editedUsername.trim(),
-          first_name: editedFirstName.trim() || null,
-          last_name: editedLastName.trim() || null,
-          avatar_url: avatarUrl,
-        })
-        .eq('id', currentUserId);
-
-      if (error) throw error;
+      const updatedProfile = await updateProfile(currentUserId, {
+        username: editedUsername,
+        first_name: editedFirstName || null,
+        last_name: editedLastName || null,
+        avatar_url: avatarUrl,
+      });
 
       setProfile({ 
         ...profile, 
-        username: editedUsername.trim(), 
-        first_name: editedFirstName.trim() || null,
-        last_name: editedLastName.trim() || null,
-        avatar_url: avatarUrl 
+        username: updatedProfile.username, 
+        first_name: updatedProfile.first_name,
+        last_name: updatedProfile.last_name,
+        avatar_url: updatedProfile.avatar_url 
       });
       
       toast.success("Profile updated");
