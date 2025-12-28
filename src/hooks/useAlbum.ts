@@ -69,9 +69,20 @@ export function useAlbum(albumSlug: string | undefined) {
   const [albumDetails, setAlbumDetails] = useState<AlbumDetails | null>(null);
   const [loadingDetails, setLoadingDetails] = useState(false);
 
-  // Load album when slug changes
+  // Load album when slug changes - reset state to avoid stale data flash
   useEffect(() => {
     if (!albumSlug) return;
+    
+    // Reset all state when navigating to a new album
+    setAlbum(null);
+    setLoading(true);
+    setIsFavorite(false);
+    setIsCurrent(false);
+    setReviews([]);
+    setUserReview(null);
+    setLists([]);
+    setUserLists([]);
+    setAlbumDetails(null);
     
     const loadAlbum = async () => {
       try {
