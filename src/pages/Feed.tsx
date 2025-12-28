@@ -159,9 +159,9 @@ const Feed = () => {
   return (
     <div className="p-8">
       {activities.length === 0 ? (
-        <p className="text-muted-foreground text-center py-8">
-          Follow people to see activity
-        </p>
+        <div className="py-8 text-center text-muted-foreground">
+          Search albums above. Follow people to see activity.
+        </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
           {activities.filter(a => a.albums || a.lists).map((activity) => {
