@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, Outlet } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -8,7 +8,7 @@ import { Search, Disc3 } from "lucide-react";
 import { OnboardingTour } from "@/components/OnboardingTour";
 
 interface LayoutProps {
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 /**
@@ -32,9 +32,7 @@ const Layout = ({ children }: LayoutProps) => {
   const [avatarUrl, setAvatarUrl] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
-  
   const navigate = useNavigate();
-  const location = useLocation();
 
   useEffect(() => {
     let mounted = true;
@@ -193,7 +191,7 @@ const Layout = ({ children }: LayoutProps) => {
 
       <OnboardingTour />
 
-      <main className="max-w-7xl mx-auto px-4">{children}</main>
+      <main className="max-w-7xl mx-auto px-4">{children ?? <Outlet />}</main>
     </div>
   );
 };

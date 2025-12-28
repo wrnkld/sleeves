@@ -28,12 +28,17 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/feed" element={<Layout><Feed /></Layout>} />
-            <Route path="/search" element={<Layout><Search /></Layout>} />
-            <Route path="/album/:id" element={<Layout><Album /></Layout>} />
-            <Route path="/artist/:slug" element={<Layout><Artist /></Layout>} />
-            <Route path="/u/:username" element={<Layout><Profile /></Layout>} />
-            <Route path="/list/:id" element={<Layout><List /></Layout>} />
+
+            {/* Authenticated routes share a single persistent Layout (prevents flash on navigation) */}
+            <Route element={<Layout />}>
+              <Route path="/feed" element={<Feed />} />
+              <Route path="/search" element={<Search />} />
+              <Route path="/album/:id" element={<Album />} />
+              <Route path="/artist/:slug" element={<Artist />} />
+              <Route path="/u/:username" element={<Profile />} />
+              <Route path="/list/:id" element={<List />} />
+            </Route>
+
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
