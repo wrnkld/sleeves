@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useTheme } from "next-themes";
 import { supabase } from "@/integrations/supabase/client";
 import { getCurrentUser, getProfileByUsername, updateProfile, getSession } from "@/api/profiles";
+import { checkFollowStatus } from "@/api/follows";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -223,14 +224,8 @@ const Profile = () => {
       try {
         const user = await getCurrentUser();
         if (user && user.id !== profileData.id) {
-          const { data: followData } = await supabase
-            .from("follows")
-            .select("*")
-            .eq("follower", user.id)
-            .eq("following", profileData.id)
-            .maybeSingle();
-
-          setIsFollowing(!!followData);
+          const isFollowingStatus = await checkFollowStatus(user.id, profileData.id);
+          setIsFollowing(isFollowingStatus);
         }
       } catch (error) {
         // User not authenticated, that's okay
