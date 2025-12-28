@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Music, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Music, Trash2, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 
 interface ReviewDetailSheetProps {
@@ -151,15 +151,24 @@ export function ReviewDetailSheet({
                   </Avatar>
                   <span className="text-sm font-medium">{user.username}</span>
                 </Link>
-                <div className="flex gap-1">
-                  {[1, 2, 3, 4, 5].map((value) => (
-                    <span
-                      key={value}
-                      className={value <= review.rating ? "text-foreground" : "text-muted-foreground/40"}
-                    >
-                      ★
-                    </span>
-                  ))}
+                <div className="flex items-center gap-0.5">
+                  {[1, 2, 3, 4, 5].map((value) => {
+                    const isFull = value <= review.rating;
+                    const isHalf = !isFull && value - 0.5 <= review.rating;
+                    return (
+                      <div key={value} className="relative w-5 h-5">
+                        <Star className="w-5 h-5 fill-muted-foreground/40 absolute" strokeWidth={0} />
+                        {isFull && (
+                          <Star className="w-5 h-5 fill-foreground absolute" strokeWidth={0} />
+                        )}
+                        {isHalf && (
+                          <div className="absolute overflow-hidden w-[50%] h-full">
+                            <Star className="w-5 h-5 fill-foreground" strokeWidth={0} />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 
