@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { getAlbumDetails } from "@/lib/apple-music";
+import { getAlbumBySlug } from "@/api/albums";
 
 interface Album {
   id: string;
@@ -75,13 +76,7 @@ export function useAlbum(albumSlug: string | undefined) {
     
     const loadAlbum = async () => {
       try {
-        const { data, error } = await supabase
-          .from("albums")
-          .select("*")
-          .eq("slug", albumSlug)
-          .maybeSingle();
-
-        if (error) throw error;
+        const data = await getAlbumBySlug(albumSlug);
         setAlbum(data);
       } catch (error) {
         console.error("Error loading album:", error);

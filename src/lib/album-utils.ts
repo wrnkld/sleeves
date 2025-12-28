@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { AlbumSearchResult } from "./apple-music";
+import { getAlbumSlugByAppleMusicId, createAlbum } from "@/api/albums";
 
 /**
  * Creates an album in the database if it doesn't exist, then navigates to it.
@@ -29,38 +30,21 @@ export async function createOrNavigateToAlbum(
 ): Promise<void> {
   try {
     // Check if album already exists
-    const { data: existing } = await supabase
-      .from("albums")
-      .select("slug")
-      .eq("apple_music_id", album.appleId)
-      .maybeSingle();
+    const existing = await getAlbumSlugByAppleMusicId(album.appleId);
 
     if (existing) {
       navigate(`/album/${existing.slug}`);
       return;
     }
 
-    // Generate slug
-    const { data: slug } = await supabase.rpc('generate_album_slug', {
+    // Create new album
+    const data = await createAlbum({
+      apple_music_id: album.appleId,
       artist_name: album.artistName,
-      album_title: album.albumTitle
+      album_title: album.albumTitle,
+      year: album.year,
+      artwork_url: album.artworkUrl,
     });
-
-    // Insert new album
-    const { data, error } = await supabase
-      .from("albums")
-      .insert({
-        apple_music_id: album.appleId,
-        artist_name: album.artistName,
-        album_title: album.albumTitle,
-        year: album.year,
-        artwork_url: album.artworkUrl,
-        slug: slug || '',
-      })
-      .select()
-      .single();
-
-    if (error) throw error;
 
     if (data) {
       navigate(`/album/${data.slug}`);
