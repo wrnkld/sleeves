@@ -167,11 +167,12 @@ export function useAlbumActions(
 
       if (error) throw error;
 
-      // Log activity
+      // Log activity with rating
       await supabase.from("activities").insert({
         user_id: userId,
         type: "review",
         album_id: album.id,
+        rating,
       });
 
       toast.success("Review saved");
