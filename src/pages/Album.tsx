@@ -180,7 +180,10 @@ const Album = () => {
     setCreatingList(false);
   };
 
-  if (loading) {
+  const activeTab = searchParams.get("tab") || "details";
+  const showPageLoading = loading || (activeTab === "details" && loadingDetails);
+
+  if (showPageLoading) {
     return <div className="py-8 text-center text-muted-foreground">Loading...</div>;
   }
 
@@ -323,7 +326,7 @@ const Album = () => {
         {/* Tabs for Reviews and Lists */}
         <div className="mt-12">
           <Tabs 
-            value={searchParams.get("tab") || "details"}
+            value={activeTab}
             onValueChange={(value) => setSearchParams({ tab: value })}
           >
             <div className="flex justify-center">
@@ -334,9 +337,7 @@ const Album = () => {
               </TabsList>
             </div>
             <TabsContent value="details" className="mt-6">
-              {loadingDetails ? (
-                <div className="py-8 text-center text-muted-foreground">Loading...</div>
-              ) : albumDetails?.editorialNotes && albumDetails?.tracks && albumDetails.tracks.length > 0 ? (
+              {albumDetails?.editorialNotes && albumDetails?.tracks && albumDetails.tracks.length > 0 ? (
                 /* Side-by-side layout when both editorial and tracks exist */
                 <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12">
                   {/* Editorial Notes */}
