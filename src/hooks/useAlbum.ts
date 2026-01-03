@@ -59,6 +59,7 @@ interface List {
 export function useAlbum(albumSlug: string | undefined) {
   const [album, setAlbum] = useState<Album | null>(null);
   const [loading, setLoading] = useState(true);
+  const [currentSlug, setCurrentSlug] = useState<string | undefined>(undefined);
   const [isFavorite, setIsFavorite] = useState(false);
   const [isCurrent, setIsCurrent] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
@@ -69,13 +70,19 @@ export function useAlbum(albumSlug: string | undefined) {
   const [albumDetails, setAlbumDetails] = useState<AlbumDetails | null>(null);
   const [loadingDetails, setLoadingDetails] = useState(false);
 
-  // Load album when slug changes - reset state to avoid stale data flash
+  // Immediately mark as loading when slug changes to prevent flash
+  // This runs synchronously during render, not in useEffect
+  if (albumSlug !== currentSlug) {
+    setCurrentSlug(albumSlug);
+    setLoading(true);
+    setAlbum(null);
+  }
+
+  // Load album when slug changes
   useEffect(() => {
     if (!albumSlug) return;
     
-    // Reset all state when navigating to a new album
-    setAlbum(null);
-    setLoading(true);
+    // Reset dependent state when navigating to a new album
     setIsFavorite(false);
     setIsCurrent(false);
     setReviews([]);
