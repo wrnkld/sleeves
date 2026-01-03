@@ -241,7 +241,7 @@ const Feed = () => {
                   key={activity.id}
                   href={`/list/${activity.lists.id}`}
                   onClick={handleActivityClick}
-                  className="block cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
+                  className="block cursor-pointer hover:bg-hover-overlay transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
                 >
                   <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40 overflow-hidden">
                     {activity.albums?.artwork_url ? (
@@ -283,7 +283,7 @@ const Feed = () => {
                 key={activity.id}
                 href={getHref(activity)}
                 onClick={handleActivityClick}
-                className="block cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
+                className="block cursor-pointer hover:bg-hover-overlay transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
               >
                 <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40 overflow-hidden">
                   {activity.albums?.artwork_url ? (

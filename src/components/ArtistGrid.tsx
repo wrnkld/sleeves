@@ -36,7 +36,7 @@ const ArtistGrid = ({ artists, onArtistClick }: ArtistGridProps) => {
           key={artist.id}
           href={artist.slug ? `/artist/${artist.slug}` : "#"}
           onClick={(e) => handleClick(artist, e)}
-          className="block cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
+          className="block cursor-pointer hover:bg-hover-overlay transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
         >
           <div className="max-w-40 mx-auto">
             <div className="aspect-square bg-muted mb-3">
