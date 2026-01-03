@@ -369,7 +369,7 @@ const Search = () => {
                     key={person.id}
                     href={`/u/${person.username}`}
                     onClick={handlePersonClick}
-                    className="block py-4 px-3 md:py-16 md:px-10 border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent transition-colors"
+                    className="block py-4 px-3 md:py-16 md:px-10 border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-hover-overlay transition-colors"
                   >
                     <div className="flex items-center justify-center mb-3">
                       <div className="w-8 h-8 rounded-full bg-muted overflow-hidden flex items-center justify-center">
