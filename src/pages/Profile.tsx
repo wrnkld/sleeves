@@ -233,7 +233,7 @@ const Profile = () => {
       // The first album's artwork is used as the list cover image
       const { data: listsData } = await supabase
         .from("lists")
-        .select("*")
+        .select("*, profiles(username)")
         .eq("user_id", profileData.id)
         .order("created_at", { ascending: false });
 
@@ -261,6 +261,7 @@ const Profile = () => {
               ...list,
               artwork_url: listItem?.albums?.artwork_url || null,
               album_count: count || 0,
+              profiles: list.profiles,
             };
           })
         );
