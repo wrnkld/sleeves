@@ -58,6 +58,7 @@ interface List {
  */
 export function useAlbum(albumSlug: string | undefined) {
   const loadedSlugRef = useRef<string | undefined>(undefined);
+  const previousAlbumRef = useRef<Album | null>(null);
 
   const [album, setAlbum] = useState<Album | null>(null);
   const [loading, setLoading] = useState(true);
@@ -80,6 +81,11 @@ export function useAlbum(albumSlug: string | undefined) {
 
     let cancelled = false;
     const slug = albumSlug;
+
+    // Store previous album before resetting
+    if (album) {
+      previousAlbumRef.current = album;
+    }
 
     // Reset all state when navigating to a new album
     setAlbum(null);
@@ -105,11 +111,13 @@ export function useAlbum(albumSlug: string | undefined) {
         if (error) throw error;
         if (!cancelled) {
           setAlbum(data);
+          previousAlbumRef.current = null; // Clear previous once new is loaded
         }
       } catch (error) {
         if (!cancelled) {
           console.error("Error loading album:", error);
           setAlbum(null);
+          previousAlbumRef.current = null;
         }
       } finally {
         if (!cancelled) {
@@ -372,8 +380,11 @@ export function useAlbum(albumSlug: string | undefined) {
     }
   };
 
+  // During navigation, return previous album so UI doesn't flash empty
+  const displayAlbum = album ?? previousAlbumRef.current;
+
   return {
-    album,
+    album: displayAlbum,
     loading,
     isNavigating,
     isFavorite,

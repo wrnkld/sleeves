@@ -184,10 +184,13 @@ const Album = () => {
   };
 
   const activeTab = searchParams.get("tab") || "details";
-  const showPageLoading = isNavigating || loading || (activeTab === "details" && loadingDetails);
-  const showLoader = useStableLoading(showPageLoading);
+  const isLoading = isNavigating || loading || (activeTab === "details" && loadingDetails);
+  const showLoader = useStableLoading(isLoading);
 
-  if (showPageLoading) {
+  // Show loader only when stable loading says so, but KEEP showing album content during loading
+  // to avoid flash. The loader overlays or replaces only if there's no album to show.
+  if (isLoading && !album) {
+    // No album to show yet - show loader (or empty placeholder during delay)
     return showLoader ? <FullScreenLoader /> : <div className="py-4" aria-busy="true" />;
   }
 
