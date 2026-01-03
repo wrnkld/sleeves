@@ -113,6 +113,7 @@ const Album = () => {
   const {
     album,
     loading,
+    isNavigating,
     isFavorite,
     isCurrent,
     userId,
@@ -182,7 +183,7 @@ const Album = () => {
   };
 
   const activeTab = searchParams.get("tab") || "details";
-  const showPageLoading = loading || (activeTab === "details" && loadingDetails);
+  const showPageLoading = isNavigating || loading || (activeTab === "details" && loadingDetails);
 
   if (showPageLoading) {
     return <FullScreenLoader />;
