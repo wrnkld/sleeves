@@ -157,6 +157,13 @@ const Feed = () => {
     return <FullScreenLoader />;
   }
 
+  const getHref = (activity: Activity) => {
+    if (activity.type === "list_add" || activity.type === "list_create") {
+      return activity.lists ? `/list/${activity.lists.id}` : "#";
+    }
+    return activity.albums ? `/album/${activity.albums.slug}` : "#";
+  };
+
   return (
     <div className="p-8">
       {activities.length === 0 ? (
@@ -166,7 +173,11 @@ const Feed = () => {
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
           {activities.filter(a => a.albums || a.lists).map((activity) => {
-            const handleActivityClick = async () => {
+            const handleActivityClick = async (e: React.MouseEvent<HTMLAnchorElement>) => {
+              // Allow Ctrl+click / Cmd+click to open in new tab naturally
+              if (e.metaKey || e.ctrlKey) return;
+              e.preventDefault();
+
               if (activity.type === "list_add" || activity.type === "list_create") {
                 if (activity.lists) {
                   navigate(`/list/${activity.lists.id}`);
@@ -193,10 +204,11 @@ const Feed = () => {
             };
 
             return (
-              <div
+              <a
                 key={activity.id}
-                className="cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
+                href={getHref(activity)}
                 onClick={handleActivityClick}
+                className="block cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
               >
                 <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40 overflow-hidden">
                   {activity.albums?.artwork_url ? (
@@ -228,7 +240,7 @@ const Feed = () => {
                     </p>
                   )}
                 </div>
-              </div>
+              </a>
             );
           })}
         </div>

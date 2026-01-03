@@ -425,7 +425,7 @@ const Album = () => {
               <ListGrid
                 lists={lists}
                 showOwner
-                onListClick={(listId) => navigate(`/list/${listId}`)}
+                onListClick={(listId, e) => navigate(`/list/${listId}`)}
                 emptyMessage="No lists yet"
               />
             </TabsContent>

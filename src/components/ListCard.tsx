@@ -6,14 +6,22 @@ interface ListCardProps {
   artworkUrl?: string | null;
   albumCount?: number;
   ownerUsername?: string;
-  onClick?: () => void;
+  href?: string;
+  onClick?: (e: React.MouseEvent) => void;
 }
 
-const ListCard = ({ id, title, artworkUrl, albumCount = 0, ownerUsername, onClick }: ListCardProps) => {
+const ListCard = ({ id, title, artworkUrl, albumCount = 0, ownerUsername, href, onClick }: ListCardProps) => {
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey) return;
+    e.preventDefault();
+    onClick?.(e);
+  };
+
   return (
-    <div
-      onClick={onClick}
-      className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent transition-colors py-4 px-3 md:py-16 md:px-10"
+    <a
+      href={href || "#"}
+      onClick={handleClick}
+      className="block border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent transition-colors py-4 px-3 md:py-16 md:px-10"
     >
       <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40">
         {artworkUrl ? (
@@ -39,7 +47,7 @@ const ListCard = ({ id, title, artworkUrl, albumCount = 0, ownerUsername, onClic
           </p>
         )}
       </div>
-    </div>
+    </a>
   );
 };
 

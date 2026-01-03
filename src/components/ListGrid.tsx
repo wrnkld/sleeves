@@ -11,7 +11,7 @@ interface List {
 interface ListGridProps {
   lists: List[];
   showOwner?: boolean;
-  onListClick?: (listId: string) => void;
+  onListClick?: (listId: string, e: React.MouseEvent) => void;
   emptyMessage?: string;
 }
 
@@ -34,7 +34,8 @@ const ListGrid = ({ lists, showOwner = false, onListClick, emptyMessage = "No li
           artworkUrl={list.artwork_url}
           albumCount={list.album_count}
           ownerUsername={showOwner ? list.profiles?.username : undefined}
-          onClick={() => onListClick?.(list.id)}
+          href={`/list/${list.id}`}
+          onClick={(e) => onListClick?.(list.id, e)}
         />
       ))}
     </div>

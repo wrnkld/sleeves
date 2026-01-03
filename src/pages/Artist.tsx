@@ -80,7 +80,7 @@ const Artist = () => {
     }
   };
 
-  const handleAlbumClick = async (albumId: string) => {
+  const handleAlbumClick = async (albumId: string, e: React.MouseEvent) => {
     const album = albums.find(a => a.appleId === albumId);
     if (!album) return;
 
