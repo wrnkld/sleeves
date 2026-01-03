@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowUpDown } from "lucide-react";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
+import { useQuickAlbumActions } from "@/hooks/useQuickAlbumActions";
 
 const Artist = () => {
   const { slug } = useParams();
@@ -28,6 +29,8 @@ const Artist = () => {
     });
   }, [albums, sortNewestFirst]);
 
+  // Quick actions hook for favorite/current buttons
+  const { userId, statuses, toggleFavorite, toggleCurrent } = useQuickAlbumActions(albums);
   useEffect(() => {
     if (slug) {
       loadArtist();
@@ -121,14 +124,18 @@ const Artist = () => {
       </div>
 
       <AlbumGrid
-          albums={sortedAlbums.map(album => ({
-            id: album.appleId,
-            album_title: album.albumTitle,
-            artist_name: album.artistName,
-            year: album.year,
-            artwork_url: album.artworkUrl,
-          }))}
-          onAlbumClick={handleAlbumClick}
+        albums={sortedAlbums.map(album => ({
+          id: album.appleId,
+          album_title: album.albumTitle,
+          artist_name: album.artistName,
+          year: album.year,
+          artwork_url: album.artworkUrl,
+        }))}
+        onAlbumClick={handleAlbumClick}
+        showQuickActions={!!userId}
+        albumStatuses={statuses}
+        onToggleFavorite={toggleFavorite}
+        onToggleCurrent={toggleCurrent}
       />
     </div>
   );
