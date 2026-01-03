@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Headphones, Heart, ListPlus, Star } from "lucide-react";
+import { Headphones, Heart, ListPlus, Star, Disc } from "lucide-react";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
@@ -205,6 +205,49 @@ const Feed = () => {
               }
             };
 
+            const isListActivity = activity.type === "list_add" || activity.type === "list_create";
+
+            // Render list activities like ListCard
+            if (isListActivity && activity.lists) {
+              return (
+                <a
+                  key={activity.id}
+                  href={`/list/${activity.lists.id}`}
+                  onClick={handleActivityClick}
+                  className="block cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
+                >
+                  <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40 overflow-hidden">
+                    {activity.albums?.artwork_url ? (
+                      <img
+                        src={activity.albums.artwork_url}
+                        alt={activity.lists.title}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                        <Disc size={48} />
+                      </div>
+                    )}
+                  </div>
+                  <div className="space-y-1 text-center">
+                    <p className="text-sm md:text-base font-medium truncate">{activity.lists.title}</p>
+                    <div className="flex items-center justify-center gap-1.5">
+                      <span className="flex-1 text-right text-xs md:text-sm text-muted-foreground truncate">
+                        {activity.profiles.username}
+                      </span>
+                      <span className="flex-shrink-0">
+                        <ListPlus className="w-4 h-4" />
+                      </span>
+                      <span className="flex-1 text-left text-xs md:text-sm text-muted-foreground truncate">
+                        List
+                      </span>
+                    </div>
+                  </div>
+                </a>
+              );
+            }
+
+            // Render album activities (favorite, current, review)
             return (
               <a
                 key={activity.id}
