@@ -100,12 +100,23 @@ export default {
             transform: "rotate(360deg)",
           },
         },
+        "fade-in-up": {
+          "0%": {
+            opacity: "0",
+            transform: "translateY(8px)",
+          },
+          "100%": {
+            opacity: "1",
+            transform: "translateY(0)",
+          },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "pan": "pan 60s linear infinite",
         "spin-slow": "spin-slow 2s linear infinite",
+        "fade-in-up": "fade-in-up 0.2s ease-out",
       },
     },
   },

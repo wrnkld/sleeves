@@ -463,7 +463,7 @@ const Feed = () => {
 
                 {/* Quick action buttons */}
                 {isHovered && albumId && (
-                  <div className="absolute bottom-1 md:bottom-5 left-0 right-0 flex justify-center">
+                  <div className="absolute bottom-1 md:bottom-5 left-0 right-0 flex justify-center animate-fade-in-up">
                     <TooltipProvider delayDuration={300}>
                       <div className="flex gap-2 justify-center">
                         <Tooltip>
