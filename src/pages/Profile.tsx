@@ -690,6 +690,7 @@ const Profile = () => {
         <TabsContent value="lists" className="mt-6">
           <ListGrid
             lists={lists}
+            showOwner
             onListClick={(listId, e) => navigate(`/list/${listId}`)}
             emptyMessage="No lists yet"
           />
