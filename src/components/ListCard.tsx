@@ -37,13 +37,13 @@ const ListCard = ({ id, title, artworkUrl, albumCount = 0, ownerUsername, href, 
         )}
       </div>
       <div className="space-y-1 text-center">
-        <p className="text-sm md:text-base font-medium truncate">{title}</p>
         <p className="text-xs md:text-sm text-muted-foreground">
           {albumCount} {albumCount === 1 ? 'album' : 'albums'}
         </p>
+        <p className="text-sm md:text-base font-medium truncate">{title}</p>
         {ownerUsername && (
           <p className="text-xs md:text-sm text-muted-foreground truncate">
-            by {ownerUsername}
+            {ownerUsername}
           </p>
         )}
       </div>
