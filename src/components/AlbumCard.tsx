@@ -117,9 +117,9 @@ const AlbumCard = ({
         </div>
       </div>
       
-      {/* Quick action buttons - absolutely positioned at bottom */}
+      {/* Quick action buttons - centered in bottom padding area */}
       {showQuickActions && isHovered && (
-        <div className="absolute bottom-2 left-0 right-0 flex justify-center">
+        <div className="absolute bottom-1 md:bottom-5 left-0 right-0 flex justify-center">
           <TooltipProvider delayDuration={300}>
             <div className="flex gap-2 justify-center">
               <Tooltip>
