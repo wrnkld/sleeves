@@ -1,5 +1,5 @@
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { useTheme } from "next-themes";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -19,6 +19,7 @@ import { FollowersModal } from "@/components/FollowersModal";
 import ReviewForm from "@/components/ReviewForm";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
+import { useProfileAlbumActions } from "@/hooks/useProfileAlbumActions";
 import { ListPlus, UserPen, LogOut, Moon, Check } from "lucide-react";
 import {
   Tooltip,
@@ -67,6 +68,33 @@ interface Review {
     slug: string;
   };
 }
+
+/**
+ * ProfileAlbumsTab component with quick actions for favorites/current albums
+ */
+const ProfileAlbumsTab = ({
+  albums,
+  onAlbumClick,
+  emptyMessage,
+}: {
+  albums: Album[];
+  onAlbumClick: (slug: string) => void;
+  emptyMessage: string;
+}) => {
+  const { statuses, toggleFavorite, toggleCurrent, userId } = useProfileAlbumActions(albums);
+
+  return (
+    <AlbumGrid
+      albums={albums}
+      onAlbumClick={(slug, e) => onAlbumClick(slug)}
+      emptyMessage={emptyMessage}
+      showQuickActions={!!userId}
+      albumStatuses={statuses}
+      onToggleFavorite={toggleFavorite}
+      onToggleCurrent={toggleCurrent}
+    />
+  );
+};
 
 /**
  * Profile page component displaying a user's profile information.
@@ -617,16 +645,16 @@ const Profile = () => {
           </TabsList>
         </div>
         <TabsContent value="favorites" className="mt-6">
-          <AlbumGrid 
-            albums={favorites} 
-            onAlbumClick={(slug, e) => navigate(`/album/${slug}`)}
+          <ProfileAlbumsTab
+            albums={favorites}
+            onAlbumClick={(slug) => navigate(`/album/${slug}`)}
             emptyMessage="No favorites yet"
           />
         </TabsContent>
         <TabsContent value="current" className="mt-6">
-          <AlbumGrid 
-            albums={current} 
-            onAlbumClick={(slug, e) => navigate(`/album/${slug}`)}
+          <ProfileAlbumsTab
+            albums={current}
+            onAlbumClick={(slug) => navigate(`/album/${slug}`)}
             emptyMessage="No currents yet"
           />
         </TabsContent>

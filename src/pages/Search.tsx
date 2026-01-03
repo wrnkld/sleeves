@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { searchAlbums, searchArtists, AlbumSearchResult, ArtistSearchResult } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
-
+import { useQuickAlbumActions } from "@/hooks/useQuickAlbumActions";
 
 interface ListResult {
   id: string;
@@ -31,20 +31,61 @@ interface PersonResult {
 }
 
 /**
+ * SearchAlbumsTab component with quick actions
+ */
+const SearchAlbumsTab = ({
+  loading,
+  showSearchLoader,
+  albumResults,
+  onAlbumClick,
+}: {
+  loading: boolean;
+  showSearchLoader: boolean;
+  albumResults: AlbumSearchResult[];
+  onAlbumClick: (albumId: string, e: React.MouseEvent) => void;
+}) => {
+  const albumsData = useMemo(
+    () =>
+      albumResults.map((a) => ({
+        appleId: a.appleId,
+        albumTitle: a.albumTitle,
+        artistName: a.artistName,
+        year: a.year,
+        artworkUrl: a.artworkUrl,
+      })),
+    [albumResults]
+  );
+
+  const { statuses, toggleFavorite, toggleCurrent, userId } = useQuickAlbumActions(albumsData);
+
+  if (loading) {
+    return showSearchLoader ? (
+      <FullScreenLoader className="py-2" />
+    ) : (
+      <div className="py-4" aria-busy="true" />
+    );
+  }
+
+  return (
+    <AlbumGrid
+      albums={albumResults.map((album) => ({
+        id: album.appleId,
+        album_title: album.albumTitle,
+        artist_name: album.artistName,
+        year: album.year,
+        artwork_url: album.artworkUrl,
+      }))}
+      onAlbumClick={onAlbumClick}
+      showQuickActions={!!userId}
+      albumStatuses={statuses}
+      onToggleFavorite={toggleFavorite}
+      onToggleCurrent={toggleCurrent}
+    />
+  );
+};
+
+/**
  * Search page component for finding albums, artists, lists, and people.
- * 
- * Features:
- * - Multi-source search (Apple Music API + database)
- * - Tabbed results (Albums, Artists, Lists, People)
- * - Real-time search as user types (via URL query params)
- * - Secure search with SQL injection prevention
- * 
- * Search behavior:
- * - Albums & Artists: Searched via Apple Music API
- * - Lists: Searched in database by title
- * - People: Searched in database by username, first name, or last name
- * 
- * @returns Search page component
  */
 const Search = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -59,31 +100,14 @@ const Search = () => {
   const showSearchLoader = useStableLoading(loading);
   const query = searchParams.get("q") || "";
 
-  /**
-   * Performs a multi-source search across albums, artists, lists, and people.
-   * 
-   * Security: Escapes special SQL LIKE characters to prevent injection attacks.
-   * 
-   * Search sources:
-   * 1. Albums & Artists: Apple Music API (external)
-   * 2. Lists: Database search by title
-   * 3. People: Database search by username, first name, or last name
-   * 
-   * @param term - Search query string (will be escaped for database queries)
-   */
   const performSearch = useCallback(async (term: string) => {
     setLoading(true);
     try {
-      /**
-       * Escapes special characters for SQL LIKE patterns to prevent SQL injection.
-       * In SQL LIKE, % and _ are wildcards, and \ is the escape character.
-       * We escape these so they're treated as literal characters in the search.
-       */
       const escapeLikePattern = (str: string): string => {
         return str
-          .replace(/\\/g, '\\\\')  // Escape backslashes first (must be first)
-          .replace(/%/g, '\\%')     // Escape percent signs (wildcard)
-          .replace(/_/g, '\\_');    // Escape underscores (single char wildcard)
+          .replace(/\\/g, '\\\\')
+          .replace(/%/g, '\\%')
+          .replace(/_/g, '\\_');
       };
 
       const escapedTerm = escapeLikePattern(term);
@@ -94,7 +118,6 @@ const Search = () => {
       ]);
       setAlbumResults(albums);
       
-      // Fetch album counts for each artist
       const { getArtistAlbums } = await import("@/lib/apple-music");
       const artistsWithAlbums = await Promise.all(
         artists.map(async (artist) => {
@@ -107,7 +130,6 @@ const Search = () => {
         })
       );
       
-      // Deduplicate artists by name (case-insensitive), keeping first occurrence
       const uniqueArtists = artistsWithAlbums.reduce((acc, artist) => {
         const existingIndex = acc.findIndex(
           a => a.name.toLowerCase() === artist.name.toLowerCase()
@@ -120,7 +142,6 @@ const Search = () => {
 
       setArtistResults(uniqueArtists as any);
 
-      // Search lists in database
       const { data: listsData } = await supabase
         .from("lists")
         .select("id, title, profiles(username)")
@@ -153,11 +174,9 @@ const Search = () => {
         setListResults(listsWithDetails);
       }
 
-      // Search people in database - split search terms to match first + last name combinations
       const searchTerms = term.trim().split(/\s+/).filter(Boolean);
       const escapedTerms = searchTerms.map(t => escapeLikePattern(t));
       
-      // Build OR conditions for each word matching any name field
       const orConditions = escapedTerms.flatMap(t => [
         `username.ilike.%${t}%`,
         `first_name.ilike.%${t}%`,
@@ -215,7 +234,6 @@ const Search = () => {
     if (!artist) return;
 
     try {
-      // Check if artist already exists
       const { data: existing } = await supabase
         .from("artists")
         .select("slug")
@@ -227,12 +245,10 @@ const Search = () => {
         return;
       }
 
-      // Generate slug
       const { data: slug } = await supabase.rpc('generate_artist_slug', {
         artist_name: artist.name
       });
 
-      // Insert new artist
       const { data, error } = await supabase
         .from("artists")
         .insert({
@@ -284,24 +300,12 @@ const Search = () => {
         </div>
 
         <TabsContent value="albums" className="mt-6">
-          {loading ? (
-            showSearchLoader ? (
-              <FullScreenLoader className="py-2" />
-            ) : (
-              <div className="py-4" aria-busy="true" />
-            )
-          ) : (
-            <AlbumGrid
-              albums={albumResults.map(album => ({
-                id: album.appleId,
-                album_title: album.albumTitle,
-                artist_name: album.artistName,
-                year: album.year,
-                artwork_url: album.artworkUrl,
-              }))}
-              onAlbumClick={handleAlbumClick}
-            />
-          )}
+          <SearchAlbumsTab
+            loading={loading}
+            showSearchLoader={showSearchLoader}
+            albumResults={albumResults}
+            onAlbumClick={handleAlbumClick}
+          />
         </TabsContent>
 
         <TabsContent value="artists" className="mt-6">
