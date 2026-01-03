@@ -6,6 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Pencil, X, GripVertical } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -279,14 +285,23 @@ const List = () => {
           <h1 className="text-xl md:text-2xl font-bold">{list.title}</h1>
           
           {isOwner ? (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleEditClick}
-            >
-              <Pencil className="h-4 w-4 mr-2" />
-              Edit list
-            </Button>
+            <TooltipProvider delayDuration={300}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={handleEditClick}
+                    className="h-8 w-8 rounded-lg"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Edit list</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           ) : (
             <div 
               className="flex items-center gap-2 cursor-pointer hover:text-foreground transition-colors"
