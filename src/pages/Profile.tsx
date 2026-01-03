@@ -76,22 +76,49 @@ const ProfileAlbumsTab = ({
   albums,
   onAlbumClick,
   emptyMessage,
+  tabType,
 }: {
   albums: Album[];
   onAlbumClick: (slug: string) => void;
   emptyMessage: string;
+  tabType: "favorites" | "current";
 }) => {
+  const [hiddenIds, setHiddenIds] = useState<Set<string>>(new Set());
   const { statuses, toggleFavorite, toggleCurrent, userId } = useProfileAlbumActions(albums);
+
+  // Filter out albums that have been removed
+  const visibleAlbums = useMemo(
+    () => albums.filter(a => !hiddenIds.has(a.id)),
+    [albums, hiddenIds]
+  );
+
+  const handleToggleFavorite = async (albumId: string): Promise<boolean> => {
+    const success = await toggleFavorite(albumId);
+    if (success && tabType === "favorites") {
+      // Remove from list immediately when unfavoriting on favorites tab
+      setHiddenIds(prev => new Set(prev).add(albumId));
+    }
+    return success;
+  };
+
+  const handleToggleCurrent = async (albumId: string): Promise<boolean> => {
+    const success = await toggleCurrent(albumId);
+    if (success && tabType === "current") {
+      // Remove from list immediately when removing current on current tab
+      setHiddenIds(prev => new Set(prev).add(albumId));
+    }
+    return success;
+  };
 
   return (
     <AlbumGrid
-      albums={albums}
+      albums={visibleAlbums}
       onAlbumClick={(slug, e) => onAlbumClick(slug)}
       emptyMessage={emptyMessage}
       showQuickActions={!!userId}
       albumStatuses={statuses}
-      onToggleFavorite={toggleFavorite}
-      onToggleCurrent={toggleCurrent}
+      onToggleFavorite={handleToggleFavorite}
+      onToggleCurrent={handleToggleCurrent}
     />
   );
 };
@@ -649,6 +676,7 @@ const Profile = () => {
             albums={favorites}
             onAlbumClick={(slug) => navigate(`/album/${slug}`)}
             emptyMessage="No favorites yet"
+            tabType="favorites"
           />
         </TabsContent>
         <TabsContent value="current" className="mt-6">
@@ -656,6 +684,7 @@ const Profile = () => {
             albums={current}
             onAlbumClick={(slug) => navigate(`/album/${slug}`)}
             emptyMessage="No currents yet"
+            tabType="current"
           />
         </TabsContent>
         <TabsContent value="lists" className="mt-6">
