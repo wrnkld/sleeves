@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Search, Disc3 } from "lucide-react";
 import { OnboardingTour } from "@/components/OnboardingTour";
+import FullScreenLoader from "@/components/FullScreenLoader";
 
 interface LayoutProps {
   children?: React.ReactNode;
@@ -135,8 +136,21 @@ const Layout = ({ children }: LayoutProps) => {
   // Show loading state while checking auth
   if (isLoading) {
     return (
-      <div className="h-screen w-screen bg-background flex items-center justify-center">
-        <p className="text-muted-foreground">Loading...</p>
+      <div className="min-h-screen bg-background">
+        {/* Keep header height stable while auth loads to prevent layout jump */}
+        <header className="sticky top-0 z-50 pt-3">
+          <div className="mx-auto w-fit px-4">
+            <div className="flex items-center gap-2 px-2 py-1.5 bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm">
+              <div className="w-6 h-6 rounded-full bg-muted animate-pulse" aria-hidden="true" />
+              <div className="h-7 w-48 rounded-full bg-muted animate-pulse" aria-hidden="true" />
+              <div className="w-6 h-6 rounded-full bg-muted animate-pulse" aria-hidden="true" />
+            </div>
+          </div>
+        </header>
+
+        <main className="max-w-7xl mx-auto px-4">
+          <FullScreenLoader />
+        </main>
       </div>
     );
   }
