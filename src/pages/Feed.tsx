@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Headphones, Heart, ListPlus, Star } from "lucide-react";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
+import FullScreenLoader from "@/components/FullScreenLoader";
 
 interface Activity {
   id: string;
@@ -153,7 +154,7 @@ const Feed = () => {
   }, [loadFeed]);
 
   if (loading) {
-    return <div className="p-8"><div className="py-8 text-center text-muted-foreground">Loading...</div></div>;
+    return <FullScreenLoader />;
   }
 
   return (

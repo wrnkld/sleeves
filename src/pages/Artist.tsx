@@ -7,6 +7,7 @@ import AlbumGrid from "@/components/AlbumGrid";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { ArrowUpDown } from "lucide-react";
+import FullScreenLoader from "@/components/FullScreenLoader";
 
 const Artist = () => {
   const { slug } = useParams();
@@ -93,7 +94,7 @@ const Artist = () => {
   };
 
   if (loading) {
-    return <div className="py-8 text-center text-muted-foreground">Loading...</div>;
+    return <FullScreenLoader />;
   }
 
   if (!artist) {

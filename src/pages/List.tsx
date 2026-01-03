@@ -9,6 +9,7 @@ import { Pencil, X, GripVertical } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import FullScreenLoader from "@/components/FullScreenLoader";
 
 const listTitleSchema = z.string()
   .trim()
@@ -256,7 +257,7 @@ const List = () => {
   };
 
   if (loading) {
-    return <div className="py-8 text-center text-muted-foreground">Loading...</div>;
+    return <FullScreenLoader />;
   }
 
   if (!list) {
