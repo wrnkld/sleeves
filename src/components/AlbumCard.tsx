@@ -8,6 +8,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface AlbumCardProps {
   id: string;
@@ -46,6 +47,7 @@ const AlbumCard = ({
   const [isFavorite, setIsFavorite] = useState(propFavorite);
   const [isCurrent, setIsCurrent] = useState(propCurrent);
   const [isHovered, setIsHovered] = useState(false);
+  const isMobile = useIsMobile();
 
   // Sync local state with props when they change (after async fetch)
   useEffect(() => {
@@ -126,8 +128,8 @@ const AlbumCard = ({
         </div>
       </div>
       
-      {/* Quick action buttons - centered in bottom padding area */}
-      {showQuickActions && isHovered && (
+      {/* Quick action buttons - desktop only */}
+      {showQuickActions && isHovered && !isMobile && (
         <div className="absolute bottom-1 md:bottom-5 left-0 right-0 flex justify-center animate-fade-in-up">
           <TooltipProvider delayDuration={300}>
             <div className="flex gap-2 justify-center">

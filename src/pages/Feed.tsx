@@ -13,6 +13,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { toast } from "sonner";
+import { useIsMobile } from "@/hooks/use-mobile";
 interface Activity {
   id: string;
   type: string;
@@ -109,6 +110,7 @@ const Feed = () => {
   const [hoveredAlbumId, setHoveredAlbumId] = useState<string | null>(null);
   const navigate = useNavigate();
   const showLoader = useStableLoading(loading);
+  const isMobile = useIsMobile();
 
   const loadFeed = useCallback(async () => {
     try {
@@ -461,8 +463,8 @@ const Feed = () => {
                   )}
                 </div>
 
-                {/* Quick action buttons */}
-                {isHovered && albumId && (
+                {/* Quick action buttons - desktop only */}
+                {isHovered && albumId && !isMobile && (
                   <div className="absolute bottom-1 md:bottom-5 left-0 right-0 flex justify-center animate-fade-in-up">
                     <TooltipProvider delayDuration={300}>
                       <div className="flex gap-2 justify-center">
