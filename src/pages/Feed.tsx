@@ -30,6 +30,7 @@ interface Activity {
     id: string;
     title: string;
   } | null;
+  listAlbumCount?: number;
 }
 
 interface ReviewData {
@@ -142,6 +143,32 @@ const Feed = () => {
           }
           return true;
         });
+
+        // Fetch album counts for list activities
+        const listIds = deduplicatedActivities
+          .filter(a => a.lists?.id)
+          .map(a => a.lists!.id);
+
+        if (listIds.length > 0) {
+          const countsMap = new Map<string, number>();
+          await Promise.all(
+            listIds.map(async (listId) => {
+              const { count } = await supabase
+                .from("list_items")
+                .select("*", { count: "exact", head: true })
+                .eq("list_id", listId);
+              countsMap.set(listId, count || 0);
+            })
+          );
+
+          // Add counts to activities
+          deduplicatedActivities.forEach(activity => {
+            if (activity.lists?.id) {
+              activity.listAlbumCount = countsMap.get(activity.lists.id) || 0;
+            }
+          });
+        }
+
         setActivities(deduplicatedActivities);
       }
     } catch (error) {
@@ -231,6 +258,9 @@ const Feed = () => {
                   </div>
                   <div className="space-y-1 text-center">
                     <p className="text-sm md:text-base font-medium truncate">{activity.lists.title}</p>
+                    <p className="text-xs md:text-sm text-muted-foreground">
+                      {activity.listAlbumCount} {activity.listAlbumCount === 1 ? 'album' : 'albums'}
+                    </p>
                     <div className="flex items-center justify-center gap-1.5">
                       <span className="flex-1 text-right text-xs md:text-sm text-muted-foreground truncate">
                         {activity.profiles.username}
