@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Music, Heart, Headphones, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -19,9 +19,9 @@ interface AlbumCardProps {
   onClick?: (e: React.MouseEvent) => void;
   /** Enable quick action buttons on hover */
   showQuickActions?: boolean;
-  /** Initial favorite state */
+  /** Favorite state */
   isFavorite?: boolean;
-  /** Initial current state */
+  /** Current state */
   isCurrent?: boolean;
   /** Callback when favorite is toggled - return true if action succeeded */
   onToggleFavorite?: (albumId: string) => Promise<boolean>;
@@ -38,14 +38,23 @@ const AlbumCard = ({
   href,
   onClick,
   showQuickActions = false,
-  isFavorite: initialFavorite = false,
-  isCurrent: initialCurrent = false,
+  isFavorite: propFavorite = false,
+  isCurrent: propCurrent = false,
   onToggleFavorite,
   onToggleCurrent,
 }: AlbumCardProps) => {
-  const [isFavorite, setIsFavorite] = useState(initialFavorite);
-  const [isCurrent, setIsCurrent] = useState(initialCurrent);
+  const [isFavorite, setIsFavorite] = useState(propFavorite);
+  const [isCurrent, setIsCurrent] = useState(propCurrent);
   const [isHovered, setIsHovered] = useState(false);
+
+  // Sync local state with props when they change (after async fetch)
+  useEffect(() => {
+    setIsFavorite(propFavorite);
+  }, [propFavorite]);
+
+  useEffect(() => {
+    setIsCurrent(propCurrent);
+  }, [propCurrent]);
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     // Allow Ctrl+click / Cmd+click to open in new tab naturally
