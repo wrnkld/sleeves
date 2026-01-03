@@ -18,6 +18,7 @@ import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import { FollowersModal } from "@/components/FollowersModal";
 import ReviewForm from "@/components/ReviewForm";
 import FullScreenLoader from "@/components/FullScreenLoader";
+import { useStableLoading } from "@/hooks/useStableLoading";
 import { ListPlus, UserPen, LogOut, Moon, Check } from "lucide-react";
 import {
   Tooltip,
@@ -114,6 +115,7 @@ const Profile = () => {
   const [showReviewDeleteConfirm, setShowReviewDeleteConfirm] = useState(false);
   const [showDeleteConfirmInEdit, setShowDeleteConfirmInEdit] = useState(false);
   const [isDeletingReview, setIsDeletingReview] = useState(false);
+  const showLoader = useStableLoading(loading);
 
   /**
    * Loads the current authenticated user's ID.
@@ -464,7 +466,7 @@ const Profile = () => {
   };
 
   if (loading) {
-    return <FullScreenLoader />;
+    return showLoader ? <FullScreenLoader /> : <div className="py-4" aria-busy="true" />;
   }
 
   if (!profile) {

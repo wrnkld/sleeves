@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { ArrowUpDown } from "lucide-react";
 import FullScreenLoader from "@/components/FullScreenLoader";
+import { useStableLoading } from "@/hooks/useStableLoading";
 
 const Artist = () => {
   const { slug } = useParams();
@@ -17,6 +18,7 @@ const Artist = () => {
   const [albums, setAlbums] = useState<AlbumSearchResult[]>([]);
   const [loading, setLoading] = useState(true);
   const [sortNewestFirst, setSortNewestFirst] = useState(true);
+  const showLoader = useStableLoading(loading);
 
   const sortedAlbums = useMemo(() => {
     return [...albums].sort((a, b) => {
@@ -94,7 +96,7 @@ const Artist = () => {
   };
 
   if (loading) {
-    return <FullScreenLoader />;
+    return showLoader ? <FullScreenLoader /> : <div className="py-4" aria-busy="true" />;
   }
 
   if (!artist) {
