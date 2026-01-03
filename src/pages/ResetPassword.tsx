@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Disc3 } from "lucide-react";
+import { Disc3, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 // Curated classic album covers (same as Landing)
@@ -202,7 +202,10 @@ const ResetPassword = () => {
             </div>
 
             <Button type="submit" size="sm" className="w-full" disabled={loading}>
-              {loading ? "Loading..." : "Update password"}
+              {loading && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+              )}
+              Update password
             </Button>
           </form>
         </div>

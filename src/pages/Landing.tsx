@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Disc3, CircleAlert } from "lucide-react";
+import { Disc3, CircleAlert, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useTheme } from "next-themes";
 import FullScreenLoader from "@/components/FullScreenLoader";
@@ -301,7 +301,10 @@ const Landing = () => {
               </div>
 
               <Button type="submit" size="sm" className="w-full" disabled={loading}>
-                {loading ? "Loading..." : "Send reset link"}
+                {loading && (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                )}
+                Send reset link
               </Button>
             </form>
           ) : (
@@ -365,7 +368,10 @@ const Landing = () => {
 
 
               <Button type="submit" size="sm" className="w-full" disabled={loading}>
-                {loading ? "Loading..." : isLogin ? "Sign in" : "Sign up"}
+                {loading && (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                )}
+                {isLogin ? "Sign in" : "Sign up"}
               </Button>
 
               {isLogin && (

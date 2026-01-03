@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { getAlbumDetails } from "@/lib/apple-music";
 
@@ -57,9 +57,10 @@ interface List {
  * @returns Album data, reviews, lists, loading states, and user's relationship to album
  */
 export function useAlbum(albumSlug: string | undefined) {
+  const loadedSlugRef = useRef<string | undefined>(undefined);
+
   const [album, setAlbum] = useState<Album | null>(null);
   const [loading, setLoading] = useState(true);
-  const [currentSlug, setCurrentSlug] = useState<string | undefined>(undefined);
   const [isFavorite, setIsFavorite] = useState(false);
   const [isCurrent, setIsCurrent] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
@@ -70,18 +71,20 @@ export function useAlbum(albumSlug: string | undefined) {
   const [albumDetails, setAlbumDetails] = useState<AlbumDetails | null>(null);
   const [loadingDetails, setLoadingDetails] = useState(false);
 
-  // Immediately mark as loading when slug changes to prevent flash
-  // This runs synchronously during render, not in useEffect
-  if (albumSlug !== currentSlug) {
-    setCurrentSlug(albumSlug);
-    setLoading(true);
-    setAlbum(null);
-  }
+  // True immediately on navigation so the UI never shows stale album content.
+  const isNavigating = albumSlug !== loadedSlugRef.current;
 
   // Load album when slug changes
   useEffect(() => {
     if (!albumSlug) return;
-    
+
+    let cancelled = false;
+    const slug = albumSlug;
+
+    // Reset all state when navigating to a new album
+    setAlbum(null);
+    setLoading(true);
+
     // Reset dependent state when navigating to a new album
     setIsFavorite(false);
     setIsCurrent(false);
@@ -90,25 +93,37 @@ export function useAlbum(albumSlug: string | undefined) {
     setLists([]);
     setUserLists([]);
     setAlbumDetails(null);
-    
+
     const loadAlbum = async () => {
       try {
         const { data, error } = await supabase
           .from("albums")
           .select("*")
-          .eq("slug", albumSlug)
+          .eq("slug", slug)
           .maybeSingle();
 
         if (error) throw error;
-        setAlbum(data);
+        if (!cancelled) {
+          setAlbum(data);
+        }
       } catch (error) {
-        console.error("Error loading album:", error);
+        if (!cancelled) {
+          console.error("Error loading album:", error);
+          setAlbum(null);
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          loadedSlugRef.current = slug;
+          setLoading(false);
+        }
       }
     };
 
     loadAlbum();
+
+    return () => {
+      cancelled = true;
+    };
   }, [albumSlug]);
 
   // Load reviews, lists, and check auth when album loads
@@ -360,6 +375,7 @@ export function useAlbum(albumSlug: string | undefined) {
   return {
     album,
     loading,
+    isNavigating,
     isFavorite,
     isCurrent,
     userId,
