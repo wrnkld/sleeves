@@ -7,6 +7,12 @@ import AlbumGrid from "@/components/AlbumGrid";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { ArrowUpDown } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useQuickAlbumActions } from "@/hooks/useQuickAlbumActions";
@@ -112,15 +118,23 @@ const Artist = () => {
     <div className="p-8">
       <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <h1 className="text-3xl font-bold text-center md:text-left">{artist.name}</h1>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setSortNewestFirst(!sortNewestFirst)}
-          className="self-center md:self-auto"
-        >
-          <ArrowUpDown className="w-4 h-4 mr-2" />
-          {sortNewestFirst ? "Newest first" : "Oldest first"}
-        </Button>
+        <TooltipProvider delayDuration={300}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setSortNewestFirst(!sortNewestFirst)}
+                className="self-center md:self-auto h-8 w-8 rounded-lg"
+              >
+                <ArrowUpDown className="w-4 h-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>{sortNewestFirst ? "Newest first" : "Oldest first"}</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       </div>
 
       <AlbumGrid
