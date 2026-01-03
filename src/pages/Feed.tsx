@@ -1,11 +1,18 @@
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Headphones, Heart, ListPlus, Star, Disc } from "lucide-react";
+import { Headphones, Heart, ListPlus, Star, Disc, Check } from "lucide-react";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
-
+import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { toast } from "sonner";
 interface Activity {
   id: string;
   type: string;
@@ -97,13 +104,20 @@ const Feed = () => {
     album: Activity["albums"];
     user: Activity["profiles"];
   } | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [albumStatuses, setAlbumStatuses] = useState<Map<string, { isFavorite: boolean; isCurrent: boolean }>>(new Map());
+  const [hoveredAlbumId, setHoveredAlbumId] = useState<string | null>(null);
   const navigate = useNavigate();
   const showLoader = useStableLoading(loading);
 
   const loadFeed = useCallback(async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      if (!user) {
+        setLoading(false);
+        return;
+      }
+      setUserId(user.id);
 
       const { data: followsData } = await supabase
         .from("follows")
@@ -170,6 +184,31 @@ const Feed = () => {
         }
 
         setActivities(deduplicatedActivities);
+
+        // Fetch current user's statuses for album activities
+        const albumIds = deduplicatedActivities
+          .filter(a => a.albums?.id)
+          .map(a => a.albums!.id);
+
+        if (albumIds.length > 0) {
+          const { data: statusData } = await supabase
+            .from("statuses")
+            .select("album_id, type")
+            .eq("user_id", user.id)
+            .in("album_id", albumIds);
+
+          const statusMap = new Map<string, { isFavorite: boolean; isCurrent: boolean }>();
+          albumIds.forEach(id => statusMap.set(id, { isFavorite: false, isCurrent: false }));
+          
+          statusData?.forEach(s => {
+            const existing = statusMap.get(s.album_id) || { isFavorite: false, isCurrent: false };
+            if (s.type === "favorite") existing.isFavorite = true;
+            if (s.type === "current") existing.isCurrent = true;
+            statusMap.set(s.album_id, existing);
+          });
+
+          setAlbumStatuses(statusMap);
+        }
       }
     } catch (error) {
       console.error("Error loading feed:", error);
@@ -181,6 +220,96 @@ const Feed = () => {
   useEffect(() => {
     loadFeed();
   }, [loadFeed]);
+
+  const handleToggleFavorite = async (albumId: string) => {
+    if (!userId) {
+      toast.error("Please sign in to add favorites");
+      return;
+    }
+
+    const status = albumStatuses.get(albumId);
+    const isFavorite = status?.isFavorite ?? false;
+
+    // Optimistic update
+    setAlbumStatuses(prev => {
+      const newMap = new Map(prev);
+      newMap.set(albumId, { ...status!, isFavorite: !isFavorite });
+      return newMap;
+    });
+
+    try {
+      if (isFavorite) {
+        await supabase
+          .from("statuses")
+          .delete()
+          .eq("user_id", userId)
+          .eq("album_id", albumId)
+          .eq("type", "favorite");
+        toast.success("Removed from favorites");
+      } else {
+        await supabase
+          .from("statuses")
+          .insert({ user_id: userId, album_id: albumId, type: "favorite" });
+        await supabase
+          .from("activities")
+          .insert({ user_id: userId, album_id: albumId, type: "favorite" });
+        toast.success("Added to favorites");
+      }
+    } catch (error) {
+      // Revert on error
+      setAlbumStatuses(prev => {
+        const newMap = new Map(prev);
+        newMap.set(albumId, { ...status!, isFavorite });
+        return newMap;
+      });
+      toast.error("Failed to update favorite");
+    }
+  };
+
+  const handleToggleCurrent = async (albumId: string) => {
+    if (!userId) {
+      toast.error("Please sign in to add to current");
+      return;
+    }
+
+    const status = albumStatuses.get(albumId);
+    const isCurrent = status?.isCurrent ?? false;
+
+    // Optimistic update
+    setAlbumStatuses(prev => {
+      const newMap = new Map(prev);
+      newMap.set(albumId, { ...status!, isCurrent: !isCurrent });
+      return newMap;
+    });
+
+    try {
+      if (isCurrent) {
+        await supabase
+          .from("statuses")
+          .delete()
+          .eq("user_id", userId)
+          .eq("album_id", albumId)
+          .eq("type", "current");
+        toast.success("Removed from current");
+      } else {
+        await supabase
+          .from("statuses")
+          .insert({ user_id: userId, album_id: albumId, type: "current" });
+        await supabase
+          .from("activities")
+          .insert({ user_id: userId, album_id: albumId, type: "current" });
+        toast.success("Added to current");
+      }
+    } catch (error) {
+      // Revert on error
+      setAlbumStatuses(prev => {
+        const newMap = new Map(prev);
+        newMap.set(albumId, { ...status!, isCurrent });
+        return newMap;
+      });
+      toast.error("Failed to update current");
+    }
+  };
 
   if (loading) {
     return showLoader ? <FullScreenLoader /> : <div className="py-4" aria-busy="true" />;
@@ -278,12 +407,18 @@ const Feed = () => {
             }
 
             // Render album activities (favorite, current, review)
+            const albumId = activity.albums?.id;
+            const status = albumId ? albumStatuses.get(albumId) : null;
+            const isHovered = hoveredAlbumId === activity.id;
+
             return (
               <a
                 key={activity.id}
                 href={getHref(activity)}
                 onClick={handleActivityClick}
-                className="block cursor-pointer hover:bg-hover-overlay transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
+                onMouseEnter={() => setHoveredAlbumId(activity.id)}
+                onMouseLeave={() => setHoveredAlbumId(null)}
+                className="relative block cursor-pointer hover:bg-hover-overlay transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
               >
                 <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40 overflow-hidden">
                   {activity.albums?.artwork_url ? (
@@ -325,6 +460,59 @@ const Feed = () => {
                     </div>
                   )}
                 </div>
+
+                {/* Quick action buttons */}
+                {isHovered && albumId && (
+                  <div className="absolute bottom-1 md:bottom-5 left-0 right-0 flex justify-center">
+                    <TooltipProvider delayDuration={300}>
+                      <div className="flex gap-2 justify-center">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="outline"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                handleToggleFavorite(albumId);
+                              }}
+                              className={`h-8 rounded-lg transition-colors duration-200 ${
+                                status?.isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"
+                              }`}
+                            >
+                              <Heart className="w-4 h-4 flex-shrink-0" />
+                              {status?.isFavorite && <Check className="w-3 h-3 flex-shrink-0" />}
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>{status?.isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
+                          </TooltipContent>
+                        </Tooltip>
+
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="outline"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                handleToggleCurrent(albumId);
+                              }}
+                              className={`h-8 rounded-lg transition-colors duration-200 ${
+                                status?.isCurrent ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"
+                              }`}
+                            >
+                              <Headphones className="w-4 h-4 flex-shrink-0" />
+                              {status?.isCurrent && <Check className="w-3 h-3 flex-shrink-0" />}
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>{status?.isCurrent ? "Remove from current" : "Add to current"}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </div>
+                    </TooltipProvider>
+                  </div>
+                )}
               </a>
             );
           })}
