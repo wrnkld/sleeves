@@ -8,6 +8,8 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Disc3, CircleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { useTheme } from "next-themes";
+import FullScreenLoader from "@/components/FullScreenLoader";
+
 // Curated classic album covers
 const albumCovers = [
   "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/02/ae/4c/02ae4c7d-593c-8705-b505-5f2f53742062/00602547819406.rgb.jpg/600x600bb.jpg", // Louvin Brothers - Satan Is Real
@@ -212,8 +214,10 @@ const Landing = () => {
 
   if (checkingAuth) {
     return (
-      <div className="h-screen w-screen bg-background flex items-center justify-center">
-        <p className="text-muted-foreground">Loading...</p>
+      <div className="min-h-screen w-full bg-background">
+        <main className="max-w-7xl mx-auto px-4">
+          <FullScreenLoader />
+        </main>
       </div>
     );
   }
