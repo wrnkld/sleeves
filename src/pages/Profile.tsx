@@ -17,6 +17,7 @@ import CreateListDialog from "@/components/CreateListDialog";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import { FollowersModal } from "@/components/FollowersModal";
 import ReviewForm from "@/components/ReviewForm";
+import FullScreenLoader from "@/components/FullScreenLoader";
 import { ListPlus, UserPen, LogOut, Moon, Check } from "lucide-react";
 import {
   Tooltip,
@@ -463,7 +464,7 @@ const Profile = () => {
   };
 
   if (loading) {
-    return <div className="p-8"><div className="py-8 text-center text-muted-foreground">Loading...</div></div>;
+    return <FullScreenLoader />;
   }
 
   if (!profile) {
