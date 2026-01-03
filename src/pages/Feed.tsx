@@ -257,10 +257,10 @@ const Feed = () => {
                     )}
                   </div>
                   <div className="space-y-1 text-center">
-                    <p className="text-sm md:text-base font-medium truncate">{activity.lists.title}</p>
                     <p className="text-xs md:text-sm text-muted-foreground">
                       {activity.listAlbumCount} {activity.listAlbumCount === 1 ? 'album' : 'albums'}
                     </p>
+                    <p className="text-sm md:text-base font-medium truncate">{activity.lists.title}</p>
                     <div className="flex items-center justify-center gap-1.5">
                       <span className="flex-1 text-right text-xs md:text-sm text-muted-foreground truncate">
                         {activity.profiles.username}
