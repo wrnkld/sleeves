@@ -230,16 +230,26 @@ const Feed = () => {
                   <p className="text-sm md:text-base font-medium truncate">
                     {activity.albums?.album_title}
                   </p>
-                  <p className="text-xs md:text-sm text-muted-foreground truncate">
-                    {activity.profiles.username}
-                  </p>
                   {getActivityLabel(activity).isRating && activity.rating ? (
-                    <StarRating rating={activity.rating} />
+                    <div className="flex items-center justify-center gap-2">
+                      <span className="flex-1 text-right text-xs md:text-sm text-muted-foreground truncate">
+                        {activity.profiles.username}
+                      </span>
+                      <StarRating rating={activity.rating} />
+                      <span className="flex-1" />
+                    </div>
                   ) : (
-                    <p className="text-xs md:text-sm text-muted-foreground flex items-center justify-center gap-2">
-                      {getActivityLabel(activity).icon}
-                      {getActivityLabel(activity).label}
-                    </p>
+                    <div className="flex items-center justify-center gap-1.5">
+                      <span className="flex-1 text-right text-xs md:text-sm text-muted-foreground truncate">
+                        {activity.profiles.username}
+                      </span>
+                      <span className="flex-shrink-0">
+                        {getActivityLabel(activity).icon}
+                      </span>
+                      <span className="flex-1 text-left text-xs md:text-sm text-muted-foreground truncate">
+                        {getActivityLabel(activity).label}
+                      </span>
+                    </div>
                   )}
                 </div>
               </a>
