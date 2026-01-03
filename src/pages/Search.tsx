@@ -8,6 +8,8 @@ import ArtistGrid from "@/components/ArtistGrid";
 import ListGrid from "@/components/ListGrid";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
+import FullScreenLoader from "@/components/FullScreenLoader";
+import { useStableLoading } from "@/hooks/useStableLoading";
 
 
 interface ListResult {
@@ -54,6 +56,7 @@ const Search = () => {
   const [listResults, setListResults] = useState<ListResult[]>([]);
   const [peopleResults, setPeopleResults] = useState<PersonResult[]>([]);
   const [loading, setLoading] = useState(false);
+  const showSearchLoader = useStableLoading(loading);
   const query = searchParams.get("q") || "";
 
   /**
@@ -282,7 +285,11 @@ const Search = () => {
 
         <TabsContent value="albums" className="mt-6">
           {loading ? (
-            <div className="py-8 text-center text-muted-foreground">Searching...</div>
+            showSearchLoader ? (
+              <FullScreenLoader className="py-2" />
+            ) : (
+              <div className="py-4" aria-busy="true" />
+            )
           ) : (
             <AlbumGrid
               albums={albumResults.map(album => ({
@@ -299,7 +306,11 @@ const Search = () => {
 
         <TabsContent value="artists" className="mt-6">
           {loading ? (
-            <div className="py-8 text-center text-muted-foreground">Searching...</div>
+            showSearchLoader ? (
+              <FullScreenLoader className="py-2" />
+            ) : (
+              <div className="py-4" aria-busy="true" />
+            )
           ) : (
             <ArtistGrid
               artists={artistResults.map(artist => ({
@@ -316,7 +327,11 @@ const Search = () => {
 
         <TabsContent value="lists" className="mt-6">
           {loading ? (
-            <div className="py-8 text-center text-muted-foreground">Searching...</div>
+            showSearchLoader ? (
+              <FullScreenLoader className="py-2" />
+            ) : (
+              <div className="py-4" aria-busy="true" />
+            )
           ) : (
             <ListGrid
               lists={listResults}
@@ -329,7 +344,11 @@ const Search = () => {
 
         <TabsContent value="people" className="mt-6">
           {loading ? (
-            <div className="py-8 text-center text-muted-foreground">Searching...</div>
+            showSearchLoader ? (
+              <FullScreenLoader className="py-2" />
+            ) : (
+              <div className="py-4" aria-busy="true" />
+            )
           ) : peopleResults.length === 0 ? (
             <div className="py-8 text-center text-muted-foreground">No people found</div>
           ) : (

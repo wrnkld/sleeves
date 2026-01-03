@@ -1,5 +1,6 @@
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useState } from "react";
+import { useStableLoading } from "@/hooks/useStableLoading";
 import DOMPurify from "dompurify";
 import { Button } from "@/components/ui/button";
 import ReviewForm from "@/components/ReviewForm";
@@ -184,9 +185,10 @@ const Album = () => {
 
   const activeTab = searchParams.get("tab") || "details";
   const showPageLoading = isNavigating || loading || (activeTab === "details" && loadingDetails);
+  const showLoader = useStableLoading(showPageLoading);
 
   if (showPageLoading) {
-    return <FullScreenLoader />;
+    return showLoader ? <FullScreenLoader /> : <div className="py-4" aria-busy="true" />;
   }
 
   if (!album) {

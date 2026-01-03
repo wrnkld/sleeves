@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import FullScreenLoader from "@/components/FullScreenLoader";
+import { useStableLoading } from "@/hooks/useStableLoading";
 
 const listTitleSchema = z.string()
   .trim()
@@ -52,6 +53,7 @@ const List = () => {
   const albumListRef = useRef<HTMLDivElement>(null);
   const dragTargetIndex = useRef<number | null>(null);
   const isDragging = useRef<boolean>(false);
+  const showLoader = useStableLoading(loading);
 
   useEffect(() => {
     loadList();
@@ -257,7 +259,7 @@ const List = () => {
   };
 
   if (loading) {
-    return <FullScreenLoader />;
+    return showLoader ? <FullScreenLoader /> : <div className="py-4" aria-busy="true" />;
   }
 
   if (!list) {

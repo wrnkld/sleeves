@@ -16,16 +16,14 @@ type FullScreenLoaderProps = {
 const FullScreenLoader = ({ label, className }: FullScreenLoaderProps) => {
   return (
     <div
-      className={["p-8", className].filter(Boolean).join(" ")}
+      className={["py-4", className].filter(Boolean).join(" ")}
       role="status"
       aria-live="polite"
       aria-busy="true"
     >
-      <div className="py-6">
-        <div className="inline-flex items-center gap-2 text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          {label ? <span>{label}</span> : <span className="sr-only">Loading</span>}
-        </div>
+      <div className="flex items-center justify-center text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        <span className="sr-only">{label ?? "Loading"}</span>
       </div>
     </div>
   );

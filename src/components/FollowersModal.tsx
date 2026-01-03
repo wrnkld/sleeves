@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import FollowButton from "@/components/FollowButton";
+import FullScreenLoader from "@/components/FullScreenLoader";
+import { useStableLoading } from "@/hooks/useStableLoading";
 
 
 interface FollowUser {
@@ -34,6 +36,7 @@ export function FollowersModal({
   const navigate = useNavigate();
   const [users, setUsers] = useState<FollowUser[]>([]);
   const [loading, setLoading] = useState(true);
+  const showLoader = useStableLoading(loading);
 
   useEffect(() => {
     if (open) {
@@ -103,7 +106,11 @@ export function FollowersModal({
         
         <div className="flex-1 overflow-y-auto -mx-6 px-6">
           {loading ? (
-            <div className="py-8 text-center text-sm text-muted-foreground">Loading...</div>
+            showLoader ? (
+              <FullScreenLoader className="py-2" />
+            ) : (
+              <div className="py-4" aria-busy="true" />
+            )
           ) : users.length === 0 ? (
             <p className="text-sm text-muted-foreground mt-2">
               {type === "followers" ? "No followers yet" : "Not following anyone yet"}

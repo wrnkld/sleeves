@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Headphones, Heart, ListPlus, Star } from "lucide-react";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import FullScreenLoader from "@/components/FullScreenLoader";
+import { useStableLoading } from "@/hooks/useStableLoading";
 
 interface Activity {
   id: string;
@@ -96,6 +97,7 @@ const Feed = () => {
     user: Activity["profiles"];
   } | null>(null);
   const navigate = useNavigate();
+  const showLoader = useStableLoading(loading);
 
   const loadFeed = useCallback(async () => {
     try {
@@ -154,7 +156,7 @@ const Feed = () => {
   }, [loadFeed]);
 
   if (loading) {
-    return <FullScreenLoader />;
+    return showLoader ? <FullScreenLoader /> : <div className="py-4" aria-busy="true" />;
   }
 
   const getHref = (activity: Activity) => {
