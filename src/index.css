@@ -36,7 +36,7 @@ All colors MUST be HSL.
     --input: 214.3 31.8% 91.4%;
     --ring: 222.2 84% 4.9%;
     
-    --hover-overlay: 210 40% 92%;
+    --hover-overlay: 210 40% 98%;
 
     --radius: 0.5rem;
 
@@ -86,7 +86,7 @@ All colors MUST be HSL.
     --input: 217 33% 20%;
     --ring: 213 27% 84%;
     
-    --hover-overlay: 217 33% 25%;
+    --hover-overlay: 222 47% 11%;
     --sidebar-background: 222 47% 8%;
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 217 91% 60%;
