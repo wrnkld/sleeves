@@ -22,7 +22,7 @@ const FullScreenLoader = ({ label, className }: FullScreenLoaderProps) => {
       aria-busy="true"
     >
       <div className="flex items-center justify-center text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
         <span className="sr-only">{label ?? "Loading"}</span>
       </div>
     </div>
