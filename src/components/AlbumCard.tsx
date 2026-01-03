@@ -106,53 +106,52 @@ const AlbumCard = ({
         <div className="space-y-1 text-center">
           <p className="text-xs md:text-sm text-muted-foreground truncate">{artistName}</p>
           <p className="text-sm md:text-base font-medium truncate">{title}</p>
+          <p className="text-xs md:text-sm text-muted-foreground">{year || '—'}</p>
           
-          {/* Quick action buttons or year */}
-          {showQuickActions && isHovered ? (
-            <TooltipProvider delayDuration={300}>
-              <div className="flex gap-1 justify-center pt-1">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={handleFavoriteClick}
-                      className={`h-7 w-7 rounded-lg transition-colors duration-200 ${
-                        isFavorite ? "bg-accent text-primary" : "bg-transparent"
-                      }`}
-                    >
-                      <Heart className="w-3.5 h-3.5" />
-                      {isFavorite && <Check className="w-2.5 h-2.5 ml-0.5" />}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>{isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
-                  </TooltipContent>
-                </Tooltip>
+          {/* Quick action buttons - fixed height container to prevent jumping */}
+          <div className="h-8 flex items-center justify-center">
+            {showQuickActions && isHovered && (
+              <TooltipProvider delayDuration={300}>
+                <div className="flex gap-2 justify-center">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        onClick={handleFavoriteClick}
+                        className={`h-8 rounded-lg transition-colors duration-200 ${
+                          isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"
+                        }`}
+                      >
+                        <Heart className="w-4 h-4 flex-shrink-0" />
+                        {isFavorite && <Check className="w-3 h-3 flex-shrink-0" />}
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>{isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
+                    </TooltipContent>
+                  </Tooltip>
 
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={handleCurrentClick}
-                      className={`h-7 w-7 rounded-lg transition-colors duration-200 ${
-                        isCurrent ? "bg-accent text-primary" : "bg-transparent"
-                      }`}
-                    >
-                      <Headphones className="w-3.5 h-3.5" />
-                      {isCurrent && <Check className="w-2.5 h-2.5 ml-0.5" />}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>{isCurrent ? "Remove from current" : "Add to current"}</p>
-                  </TooltipContent>
-                </Tooltip>
-              </div>
-            </TooltipProvider>
-          ) : (
-            <p className="text-xs md:text-sm text-muted-foreground">{year || '—'}</p>
-          )}
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        onClick={handleCurrentClick}
+                        className={`h-8 rounded-lg transition-colors duration-200 ${
+                          isCurrent ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"
+                        }`}
+                      >
+                        <Headphones className="w-4 h-4 flex-shrink-0" />
+                        {isCurrent && <Check className="w-3 h-3 flex-shrink-0" />}
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>{isCurrent ? "Remove from current" : "Add to current"}</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </div>
+              </TooltipProvider>
+            )}
+          </div>
         </div>
       </div>
     </a>
