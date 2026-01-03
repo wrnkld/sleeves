@@ -617,21 +617,21 @@ const Profile = () => {
         <TabsContent value="favorites" className="mt-6">
           <AlbumGrid 
             albums={favorites} 
-            onAlbumClick={(slug) => navigate(`/album/${slug}`)}
+            onAlbumClick={(slug, e) => navigate(`/album/${slug}`)}
             emptyMessage="No favorites yet"
           />
         </TabsContent>
         <TabsContent value="current" className="mt-6">
           <AlbumGrid 
             albums={current} 
-            onAlbumClick={(slug) => navigate(`/album/${slug}`)}
+            onAlbumClick={(slug, e) => navigate(`/album/${slug}`)}
             emptyMessage="No currents yet"
           />
         </TabsContent>
         <TabsContent value="lists" className="mt-6">
           <ListGrid
             lists={lists}
-            onListClick={(listId) => navigate(`/list/${listId}`)}
+            onListClick={(listId, e) => navigate(`/list/${listId}`)}
             emptyMessage="No lists yet"
           />
         </TabsContent>

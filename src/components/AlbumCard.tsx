@@ -1,4 +1,3 @@
-import { Card } from "@/components/ui/card";
 import { Music } from "lucide-react";
 
 interface AlbumCardProps {
@@ -7,14 +6,23 @@ interface AlbumCardProps {
   artistName: string;
   year?: number;
   coverUrl?: string;
-  onClick?: () => void;
+  href?: string;
+  onClick?: (e: React.MouseEvent) => void;
 }
 
-const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCardProps) => {
+const AlbumCard = ({ id, title, artistName, year, coverUrl, href, onClick }: AlbumCardProps) => {
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    // Allow Ctrl+click / Cmd+click to open in new tab naturally
+    if (e.metaKey || e.ctrlKey) return;
+    e.preventDefault();
+    onClick?.(e);
+  };
+
   return (
-    <div 
-      className="cursor-pointer hover:bg-accent transition-colors duration-300 ease-in-out overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
-      onClick={onClick}
+    <a 
+      href={href || "#"}
+      onClick={handleClick}
+      className="block cursor-pointer hover:bg-accent transition-colors duration-300 ease-in-out overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
     >
       <div className="max-w-40 mx-auto">
         <div className="aspect-square bg-muted mb-3">
@@ -36,7 +44,7 @@ const AlbumCard = ({ id, title, artistName, year, coverUrl, onClick }: AlbumCard
           <p className="text-xs md:text-sm text-muted-foreground">{year || '—'}</p>
         </div>
       </div>
-    </div>
+    </a>
   );
 };
 

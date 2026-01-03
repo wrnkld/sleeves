@@ -304,7 +304,7 @@ const List = () => {
 
       <AlbumGrid 
         albums={albums}
-        onAlbumClick={(slug) => navigate(`/album/${slug}`)}
+        onAlbumClick={(slug, e) => navigate(`/album/${slug}`)}
         emptyMessage="No albums yet"
       />
 

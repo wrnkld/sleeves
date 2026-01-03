@@ -6,11 +6,12 @@ interface Artist {
   genre?: string;
   albumCount: number;
   artworkUrl?: string;
+  slug?: string;
 }
 
 interface ArtistGridProps {
   artists: Artist[];
-  onArtistClick?: (artistId: string) => void;
+  onArtistClick?: (artistId: string, e: React.MouseEvent) => void;
 }
 
 const ArtistGrid = ({ artists, onArtistClick }: ArtistGridProps) => {
@@ -22,13 +23,20 @@ const ArtistGrid = ({ artists, onArtistClick }: ArtistGridProps) => {
     );
   }
 
+  const handleClick = (artist: Artist, e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey) return;
+    e.preventDefault();
+    onArtistClick?.(artist.id, e);
+  };
+
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
       {artists.map((artist) => (
-        <div
+        <a
           key={artist.id}
-          className="cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
-          onClick={() => onArtistClick?.(artist.id)}
+          href={artist.slug ? `/artist/${artist.slug}` : "#"}
+          onClick={(e) => handleClick(artist, e)}
+          className="block cursor-pointer hover:bg-accent transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
         >
           <div className="max-w-40 mx-auto">
             <div className="aspect-square bg-muted mb-3">
@@ -50,7 +58,7 @@ const ArtistGrid = ({ artists, onArtistClick }: ArtistGridProps) => {
               <p className="text-xs md:text-sm text-muted-foreground">{artist.albumCount} {artist.albumCount === 1 ? 'album' : 'albums'}</p>
             </div>
           </div>
-        </div>
+        </a>
       ))}
     </div>
   );

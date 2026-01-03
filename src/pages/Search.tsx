@@ -194,7 +194,7 @@ const Search = () => {
     }
   }, [query, performSearch]);
 
-  const handleAlbumClick = async (albumId: string) => {
+  const handleAlbumClick = async (albumId: string, e: React.MouseEvent) => {
     const album = albumResults.find(a => a.appleId === albumId);
     if (!album) return;
 
@@ -207,7 +207,7 @@ const Search = () => {
     });
   };
 
-  const handleArtistClick = async (artistId: string) => {
+  const handleArtistClick = async (artistId: string, e: React.MouseEvent) => {
     const artist = artistResults.find(a => a.artistId === artistId);
     if (!artist) return;
 
@@ -321,7 +321,7 @@ const Search = () => {
             <ListGrid
               lists={listResults}
               showOwner
-              onListClick={(listId) => navigate(`/list/${listId}`)}
+              onListClick={(listId, e) => navigate(`/list/${listId}`)}
               emptyMessage="No lists found"
             />
           )}
@@ -336,11 +336,17 @@ const Search = () => {
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {peopleResults.map((person) => {
                 const realName = [person.first_name, person.last_name].filter(Boolean).join(" ");
+                const handlePersonClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+                  if (e.metaKey || e.ctrlKey) return;
+                  e.preventDefault();
+                  navigate(`/u/${person.username}`);
+                };
                 return (
-                  <div
+                  <a
                     key={person.id}
-                    className="py-4 px-3 md:py-16 md:px-10 border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent transition-colors"
-                    onClick={() => navigate(`/u/${person.username}`)}
+                    href={`/u/${person.username}`}
+                    onClick={handlePersonClick}
+                    className="block py-4 px-3 md:py-16 md:px-10 border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-accent transition-colors"
                   >
                     <div className="flex items-center justify-center mb-3">
                       <div className="w-8 h-8 rounded-full bg-muted overflow-hidden flex items-center justify-center">
@@ -359,7 +365,7 @@ const Search = () => {
                         <p className="text-sm md:text-base font-medium truncate">{realName}</p>
                       )}
                     </div>
-                  </div>
+                  </a>
                 );
               })}
             </div>

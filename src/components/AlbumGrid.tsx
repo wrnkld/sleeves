@@ -12,7 +12,7 @@ interface Album {
 
 interface AlbumGridProps {
   albums: Album[];
-  onAlbumClick?: (slug: string) => void;
+  onAlbumClick?: (slug: string, e: React.MouseEvent) => void;
   emptyMessage?: string;
 }
 
@@ -35,7 +35,8 @@ const AlbumGrid = ({ albums, onAlbumClick, emptyMessage = "No albums found" }: A
           artistName={album.artist_name}
           year={album.year || undefined}
           coverUrl={album.artwork_url || undefined}
-          onClick={() => onAlbumClick?.(album.slug || album.id)}
+          href={album.slug ? `/album/${album.slug}` : undefined}
+          onClick={(e) => onAlbumClick?.(album.slug || album.id, e)}
         />
       ))}
     </div>
