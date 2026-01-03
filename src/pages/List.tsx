@@ -11,6 +11,7 @@ import { z } from "zod";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
+import { useProfileAlbumActions } from "@/hooks/useProfileAlbumActions";
 
 const listTitleSchema = z.string()
   .trim()
@@ -54,6 +55,7 @@ const List = () => {
   const dragTargetIndex = useRef<number | null>(null);
   const isDragging = useRef<boolean>(false);
   const showLoader = useStableLoading(loading);
+  const { userId, statuses, toggleFavorite, toggleCurrent } = useProfileAlbumActions(albums);
 
   useEffect(() => {
     loadList();
@@ -308,6 +310,10 @@ const List = () => {
         albums={albums}
         onAlbumClick={(slug, e) => navigate(`/album/${slug}`)}
         emptyMessage="No albums yet"
+        showQuickActions={!!userId}
+        albumStatuses={statuses}
+        onToggleFavorite={toggleFavorite}
+        onToggleCurrent={toggleCurrent}
       />
 
       {/* Edit Dialog */}
