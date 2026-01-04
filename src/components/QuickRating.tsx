@@ -157,9 +157,9 @@ const QuickRating = ({
                 }}
                 className="hover:opacity-80 transition-opacity"
               >
-                <Avatar className="w-8 h-8">
+                <Avatar className="w-6 h-6">
                   <AvatarImage src={avatarUrl || undefined} />
-                  <AvatarFallback className="text-sm">{fallbackChar}</AvatarFallback>
+                  <AvatarFallback className="text-xs">{fallbackChar}</AvatarFallback>
                 </Avatar>
               </a>
               <a
@@ -176,9 +176,9 @@ const QuickRating = ({
             </>
           ) : (
             <>
-              <Avatar className="w-8 h-8">
+              <Avatar className="w-6 h-6">
                 <AvatarImage src={avatarUrl || undefined} />
-                <AvatarFallback className="text-sm">{fallbackChar}</AvatarFallback>
+                <AvatarFallback className="text-xs">{fallbackChar}</AvatarFallback>
               </Avatar>
               <span className="text-sm text-muted-foreground">{displayName}</span>
             </>
