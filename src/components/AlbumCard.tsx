@@ -113,8 +113,10 @@ const AlbumCard = ({
     }
   };
 
-  // Determine the album ID to use for the list dropdown
-  const listAlbumId = dbAlbumId || id;
+  // Determine the album ID to use for the list dropdown:
+  // - If we have a resolver (Apple Music context), always pass the Apple Music ID so the resolver can do its job.
+  // - Otherwise, fall back to the DB album ID (or id) directly.
+  const listDropdownAlbumId = getDbAlbumId ? id : (dbAlbumId || id);
 
   return (
     <a 
@@ -188,7 +190,7 @@ const AlbumCard = ({
 
               {userId && (
                 <ListDropdown
-                  albumId={listAlbumId}
+                  albumId={listDropdownAlbumId}
                   userId={userId}
                   onOpenChange={setIsListMenuOpen}
                   onAlbumRemovedFromList={onAlbumRemovedFromList}
