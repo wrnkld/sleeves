@@ -191,7 +191,7 @@ const Album = () => {
 
 
   return (
-    <div className="p-4 md:p-8">
+    <div className={`p-4 md:p-8 transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
       <div>
         {/* Mobile: stacked, Desktop: side-by-side */}
         <div className="flex flex-col md:flex-row gap-4 md:gap-6 mb-6">
@@ -233,7 +233,7 @@ const Album = () => {
                     <Button
                       variant="outline"
                       onClick={toggleFavorite}
-                      disabled={isFavoritePending}
+                      disabled={isFavoritePending || isNavigating}
                       className={`h-8 rounded-lg transition-colors duration-200 ${isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"}`}
                     >
                       <Heart className="w-4 h-4 flex-shrink-0" />
@@ -250,7 +250,7 @@ const Album = () => {
                     <Button
                       variant="outline"
                       onClick={toggleCurrent}
-                      disabled={isCurrentPending}
+                      disabled={isCurrentPending || isNavigating}
                       className={`h-8 rounded-lg transition-colors duration-200 ${isCurrent ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"}`}
                     >
                       <Headphones className="w-4 h-4 flex-shrink-0" />
@@ -268,6 +268,7 @@ const Album = () => {
                       variant="outline"
                       size="icon"
                       onClick={() => setReviewSheetOpen(true)}
+                      disabled={isNavigating}
                       className="h-8 w-8 rounded-lg"
                     >
                       <PenLine className="w-4 h-4" />
@@ -282,7 +283,7 @@ const Album = () => {
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg">
+                        <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg" disabled={isNavigating}>
                           <ListPlus className="w-4 h-4" />
                         </Button>
                       </DropdownMenuTrigger>
