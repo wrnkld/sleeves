@@ -2,6 +2,7 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { useTheme } from "next-themes";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchListDetails } from "@/lib/list-utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -239,33 +240,19 @@ const Profile = () => {
         .order("created_at", { ascending: false });
 
       if (listsData) {
-        // Fetch first album artwork and count for each list
-        // This is done in parallel for all lists to improve performance
-        const listsWithDetails = await Promise.all(
-          listsData.map(async (list) => {
-            // Get the first album in the list (by position) for cover artwork
-            const { data: listItem } = await supabase
-              .from("list_items")
-              .select("albums(artwork_url)")
-              .eq("list_id", list.id)
-              .order("position", { ascending: true })
-              .limit(1)
-              .maybeSingle();
-            
-            // Get total album count for the list
-            const { count } = await supabase
-              .from("list_items")
-              .select("*", { count: "exact", head: true })
-              .eq("list_id", list.id);
-            
-            return {
-              ...list,
-              artwork_url: listItem?.albums?.artwork_url || null,
-              album_count: count || 0,
-              profiles: list.profiles,
-            };
-          })
-        );
+        // Batch fetch artwork and counts for all lists (avoids N+1 queries)
+        const listIds = listsData.map((list) => list.id);
+        const detailsMap = await fetchListDetails(listIds);
+        
+        const listsWithDetails = listsData.map((list) => {
+          const details = detailsMap.get(list.id);
+          return {
+            ...list,
+            artwork_url: details?.artwork_url || null,
+            album_count: details?.album_count || 0,
+            profiles: list.profiles,
+          };
+        });
         setLists(listsWithDetails);
       }
 
@@ -334,29 +321,19 @@ const Profile = () => {
       .order("created_at", { ascending: false });
 
     if (listsData) {
-      const listsWithDetails = await Promise.all(
-        listsData.map(async (list) => {
-          const { data: listItem } = await supabase
-            .from("list_items")
-            .select("albums(artwork_url)")
-            .eq("list_id", list.id)
-            .order("position", { ascending: true })
-            .limit(1)
-            .maybeSingle();
-          
-          const { count } = await supabase
-            .from("list_items")
-            .select("*", { count: "exact", head: true })
-            .eq("list_id", list.id);
-          
-          return {
-            ...list,
-            artwork_url: listItem?.albums?.artwork_url || null,
-            album_count: count || 0,
-            profiles: list.profiles,
-          };
-        })
-      );
+      // Batch fetch artwork and counts (avoids N+1 queries)
+      const listIds = listsData.map((list) => list.id);
+      const detailsMap = await fetchListDetails(listIds);
+      
+      const listsWithDetails = listsData.map((list) => {
+        const details = detailsMap.get(list.id);
+        return {
+          ...list,
+          artwork_url: details?.artwork_url || null,
+          album_count: details?.album_count || 0,
+          profiles: list.profiles,
+        };
+      });
       setLists(listsWithDetails);
     }
   }, [profile?.id]);

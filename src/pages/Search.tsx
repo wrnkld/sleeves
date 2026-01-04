@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import { searchAlbums, searchArtists, AlbumSearchResult, ArtistSearchResult } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
 import { createOrNavigateToAlbum } from "@/lib/album-utils";
+import { fetchListDetails } from "@/lib/list-utils";
 import AlbumGrid from "@/components/AlbumGrid";
 import ArtistGrid from "@/components/ArtistGrid";
 import ListGrid from "@/components/ListGrid";
@@ -164,30 +165,21 @@ const Search = () => {
       if (currentRequestId !== requestIdRef.current) return;
 
       if (listsData) {
-        const listsWithDetails = await Promise.all(
-          listsData.map(async (list: any) => {
-            const { data: firstItem } = await supabase
-              .from("list_items")
-              .select("albums(artwork_url)")
-              .eq("list_id", list.id)
-              .limit(1)
-              .maybeSingle();
-
-            const { count } = await supabase
-              .from("list_items")
-              .select("*", { count: "exact", head: true })
-              .eq("list_id", list.id);
-
-            return {
-              ...list,
-              artwork_url: firstItem?.albums?.artwork_url || null,
-              album_count: count || 0,
-            };
-          })
-        );
+        // Batch fetch artwork and counts for all lists
+        const listIds = listsData.map((list: any) => list.id);
+        const detailsMap = await fetchListDetails(listIds);
         
         // Guard against stale responses
         if (currentRequestId !== requestIdRef.current) return;
+        
+        const listsWithDetails = listsData.map((list: any) => {
+          const details = detailsMap.get(list.id);
+          return {
+            ...list,
+            artwork_url: details?.artwork_url || null,
+            album_count: details?.album_count || 0,
+          };
+        });
         
         setListResults(listsWithDetails);
       }
