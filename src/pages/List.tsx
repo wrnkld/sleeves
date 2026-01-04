@@ -113,8 +113,8 @@ const List = () => {
     }
   };
 
-  const handleTitleSave = async () => {
-    if (!list || !currentUserId || currentUserId !== list.user_id) return;
+  const handleTitleSave = async (): Promise<boolean> => {
+    if (!list || !currentUserId || currentUserId !== list.user_id) return false;
 
     try {
       const validatedTitle = listTitleSchema.parse(editedTitle);
@@ -160,6 +160,7 @@ const List = () => {
       setList({ ...list, title: validatedTitle });
       setAlbums(editedAlbums);
       toast.success("List updated");
+      return true;
     } catch (error) {
       if (error instanceof z.ZodError) {
         toast.error(error.errors[0].message);
@@ -167,6 +168,7 @@ const List = () => {
         console.error("Error updating list:", error);
         toast.error("Failed to update list");
       }
+      return false;
     } finally {
       setIsSaving(false);
     }
@@ -420,8 +422,10 @@ const List = () => {
                   <Button
                     size="sm"
                     onClick={async () => {
-                      await handleTitleSave();
-                      setIsEditDialogOpen(false);
+                      const success = await handleTitleSave();
+                      if (success) {
+                        setIsEditDialogOpen(false);
+                      }
                     }}
                     disabled={isSaving}
                   >
