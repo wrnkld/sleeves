@@ -236,11 +236,12 @@ const Search = () => {
     }
   }, [query, performSearch]);
 
-  const handleAlbumClick = async (albumId: string, e: React.MouseEvent) => {
+  const handleAlbumClick = (albumId: string, e: React.MouseEvent) => {
     const album = albumResults.find(a => a.appleId === albumId);
     if (!album) return;
 
-    await createOrNavigateToAlbum(album, navigate, (error) => {
+    // Fire and forget - navigation happens inside createOrNavigateToAlbum
+    createOrNavigateToAlbum(album, navigate, (error) => {
       toast({
         title: "Error",
         description: "Could not save album. Please try again.",

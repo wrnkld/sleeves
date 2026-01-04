@@ -128,8 +128,11 @@ const Layout = ({ children }: LayoutProps) => {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (searchTerm.trim()) {
-      navigate(`/search?q=${encodeURIComponent(searchTerm.trim())}`);
+    const trimmed = searchTerm.trim();
+    if (trimmed) {
+      navigate(`/search?q=${encodeURIComponent(trimmed)}`);
+      // Clear the search input after navigating
+      setSearchTerm("");
     }
   };
 
