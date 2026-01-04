@@ -278,11 +278,6 @@ const Album = () => {
             </p>
             <h1 className="text-xl md:text-2xl font-bold">{album.album_title}</h1>
             <p className="text-sm text-muted-foreground">{album.year || "—"}</p>
-            {quickRatings.length > 0 && (
-              <div className="pt-2 flex justify-center md:justify-start">
-                <RatingDistribution ratings={quickRatings} />
-              </div>
-            )}
           </div>
 
           {userId && (
@@ -394,9 +389,14 @@ const Album = () => {
                   )}
 
                   <div className="space-y-4">
-                    <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
-                      Ratings
-                    </Badge>
+                    <div className="flex items-center justify-between">
+                      <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
+                        Ratings
+                      </Badge>
+                      {quickRatings.length > 0 && (
+                        <RatingDistribution ratings={quickRatings} variant="tiny" />
+                      )}
+                    </div>
                     <QuickRating
                       quickRatings={quickRatings}
                       userQuickRating={userQuickRating}
