@@ -277,6 +277,11 @@ const Album = () => {
             </p>
             <h1 className="text-xl md:text-2xl font-bold">{album.album_title}</h1>
             <p className="text-sm text-muted-foreground">{album.year || "—"}</p>
+            {quickRatings.length > 0 && (
+              <div className="pt-2 flex justify-center md:justify-start">
+                <RatingDistribution ratings={quickRatings} />
+              </div>
+            )}
           </div>
 
           {userId && (
@@ -376,48 +381,54 @@ const Album = () => {
             </div>
             <TabsContent value="details" className="mt-6">
               <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12">
-                {/* Left: Editorial Notes → Bar Chart → Star Ratings */}
-                <div className="space-y-6">
+                {/* Left: Editorial Notes + Ratings */}
+                <div className="space-y-8">
                   {albumDetails?.editorialNotes && (
                     <EditorialNotes content={albumDetails.editorialNotes} />
                   )}
 
-                  {quickRatings.length > 0 && (
-                    <RatingDistribution ratings={quickRatings} />
-                  )}
-
-                  <QuickRating
-                    quickRatings={quickRatings}
-                    userQuickRating={userQuickRating}
-                    userId={userId}
-                    userProfile={userProfile}
-                    onSubmit={handleQuickRatingSubmit}
-                    onDelete={handleQuickRatingDelete}
-                  />
+                  <div className="space-y-4">
+                    <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                      Ratings
+                    </h3>
+                    <QuickRating
+                      quickRatings={quickRatings}
+                      userQuickRating={userQuickRating}
+                      userId={userId}
+                      userProfile={userProfile}
+                      onSubmit={handleQuickRatingSubmit}
+                      onDelete={handleQuickRatingDelete}
+                    />
+                  </div>
                 </div>
                 
                 {/* Right: Track Listing */}
-                <div className="space-y-1">
-                  {albumDetails?.tracks && albumDetails.tracks.length > 0 ? (
-                    albumDetails.tracks.map((track) => (
-                      <div 
-                        key={track.id} 
-                        className="flex items-center justify-between py-2 border-b border-border last:border-b-0"
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="text-muted-foreground text-sm w-6 text-right">
-                            {track.trackNumber}
+                <div className="space-y-4">
+                  <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    Tracks
+                  </h3>
+                  <div className="space-y-0">
+                    {albumDetails?.tracks && albumDetails.tracks.length > 0 ? (
+                      albumDetails.tracks.map((track) => (
+                        <div 
+                          key={track.id} 
+                          className="flex items-center justify-between py-2 border-b border-border last:border-b-0"
+                        >
+                          <div className="flex items-center gap-3">
+                            <span className="text-muted-foreground text-sm w-6 text-right">
+                              {track.trackNumber}
+                            </span>
+                            <span className="text-sm">{track.name}</span>
+                          </div>
+                          <span className="text-muted-foreground text-sm">
+                            {formatDuration(track.durationMs)}
                           </span>
-                          <span className="text-sm">{track.name}</span>
                         </div>
-                        <span className="text-muted-foreground text-sm">
-                          {formatDuration(track.durationMs)}
-                        </span>
-                      </div>
-                    ))
-                  ) : (
-                    <p className="text-muted-foreground py-4">No tracks available</p>
-                  )}
+                      ))
+                    ) : (
+                      <p className="text-muted-foreground py-4">No tracks available</p>
+                    )}
+                  </div>
                 </div>
               </div>
             </TabsContent>
