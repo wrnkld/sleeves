@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useProfileAlbumActions } from "@/hooks/useProfileAlbumActions";
 import { listTitleSchema, validateInput, isValidationError } from "@/lib/validation";
 
@@ -57,6 +58,9 @@ const List = () => {
   const isDragging = useRef<boolean>(false);
   const showLoader = useStableLoading(loading);
   const { userId, statuses, toggleFavorite, toggleCurrent } = useProfileAlbumActions(albums);
+
+  // Set document title
+  useDocumentTitle(list?.title || null);
 
   useEffect(() => {
     loadList();

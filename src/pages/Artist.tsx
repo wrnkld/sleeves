@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { createOrNavigateToAlbum } from "@/lib/album-utils";
 import AlbumGrid from "@/components/AlbumGrid";
 import { useToast } from "@/hooks/use-toast";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { Button } from "@/components/ui/button";
 import { CalendarArrowDown, CalendarArrowUp } from "lucide-react";
 import {
@@ -26,6 +27,9 @@ const Artist = () => {
   const [loading, setLoading] = useState(true);
   const [sortNewestFirst, setSortNewestFirst] = useState(true);
   const showLoader = useStableLoading(loading);
+
+  // Set document title
+  useDocumentTitle(artist?.name || null);
 
   const sortedAlbums = useMemo(() => {
     return [...albums].sort((a, b) => {

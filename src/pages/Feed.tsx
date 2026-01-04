@@ -5,6 +5,7 @@ import { Headphones, Heart, ListPlus, Star, Disc, Check } from "lucide-react";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -113,6 +114,9 @@ const Feed = () => {
   const navigate = useNavigate();
   const showLoader = useStableLoading(loading);
   const isMobile = useIsMobile();
+
+  // Set document title
+  useDocumentTitle("Feed");
 
   const loadFeed = useCallback(async () => {
     try {
