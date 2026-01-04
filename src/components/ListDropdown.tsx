@@ -28,6 +28,8 @@ interface ListDropdownProps {
   userId: string;
   className?: string;
   onOpenChange?: (open: boolean) => void;
+  /** Called when this album is removed from a list (passes listId and albumId) */
+  onAlbumRemovedFromList?: (listId: string, albumId: string) => void;
 }
 
 /**
@@ -35,7 +37,7 @@ interface ListDropdownProps {
  * Shows user's lists with checkmarks for lists that already contain the album.
  * Includes option to create a new list.
  */
-const ListDropdown = ({ albumId, userId, className, onOpenChange }: ListDropdownProps) => {
+const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemovedFromList }: ListDropdownProps) => {
   const [lists, setLists] = useState<UserList[]>([]);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
 
@@ -81,6 +83,7 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange }: ListDropdown
         if (error) throw error;
 
         toast.success("Removed from list");
+        onAlbumRemovedFromList?.(listId, albumId);
       } catch (error) {
         // Revert on error
         setLists(prev => prev.map(list =>

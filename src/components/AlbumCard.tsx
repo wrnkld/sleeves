@@ -33,6 +33,8 @@ interface AlbumCardProps {
   dbAlbumId?: string;
   /** User ID for list dropdown */
   userId?: string;
+  /** Called when this album is removed from a list */
+  onAlbumRemovedFromList?: (listId: string, albumId: string) => void;
 }
 
 const AlbumCard = ({
@@ -50,6 +52,7 @@ const AlbumCard = ({
   onToggleCurrent,
   dbAlbumId,
   userId,
+  onAlbumRemovedFromList,
 }: AlbumCardProps) => {
   const [isFavorite, setIsFavorite] = useState(propFavorite);
   const [isCurrent, setIsCurrent] = useState(propCurrent);
@@ -185,6 +188,7 @@ const AlbumCard = ({
                   albumId={listAlbumId}
                   userId={userId}
                   onOpenChange={setIsListMenuOpen}
+                  onAlbumRemovedFromList={onAlbumRemovedFromList}
                 />
               )}
             </div>
