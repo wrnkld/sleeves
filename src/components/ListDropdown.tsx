@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ListPlus, Check, Plus } from "lucide-react";
+import { ListPlus, Check, Plus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -24,13 +24,14 @@ interface UserList {
 }
 
 interface ListDropdownProps {
+  /** Album ID — either a DB UUID or Apple Music ID (if getDbAlbumId is provided) */
   albumId: string;
   userId: string;
   className?: string;
   onOpenChange?: (open: boolean) => void;
   /** Called when this album is removed from a list (passes listId and albumId) */
   onAlbumRemovedFromList?: (listId: string, albumId: string) => void;
-  /** Optional callback to resolve the database album ID (for Apple Music albums that may not be saved yet) */
+  /** Optional callback to resolve Apple Music ID → database UUID. If provided, albumId is treated as an Apple Music ID. */
   getDbAlbumId?: (appleId: string) => Promise<string | null>;
 }
 
@@ -42,24 +43,36 @@ interface ListDropdownProps {
 const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemovedFromList, getDbAlbumId }: ListDropdownProps) => {
   const [lists, setLists] = useState<UserList[]>([]);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  // Resolved database ID for the album (handles Apple Music albums that may not be saved yet)
+  // Resolved database ID for the album
   const [resolvedDbAlbumId, setResolvedDbAlbumId] = useState<string | null>(null);
 
   const loadLists = async () => {
+    setIsLoading(true);
+    
     // Resolve the database album ID if needed
-    let dbId = albumId;
+    let dbId: string;
     if (getDbAlbumId) {
       const resolved = await getDbAlbumId(albumId);
-      if (resolved) {
-        dbId = resolved;
-        setResolvedDbAlbumId(resolved);
-      } else {
-        // Album couldn't be created/resolved
-        setLists([]);
+      if (!resolved) {
+        // Album couldn't be created/resolved — still show lists, just can't check membership
+        setResolvedDbAlbumId(null);
+        const { data: userLists } = await supabase
+          .from("lists")
+          .select("id, title")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false });
+        
+        setLists((userLists || []).map(list => ({ ...list, containsAlbum: false })));
+        setIsLoading(false);
         return;
       }
+      dbId = resolved;
+      setResolvedDbAlbumId(resolved);
     } else {
+      // albumId is already a database UUID
+      dbId = albumId;
       setResolvedDbAlbumId(albumId);
     }
 
@@ -70,7 +83,11 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemoved
       .eq("user_id", userId)
       .order("created_at", { ascending: false });
 
-    if (!userLists) return;
+    if (!userLists) {
+      setLists([]);
+      setIsLoading(false);
+      return;
+    }
 
     // Check which lists contain this album
     const { data: listItems } = await supabase
@@ -85,11 +102,15 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemoved
       ...list,
       containsAlbum: containingListIds.has(list.id),
     })));
+    setIsLoading(false);
   };
 
   const handleToggleList = async (listId: string, containsAlbum: boolean) => {
-    // Use the resolved database ID, falling back to the prop albumId
-    const effectiveAlbumId = resolvedDbAlbumId || albumId;
+    const effectiveAlbumId = resolvedDbAlbumId;
+    if (!effectiveAlbumId) {
+      toast.error("Could not resolve album");
+      return;
+    }
 
     if (containsAlbum) {
       // Remove from list
@@ -166,8 +187,7 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemoved
     }
   };
 
-  const handleListCreated = (listId: string) => {
-    // Add the new list to local state with containsAlbum: true
+  const handleListCreated = () => {
     loadLists();
   };
 
@@ -186,11 +206,9 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemoved
                 variant="outline"
                 className={`h-8 w-8 rounded-lg transition-colors duration-200 bg-transparent ${className}`}
                 onPointerDown={(e) => {
-                  // Radix opens the menu on pointerdown; don't preventDefault here.
                   e.stopPropagation();
                 }}
                 onClick={(e) => {
-                  // Prevent the parent album-card link from activating.
                   e.preventDefault();
                   e.stopPropagation();
                 }}
@@ -208,7 +226,11 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemoved
               New list
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            {lists.length === 0 ? (
+            {isLoading ? (
+              <DropdownMenuItem disabled className="flex items-center justify-center">
+                <Loader2 className="w-4 h-4 animate-spin" />
+              </DropdownMenuItem>
+            ) : lists.length === 0 ? (
               <DropdownMenuItem disabled>
                 No lists yet
               </DropdownMenuItem>
@@ -238,7 +260,7 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemoved
 
       <CreateListDialog
         userId={userId}
-        albumId={albumId}
+        albumId={resolvedDbAlbumId || albumId}
         open={createDialogOpen}
         onOpenChange={setCreateDialogOpen}
         navigateAfterCreate={false}

@@ -29,13 +29,14 @@ interface AlbumCardProps {
   onToggleFavorite?: (albumId: string) => Promise<boolean>;
   /** Callback when current is toggled - return true if action succeeded */
   onToggleCurrent?: (albumId: string) => Promise<boolean>;
-  /** Database album ID for list dropdown (may differ from id prop for Apple Music albums) */
-  dbAlbumId?: string;
   /** User ID for list dropdown */
   userId?: string;
   /** Called when this album is removed from a list */
   onAlbumRemovedFromList?: (listId: string, albumId: string) => void;
-  /** Optional callback to resolve the database album ID (for Apple Music albums that may not be saved yet) */
+  /** 
+   * Optional callback to resolve Apple Music ID → database UUID.
+   * If provided, `id` is treated as an Apple Music ID for list operations.
+   */
   getDbAlbumId?: (appleId: string) => Promise<string | null>;
 }
 
@@ -52,7 +53,6 @@ const AlbumCard = ({
   isCurrent: propCurrent = false,
   onToggleFavorite,
   onToggleCurrent,
-  dbAlbumId,
   userId,
   onAlbumRemovedFromList,
   getDbAlbumId,
@@ -112,11 +112,6 @@ const AlbumCard = ({
       setIsCurrent(previousState); // Revert on failure
     }
   };
-
-  // Determine the album ID to use for the list dropdown:
-  // - If we have a resolver (Apple Music context), always pass the Apple Music ID so the resolver can do its job.
-  // - Otherwise, fall back to the DB album ID (or id) directly.
-  const listDropdownAlbumId = getDbAlbumId ? id : (dbAlbumId || id);
 
   return (
     <a 
@@ -190,7 +185,7 @@ const AlbumCard = ({
 
               {userId && (
                 <ListDropdown
-                  albumId={listDropdownAlbumId}
+                  albumId={id}
                   userId={userId}
                   onOpenChange={setIsListMenuOpen}
                   onAlbumRemovedFromList={onAlbumRemovedFromList}

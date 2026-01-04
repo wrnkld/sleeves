@@ -30,11 +30,11 @@ interface AlbumGridProps {
   onToggleCurrent?: (albumId: string) => Promise<boolean>;
   /** User ID for list dropdown */
   userId?: string;
-  /** Map of display IDs to database IDs (for Apple Music albums) */
+  /** Map of Apple Music IDs to database UUIDs (for display purposes, not used for resolution) */
   dbAlbumIdMap?: Map<string, string>;
   /** Called when an album is removed from a list */
   onAlbumRemovedFromList?: (listId: string, albumId: string) => void;
-  /** Optional callback to resolve the database album ID (for Apple Music albums that may not be saved yet) */
+  /** Callback to resolve Apple Music ID → database UUID. Pass this for Apple Music album contexts. */
   getDbAlbumId?: (appleId: string) => Promise<string | null>;
 }
 
@@ -47,7 +47,6 @@ const AlbumGrid = ({
   onToggleFavorite,
   onToggleCurrent,
   userId,
-  dbAlbumIdMap,
   onAlbumRemovedFromList,
   getDbAlbumId,
 }: AlbumGridProps) => {
@@ -67,7 +66,6 @@ const AlbumGrid = ({
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
       {albums.map((album) => {
         const status = getStatus(album.id);
-        const dbAlbumId = dbAlbumIdMap?.get(album.id) || album.id;
         return (
           <AlbumCard
             key={album.id}
@@ -87,7 +85,6 @@ const AlbumGrid = ({
             isCurrent={status?.isCurrent ?? false}
             onToggleFavorite={onToggleFavorite}
             onToggleCurrent={onToggleCurrent}
-            dbAlbumId={dbAlbumId}
             userId={userId}
             onAlbumRemovedFromList={onAlbumRemovedFromList}
             getDbAlbumId={getDbAlbumId}

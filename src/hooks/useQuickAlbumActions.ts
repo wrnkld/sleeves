@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { ensureAlbumInDb } from "@/lib/album-db";
 import type { AlbumSearchResult } from "@/lib/apple-music";
 
 interface AlbumStatus {
@@ -85,59 +86,36 @@ export function useQuickAlbumActions(albums: AlbumSearchResult[]) {
   }, [albums]);
 
   /**
-   * Ensures album exists in database, returns the database ID
+   * Ensures album exists in database, returns the database ID.
+   * Uses cache when available.
    */
-  const ensureAlbumExists = async (appleId: string): Promise<string | null> => {
-    // Check if we already have it
-    let dbId = dbAlbumMap.get(appleId);
-    if (dbId) return dbId;
+  const ensureAlbumExists = useCallback(async (appleId: string): Promise<string | null> => {
+    // Check cache first
+    const cached = dbAlbumMap.get(appleId);
+    if (cached) return cached;
 
     // Find album data
     const album = albums.find(a => a.appleId === appleId);
     if (!album) return null;
 
-    // Generate slug and insert
-    const { data: slug } = await supabase.rpc("generate_album_slug", {
-      artist_name: album.artistName,
-      album_title: album.albumTitle,
+    const dbId = await ensureAlbumInDb({
+      appleId: album.appleId,
+      artistName: album.artistName,
+      albumTitle: album.albumTitle,
+      year: album.year,
+      artworkUrl: album.artworkUrl,
     });
 
-    const { data: newAlbum, error } = await supabase
-      .from("albums")
-      .insert({
-        apple_music_id: appleId,
-        artist_name: album.artistName,
-        album_title: album.albumTitle,
-        year: album.year || null,
-        artwork_url: album.artworkUrl || null,
-        slug: slug || "",
-      })
-      .select()
-      .single();
-
-    if (error) {
-      // Might already exist (race condition), try to fetch
-      const { data: existing } = await supabase
-        .from("albums")
-        .select("id")
-        .eq("apple_music_id", appleId)
-        .maybeSingle();
-
-      if (existing) {
-        dbId = existing.id;
-        setDbAlbumMap(prev => new Map(prev).set(appleId, dbId!));
-        return dbId;
-      }
-      return null;
+    if (dbId) {
+      setDbAlbumMap(prev => new Map(prev).set(appleId, dbId));
     }
 
-    dbId = newAlbum.id;
-    setDbAlbumMap(prev => new Map(prev).set(appleId, dbId!));
     return dbId;
-  };
+  }, [albums, dbAlbumMap]);
 
   /**
-   * Gets the database ID for an album, ensuring it exists first
+   * Gets the database ID for an album, ensuring it exists first.
+   * This is the public API for components that need to resolve Apple Music IDs.
    */
   const getDbAlbumId = useCallback(async (appleId: string): Promise<string | null> => {
     if (!userId) {
@@ -145,7 +123,7 @@ export function useQuickAlbumActions(albums: AlbumSearchResult[]) {
       return null;
     }
     return ensureAlbumExists(appleId);
-  }, [userId, albums, dbAlbumMap]);
+  }, [userId, ensureAlbumExists]);
 
   const toggleFavorite = useCallback(async (appleId: string): Promise<boolean> => {
     if (!userId) {
@@ -164,7 +142,6 @@ export function useQuickAlbumActions(albums: AlbumSearchResult[]) {
       const isFavorite = status?.isFavorite ?? false;
 
       if (isFavorite) {
-        // Remove favorite
         await supabase
           .from("statuses")
           .delete()
@@ -172,18 +149,15 @@ export function useQuickAlbumActions(albums: AlbumSearchResult[]) {
           .eq("album_id", dbId)
           .eq("type", "favorite");
       } else {
-        // Add favorite
         await supabase
           .from("statuses")
           .insert({ user_id: userId, album_id: dbId, type: "favorite" });
 
-        // Add activity
         await supabase
           .from("activities")
           .insert({ user_id: userId, album_id: dbId, type: "favorite" });
       }
 
-      // Update local state
       setStatuses(prev =>
         prev.map(s =>
           s.albumId === appleId ? { ...s, isFavorite: !isFavorite } : s
@@ -196,7 +170,7 @@ export function useQuickAlbumActions(albums: AlbumSearchResult[]) {
       toast.error("Failed to update favorite");
       return false;
     }
-  }, [userId, statuses, albums]);
+  }, [userId, statuses, ensureAlbumExists]);
 
   const toggleCurrent = useCallback(async (appleId: string): Promise<boolean> => {
     if (!userId) {
@@ -215,7 +189,6 @@ export function useQuickAlbumActions(albums: AlbumSearchResult[]) {
       const isCurrent = status?.isCurrent ?? false;
 
       if (isCurrent) {
-        // Remove current
         await supabase
           .from("statuses")
           .delete()
@@ -223,18 +196,15 @@ export function useQuickAlbumActions(albums: AlbumSearchResult[]) {
           .eq("album_id", dbId)
           .eq("type", "current");
       } else {
-        // Add current
         await supabase
           .from("statuses")
           .insert({ user_id: userId, album_id: dbId, type: "current" });
 
-        // Add activity
         await supabase
           .from("activities")
           .insert({ user_id: userId, album_id: dbId, type: "current" });
       }
 
-      // Update local state
       setStatuses(prev =>
         prev.map(s =>
           s.albumId === appleId ? { ...s, isCurrent: !isCurrent } : s
@@ -247,7 +217,7 @@ export function useQuickAlbumActions(albums: AlbumSearchResult[]) {
       toast.error("Failed to update current");
       return false;
     }
-  }, [userId, statuses, albums]);
+  }, [userId, statuses, ensureAlbumExists]);
 
   return {
     userId,
