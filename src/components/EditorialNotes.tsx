@@ -15,7 +15,7 @@ const EditorialNotes = ({ content }: EditorialNotesProps) => {
   });
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       <div
         className={`text-muted-foreground leading-relaxed text-sm ${
           !isExpanded ? "line-clamp-3" : ""
@@ -23,10 +23,10 @@ const EditorialNotes = ({ content }: EditorialNotesProps) => {
         dangerouslySetInnerHTML={{ __html: sanitizedContent }}
       />
       <Button
-        variant="ghost"
+        variant="outline"
         size="sm"
         onClick={() => setIsExpanded(!isExpanded)}
-        className="h-6 px-2 text-xs"
+        className="h-7 px-3 text-xs"
       >
         {isExpanded ? "Show less" : "Read more"}
       </Button>

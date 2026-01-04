@@ -376,8 +376,16 @@ const Album = () => {
             </div>
             <TabsContent value="details" className="mt-6">
               <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12">
-                {/* Left: Quick Rating + Distribution + Editorial Notes */}
+                {/* Left: Editorial Notes → Bar Chart → Star Ratings */}
                 <div className="space-y-6">
+                  {albumDetails?.editorialNotes && (
+                    <EditorialNotes content={albumDetails.editorialNotes} />
+                  )}
+
+                  {quickRatings.length > 0 && (
+                    <RatingDistribution ratings={quickRatings} />
+                  )}
+
                   <QuickRating
                     quickRatings={quickRatings}
                     userQuickRating={userQuickRating}
@@ -386,16 +394,6 @@ const Album = () => {
                     onSubmit={handleQuickRatingSubmit}
                     onDelete={handleQuickRatingDelete}
                   />
-                  
-                  {quickRatings.length > 0 && (
-                    <div className="pt-2">
-                      <RatingDistribution ratings={quickRatings} />
-                    </div>
-                  )}
-
-                  {albumDetails?.editorialNotes && (
-                    <EditorialNotes content={albumDetails.editorialNotes} />
-                  )}
                 </div>
                 
                 {/* Right: Track Listing */}
