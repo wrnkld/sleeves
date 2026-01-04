@@ -133,11 +133,10 @@ const Layout = ({ children }: LayoutProps) => {
     }
   };
 
-  // Show loading state while checking auth
+  // Show loading state while checking auth - skeleton matches final layout exactly to prevent jump
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
-        {/* Keep header height stable while auth loads to prevent layout jump */}
         <header className="sticky top-0 z-50 pt-3">
           <div className="mx-auto w-fit px-4">
             <div className="flex items-center gap-2 px-2 py-1.5 bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm">
@@ -147,10 +146,8 @@ const Layout = ({ children }: LayoutProps) => {
             </div>
           </div>
         </header>
-
-        <main className="max-w-7xl mx-auto px-4">
-          <FullScreenLoader />
-        </main>
+        {/* Empty main with same structure - no spinner, just placeholder space */}
+        <main className="max-w-7xl mx-auto px-4" aria-hidden="true" />
       </div>
     );
   }
