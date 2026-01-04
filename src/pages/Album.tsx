@@ -30,6 +30,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RatingDistribution } from "@/components/RatingDistribution";
 import FullScreenLoader from "@/components/FullScreenLoader";
+import EditorialNotes from "@/components/EditorialNotes";
 
 interface Album {
   id: string;
@@ -276,11 +277,6 @@ const Album = () => {
             </p>
             <h1 className="text-xl md:text-2xl font-bold">{album.album_title}</h1>
             <p className="text-sm text-muted-foreground">{album.year || "—"}</p>
-            {quickRatings.length > 0 && (
-              <div className="pt-2 flex justify-center md:justify-start">
-                <RatingDistribution ratings={quickRatings} />
-              </div>
-            )}
           </div>
 
           {userId && (
@@ -380,13 +376,8 @@ const Album = () => {
             </div>
             <TabsContent value="details" className="mt-6">
               <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12">
-                {/* Left: Editorial Notes (if any) + Quick Rating */}
-                <div className="space-y-8">
-                  {albumDetails?.editorialNotes && (
-                    <p className="text-muted-foreground leading-relaxed text-sm" 
-                       dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(albumDetails.editorialNotes, { ALLOWED_TAGS: ['p', 'strong', 'em', 'br', 'a', 'i', 'b'], ALLOWED_ATTR: ['href', 'target', 'rel'] }) }} 
-                    />
-                  )}
+                {/* Left: Quick Rating + Distribution + Editorial Notes */}
+                <div className="space-y-6">
                   <QuickRating
                     quickRatings={quickRatings}
                     userQuickRating={userQuickRating}
@@ -395,6 +386,16 @@ const Album = () => {
                     onSubmit={handleQuickRatingSubmit}
                     onDelete={handleQuickRatingDelete}
                   />
+                  
+                  {quickRatings.length > 0 && (
+                    <div className="pt-2">
+                      <RatingDistribution ratings={quickRatings} />
+                    </div>
+                  )}
+
+                  {albumDetails?.editorialNotes && (
+                    <EditorialNotes content={albumDetails.editorialNotes} />
+                  )}
                 </div>
                 
                 {/* Right: Track Listing */}
