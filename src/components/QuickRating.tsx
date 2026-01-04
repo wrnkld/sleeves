@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { Star } from "lucide-react";
+import { Star, X } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 interface QuickRatingEntry {
   id: string;
@@ -133,12 +134,16 @@ const QuickRating = ({
     rating,
     interactive = false,
     linkable = true,
+    showClear = false,
+    onClear,
   }: {
     username: string;
     avatarUrl: string | null;
     rating: number;
     interactive?: boolean;
     linkable?: boolean;
+    showClear?: boolean;
+    onClear?: () => void;
   }) => {
     const displayName = username || "Loading…";
     const fallbackChar = displayName[0] ? displayName[0].toUpperCase() : "?";
@@ -184,8 +189,21 @@ const QuickRating = ({
             </>
           )}
         </div>
-        <div className={cn(isSubmitting && interactive && "opacity-50")}>
-          {renderStars(rating, interactive)}
+        <div className="flex items-center gap-1">
+          <div className={cn(isSubmitting && interactive && "opacity-50")}>
+            {renderStars(rating, interactive)}
+          </div>
+          {showClear && rating > 0 && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 text-muted-foreground hover:text-foreground"
+              onClick={onClear}
+              disabled={isSubmitting}
+            >
+              <X className="h-3.5 w-3.5" />
+            </Button>
+          )}
         </div>
       </div>
     );
@@ -225,6 +243,17 @@ const QuickRating = ({
         rating={displayRating}
         interactive={true}
         linkable={currentUserLinkable}
+        showClear={true}
+        onClear={async () => {
+          if (currentRating > 0) {
+            setIsSubmitting(true);
+            try {
+              await onDelete();
+            } finally {
+              setIsSubmitting(false);
+            }
+          }
+        }}
       />
       {/* Other users' ratings */}
       {otherRatings.map((entry) => (
