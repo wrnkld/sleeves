@@ -77,7 +77,7 @@ const QuickRating = ({
     interactive: boolean,
     size: "sm" | "md" = "md"
   ) => {
-    const starSize = size === "sm" ? "w-4 h-4" : "w-5 h-5";
+    const starSize = size === "sm" ? "w-3 h-3" : "w-4 h-4";
     const displayValue = interactive && hoverRating !== null ? hoverRating : rating;
     
     return (
