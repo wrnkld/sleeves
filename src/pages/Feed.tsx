@@ -320,50 +320,11 @@ const Feed = () => {
   return (
     <div className="p-8">
       {!hasFollows ? (
-        <div className="flex flex-col items-center">
-          {/* Elegant curved arrow pointing up */}
-          <svg 
-            className="w-12 h-12 text-muted-foreground mb-3" 
-            viewBox="0 0 48 48" 
-            fill="none" 
-            stroke="currentColor" 
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M24 40 C24 28, 24 20, 24 12" />
-            <path d="M16 20 L24 12 L32 20" />
-          </svg>
-          
-          <p className="text-muted-foreground text-center mb-3">
-            Search albums above. Follow people to see activity.
-          </p>
-          
-          {/* Elegant curved arrow pointing down */}
-          <svg 
-            className="w-12 h-12 text-muted-foreground mt-3 mb-8" 
-            viewBox="0 0 48 48" 
-            fill="none" 
-            stroke="currentColor" 
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M24 8 C24 20, 24 28, 24 36" />
-            <path d="M16 28 L24 36 L32 28" />
-          </svg>
-
-          {/* Show newest users */}
-          {newUsers.length > 0 && (
-            <div className="w-full">
-              <PeopleGrid 
-                people={newUsers} 
-                emptyMessage="No users yet" 
-                currentUserId={userId}
-              />
-            </div>
-          )}
-        </div>
+        <PeopleGrid 
+          people={newUsers} 
+          emptyMessage="No users yet" 
+          currentUserId={userId}
+        />
       ) : activities.length === 0 ? (
         <div className="py-8 text-center text-muted-foreground">
           No activity yet from people you follow.
