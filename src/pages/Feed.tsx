@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/tooltip";
 import { toast } from "sonner";
 import { useIsMobile } from "@/hooks/use-mobile";
+import ListDropdown from "@/components/ListDropdown";
 interface Activity {
   id: string;
   type: string;
@@ -511,6 +512,8 @@ const Feed = () => {
                             <p>{status?.isCurrent ? "Remove from current" : "Add to current"}</p>
                           </TooltipContent>
                         </Tooltip>
+
+                        <ListDropdown albumId={albumId} userId={userId} />
                       </div>
                     </TooltipProvider>
                   </div>
