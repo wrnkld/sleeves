@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { ListPlus, Check, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,14 +13,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import CreateListDialog from "@/components/CreateListDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -45,8 +38,6 @@ interface ListDropdownProps {
 const ListDropdown = ({ albumId, userId, className, onOpenChange }: ListDropdownProps) => {
   const [lists, setLists] = useState<UserList[]>([]);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
-  const [newListTitle, setNewListTitle] = useState("");
-  const [loading, setLoading] = useState(false);
 
   const loadLists = async () => {
     // Get user's lists
@@ -148,50 +139,9 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange }: ListDropdown
     }
   };
 
-  const handleCreateList = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newListTitle.trim()) return;
-
-    setLoading(true);
-    try {
-      const { data: newList, error: listError } = await supabase
-        .from("lists")
-        .insert({
-          user_id: userId,
-          title: newListTitle.trim(),
-        })
-        .select()
-        .single();
-
-      if (listError) throw listError;
-
-      // Add the album to the new list
-      const { error: itemError } = await supabase.from("list_items").insert({
-        list_id: newList.id,
-        album_id: albumId,
-        position: 0,
-      });
-
-      if (itemError) throw itemError;
-
-      // Log activities
-      await supabase.from("activities").insert([
-        { user_id: userId, type: "list_create", list_id: newList.id },
-        { user_id: userId, type: "list_add", album_id: albumId, list_id: newList.id },
-      ]);
-
-      toast.success("List created");
-      setNewListTitle("");
-      setCreateDialogOpen(false);
-      
-      // Add to local state
-      setLists(prev => [{ id: newList.id, title: newList.title, containsAlbum: true }, ...prev]);
-    } catch (error) {
-      console.error("Error creating list:", error);
-      toast.error("Failed to create list");
-    } finally {
-      setLoading(false);
-    }
+  const handleListCreated = (listId: string) => {
+    // Add the new list to local state with containsAlbum: true
+    loadLists();
   };
 
   return (
@@ -259,33 +209,14 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange }: ListDropdown
         </TooltipContent>
       </Tooltip>
 
-      <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
-        <DialogContent onClick={(e) => e.stopPropagation()}>
-          <DialogHeader>
-            <DialogTitle>New list</DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleCreateList} className="space-y-4">
-            <div>
-              <Label htmlFor="list-title">Name</Label>
-              <Input
-                id="list-title"
-                value={newListTitle}
-                onChange={(e) => setNewListTitle(e.target.value)}
-                placeholder="My favorite albums"
-                autoFocus
-              />
-            </div>
-            <div className="flex gap-2">
-              <Button type="submit" size="sm" disabled={loading || !newListTitle.trim()}>
-                {loading ? "Saving..." : "Save"}
-              </Button>
-              <Button type="button" size="sm" variant="outline" onClick={() => setCreateDialogOpen(false)}>
-                Cancel
-              </Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <CreateListDialog
+        userId={userId}
+        albumId={albumId}
+        open={createDialogOpen}
+        onOpenChange={setCreateDialogOpen}
+        navigateAfterCreate={false}
+        onListCreated={handleListCreated}
+      />
     </>
   );
 };
