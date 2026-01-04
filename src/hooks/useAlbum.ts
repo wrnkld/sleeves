@@ -54,9 +54,10 @@ interface List {
  * - Managing user's relationship to album (favorite, current, review)
  * 
  * @param albumSlug - URL slug of the album to load
+ * @param reloadToken - Increment to force a reload even if the slug is unchanged
  * @returns Album data, reviews, lists, loading states, and user's relationship to album
  */
-export function useAlbum(albumSlug: string | undefined) {
+export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0) {
   const loadedSlugRef = useRef<string | undefined>(undefined);
   const previousAlbumRef = useRef<Album | null>(null);
 
@@ -132,7 +133,7 @@ export function useAlbum(albumSlug: string | undefined) {
     return () => {
       cancelled = true;
     };
-  }, [albumSlug]);
+  }, [albumSlug, reloadToken]);
 
   // Load reviews, lists, and check auth when album loads
   useEffect(() => {
