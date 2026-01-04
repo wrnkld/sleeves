@@ -6,7 +6,7 @@ import { createOrNavigateToAlbum } from "@/lib/album-utils";
 import AlbumGrid from "@/components/AlbumGrid";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
-import { ArrowUpDown } from "lucide-react";
+import { ArrowDownWideNarrow, ArrowUpNarrowWide } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -128,11 +128,15 @@ const Artist = () => {
                 onClick={() => setSortNewestFirst(!sortNewestFirst)}
                 className="self-center md:self-auto h-8 w-8 rounded-lg"
               >
-                <ArrowUpDown className="w-4 h-4" />
+                {sortNewestFirst ? (
+                  <ArrowDownWideNarrow className="w-4 h-4" />
+                ) : (
+                  <ArrowUpNarrowWide className="w-4 h-4" />
+                )}
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>{sortNewestFirst ? "Newest first" : "Oldest first"}</p>
+              <p>{sortNewestFirst ? "Sort oldest first" : "Sort newest first"}</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
