@@ -141,7 +141,7 @@ const QuickRating = ({
     isCurrentUser?: boolean;
   }) => (
     <div className="flex items-center justify-between py-3">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         <a
           href={`/u/${username}`}
           onClick={(e) => {
@@ -149,6 +149,7 @@ const QuickRating = ({
             e.preventDefault();
             navigate(`/u/${username}`);
           }}
+          className="hover:opacity-80 transition-opacity"
         >
           <Avatar className="w-8 h-8">
             <AvatarImage src={avatarUrl || undefined} />
@@ -164,7 +165,7 @@ const QuickRating = ({
             e.preventDefault();
             navigate(`/u/${username}`);
           }}
-          className="text-sm font-medium hover:underline"
+          className="text-sm text-muted-foreground hover:text-foreground transition-colors"
         >
           {username}
         </a>
@@ -199,16 +200,21 @@ const QuickRating = ({
   const currentUserUsername = userQuickRating?.profiles?.username || userProfile?.username || "";
   const currentUserAvatar = userQuickRating?.profiles?.avatar_url || userProfile?.avatar_url || null;
 
+  // Don't show current user row if we don't have their profile info yet
+  const showCurrentUserRow = currentUserUsername.length > 0;
+
   return (
     <div className="divide-y divide-border">
       {/* Current user - always at top with interactive stars */}
-      <RatingRow
-        username={currentUserUsername}
-        avatarUrl={currentUserAvatar}
-        rating={displayRating}
-        interactive={true}
-        isCurrentUser={true}
-      />
+      {showCurrentUserRow && (
+        <RatingRow
+          username={currentUserUsername}
+          avatarUrl={currentUserAvatar}
+          rating={displayRating}
+          interactive={true}
+          isCurrentUser={true}
+        />
+      )}
       
       {/* Other users' ratings */}
       {otherRatings.map((entry) => (

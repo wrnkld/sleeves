@@ -31,6 +31,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RatingDistribution } from "@/components/RatingDistribution";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import EditorialNotes from "@/components/EditorialNotes";
+import { Badge } from "@/components/ui/badge";
 
 interface Album {
   id: string;
@@ -384,13 +385,18 @@ const Album = () => {
                 {/* Left: Editorial Notes + Ratings */}
                 <div className="space-y-8">
                   {albumDetails?.editorialNotes && (
-                    <EditorialNotes content={albumDetails.editorialNotes} />
+                    <div className="space-y-4">
+                      <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
+                        Review
+                      </Badge>
+                      <EditorialNotes content={albumDetails.editorialNotes} />
+                    </div>
                   )}
 
                   <div className="space-y-4">
-                    <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                      Review Ratings
-                    </h3>
+                    <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
+                      Ratings
+                    </Badge>
                     <QuickRating
                       quickRatings={quickRatings}
                       userQuickRating={userQuickRating}
@@ -404,9 +410,9 @@ const Album = () => {
                 
                 {/* Right: Track Listing */}
                 <div className="space-y-4">
-                  <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
                     Tracks
-                  </h3>
+                  </Badge>
                   <div className="space-y-0">
                     {albumDetails?.tracks && albumDetails.tracks.length > 0 ? (
                       albumDetails.tracks.map((track) => (
