@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { searchArtists } from "@/lib/apple-music";
+import { reviewSchema, listTitleSchema, validateInput, isValidationError } from "@/lib/validation";
 
 interface Album {
   id: string;
@@ -179,6 +180,13 @@ export function useAlbumActions(
   const handleReviewSubmit = async (rating: number, body: string) => {
     if (!userId || !album?.id) return;
 
+    // Validate review
+    const reviewResult = validateInput(reviewSchema, { rating, body });
+    if (isValidationError(reviewResult)) {
+      toast.error(reviewResult.error);
+      return;
+    }
+
     try {
       // Check if review already exists and if it changed
       const { data: existingReview } = await supabase
@@ -190,8 +198,8 @@ export function useAlbumActions(
 
       const isNew = !existingReview;
       const hasChanged = existingReview && (
-        existingReview.rating !== rating || 
-        (existingReview.body || "") !== (body || "")
+        existingReview.rating !== reviewResult.data.rating || 
+        (existingReview.body || "") !== (reviewResult.data.body || "")
       );
 
       const { data, error } = await supabase
@@ -199,8 +207,8 @@ export function useAlbumActions(
         .upsert({
           user_id: userId,
           album_id: album.id,
-          rating,
-          body: body || null,
+          rating: reviewResult.data.rating,
+          body: reviewResult.data.body,
         }, {
           onConflict: "user_id,album_id",
         })
@@ -215,7 +223,7 @@ export function useAlbumActions(
           user_id: userId,
           type: "review",
           album_id: album.id,
-          rating,
+          rating: reviewResult.data.rating,
         });
       }
 
@@ -316,14 +324,21 @@ export function useAlbumActions(
   };
 
   const handleCreateList = async (newListTitle: string) => {
-    if (!userId || !album || !newListTitle.trim()) return;
+    if (!userId || !album) return;
+
+    // Validate title
+    const titleResult = validateInput(listTitleSchema, newListTitle);
+    if (isValidationError(titleResult)) {
+      toast.error(titleResult.error);
+      return;
+    }
 
     try {
       const { data: newList, error: listError } = await supabase
         .from("lists")
         .insert({
           user_id: userId,
-          title: newListTitle.trim(),
+          title: titleResult.data,
         })
         .select()
         .single();

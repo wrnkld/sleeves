@@ -13,16 +13,11 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { toast } from "sonner";
-import { z } from "zod";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useProfileAlbumActions } from "@/hooks/useProfileAlbumActions";
-
-const listTitleSchema = z.string()
-  .trim()
-  .min(1, "Title cannot be empty")
-  .max(100, "Title must be less than 100 characters");
+import { listTitleSchema, validateInput, isValidationError } from "@/lib/validation";
 
 interface List {
   id: string;
@@ -116,15 +111,19 @@ const List = () => {
   const handleTitleSave = async (): Promise<boolean> => {
     if (!list || !currentUserId || currentUserId !== list.user_id) return false;
 
+    // Validate title
+    const titleResult = validateInput(listTitleSchema, editedTitle);
+    if (isValidationError(titleResult)) {
+      toast.error(titleResult.error);
+      return false;
+    }
+
+    setIsSaving(true);
     try {
-      const validatedTitle = listTitleSchema.parse(editedTitle);
-      
-      setIsSaving(true);
-      
-      // Update title
+      // Update title with validated data
       const { error: titleError } = await supabase
         .from("lists")
-        .update({ title: validatedTitle })
+        .update({ title: titleResult.data })
         .eq("id", list.id)
         .eq("user_id", currentUserId);
 
@@ -166,12 +165,8 @@ const List = () => {
       toast.success("List updated");
       return true;
     } catch (error) {
-      if (error instanceof z.ZodError) {
-        toast.error(error.errors[0].message);
-      } else {
-        console.error("Error updating list:", error);
-        toast.error("Failed to update list");
-      }
+      console.error("Error updating list:", error);
+      toast.error("Failed to update list");
       return false;
     } finally {
       setIsSaving(false);
