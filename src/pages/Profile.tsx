@@ -323,12 +323,50 @@ const Profile = () => {
     loadCurrentUser();
   }, [username, loadProfile, loadCurrentUser]);
 
-  // Real-time subscription for follower/following counts
+  // Helper to reload just the lists data
+  const reloadLists = useCallback(async () => {
+    if (!profile?.id) return;
+    
+    const { data: listsData } = await supabase
+      .from("lists")
+      .select("*, profiles(username)")
+      .eq("user_id", profile.id)
+      .order("created_at", { ascending: false });
+
+    if (listsData) {
+      const listsWithDetails = await Promise.all(
+        listsData.map(async (list) => {
+          const { data: listItem } = await supabase
+            .from("list_items")
+            .select("albums(artwork_url)")
+            .eq("list_id", list.id)
+            .order("position", { ascending: true })
+            .limit(1)
+            .maybeSingle();
+          
+          const { count } = await supabase
+            .from("list_items")
+            .select("*", { count: "exact", head: true })
+            .eq("list_id", list.id);
+          
+          return {
+            ...list,
+            artwork_url: listItem?.albums?.artwork_url || null,
+            album_count: count || 0,
+            profiles: list.profiles,
+          };
+        })
+      );
+      setLists(listsWithDetails);
+    }
+  }, [profile?.id]);
+
+  // Real-time subscription for follower/following counts and lists
   useEffect(() => {
     if (!profile?.id) return;
 
     const channel = supabase
-      .channel(`follows-${profile.id}`)
+      .channel(`profile-realtime-${profile.id}`)
       .on(
         'postgres_changes',
         {
@@ -363,12 +401,38 @@ const Profile = () => {
           setFollowingCount(count || 0);
         }
       )
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'lists',
+          filter: `user_id=eq.${profile.id}`,
+        },
+        () => {
+          // Reload lists when a new list is created
+          reloadLists();
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'DELETE',
+          schema: 'public',
+          table: 'lists',
+          filter: `user_id=eq.${profile.id}`,
+        },
+        () => {
+          // Reload lists when a list is deleted
+          reloadLists();
+        }
+      )
       .subscribe();
 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [profile?.id]);
+  }, [profile?.id, reloadLists]);
 
   const handleSignOut = async () => {
     localStorage.removeItem("sleeves-onboarding-complete");
