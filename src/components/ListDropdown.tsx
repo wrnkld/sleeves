@@ -30,6 +30,8 @@ interface ListDropdownProps {
   onOpenChange?: (open: boolean) => void;
   /** Called when this album is removed from a list (passes listId and albumId) */
   onAlbumRemovedFromList?: (listId: string, albumId: string) => void;
+  /** Optional callback to resolve the database album ID (for Apple Music albums that may not be saved yet) */
+  getDbAlbumId?: (appleId: string) => Promise<string | null>;
 }
 
 /**
@@ -37,11 +39,30 @@ interface ListDropdownProps {
  * Shows user's lists with checkmarks for lists that already contain the album.
  * Includes option to create a new list.
  */
-const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemovedFromList }: ListDropdownProps) => {
+const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemovedFromList, getDbAlbumId }: ListDropdownProps) => {
   const [lists, setLists] = useState<UserList[]>([]);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
 
+  // Resolved database ID for the album (handles Apple Music albums that may not be saved yet)
+  const [resolvedDbAlbumId, setResolvedDbAlbumId] = useState<string | null>(null);
+
   const loadLists = async () => {
+    // Resolve the database album ID if needed
+    let dbId = albumId;
+    if (getDbAlbumId) {
+      const resolved = await getDbAlbumId(albumId);
+      if (resolved) {
+        dbId = resolved;
+        setResolvedDbAlbumId(resolved);
+      } else {
+        // Album couldn't be created/resolved
+        setLists([]);
+        return;
+      }
+    } else {
+      setResolvedDbAlbumId(albumId);
+    }
+
     // Get user's lists
     const { data: userLists } = await supabase
       .from("lists")
@@ -55,7 +76,7 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemoved
     const { data: listItems } = await supabase
       .from("list_items")
       .select("list_id")
-      .eq("album_id", albumId)
+      .eq("album_id", dbId)
       .in("list_id", userLists.map(l => l.id));
 
     const containingListIds = new Set(listItems?.map(li => li.list_id) || []);
@@ -67,6 +88,9 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemoved
   };
 
   const handleToggleList = async (listId: string, containsAlbum: boolean) => {
+    // Use the resolved database ID, falling back to the prop albumId
+    const effectiveAlbumId = resolvedDbAlbumId || albumId;
+
     if (containsAlbum) {
       // Remove from list
       setLists(prev => prev.map(list =>
@@ -78,12 +102,12 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemoved
           .from("list_items")
           .delete()
           .eq("list_id", listId)
-          .eq("album_id", albumId);
+          .eq("album_id", effectiveAlbumId);
 
         if (error) throw error;
 
         toast.success("Removed from list");
-        onAlbumRemovedFromList?.(listId, albumId);
+        onAlbumRemovedFromList?.(listId, effectiveAlbumId);
       } catch (error) {
         // Revert on error
         setLists(prev => prev.map(list =>
@@ -112,7 +136,7 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemoved
 
         const { error } = await supabase.from("list_items").insert({
           list_id: listId,
-          album_id: albumId,
+          album_id: effectiveAlbumId,
           position: nextPosition,
         });
 
@@ -126,7 +150,7 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemoved
           await supabase.from("activities").insert({
             user_id: userId,
             type: "list_add",
-            album_id: albumId,
+            album_id: effectiveAlbumId,
             list_id: listId,
           });
           toast.success("Added to list");

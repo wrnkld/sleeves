@@ -35,6 +35,8 @@ interface AlbumCardProps {
   userId?: string;
   /** Called when this album is removed from a list */
   onAlbumRemovedFromList?: (listId: string, albumId: string) => void;
+  /** Optional callback to resolve the database album ID (for Apple Music albums that may not be saved yet) */
+  getDbAlbumId?: (appleId: string) => Promise<string | null>;
 }
 
 const AlbumCard = ({
@@ -53,6 +55,7 @@ const AlbumCard = ({
   dbAlbumId,
   userId,
   onAlbumRemovedFromList,
+  getDbAlbumId,
 }: AlbumCardProps) => {
   const [isFavorite, setIsFavorite] = useState(propFavorite);
   const [isCurrent, setIsCurrent] = useState(propCurrent);
@@ -189,6 +192,7 @@ const AlbumCard = ({
                   userId={userId}
                   onOpenChange={setIsListMenuOpen}
                   onAlbumRemovedFromList={onAlbumRemovedFromList}
+                  getDbAlbumId={getDbAlbumId}
                 />
               )}
             </div>

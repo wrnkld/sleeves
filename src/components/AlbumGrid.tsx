@@ -34,6 +34,8 @@ interface AlbumGridProps {
   dbAlbumIdMap?: Map<string, string>;
   /** Called when an album is removed from a list */
   onAlbumRemovedFromList?: (listId: string, albumId: string) => void;
+  /** Optional callback to resolve the database album ID (for Apple Music albums that may not be saved yet) */
+  getDbAlbumId?: (appleId: string) => Promise<string | null>;
 }
 
 const AlbumGrid = ({
@@ -47,6 +49,7 @@ const AlbumGrid = ({
   userId,
   dbAlbumIdMap,
   onAlbumRemovedFromList,
+  getDbAlbumId,
 }: AlbumGridProps) => {
   if (albums.length === 0) {
     return (
@@ -87,6 +90,7 @@ const AlbumGrid = ({
             dbAlbumId={dbAlbumId}
             userId={userId}
             onAlbumRemovedFromList={onAlbumRemovedFromList}
+            getDbAlbumId={getDbAlbumId}
           />
         );
       })}
