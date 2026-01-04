@@ -80,26 +80,21 @@ const ProfileAlbumsTab = ({
   onAlbumClick,
   emptyMessage,
   tabType,
+  onAlbumRemoved,
 }: {
   albums: Album[];
   onAlbumClick: (slug: string) => void;
   emptyMessage: string;
   tabType: "favorites" | "current";
+  onAlbumRemoved?: (albumId: string) => void;
 }) => {
-  const [hiddenIds, setHiddenIds] = useState<Set<string>>(new Set());
   const { statuses, toggleFavorite, toggleCurrent, userId } = useProfileAlbumActions(albums);
-
-  // Filter out albums that have been removed
-  const visibleAlbums = useMemo(
-    () => albums.filter(a => !hiddenIds.has(a.id)),
-    [albums, hiddenIds]
-  );
 
   const handleToggleFavorite = async (albumId: string): Promise<boolean> => {
     const success = await toggleFavorite(albumId);
     if (success && tabType === "favorites") {
-      // Remove from list immediately when unfavoriting on favorites tab
-      setHiddenIds(prev => new Set(prev).add(albumId));
+      // Notify parent to remove from source list
+      onAlbumRemoved?.(albumId);
     }
     return success;
   };
@@ -107,15 +102,15 @@ const ProfileAlbumsTab = ({
   const handleToggleCurrent = async (albumId: string): Promise<boolean> => {
     const success = await toggleCurrent(albumId);
     if (success && tabType === "current") {
-      // Remove from list immediately when removing current on current tab
-      setHiddenIds(prev => new Set(prev).add(albumId));
+      // Notify parent to remove from source list
+      onAlbumRemoved?.(albumId);
     }
     return success;
   };
 
   return (
     <AlbumGrid
-      albums={visibleAlbums}
+      albums={albums}
       onAlbumClick={(slug, e) => onAlbumClick(slug)}
       emptyMessage={emptyMessage}
       showQuickActions={!!userId}
@@ -775,6 +770,7 @@ const Profile = () => {
             onAlbumClick={(slug) => navigate(`/album/${slug}`)}
             emptyMessage="No favorites yet"
             tabType="favorites"
+            onAlbumRemoved={(id) => setFavorites(prev => prev.filter(a => a.id !== id))}
           />
         </TabsContent>
         <TabsContent value="currents" className="mt-6">
@@ -783,6 +779,7 @@ const Profile = () => {
             onAlbumClick={(slug) => navigate(`/album/${slug}`)}
             emptyMessage="No currents yet"
             tabType="current"
+            onAlbumRemoved={(id) => setCurrent(prev => prev.filter(a => a.id !== id))}
           />
         </TabsContent>
         <TabsContent value="lists" className="mt-6">
