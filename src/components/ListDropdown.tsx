@@ -34,6 +34,7 @@ interface ListDropdownProps {
   albumId: string;
   userId: string;
   className?: string;
+  onOpenChange?: (open: boolean) => void;
 }
 
 /**
@@ -41,7 +42,7 @@ interface ListDropdownProps {
  * Shows user's lists with checkmarks for lists that already contain the album.
  * Includes option to create a new list.
  */
-const ListDropdown = ({ albumId, userId, className }: ListDropdownProps) => {
+const ListDropdown = ({ albumId, userId, className, onOpenChange }: ListDropdownProps) => {
   const [lists, setLists] = useState<UserList[]>([]);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [newListTitle, setNewListTitle] = useState("");
@@ -170,13 +171,25 @@ const ListDropdown = ({ albumId, userId, className }: ListDropdownProps) => {
   return (
     <>
       <Tooltip>
-        <DropdownMenu onOpenChange={(open) => open && loadLists()}>
+        <DropdownMenu
+          onOpenChange={(open) => {
+            onOpenChange?.(open);
+            if (open) loadLists();
+          }}
+        >
           <TooltipTrigger asChild>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
                 className={`h-8 w-8 rounded-lg transition-colors duration-200 bg-transparent ${className}`}
-                onClick={(e) => e.stopPropagation()}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
               >
                 <ListPlus className="w-4 h-4 flex-shrink-0" />
               </Button>
