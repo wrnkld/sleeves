@@ -4,20 +4,20 @@ import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import DOMPurify from "dompurify";
 import { Button } from "@/components/ui/button";
-import ReviewForm from "@/components/ReviewForm";
 import ListGrid from "@/components/ListGrid";
-import ReviewGrid from "@/components/ReviewGrid";
+import PeopleGrid from "@/components/PeopleGrid";
+import QuickRating from "@/components/QuickRating";
 import CreateListDialog from "@/components/CreateListDialog";
 import { toast } from "sonner";
 import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
 import { ensureAlbumExistsByAppleId } from "@/lib/album-utils";
-import { Heart, PenLine, ListPlus, Headphones, Check, Star, Plus, Trash2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Heart, ListPlus, Headphones, Check, Plus } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -27,20 +27,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogDescription,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import { RatingDistribution } from "@/components/RatingDistribution";
 import FullScreenLoader from "@/components/FullScreenLoader";
 
@@ -63,29 +50,6 @@ interface AlbumDetails {
   }[];
 }
 
-interface Review {
-  id: string;
-  rating: number;
-  body: string | null;
-  created_at: string;
-  user_id: string;
-  profiles: {
-    username: string;
-    avatar_url: string | null;
-  };
-}
-
-interface List {
-  id: string;
-  title: string;
-  description: string | null;
-  profiles: {
-    username: string;
-  };
-  artwork_url?: string | null;
-  album_count?: number;
-}
-
 const formatDuration = (ms: number): string => {
   const minutes = Math.floor(ms / 60000);
   const seconds = Math.floor((ms % 60000) / 1000);
@@ -97,16 +61,11 @@ const formatDuration = (ms: number): string => {
  * 
  * Features:
  * - Album information and artwork
- * - User actions (favorite, current, review, add to list)
- * - Reviews from all users
+ * - User actions (favorite, current, add to list)
+ * - Quick rating with short comments
+ * - Currents and Favorites tabs showing users
  * - Lists containing this album
  * - Album details from Apple Music (editorial notes, tracks)
- * 
- * Uses custom hooks:
- * - `useAlbum`: Manages album data, reviews, lists, and user relationship
- * - `useAlbumActions`: Handles user interactions (favorite, review, etc.)
- * 
- * @returns Album detail page component
  */
 const Album = () => {
   const { id } = useParams();
@@ -129,18 +88,22 @@ const Album = () => {
     isCurrent,
     userId,
     reviews,
-    userReview,
     lists,
     userLists,
     albumDetails,
     loadingDetails,
+    currentUsers,
+    favoriteUsers,
+    quickRatings,
+    userQuickRating,
     setIsFavorite,
     setIsCurrent,
-    setUserReview,
     setUserLists,
-    reloadReviews,
+    setUserQuickRating,
     reloadLists,
     reloadUserLists,
+    reloadStatusUsers,
+    reloadQuickRatings,
   } = useAlbum(id, albumReloadToken);
 
   useEffect(() => {
@@ -183,13 +146,11 @@ const Album = () => {
   }, [id, appleId, navigate]);
 
   const {
-    toggleFavorite,
-    toggleCurrent,
-    handleReviewSubmit: submitReview,
+    toggleFavorite: baseToggleFavorite,
+    toggleCurrent: baseToggleCurrent,
     handleAddToList,
     handleCreateList: createList,
     handleArtistClick,
-    handleDeleteReview: deleteReview,
     isFavoritePending,
     isCurrentPending,
   } = useAlbumActions(
@@ -199,25 +160,71 @@ const Album = () => {
     isCurrent,
     setIsFavorite,
     setIsCurrent,
-    setUserReview,
+    () => null, // setUserReview - not used anymore
     setUserLists,
-    reloadReviews,
+    async () => {}, // reloadReviews - not used anymore
     reloadLists,
     reloadUserLists
   );
 
-  // UI state (dialogs, forms, etc.)
-  const [reviewSheetOpen, setReviewSheetOpen] = useState(false);
-  const [createListDialogOpen, setCreateListDialogOpen] = useState(false);
-  const [selectedReview, setSelectedReview] = useState<Review | null>(null);
-  const [reviewDetailOpen, setReviewDetailOpen] = useState(false);
-  const [showReviewDeleteConfirm, setShowReviewDeleteConfirm] = useState(false);
-  const [isDeletingReview, setIsDeletingReview] = useState(false);
+  // Wrap toggle functions to also reload status users
+  const toggleFavorite = async () => {
+    await baseToggleFavorite();
+    await reloadStatusUsers();
+  };
 
-  // Wrapper for review submit that also closes the dialog
-  const handleReviewSubmit = async (rating: number, body: string) => {
-    await submitReview(rating, body);
-    setReviewSheetOpen(false);
+  const toggleCurrent = async () => {
+    await baseToggleCurrent();
+    await reloadStatusUsers();
+  };
+
+  // UI state (dialogs)
+  const [createListDialogOpen, setCreateListDialogOpen] = useState(false);
+
+  // Quick rating handlers
+  const handleQuickRatingSubmit = async (rating: number, comment: string) => {
+    if (!userId || !album?.id) return;
+
+    try {
+      const { error } = await supabase
+        .from("quick_ratings")
+        .upsert({
+          user_id: userId,
+          album_id: album.id,
+          rating,
+          comment: comment || null,
+        }, {
+          onConflict: "user_id,album_id",
+        });
+
+      if (error) throw error;
+
+      toast.success("Rating saved");
+      await reloadQuickRatings();
+    } catch (error) {
+      console.error("Error saving quick rating:", error);
+      toast.error("Failed to save rating");
+    }
+  };
+
+  const handleQuickRatingDelete = async () => {
+    if (!userId || !userQuickRating) return;
+
+    try {
+      const { error } = await supabase
+        .from("quick_ratings")
+        .delete()
+        .eq("id", userQuickRating.id);
+
+      if (error) throw error;
+
+      toast.success("Rating deleted");
+      setUserQuickRating(null);
+      await reloadQuickRatings();
+    } catch (error) {
+      console.error("Error deleting quick rating:", error);
+      toast.error("Failed to delete rating");
+    }
   };
 
   const activeTab = searchParams.get("tab") || "details";
@@ -313,23 +320,6 @@ const Album = () => {
                   </TooltipContent>
                 </Tooltip>
 
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => setReviewSheetOpen(true)}
-                      disabled={isNavigating}
-                      className="h-8 w-8 rounded-lg"
-                    >
-                      <PenLine className="w-4 h-4" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>{userReview ? "Edit review" : "Write review"}</p>
-                  </TooltipContent>
-                </Tooltip>
-
                 <DropdownMenu>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -374,7 +364,7 @@ const Album = () => {
           )}
         </div>
 
-        {/* Tabs for Reviews and Lists */}
+        {/* Tabs */}
         <div className="mt-12">
           <Tabs 
             value={activeTab}
@@ -383,7 +373,8 @@ const Album = () => {
             <div className="flex justify-center">
               <TabsList>
                 <TabsTrigger value="details">Details</TabsTrigger>
-                <TabsTrigger value="reviews">Reviews</TabsTrigger>
+                <TabsTrigger value="currents">Currents</TabsTrigger>
+                <TabsTrigger value="favorites">Favorites</TabsTrigger>
                 <TabsTrigger value="lists">Lists</TabsTrigger>
               </TabsList>
             </div>
@@ -391,10 +382,17 @@ const Album = () => {
               {albumDetails?.editorialNotes && albumDetails?.tracks && albumDetails.tracks.length > 0 ? (
                 /* Side-by-side layout when both editorial and tracks exist */
                 <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12">
-                  {/* Editorial Notes */}
-                  <div>
+                  {/* Editorial Notes + Quick Rating */}
+                  <div className="space-y-8">
                     <p className="text-muted-foreground leading-relaxed text-sm" 
                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(albumDetails.editorialNotes, { ALLOWED_TAGS: ['p', 'strong', 'em', 'br', 'a', 'i', 'b'], ALLOWED_ATTR: ['href', 'target', 'rel'] }) }} 
+                    />
+                    <QuickRating
+                      quickRatings={quickRatings}
+                      userQuickRating={userQuickRating}
+                      userId={userId}
+                      onSubmit={handleQuickRatingSubmit}
+                      onDelete={handleQuickRatingDelete}
                     />
                   </div>
                   
@@ -422,9 +420,16 @@ const Album = () => {
                 /* Centered layout for tracks only or empty state */
                 <div className="max-w-2xl mx-auto space-y-8">
                   {albumDetails?.editorialNotes && (
-                    <div>
+                    <div className="space-y-8">
                       <p className="text-muted-foreground leading-relaxed text-sm" 
                          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(albumDetails.editorialNotes, { ALLOWED_TAGS: ['p', 'strong', 'em', 'br', 'a', 'i', 'b'], ALLOWED_ATTR: ['href', 'target', 'rel'] }) }} 
+                      />
+                      <QuickRating
+                        quickRatings={quickRatings}
+                        userQuickRating={userQuickRating}
+                        userId={userId}
+                        onSubmit={handleQuickRatingSubmit}
+                        onDelete={handleQuickRatingDelete}
                       />
                     </div>
                   )}
@@ -450,25 +455,32 @@ const Album = () => {
                     </div>
                   )}
 
-                  {!albumDetails?.editorialNotes && (!albumDetails?.tracks || albumDetails.tracks.length === 0) && (
+                  {!albumDetails?.editorialNotes && (
+                    <QuickRating
+                      quickRatings={quickRatings}
+                      userQuickRating={userQuickRating}
+                      userId={userId}
+                      onSubmit={handleQuickRatingSubmit}
+                      onDelete={handleQuickRatingDelete}
+                    />
+                  )}
+
+                  {!albumDetails?.editorialNotes && (!albumDetails?.tracks || albumDetails.tracks.length === 0) && quickRatings.length === 0 && !userId && (
                     <p className="text-muted-foreground text-center py-8">No details available</p>
                   )}
                 </div>
               )}
             </TabsContent>
-            <TabsContent value="reviews" className="mt-6">
-              <ReviewGrid
-                reviews={reviews}
-                variant="album"
-                onReviewClick={(review) => {
-                  if (userId && review.user_id === userId) {
-                    setReviewSheetOpen(true);
-                  } else {
-                    setSelectedReview(review as Review);
-                    setReviewDetailOpen(true);
-                  }
-                }}
-                emptyMessage="No reviews yet"
+            <TabsContent value="currents" className="mt-6">
+              <PeopleGrid
+                people={currentUsers}
+                emptyMessage="No one is currently listening to this album"
+              />
+            </TabsContent>
+            <TabsContent value="favorites" className="mt-6">
+              <PeopleGrid
+                people={favoriteUsers}
+                emptyMessage="No one has favorited this album yet"
               />
             </TabsContent>
             <TabsContent value="lists" className="mt-6">
@@ -483,70 +495,6 @@ const Album = () => {
         </div>
       </div>
 
-      {/* Review Dialog */}
-      <Dialog open={reviewSheetOpen} onOpenChange={(open) => {
-        if (!open) {
-          setShowReviewDeleteConfirm(false);
-        }
-        setReviewSheetOpen(open);
-      }}>
-        <DialogContent className="sm:max-w-md overflow-y-auto max-h-[90vh]">
-          {showReviewDeleteConfirm ? (
-            <>
-              <DialogHeader>
-                <DialogTitle>Delete review</DialogTitle>
-                <DialogDescription>
-                  This action cannot be undone. This will permanently delete your review.
-                </DialogDescription>
-              </DialogHeader>
-              <DialogFooter className="flex-row justify-start">
-                  <Button 
-                  size="sm" 
-                  onClick={async () => {
-                    if (!userReview || !userId) return;
-                    setIsDeletingReview(true);
-                    try {
-                      await deleteReview(userReview.id);
-                      setReviewSheetOpen(false);
-                    } catch (error) {
-                      // Error already handled in hook
-                    } finally {
-                      setIsDeletingReview(false);
-                      setShowReviewDeleteConfirm(false);
-                    }
-                  }}
-                  disabled={isDeletingReview}
-                >
-                  {isDeletingReview ? "Deleting..." : "Delete"}
-                </Button>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={() => setShowReviewDeleteConfirm(false)}
-                >
-                  Cancel
-                </Button>
-              </DialogFooter>
-            </>
-          ) : (
-            <>
-              <DialogHeader>
-                <DialogTitle>{userReview ? "Edit review" : "Write review"}</DialogTitle>
-              </DialogHeader>
-              <div className="mt-6">
-                <ReviewForm
-                  initialRating={userReview?.rating}
-                  initialBody={userReview?.body || ""}
-                  onSubmit={handleReviewSubmit}
-                  onCancel={() => setReviewSheetOpen(false)}
-                  onDelete={userReview ? () => setShowReviewDeleteConfirm(true) : undefined}
-                />
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
-
       {/* Create List Dialog */}
       {userId && album && (
         <CreateListDialog
@@ -559,22 +507,6 @@ const Album = () => {
             await reloadUserLists();
             await reloadLists();
           }}
-        />
-      )}
-
-      {/* Review Detail Sheet */}
-      {selectedReview && album && (
-        <ReviewDetailSheet
-          open={reviewDetailOpen}
-          onOpenChange={setReviewDetailOpen}
-          review={selectedReview}
-          album={album}
-          user={{ 
-            id: selectedReview.user_id,
-            username: selectedReview.profiles.username,
-            avatar_url: selectedReview.profiles.avatar_url
-          }}
-          hideAlbumInfo
         />
       )}
     </div>

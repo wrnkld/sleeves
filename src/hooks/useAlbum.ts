@@ -214,7 +214,7 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
         .maybeSingle();
 
       if (quickRatingData) {
-        setUserQuickRating(quickRatingData as QuickRating);
+        setUserQuickRating(quickRatingData as unknown as QuickRating);
       }
     };
 
@@ -324,7 +324,7 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
         .order("created_at", { ascending: false });
 
       if (ratingsData) {
-        setQuickRatings(ratingsData as QuickRating[]);
+        setQuickRatings(ratingsData as unknown as QuickRating[]);
       }
     };
 
@@ -479,6 +479,78 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
     }
   };
 
+  // Reload status users function (for use in actions)
+  const reloadStatusUsers = async () => {
+    if (!album?.id) return;
+
+    // Load users who have this album as current
+    const { data: currentStatuses } = await supabase
+      .from("statuses")
+      .select("user_id, profiles(id, username, avatar_url)")
+      .eq("album_id", album.id)
+      .eq("type", "current")
+      .order("created_at", { ascending: false });
+
+    if (currentStatuses) {
+      const users = currentStatuses
+        .map((s: any) => s.profiles)
+        .filter(Boolean)
+        .map((p: any) => ({
+          id: p.id,
+          username: p.username,
+          avatar_url: p.avatar_url,
+        }));
+      setCurrentUsers(users);
+    }
+
+    // Load users who have this album as favorite
+    const { data: favoriteStatuses } = await supabase
+      .from("statuses")
+      .select("user_id, profiles(id, username, avatar_url)")
+      .eq("album_id", album.id)
+      .eq("type", "favorite")
+      .order("created_at", { ascending: false });
+
+    if (favoriteStatuses) {
+      const users = favoriteStatuses
+        .map((s: any) => s.profiles)
+        .filter(Boolean)
+        .map((p: any) => ({
+          id: p.id,
+          username: p.username,
+          avatar_url: p.avatar_url,
+        }));
+      setFavoriteUsers(users);
+    }
+  };
+
+  // Reload quick ratings function (for use in actions)
+  const reloadQuickRatings = async () => {
+    if (!album?.id) return;
+
+    const { data: ratingsData } = await supabase
+      .from("quick_ratings")
+      .select("*, profiles(username, avatar_url)")
+      .eq("album_id", album.id)
+      .order("created_at", { ascending: false });
+
+    if (ratingsData) {
+      setQuickRatings(ratingsData as unknown as QuickRating[]);
+    }
+
+    // Also reload user's quick rating if logged in
+    if (userId) {
+      const { data: quickRatingData } = await supabase
+        .from("quick_ratings")
+        .select("*, profiles(username, avatar_url)")
+        .eq("user_id", userId)
+        .eq("album_id", album.id)
+        .maybeSingle();
+
+      setUserQuickRating(quickRatingData ? (quickRatingData as unknown as QuickRating) : null);
+    }
+  };
+
   // During navigation, return previous album so UI doesn't flash empty
   const displayAlbum = album ?? previousAlbumRef.current;
 
@@ -495,13 +567,20 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
     userLists,
     albumDetails,
     loadingDetails,
+    currentUsers,
+    favoriteUsers,
+    quickRatings,
+    userQuickRating,
     setIsFavorite,
     setIsCurrent,
     setUserReview,
     setUserLists,
+    setUserQuickRating,
     reloadReviews,
     reloadLists,
     reloadUserLists,
+    reloadStatusUsers,
+    reloadQuickRatings,
   };
 }
 

@@ -323,6 +323,13 @@ export type Database = {
             referencedRelation: "albums"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "quick_ratings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       reviews: {
