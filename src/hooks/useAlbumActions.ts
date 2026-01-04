@@ -369,7 +369,7 @@ export function useAlbumActions(
         },
       ]);
 
-      toast.success("List created and album added");
+      toast.success("List and album added");
       await reloadUserLists();
       await reloadLists();
     } catch (error) {
