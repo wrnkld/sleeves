@@ -87,7 +87,7 @@ const CreateListDialog = ({
           list_id: data.id,
         });
 
-        toast.success("List created and album added");
+        toast.success("List created, album added");
       } else {
         toast.success("List created");
       }
