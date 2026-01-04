@@ -6,7 +6,7 @@ import { createOrNavigateToAlbum } from "@/lib/album-utils";
 import AlbumGrid from "@/components/AlbumGrid";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
-import { ArrowDownWideNarrow, ArrowUpNarrowWide } from "lucide-react";
+import { CalendarArrowDown, CalendarArrowUp } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -129,9 +129,9 @@ const Artist = () => {
                 className="self-center md:self-auto h-8 w-8 rounded-lg"
               >
                 {sortNewestFirst ? (
-                  <ArrowDownWideNarrow className="w-4 h-4" />
+                  <CalendarArrowDown className="w-4 h-4" />
                 ) : (
-                  <ArrowUpNarrowWide className="w-4 h-4" />
+                  <CalendarArrowUp className="w-4 h-4" />
                 )}
               </Button>
             </TooltipTrigger>
