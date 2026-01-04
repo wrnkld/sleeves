@@ -370,10 +370,10 @@ const Album = () => {
             onValueChange={(value) => setSearchParams({ tab: value })}
           >
             <div className="flex justify-center">
-              <TabsList>
+            <TabsList>
                 <TabsTrigger value="details">Details</TabsTrigger>
-                <TabsTrigger value="current">Current</TabsTrigger>
-                <TabsTrigger value="favorite">Favorite</TabsTrigger>
+                <TabsTrigger value="favorites">Favorites</TabsTrigger>
+                <TabsTrigger value="currents">Currents</TabsTrigger>
                 <TabsTrigger value="lists">Lists</TabsTrigger>
               </TabsList>
             </div>
@@ -420,17 +420,17 @@ const Album = () => {
                 </div>
               </div>
             </TabsContent>
-            <TabsContent value="current" className="mt-6">
-              <PeopleGrid
-                people={currentUsers}
-                emptyMessage="No currents yet"
-                currentUserId={userId}
-              />
-            </TabsContent>
-            <TabsContent value="favorite" className="mt-6">
+            <TabsContent value="favorites" className="mt-6">
               <PeopleGrid
                 people={favoriteUsers}
                 emptyMessage="No favorites yet"
+                currentUserId={userId}
+              />
+            </TabsContent>
+            <TabsContent value="currents" className="mt-6">
+              <PeopleGrid
+                people={currentUsers}
+                emptyMessage="No currents yet"
                 currentUserId={userId}
               />
             </TabsContent>
