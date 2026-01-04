@@ -149,7 +149,7 @@ const PeopleGrid = ({
 
             {/* Follow button on hover */}
             {showFollowButton && (
-              <div className="absolute bottom-1 md:bottom-5 left-0 right-0 flex justify-center animate-fade-in">
+              <div className="absolute bottom-1 md:bottom-5 left-0 right-0 flex justify-center animate-fade-in-up">
                 <Button
                   onClick={(e) => handleToggleFollow(person.id, e)}
                   disabled={isLoading}
