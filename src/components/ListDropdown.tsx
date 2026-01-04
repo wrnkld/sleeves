@@ -73,52 +73,78 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange }: ListDropdown
     })));
   };
 
-  const handleAddToList = async (listId: string) => {
-    // Optimistic update
-    setLists(prev => prev.map(list =>
-      list.id === listId ? { ...list, containsAlbum: true } : list
-    ));
-
-    try {
-      // Get max position
-      const { data: maxPosData } = await supabase
-        .from("list_items")
-        .select("position")
-        .eq("list_id", listId)
-        .order("position", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-      const nextPosition = maxPosData ? maxPosData.position + 1 : 0;
-
-      const { error } = await supabase.from("list_items").insert({
-        list_id: listId,
-        album_id: albumId,
-        position: nextPosition,
-      });
-
-      if (error) {
-        if (error.code === "23505") {
-          toast.error("Album already in list");
-        } else {
-          throw error;
-        }
-      } else {
-        await supabase.from("activities").insert({
-          user_id: userId,
-          type: "list_add",
-          album_id: albumId,
-          list_id: listId,
-        });
-        toast.success("Added to list");
-      }
-    } catch (error) {
-      // Revert on error
+  const handleToggleList = async (listId: string, containsAlbum: boolean) => {
+    if (containsAlbum) {
+      // Remove from list
       setLists(prev => prev.map(list =>
         list.id === listId ? { ...list, containsAlbum: false } : list
       ));
-      console.error("Error adding to list:", error);
-      toast.error("Failed to add to list");
+
+      try {
+        const { error } = await supabase
+          .from("list_items")
+          .delete()
+          .eq("list_id", listId)
+          .eq("album_id", albumId);
+
+        if (error) throw error;
+
+        toast.success("Removed from list");
+      } catch (error) {
+        // Revert on error
+        setLists(prev => prev.map(list =>
+          list.id === listId ? { ...list, containsAlbum: true } : list
+        ));
+        console.error("Error removing from list:", error);
+        toast.error("Failed to remove from list");
+      }
+    } else {
+      // Add to list
+      setLists(prev => prev.map(list =>
+        list.id === listId ? { ...list, containsAlbum: true } : list
+      ));
+
+      try {
+        // Get max position
+        const { data: maxPosData } = await supabase
+          .from("list_items")
+          .select("position")
+          .eq("list_id", listId)
+          .order("position", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        const nextPosition = maxPosData ? maxPosData.position + 1 : 0;
+
+        const { error } = await supabase.from("list_items").insert({
+          list_id: listId,
+          album_id: albumId,
+          position: nextPosition,
+        });
+
+        if (error) {
+          if (error.code === "23505") {
+            toast.error("Album already in list");
+          } else {
+            throw error;
+          }
+        } else {
+          await supabase.from("activities").insert({
+            user_id: userId,
+            type: "list_add",
+            album_id: albumId,
+            list_id: listId,
+          });
+          toast.success("Added to list");
+        }
+      } catch (error) {
+        // Revert on error
+        setLists(prev => prev.map(list =>
+          list.id === listId ? { ...list, containsAlbum: false } : list
+        ));
+        console.error("Error adding to list:", error);
+        toast.error("Failed to add to list");
+      }
     }
   };
 
@@ -215,9 +241,7 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange }: ListDropdown
                   key={list.id}
                   onClick={(e) => {
                     e.stopPropagation();
-                    if (!list.containsAlbum) {
-                      handleAddToList(list.id);
-                    }
+                    handleToggleList(list.id, list.containsAlbum);
                   }}
                   className="flex items-center justify-between"
                 >
