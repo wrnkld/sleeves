@@ -88,13 +88,19 @@ const QuickRating = ({
     const starSize = size === "sm" ? "w-3 h-3" : "w-4 h-4";
     const displayValue = interactive && hoverRating !== null ? hoverRating : rating;
     
+    const tooltipText = hoverRating === 0 
+      ? "Clear" 
+      : hoverRating !== null 
+        ? `${hoverRating} ${hoverRating === 1 ? 'star' : 'stars'}`
+        : null;
+
     return (
       <TooltipProvider delayDuration={0}>
-        <div className="flex gap-0.5 items-center">
-          {/* Zero/clear zone - clickable area to the left of stars */}
-          {interactive && !isSubmitting && (
-            <Tooltip>
-              <TooltipTrigger asChild>
+        <Tooltip open={interactive && hoverRating !== null}>
+          <TooltipTrigger asChild>
+            <div className="flex gap-0.5 items-center">
+              {/* Zero/clear zone - clickable area to the left of stars */}
+              {interactive && !isSubmitting && (
                 <button
                   type="button"
                   className="w-3 h-4 cursor-pointer -mr-1"
@@ -103,34 +109,27 @@ const QuickRating = ({
                   onMouseLeave={() => setHoverRating(null)}
                   aria-label="Clear rating"
                 />
-              </TooltipTrigger>
-              <TooltipContent>
-                <p className="text-xs">Clear</p>
-              </TooltipContent>
-            </Tooltip>
-          )}
-          {[1, 2, 3, 4, 5].map((star) => {
-            const isFull = displayValue >= star;
-            const isHalf = displayValue >= star - 0.5 && displayValue < star;
+              )}
+              {[1, 2, 3, 4, 5].map((star) => {
+                const isFull = displayValue >= star;
+                const isHalf = displayValue >= star - 0.5 && displayValue < star;
 
-            return (
-              <div key={star} className="relative">
-                {/* Background star (empty) */}
-                <Star className={cn(starSize, "text-muted-foreground/30")} />
+                return (
+                  <div key={star} className="relative">
+                    {/* Background star (empty) */}
+                    <Star className={cn(starSize, "text-muted-foreground/30")} />
 
-                {/* Filled portion */}
-                <div
-                  className="absolute inset-0 overflow-hidden"
-                  style={{ width: isFull ? "100%" : isHalf ? "50%" : "0%" }}
-                >
-                  <Star className={cn(starSize, "fill-foreground text-foreground")} />
-                </div>
+                    {/* Filled portion */}
+                    <div
+                      className="absolute inset-0 overflow-hidden"
+                      style={{ width: isFull ? "100%" : isHalf ? "50%" : "0%" }}
+                    >
+                      <Star className={cn(starSize, "fill-foreground text-foreground")} />
+                    </div>
 
-                {/* Interactive click areas */}
-                {interactive && !isSubmitting && (
-                  <>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
+                    {/* Interactive click areas */}
+                    {interactive && !isSubmitting && (
+                      <>
                         <button
                           type="button"
                           className="absolute inset-y-0 left-0 w-1/2 cursor-pointer"
@@ -139,13 +138,6 @@ const QuickRating = ({
                           onMouseLeave={() => setHoverRating(null)}
                           aria-label={`Rate ${star - 0.5} stars`}
                         />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p className="text-xs">{star - 0.5} stars</p>
-                      </TooltipContent>
-                    </Tooltip>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
                         <button
                           type="button"
                           className="absolute inset-y-0 right-0 w-1/2 cursor-pointer"
@@ -154,17 +146,17 @@ const QuickRating = ({
                           onMouseLeave={() => setHoverRating(null)}
                           aria-label={`Rate ${star} stars`}
                         />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p className="text-xs">{star} {star === 1 ? 'star' : 'stars'}</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </>
-                )}
-              </div>
-            );
-          })}
-        </div>
+                      </>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p className="text-xs">{tooltipText}</p>
+          </TooltipContent>
+        </Tooltip>
       </TooltipProvider>
     );
   };
