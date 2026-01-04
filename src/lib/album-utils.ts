@@ -2,6 +2,34 @@ import { supabase } from "@/integrations/supabase/client";
 import { AlbumSearchResult } from "./apple-music";
 
 /**
+ * Generate a client-side slug for an album (for href purposes).
+ * This matches the format used by the database generate_album_slug function.
+ */
+export function generateClientAlbumSlug(artistName: string, albumTitle: string): string {
+  const combined = `${artistName} ${albumTitle}`;
+  return combined
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .substring(0, 100);
+}
+
+/**
+ * Generate a client-side slug for an artist (for href purposes).
+ */
+export function generateClientArtistSlug(artistName: string): string {
+  return artistName
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .substring(0, 100);
+}
+
+/**
  * Creates an album in the database if it doesn't exist, then navigates to it.
  * 
  * This is a shared utility to avoid code duplication across Search, Artist, and Feed pages.
