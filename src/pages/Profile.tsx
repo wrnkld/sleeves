@@ -764,7 +764,7 @@ const Profile = () => {
         <div className="flex justify-center">
           <TabsList>
             <TabsTrigger value="favorites">Favorites</TabsTrigger>
-            <TabsTrigger value="current">Current</TabsTrigger>
+            <TabsTrigger value="currents">Currents</TabsTrigger>
             <TabsTrigger value="lists">Lists</TabsTrigger>
             <TabsTrigger value="reviews">Reviews</TabsTrigger>
           </TabsList>
@@ -777,7 +777,7 @@ const Profile = () => {
             tabType="favorites"
           />
         </TabsContent>
-        <TabsContent value="current" className="mt-6">
+        <TabsContent value="currents" className="mt-6">
           <ProfileAlbumsTab
             albums={current}
             onAlbumClick={(slug) => navigate(`/album/${slug}`)}
