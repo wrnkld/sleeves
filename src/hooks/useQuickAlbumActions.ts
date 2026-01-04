@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import type { AlbumSearchResult } from "@/lib/apple-music";
 
 interface AlbumStatus {
   albumId: string;
@@ -8,19 +9,13 @@ interface AlbumStatus {
   isCurrent: boolean;
 }
 
-interface AlbumData {
-  appleId: string;
-  albumTitle: string;
-  artistName: string;
-  year?: number;
-  artworkUrl?: string;
-}
-
 /**
  * Hook to manage quick favorite/current actions for a list of albums.
  * Handles fetching statuses and toggling them with proper database operations.
+ * 
+ * @param albums - Array of AlbumSearchResult from Apple Music API
  */
-export function useQuickAlbumActions(albums: AlbumData[]) {
+export function useQuickAlbumActions(albums: AlbumSearchResult[]) {
   const [userId, setUserId] = useState<string | null>(null);
   const [statuses, setStatuses] = useState<AlbumStatus[]>([]);
   const [dbAlbumMap, setDbAlbumMap] = useState<Map<string, string>>(new Map()); // appleId -> dbId

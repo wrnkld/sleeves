@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { searchAlbums, searchArtists, AlbumSearchResult, ArtistSearchResult } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
@@ -45,19 +45,7 @@ const SearchAlbumsTab = ({
   albumResults: AlbumSearchResult[];
   onAlbumClick: (albumId: string, e: React.MouseEvent) => void;
 }) => {
-  const albumsData = useMemo(
-    () =>
-      albumResults.map((a) => ({
-        appleId: a.appleId,
-        albumTitle: a.albumTitle,
-        artistName: a.artistName,
-        year: a.year,
-        artworkUrl: a.artworkUrl,
-      })),
-    [albumResults]
-  );
-
-  const { statuses, toggleFavorite, toggleCurrent, userId, dbAlbumMap } = useQuickAlbumActions(albumsData);
+  const { statuses, toggleFavorite, toggleCurrent, userId, dbAlbumMap } = useQuickAlbumActions(albumResults);
 
   if (loading) {
     return showSearchLoader ? (
