@@ -290,7 +290,6 @@ export type Database = {
       quick_ratings: {
         Row: {
           album_id: string
-          comment: string | null
           created_at: string
           id: string
           rating: number
@@ -299,7 +298,6 @@ export type Database = {
         }
         Insert: {
           album_id: string
-          comment?: string | null
           created_at?: string
           id?: string
           rating: number
@@ -308,7 +306,6 @@ export type Database = {
         }
         Update: {
           album_id?: string
-          comment?: string | null
           created_at?: string
           id?: string
           rating?: number

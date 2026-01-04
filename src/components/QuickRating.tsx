@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -9,7 +8,6 @@ import { cn } from "@/lib/utils";
 interface QuickRatingEntry {
   id: string;
   rating: number;
-  comment: string | null;
   created_at: string;
   user_id: string;
   profiles: {
@@ -22,12 +20,12 @@ interface QuickRatingProps {
   quickRatings: QuickRatingEntry[];
   userQuickRating: QuickRatingEntry | null;
   userId: string | null;
-  onSubmit: (rating: number, comment: string) => Promise<void>;
+  onSubmit: (rating: number) => Promise<void>;
   onDelete: () => Promise<void>;
 }
 
 /**
- * Quick rating component with 5-star rating and short comment.
+ * Quick rating component with 5-star rating.
  * Shows a feed of ratings from other users below.
  */
 const QuickRating = ({
@@ -40,7 +38,6 @@ const QuickRating = ({
   const navigate = useNavigate();
   const [rating, setRating] = useState<number>(userQuickRating?.rating || 0);
   const [hoverRating, setHoverRating] = useState<number | null>(null);
-  const [comment, setComment] = useState(userQuickRating?.comment || "");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isEditing, setIsEditing] = useState(!userQuickRating);
 
@@ -48,11 +45,9 @@ const QuickRating = ({
   useEffect(() => {
     if (userQuickRating) {
       setRating(userQuickRating.rating);
-      setComment(userQuickRating.comment || "");
       setIsEditing(false);
     } else {
       setRating(0);
-      setComment("");
       setIsEditing(true);
     }
   }, [userQuickRating]);
@@ -67,7 +62,7 @@ const QuickRating = ({
     if (rating === 0) return;
     setIsSubmitting(true);
     try {
-      await onSubmit(rating, comment);
+      await onSubmit(rating);
       setIsEditing(false);
     } finally {
       setIsSubmitting(false);
@@ -79,7 +74,6 @@ const QuickRating = ({
     try {
       await onDelete();
       setRating(0);
-      setComment("");
       setIsEditing(true);
     } finally {
       setIsSubmitting(false);
@@ -157,71 +151,49 @@ const QuickRating = ({
             )}
           </div>
 
-          {isEditing && (
-            <>
-              <Textarea
-                placeholder="Add a quick thought (optional, max 280 chars)"
-                value={comment}
-                onChange={(e) => setComment(e.target.value.slice(0, 280))}
-                className="resize-none h-20 text-sm"
-                maxLength={280}
-              />
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-muted-foreground">
-                  {comment.length}/280
-                </span>
-                <div className="flex gap-2">
-                  {userQuickRating && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        setRating(userQuickRating.rating);
-                        setComment(userQuickRating.comment || "");
-                        setIsEditing(false);
-                      }}
-                      disabled={isSubmitting}
-                    >
-                      Cancel
-                    </Button>
-                  )}
-                  <Button
-                    size="sm"
-                    onClick={handleSubmit}
-                    disabled={rating === 0 || isSubmitting}
-                  >
-                    {isSubmitting ? "Saving..." : userQuickRating ? "Update" : "Rate"}
-                  </Button>
-                </div>
-              </div>
-            </>
+          {isEditing && rating > 0 && (
+            <div className="flex gap-2">
+              {userQuickRating && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setRating(userQuickRating.rating);
+                    setIsEditing(false);
+                  }}
+                  disabled={isSubmitting}
+                >
+                  Cancel
+                </Button>
+              )}
+              <Button
+                size="sm"
+                onClick={handleSubmit}
+                disabled={rating === 0 || isSubmitting}
+              >
+                {isSubmitting ? "Saving..." : userQuickRating ? "Update" : "Rate"}
+              </Button>
+            </div>
           )}
 
           {!isEditing && userQuickRating && (
-            <div className="space-y-2">
-              {userQuickRating.comment && (
-                <p className="text-sm text-muted-foreground">
-                  {userQuickRating.comment}
-                </p>
-              )}
-              <div className="flex gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setIsEditing(true)}
-                >
-                  Edit
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleDelete}
-                  disabled={isSubmitting}
-                  className="text-destructive hover:text-destructive"
-                >
-                  Delete
-                </Button>
-              </div>
+            <div className="flex gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsEditing(true)}
+              >
+                Edit
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleDelete}
+                disabled={isSubmitting}
+                className="text-destructive hover:text-destructive"
+              >
+                Delete
+              </Button>
             </div>
           )}
         </div>
@@ -231,7 +203,7 @@ const QuickRating = ({
       {otherRatings.length > 0 && (
         <div className="space-y-4 pt-4 border-t border-border">
           {otherRatings.map((entry) => (
-            <div key={entry.id} className="flex gap-3">
+            <div key={entry.id} className="flex gap-3 items-center">
               <a
                 href={`/u/${entry.profiles.username}`}
                 onClick={(e) => {
@@ -247,27 +219,18 @@ const QuickRating = ({
                   </AvatarFallback>
                 </Avatar>
               </a>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <a
-                    href={`/u/${entry.profiles.username}`}
-                    onClick={(e) => {
-                      if (e.metaKey || e.ctrlKey) return;
-                      e.preventDefault();
-                      navigate(`/u/${entry.profiles.username}`);
-                    }}
-                    className="text-sm font-medium hover:underline"
-                  >
-                    {entry.profiles.username}
-                  </a>
-                  {renderStars(entry.rating, false, "sm")}
-                </div>
-                {entry.comment && (
-                  <p className="text-sm text-muted-foreground mt-1">
-                    {entry.comment}
-                  </p>
-                )}
-              </div>
+              <a
+                href={`/u/${entry.profiles.username}`}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey) return;
+                  e.preventDefault();
+                  navigate(`/u/${entry.profiles.username}`);
+                }}
+                className="text-sm font-medium hover:underline"
+              >
+                {entry.profiles.username}
+              </a>
+              {renderStars(entry.rating, false, "sm")}
             </div>
           ))}
         </div>
