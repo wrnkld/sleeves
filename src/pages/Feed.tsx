@@ -15,6 +15,15 @@ import {
 import { toast } from "sonner";
 import { useIsMobile } from "@/hooks/use-mobile";
 import ListDropdown from "@/components/ListDropdown";
+import PeopleGrid from "@/components/PeopleGrid";
+
+interface NewUser {
+  id: string;
+  username: string;
+  first_name: string | null;
+  last_name: string | null;
+  avatar_url: string | null;
+}
 interface Activity {
   id: string;
   type: string;
@@ -71,6 +80,7 @@ const Feed = () => {
   const [albumStatuses, setAlbumStatuses] = useState<Map<string, { isFavorite: boolean; isCurrent: boolean }>>(new Map());
   const [hoveredAlbumId, setHoveredAlbumId] = useState<string | null>(null);
   const [openListMenuActivityId, setOpenListMenuActivityId] = useState<string | null>(null);
+  const [newUsers, setNewUsers] = useState<NewUser[]>([]);
   const navigate = useNavigate();
   const showLoader = useStableLoading(loading);
   const isMobile = useIsMobile();
@@ -93,6 +103,17 @@ const Feed = () => {
         .eq("follower", user.id);
 
       if (!followsData || followsData.length === 0) {
+        // Fetch newest users to display
+        const { data: usersData } = await supabase
+          .from("profiles")
+          .select("id, username, first_name, last_name, avatar_url")
+          .neq("id", user.id)
+          .order("created_at", { ascending: false })
+          .limit(20);
+        
+        if (usersData) {
+          setNewUsers(usersData);
+        }
         setLoading(false);
         return;
       }
@@ -295,8 +316,45 @@ const Feed = () => {
   return (
     <div className="p-8">
       {activities.length === 0 ? (
-        <div className="py-8 text-center text-muted-foreground">
-          Search albums above. Follow people to see activity.
+        <div className="flex flex-col items-center">
+          {/* Hand-drawn arrow pointing up to search */}
+          <svg 
+            className="w-16 h-16 text-muted-foreground mb-2" 
+            viewBox="0 0 64 64" 
+            fill="none" 
+            stroke="currentColor" 
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M32 48 C30 40, 28 30, 30 20 C31 15, 33 10, 35 6" />
+            <path d="M28 14 C30 10, 34 6, 35 6 C35 6, 38 10, 42 16" />
+          </svg>
+          
+          <p className="text-muted-foreground text-center mb-2">
+            Search albums above. Follow people to see activity.
+          </p>
+          
+          {/* Hand-drawn arrow pointing down to people */}
+          <svg 
+            className="w-16 h-16 text-muted-foreground mt-2 mb-6" 
+            viewBox="0 0 64 64" 
+            fill="none" 
+            stroke="currentColor" 
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M32 16 C34 24, 36 34, 34 44 C33 49, 31 54, 29 58" />
+            <path d="M36 50 C34 54, 30 58, 29 58 C29 58, 26 54, 22 48" />
+          </svg>
+
+          {/* Show newest users */}
+          {newUsers.length > 0 && (
+            <div className="w-full">
+              <PeopleGrid people={newUsers} emptyMessage="No users yet" />
+            </div>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
