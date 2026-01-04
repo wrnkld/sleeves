@@ -29,35 +29,33 @@ export function RatingDistribution({ ratings, variant = "default" }: RatingDistr
 
   if (totalRatings === 0) return null;
 
-  // Tiny variant - just bars and average score, inline
+  // Tiny variant - wider bars with individual tooltips
   if (variant === "tiny") {
     return (
       <TooltipProvider delayDuration={0}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div className="flex items-end gap-1.5 cursor-default">
-              <div className="flex items-end gap-[2px] h-4">
-                {distribution.map(({ rating, count }) => {
-                  const heightPercentage = maxCount > 0 ? (count / maxCount) * 100 : 0;
-                  return (
+        <div className="flex items-end gap-[3px] h-5">
+          {distribution.map(({ rating, count }) => {
+            const heightPercentage = maxCount > 0 ? (count / maxCount) * 100 : 0;
+            return (
+              <Tooltip key={rating}>
+                <TooltipTrigger asChild>
+                  <button className="flex items-end h-full focus:outline-none">
                     <div
-                      key={rating}
-                      className="w-1 bg-foreground/70 rounded-t-[1px]"
+                      className="w-1.5 bg-foreground/70 hover:bg-foreground transition-colors rounded-t-[1px]"
                       style={{ 
                         height: `${heightPercentage}%`, 
                         minHeight: count > 0 ? '3px' : '2px' 
                       }}
                     />
-                  );
-                })}
-              </div>
-              <span className="text-xs font-medium leading-none">{averageRating}</span>
-            </div>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p className="text-xs">{totalRatings} rating{totalRatings !== 1 ? 's' : ''} · avg {averageRating}</p>
-          </TooltipContent>
-        </Tooltip>
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="text-xs">{rating} {rating === 1 ? 'star' : 'stars'} · {count}</p>
+                </TooltipContent>
+              </Tooltip>
+            );
+          })}
+        </div>
       </TooltipProvider>
     );
   }
