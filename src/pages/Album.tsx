@@ -391,7 +391,7 @@ const Album = () => {
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
-                        Ratings
+                        Ratings{quickRatings.length > 0 && ` ${(quickRatings.reduce((sum, r) => sum + r.rating, 0) / quickRatings.length).toFixed(1)}`}
                       </Badge>
                       {quickRatings.length > 0 && (
                         <RatingDistribution ratings={quickRatings} variant="tiny" />
