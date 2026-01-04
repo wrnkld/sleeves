@@ -46,7 +46,7 @@ const SearchAlbumsTab = ({
   albumResults: AlbumSearchResult[];
   onAlbumClick: (albumId: string, e: React.MouseEvent) => void;
 }) => {
-  const { statuses, toggleFavorite, toggleCurrent, userId, dbAlbumMap } = useQuickAlbumActions(albumResults);
+  const { statuses, toggleFavorite, toggleCurrent, userId, dbAlbumMap, getDbAlbumId } = useQuickAlbumActions(albumResults);
 
   if (loading) {
     return showSearchLoader ? (
@@ -74,6 +74,7 @@ const SearchAlbumsTab = ({
       onToggleCurrent={toggleCurrent}
       userId={userId || undefined}
       dbAlbumIdMap={dbAlbumMap}
+      getDbAlbumId={getDbAlbumId}
     />
   );
 };

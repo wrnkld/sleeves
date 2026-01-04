@@ -166,6 +166,45 @@ const Artist = () => {
         onToggleCurrent={toggleCurrent}
         userId={userId || undefined}
         dbAlbumIdMap={dbAlbumMap}
+        getDbAlbumId={async (appleId) => {
+          // Use the quick actions hook's ensureAlbumExists logic
+          let dbId = dbAlbumMap.get(appleId);
+          if (dbId) return dbId;
+          
+          const album = albums.find(a => a.appleId === appleId);
+          if (!album) return null;
+          
+          const { data: slug } = await supabase.rpc("generate_album_slug", {
+            artist_name: album.artistName,
+            album_title: album.albumTitle,
+          });
+          
+          const { data: newAlbum, error } = await supabase
+            .from("albums")
+            .insert({
+              apple_music_id: appleId,
+              artist_name: album.artistName,
+              album_title: album.albumTitle,
+              year: album.year || null,
+              artwork_url: album.artworkUrl || null,
+              slug: slug || "",
+            })
+            .select()
+            .single();
+          
+          if (error) {
+            // Might already exist (race condition), try to fetch
+            const { data: existing } = await supabase
+              .from("albums")
+              .select("id")
+              .eq("apple_music_id", appleId)
+              .maybeSingle();
+            
+            return existing?.id || null;
+          }
+          
+          return newAlbum?.id || null;
+        }}
       />
     </div>
   );
