@@ -1,6 +1,7 @@
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useState } from "react";
 import { useStableLoading } from "@/hooks/useStableLoading";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import DOMPurify from "dompurify";
 import { Button } from "@/components/ui/button";
 import ReviewForm from "@/components/ReviewForm";
@@ -175,6 +176,9 @@ const Album = () => {
   const activeTab = searchParams.get("tab") || "details";
   const isLoading = isNavigating || loading || (activeTab === "details" && loadingDetails);
   const showLoader = useStableLoading(isLoading);
+
+  // Set document title
+  useDocumentTitle(album ? `${album.album_title} by ${album.artist_name}` : null);
 
   // Show loader only when stable loading says so, but KEEP showing album content during loading
   // to avoid flash. The loader overlays or replaces only if there's no album to show.

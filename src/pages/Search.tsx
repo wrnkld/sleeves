@@ -9,6 +9,7 @@ import ArtistGrid from "@/components/ArtistGrid";
 import ListGrid from "@/components/ListGrid";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useQuickAlbumActions } from "@/hooks/useQuickAlbumActions";
@@ -91,6 +92,9 @@ const Search = () => {
   const showSearchLoader = useStableLoading(loading);
   const query = searchParams.get("q") || "";
   const requestIdRef = useRef(0);
+
+  // Set document title
+  useDocumentTitle(query ? `Search: ${query}` : "Search");
 
   const performSearch = useCallback(async (term: string) => {
     const currentRequestId = ++requestIdRef.current;
