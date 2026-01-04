@@ -338,6 +338,37 @@ const Profile = () => {
     }
   }, [profile?.id]);
 
+  // Lightweight refetch for follow changes (just counts + isFollowing, not full profile)
+  const refetchFollowState = useCallback(async () => {
+    if (!profile?.id) return;
+
+    const [{ count: followers }, { count: following }] = await Promise.all([
+      supabase
+        .from("follows")
+        .select("*", { count: "exact", head: true })
+        .eq("following", profile.id),
+      supabase
+        .from("follows")
+        .select("*", { count: "exact", head: true })
+        .eq("follower", profile.id),
+    ]);
+
+    setFollowerCount(followers || 0);
+    setFollowingCount(following || 0);
+
+    // Update isFollowing for current user
+    if (currentUserId && currentUserId !== profile.id) {
+      const { data: followData } = await supabase
+        .from("follows")
+        .select("*")
+        .eq("follower", currentUserId)
+        .eq("following", profile.id)
+        .maybeSingle();
+
+      setIsFollowing(!!followData);
+    }
+  }, [profile?.id, currentUserId]);
+
   // Real-time subscription for follower/following counts and lists
   useEffect(() => {
     if (!profile?.id) return;
@@ -698,7 +729,7 @@ const Profile = () => {
                 profileUserId={profile.id}
                 currentUserId={currentUserId}
                 initialIsFollowing={isFollowing}
-                onFollowChange={loadProfile}
+                onFollowChange={refetchFollowState}
               />
             )}
           </div>
@@ -984,7 +1015,7 @@ const Profile = () => {
         profileUserId={profile.id}
         type={followersModalType}
         currentUserId={currentUserId}
-        onFollowChange={loadProfile}
+        onFollowChange={refetchFollowState}
       />
     </div>
   );

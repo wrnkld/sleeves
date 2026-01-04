@@ -173,26 +173,32 @@ const Search = () => {
       }
 
       const searchTerms = term.trim().split(/\s+/).filter(Boolean);
-      const escapedTerms = searchTerms.map(t => escapeLikePattern(t));
       
-      const orConditions = escapedTerms.flatMap(t => [
-        `username.ilike.%${t}%`,
-        `first_name.ilike.%${t}%`,
-        `last_name.ilike.%${t}%`
-      ]).join(',');
+      // Only search people if there are valid search terms
+      if (searchTerms.length > 0) {
+        const escapedTerms = searchTerms.map(t => escapeLikePattern(t));
+        
+        const orConditions = escapedTerms.flatMap(t => [
+          `username.ilike.%${t}%`,
+          `first_name.ilike.%${t}%`,
+          `last_name.ilike.%${t}%`
+        ]).join(',');
 
-      const { data: peopleData } = await supabase
-        .from("profiles")
-        .select("id, username, first_name, last_name, avatar_url")
-        .or(orConditions)
-        .order("username", { ascending: true })
-        .limit(20);
+        const { data: peopleData } = await supabase
+          .from("profiles")
+          .select("id, username, first_name, last_name, avatar_url")
+          .or(orConditions)
+          .order("username", { ascending: true })
+          .limit(20);
 
-      // Guard against stale responses
-      if (currentRequestId !== requestIdRef.current) return;
+        // Guard against stale responses
+        if (currentRequestId !== requestIdRef.current) return;
 
-      if (peopleData) {
-        setPeopleResults(peopleData);
+        if (peopleData) {
+          setPeopleResults(peopleData);
+        }
+      } else {
+        setPeopleResults([]);
       }
     } catch (error) {
       // Only show error for latest request
