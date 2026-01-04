@@ -1,5 +1,5 @@
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import DOMPurify from "dompurify";
@@ -113,27 +113,13 @@ const Album = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const appleId = searchParams.get("aid");
-  
-  useEffect(() => {
-    if (!id || !appleId) return;
 
-    let cancelled = false;
-    (async () => {
-      try {
-        const slug = await ensureAlbumExistsByAppleId(appleId);
-        if (!cancelled && slug && slug !== id) {
-          navigate(`/album/${slug}`, { replace: true });
-        }
-      } catch {
-        // If creation fails, fall back to the normal "Album not found" state.
-      }
-    })();
+  // When opening an album in a new tab from Apple Music results, we may need to
+  // create the album first and/or re-fetch even if the slug matches.
+  const albumExistsRef = useRef(false);
+  const [albumReloadToken, setAlbumReloadToken] = useState(0);
+  const [isResolvingAid, setIsResolvingAid] = useState(false);
 
-    return () => {
-      cancelled = true;
-    };
-  }, [id, appleId, navigate]);
-  
   // Use custom hooks for data and actions
   const {
     album,
@@ -155,7 +141,46 @@ const Album = () => {
     reloadReviews,
     reloadLists,
     reloadUserLists,
-  } = useAlbum(id);
+  } = useAlbum(id, albumReloadToken);
+
+  useEffect(() => {
+    albumExistsRef.current = !!album;
+  }, [album]);
+
+  useEffect(() => {
+    if (!id || !appleId) return;
+
+    let cancelled = false;
+    setIsResolvingAid(true);
+
+    (async () => {
+      try {
+        const slug = await ensureAlbumExistsByAppleId(appleId);
+
+        if (cancelled) return;
+
+        // If the canonical DB slug differs, redirect.
+        if (slug && slug !== id) {
+          navigate(`/album/${slug}`, { replace: true });
+          return;
+        }
+
+        // If the slug matches, we may have already queried before the insert finished.
+        // Force a refetch once.
+        if (!albumExistsRef.current) {
+          setAlbumReloadToken((t) => t + 1);
+        }
+      } catch {
+        // If creation fails, fall back to the normal "Album not found" state.
+      } finally {
+        if (!cancelled) setIsResolvingAid(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, appleId, navigate]);
 
   const {
     toggleFavorite,
@@ -196,7 +221,7 @@ const Album = () => {
   };
 
   const activeTab = searchParams.get("tab") || "details";
-  const isLoading = isNavigating || loading || (activeTab === "details" && loadingDetails);
+  const isLoading = isResolvingAid || isNavigating || loading || (activeTab === "details" && loadingDetails);
   const showLoader = useStableLoading(isLoading);
 
   // Set document title
