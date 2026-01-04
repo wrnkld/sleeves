@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { searchAlbums, searchArtists, AlbumSearchResult, ArtistSearchResult } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
@@ -101,8 +101,10 @@ const Search = () => {
   const [loading, setLoading] = useState(false);
   const showSearchLoader = useStableLoading(loading);
   const query = searchParams.get("q") || "";
+  const requestIdRef = useRef(0);
 
   const performSearch = useCallback(async (term: string) => {
+    const currentRequestId = ++requestIdRef.current;
     setLoading(true);
     try {
       const escapeLikePattern = (str: string): string => {
@@ -118,6 +120,10 @@ const Search = () => {
         searchAlbums(term),
         searchArtists(term),
       ]);
+      
+      // Guard against stale responses
+      if (currentRequestId !== requestIdRef.current) return;
+      
       setAlbumResults(albums);
       
       const { getArtistAlbums } = await import("@/lib/apple-music");
@@ -131,6 +137,9 @@ const Search = () => {
           };
         })
       );
+      
+      // Guard against stale responses
+      if (currentRequestId !== requestIdRef.current) return;
       
       const uniqueArtists = artistsWithAlbums.reduce((acc, artist) => {
         const existingIndex = acc.findIndex(
@@ -150,6 +159,9 @@ const Search = () => {
         .ilike("title", `%${escapedTerm}%`)
         .order("created_at", { ascending: false })
         .limit(20);
+
+      // Guard against stale responses
+      if (currentRequestId !== requestIdRef.current) return;
 
       if (listsData) {
         const listsWithDetails = await Promise.all(
@@ -173,6 +185,10 @@ const Search = () => {
             };
           })
         );
+        
+        // Guard against stale responses
+        if (currentRequestId !== requestIdRef.current) return;
+        
         setListResults(listsWithDetails);
       }
 
@@ -192,10 +208,16 @@ const Search = () => {
         .order("username", { ascending: true })
         .limit(20);
 
+      // Guard against stale responses
+      if (currentRequestId !== requestIdRef.current) return;
+
       if (peopleData) {
         setPeopleResults(peopleData);
       }
     } catch (error) {
+      // Only show error for latest request
+      if (currentRequestId !== requestIdRef.current) return;
+      
       console.error("Search error:", error);
       toast({
         title: "Search failed",
@@ -203,7 +225,10 @@ const Search = () => {
         variant: "destructive",
       });
     } finally {
-      setLoading(false);
+      // Only update loading state for latest request
+      if (currentRequestId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   }, [toast]);
 
