@@ -127,54 +127,69 @@ const QuickRating = ({
     );
   };
 
-  const RatingRow = ({ 
-    username, 
-    avatarUrl, 
-    rating, 
+  const RatingRow = ({
+    username,
+    avatarUrl,
+    rating,
     interactive = false,
-    isCurrentUser = false
-  }: { 
-    username: string; 
-    avatarUrl: string | null; 
+    linkable = true,
+  }: {
+    username: string;
+    avatarUrl: string | null;
     rating: number;
     interactive?: boolean;
-    isCurrentUser?: boolean;
-  }) => (
-    <div className="flex items-center justify-between py-3">
-      <div className="flex items-center gap-2">
-        <a
-          href={`/u/${username}`}
-          onClick={(e) => {
-            if (e.metaKey || e.ctrlKey) return;
-            e.preventDefault();
-            navigate(`/u/${username}`);
-          }}
-          className="hover:opacity-80 transition-opacity"
-        >
-          <Avatar className="w-8 h-8">
-            <AvatarImage src={avatarUrl || undefined} />
-            <AvatarFallback className="text-sm">
-              {username[0]?.toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-        </a>
-        <a
-          href={`/u/${username}`}
-          onClick={(e) => {
-            if (e.metaKey || e.ctrlKey) return;
-            e.preventDefault();
-            navigate(`/u/${username}`);
-          }}
-          className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-        >
-          {username}
-        </a>
+    linkable?: boolean;
+  }) => {
+    const displayName = username || "Loading…";
+    const fallbackChar = displayName[0] ? displayName[0].toUpperCase() : "?";
+
+    return (
+      <div className="flex items-center justify-between py-3">
+        <div className="flex items-center gap-2">
+          {linkable ? (
+            <>
+              <a
+                href={`/u/${username}`}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey) return;
+                  e.preventDefault();
+                  navigate(`/u/${username}`);
+                }}
+                className="hover:opacity-80 transition-opacity"
+              >
+                <Avatar className="w-8 h-8">
+                  <AvatarImage src={avatarUrl || undefined} />
+                  <AvatarFallback className="text-sm">{fallbackChar}</AvatarFallback>
+                </Avatar>
+              </a>
+              <a
+                href={`/u/${username}`}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey) return;
+                  e.preventDefault();
+                  navigate(`/u/${username}`);
+                }}
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+              >
+                {displayName}
+              </a>
+            </>
+          ) : (
+            <>
+              <Avatar className="w-8 h-8">
+                <AvatarImage src={avatarUrl || undefined} />
+                <AvatarFallback className="text-sm">{fallbackChar}</AvatarFallback>
+              </Avatar>
+              <span className="text-sm text-muted-foreground">{displayName}</span>
+            </>
+          )}
+        </div>
+        <div className={cn(isSubmitting && interactive && "opacity-50")}>
+          {renderStars(rating, interactive)}
+        </div>
       </div>
-      <div className={cn(isSubmitting && interactive && "opacity-50")}>
-        {renderStars(rating, interactive)}
-      </div>
-    </div>
-  );
+    );
+  };
 
   // If not logged in, just show other ratings
   if (!userId) {
@@ -199,23 +214,18 @@ const QuickRating = ({
   // Logged in - show current user at top, then others
   const currentUserUsername = userQuickRating?.profiles?.username || userProfile?.username || "";
   const currentUserAvatar = userQuickRating?.profiles?.avatar_url || userProfile?.avatar_url || null;
-
-  // Don't show current user row if we don't have their profile info yet
-  const showCurrentUserRow = currentUserUsername.length > 0;
+  const currentUserLinkable = currentUserUsername.length > 0;
 
   return (
     <div className="divide-y divide-border">
       {/* Current user - always at top with interactive stars */}
-      {showCurrentUserRow && (
-        <RatingRow
-          username={currentUserUsername}
-          avatarUrl={currentUserAvatar}
-          rating={displayRating}
-          interactive={true}
-          isCurrentUser={true}
-        />
-      )}
-      
+      <RatingRow
+        username={currentUserUsername}
+        avatarUrl={currentUserAvatar}
+        rating={displayRating}
+        interactive={true}
+        linkable={currentUserLinkable}
+      />
       {/* Other users' ratings */}
       {otherRatings.map((entry) => (
         <RatingRow

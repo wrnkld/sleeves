@@ -175,15 +175,52 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
 
       setUserId(user.id);
 
-      // Load user's profile
-      const { data: profileData } = await supabase
+      // Load or create user's profile (so username/avatar always available)
+      const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
+      const metaUsername = typeof meta.username === "string" ? meta.username : undefined;
+      const baseUsername = (metaUsername || (user.email ? user.email.split("@")[0] : "")).trim();
+      const fallbackUsername = baseUsername || `user-${user.id.slice(0, 6)}`;
+
+      const { data: profileData, error: profileError } = await supabase
         .from("profiles")
         .select("username, avatar_url")
         .eq("id", user.id)
         .maybeSingle();
 
+      if (profileError) {
+        console.error("Error loading profile:", profileError);
+      }
+
       if (profileData) {
         setUserProfile(profileData);
+      } else {
+        const insertPayload = {
+          id: user.id,
+          username: fallbackUsername,
+          first_name: typeof meta.first_name === "string" ? meta.first_name : null,
+          last_name: typeof meta.last_name === "string" ? meta.last_name : null,
+          avatar_url: typeof meta.avatar_url === "string" ? meta.avatar_url : null,
+        };
+
+        const { data: inserted, error: insertError } = await supabase
+          .from("profiles")
+          .insert(insertPayload)
+          .select("username, avatar_url");
+
+        if (!insertError) {
+          const insertedProfile = Array.isArray(inserted) ? inserted[0] : inserted;
+          if (insertedProfile) setUserProfile(insertedProfile);
+          else setUserProfile({ username: fallbackUsername, avatar_url: null });
+        } else {
+          // If insert failed (e.g., row already exists), retry fetch once.
+          const { data: retryProfile } = await supabase
+            .from("profiles")
+            .select("username, avatar_url")
+            .eq("id", user.id)
+            .maybeSingle();
+
+          setUserProfile(retryProfile || { username: fallbackUsername, avatar_url: null });
+        }
       }
 
       // Check favorite status
