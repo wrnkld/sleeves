@@ -44,6 +44,24 @@ interface List {
   album_count?: number;
 }
 
+interface StatusUser {
+  id: string;
+  username: string;
+  avatar_url: string | null;
+}
+
+interface QuickRating {
+  id: string;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+  user_id: string;
+  profiles: {
+    username: string;
+    avatar_url: string | null;
+  };
+}
+
 /**
  * Custom hook for managing album data and state.
  * 
@@ -72,6 +90,10 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
   const [userLists, setUserLists] = useState<{ id: string; title: string; containsAlbum: boolean }[]>([]);
   const [albumDetails, setAlbumDetails] = useState<AlbumDetails | null>(null);
   const [loadingDetails, setLoadingDetails] = useState(false);
+  const [currentUsers, setCurrentUsers] = useState<StatusUser[]>([]);
+  const [favoriteUsers, setFavoriteUsers] = useState<StatusUser[]>([]);
+  const [quickRatings, setQuickRatings] = useState<QuickRating[]>([]);
+  const [userQuickRating, setUserQuickRating] = useState<QuickRating | null>(null);
 
   // True immediately on navigation so the UI never shows stale album content.
   const isNavigating = albumSlug !== loadedSlugRef.current;
@@ -100,6 +122,10 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
     setLists([]);
     setUserLists([]);
     setAlbumDetails(null);
+    setCurrentUsers([]);
+    setFavoriteUsers([]);
+    setQuickRatings([]);
+    setUserQuickRating(null);
 
     const loadAlbum = async () => {
       try {
@@ -135,7 +161,7 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
     };
   }, [albumSlug, reloadToken]);
 
-  // Load reviews, lists, and check auth when album loads
+  // Load reviews, lists, status users, quick ratings, and check auth when album loads
   useEffect(() => {
     if (!album?.id) return;
 
@@ -177,6 +203,18 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
 
       if (reviewData) {
         setUserReview(reviewData as Review);
+      }
+
+      // Load user's quick rating
+      const { data: quickRatingData } = await supabase
+        .from("quick_ratings")
+        .select("*, profiles(username, avatar_url)")
+        .eq("user_id", user.id)
+        .eq("album_id", album.id)
+        .maybeSingle();
+
+      if (quickRatingData) {
+        setUserQuickRating(quickRatingData as QuickRating);
       }
     };
 
@@ -232,9 +270,69 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
       }
     };
 
+    const loadStatusUsers = async () => {
+      if (!album?.id) return;
+
+      // Load users who have this album as current
+      const { data: currentStatuses } = await supabase
+        .from("statuses")
+        .select("user_id, profiles(id, username, avatar_url)")
+        .eq("album_id", album.id)
+        .eq("type", "current")
+        .order("created_at", { ascending: false });
+
+      if (currentStatuses) {
+        const users = currentStatuses
+          .map((s: any) => s.profiles)
+          .filter(Boolean)
+          .map((p: any) => ({
+            id: p.id,
+            username: p.username,
+            avatar_url: p.avatar_url,
+          }));
+        setCurrentUsers(users);
+      }
+
+      // Load users who have this album as favorite
+      const { data: favoriteStatuses } = await supabase
+        .from("statuses")
+        .select("user_id, profiles(id, username, avatar_url)")
+        .eq("album_id", album.id)
+        .eq("type", "favorite")
+        .order("created_at", { ascending: false });
+
+      if (favoriteStatuses) {
+        const users = favoriteStatuses
+          .map((s: any) => s.profiles)
+          .filter(Boolean)
+          .map((p: any) => ({
+            id: p.id,
+            username: p.username,
+            avatar_url: p.avatar_url,
+          }));
+        setFavoriteUsers(users);
+      }
+    };
+
+    const loadQuickRatings = async () => {
+      if (!album?.id) return;
+
+      const { data: ratingsData } = await supabase
+        .from("quick_ratings")
+        .select("*, profiles(username, avatar_url)")
+        .eq("album_id", album.id)
+        .order("created_at", { ascending: false });
+
+      if (ratingsData) {
+        setQuickRatings(ratingsData as QuickRating[]);
+      }
+    };
+
     checkAuthAndStatuses();
     loadReviews();
     loadLists();
+    loadStatusUsers();
+    loadQuickRatings();
   }, [album?.id]);
 
   // Load album details when apple_music_id is available
