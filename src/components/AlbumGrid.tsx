@@ -73,7 +73,11 @@ const AlbumGrid = ({
             artistName={album.artist_name}
             year={album.year || undefined}
             coverUrl={album.artwork_url || undefined}
-            href={album.slug ? `/album/${album.slug}` : undefined}
+            href={(() => {
+              if (!album.slug) return undefined;
+              const includeAid = !!album.apple_music_id && album.id === album.apple_music_id;
+              return `/album/${album.slug}${includeAid ? `?aid=${encodeURIComponent(album.apple_music_id!)}` : ""}`;
+            })()}
             onClick={(e) => onAlbumClick?.(album.slug || album.id, e)}
             showQuickActions={showQuickActions}
             isFavorite={status?.isFavorite ?? false}

@@ -101,3 +101,58 @@ export async function createOrNavigateToAlbum(
   }
 }
 
+/**
+ * Ensures an album exists in the database by Apple Music ID.
+ * Used to make Cmd/Ctrl+Click new-tab navigation reliable even when the album
+ * hasn't been saved yet or the final slug differs due to collisions.
+ */
+export async function ensureAlbumExistsByAppleId(appleId: string): Promise<string> {
+  // Check if it already exists
+  const { data: existing } = await supabase
+    .from("albums")
+    .select("slug")
+    .eq("apple_music_id", appleId)
+    .maybeSingle();
+
+  if (existing?.slug) return existing.slug;
+
+  // Fetch details from Apple Music so we can create it
+  const { getAlbumDetails } = await import("@/lib/apple-music");
+  const details = await getAlbumDetails(appleId);
+  if (!details) throw new Error("Could not fetch album details");
+
+  const { data: slug } = await supabase.rpc("generate_album_slug", {
+    artist_name: details.artistName,
+    album_title: details.albumTitle,
+  });
+
+  const { data, error } = await supabase
+    .from("albums")
+    .insert({
+      apple_music_id: details.appleId,
+      artist_name: details.artistName,
+      album_title: details.albumTitle,
+      year: details.year,
+      artwork_url: details.artworkUrl,
+      slug: slug || "",
+    })
+    .select("slug")
+    .single();
+
+  // If we raced another tab inserting, fetch the slug again.
+  if (error) {
+    const { data: raced } = await supabase
+      .from("albums")
+      .select("slug")
+      .eq("apple_music_id", appleId)
+      .maybeSingle();
+
+    if (raced?.slug) return raced.slug;
+    throw error;
+  }
+
+  if (!data?.slug) throw new Error("Album created but missing slug");
+  return data.slug;
+}
+
+

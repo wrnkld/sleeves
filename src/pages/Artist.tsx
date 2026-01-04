@@ -156,6 +156,7 @@ const Artist = () => {
           artist_name: album.artistName,
           year: album.year,
           artwork_url: album.artworkUrl,
+          apple_music_id: album.appleId,
           slug: generateClientAlbumSlug(album.artistName, album.albumTitle),
         }))}
         onAlbumClick={handleAlbumClick}

@@ -1,5 +1,5 @@
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import DOMPurify from "dompurify";
@@ -11,6 +11,7 @@ import CreateListDialog from "@/components/CreateListDialog";
 import { toast } from "sonner";
 import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
+import { ensureAlbumExistsByAppleId } from "@/lib/album-utils";
 import { Heart, PenLine, ListPlus, Headphones, Check, Star, Plus, Trash2 } from "lucide-react";
 import {
   DropdownMenu,
@@ -111,6 +112,27 @@ const Album = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const appleId = searchParams.get("aid");
+  
+  useEffect(() => {
+    if (!id || !appleId) return;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const slug = await ensureAlbumExistsByAppleId(appleId);
+        if (!cancelled && slug && slug !== id) {
+          navigate(`/album/${slug}`, { replace: true });
+        }
+      } catch {
+        // If creation fails, fall back to the normal "Album not found" state.
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, appleId, navigate]);
   
   // Use custom hooks for data and actions
   const {
