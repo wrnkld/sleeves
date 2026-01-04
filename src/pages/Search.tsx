@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { searchAlbums, searchArtists, AlbumSearchResult, ArtistSearchResult } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
-import { createOrNavigateToAlbum } from "@/lib/album-utils";
+import { createOrNavigateToAlbum, generateClientAlbumSlug, generateClientArtistSlug } from "@/lib/album-utils";
 import { fetchListDetails } from "@/lib/list-utils";
 import AlbumGrid from "@/components/AlbumGrid";
 import ArtistGrid from "@/components/ArtistGrid";
@@ -64,6 +64,7 @@ const SearchAlbumsTab = ({
         artist_name: album.artistName,
         year: album.year,
         artwork_url: album.artworkUrl,
+        slug: generateClientAlbumSlug(album.artistName, album.albumTitle),
       }))}
       onAlbumClick={onAlbumClick}
       showQuickActions={!!userId}
@@ -340,6 +341,7 @@ const Search = () => {
                 genre: artist.genre,
                 albumCount: (artist as any).albumCount || 0,
                 artworkUrl: (artist as any).artworkUrl,
+                slug: generateClientArtistSlug(artist.name),
               }))}
               onArtistClick={handleArtistClick}
             />
