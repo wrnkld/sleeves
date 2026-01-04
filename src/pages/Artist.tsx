@@ -136,7 +136,7 @@ const Artist = () => {
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>{sortNewestFirst ? "Sort oldest first" : "Sort newest first"}</p>
+              <p>{sortNewestFirst ? "Oldest first" : "Newest first"}</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
