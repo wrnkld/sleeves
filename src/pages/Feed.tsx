@@ -1,8 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Headphones, Heart, ListPlus, Star, Disc, Check } from "lucide-react";
-import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
+import { Headphones, Heart, ListPlus, Disc, Check } from "lucide-react";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -43,50 +42,16 @@ interface Activity {
   listAlbumCount?: number;
 }
 
-interface ReviewData {
-  id: string;
-  rating: number;
-  body: string | null;
-  created_at: string;
-}
-
-/**
- * Renders star rating with half-star support
- */
-const StarRating = ({ rating }: { rating: number }) => (
-  <div className="flex items-center justify-center gap-0.5">
-    {[1, 2, 3, 4, 5].map((value) => {
-      const isFull = value <= rating;
-      const isHalf = !isFull && value - 0.5 <= rating;
-      return (
-        <div key={value} className="relative w-4 h-4">
-          <Star className="w-4 h-4 fill-muted-foreground/40 absolute" strokeWidth={0} />
-          {isFull && (
-            <Star className="w-4 h-4 fill-foreground absolute" strokeWidth={0} />
-          )}
-          {isHalf && (
-            <div className="absolute overflow-hidden w-[50%] h-full">
-              <Star className="w-4 h-4 fill-foreground" strokeWidth={0} />
-            </div>
-          )}
-        </div>
-      );
-    })}
-  </div>
-);
-
 /**
  * Gets the display label for an activity type.
  * Used to show what action a user took in the activity feed.
  */
-const getActivityLabel = (activity: Activity): { label: string; icon: React.ReactNode | null; isRating?: boolean } => {
+const getActivityLabel = (activity: Activity): { label: string; icon: React.ReactNode | null } => {
   switch (activity.type) {
     case "current":
       return { label: "Current", icon: <Headphones className="w-4 h-4" /> };
     case "favorite":
       return { label: "Favorite", icon: <Heart className="w-4 h-4" /> };
-    case "review":
-      return { label: "", icon: null, isRating: true };
     case "list_add":
     case "list_create":
       return { label: activity.lists?.title || "List", icon: <ListPlus className="w-4 h-4" /> };
@@ -102,11 +67,6 @@ const getActivityLabel = (activity: Activity): { label: string; icon: React.Reac
 const Feed = () => {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedReview, setSelectedReview] = useState<{
-    review: ReviewData;
-    album: Activity["albums"];
-    user: Activity["profiles"];
-  } | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [albumStatuses, setAlbumStatuses] = useState<Map<string, { isFavorite: boolean; isCurrent: boolean }>>(new Map());
   const [hoveredAlbumId, setHoveredAlbumId] = useState<string | null>(null);
@@ -350,22 +310,6 @@ const Feed = () => {
                 if (activity.lists) {
                   navigate(`/list/${activity.lists.id}`);
                 }
-              } else if (activity.type === "review" && activity.albums) {
-                // Fetch the review and open modal
-                const { data: reviewData } = await supabase
-                  .from("reviews")
-                  .select("id, rating, body, created_at")
-                  .eq("user_id", activity.user_id)
-                  .eq("album_id", activity.album_id)
-                  .maybeSingle();
-                
-                if (reviewData) {
-                  setSelectedReview({
-                    review: reviewData,
-                    album: activity.albums,
-                    user: activity.profiles,
-                  });
-                }
               } else if (activity.albums) {
                 navigate(`/album/${activity.albums.slug}`);
               }
@@ -448,27 +392,17 @@ const Feed = () => {
                   <p className="text-sm md:text-base font-medium truncate">
                     {activity.albums?.album_title}
                   </p>
-                  {getActivityLabel(activity).isRating && activity.rating ? (
-                    <div className="flex items-center justify-center gap-2">
-                      <span className="flex-1 text-right text-xs md:text-sm text-muted-foreground truncate">
-                        {activity.profiles.username}
-                      </span>
-                      <StarRating rating={activity.rating} />
-                      <span className="flex-1" />
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-center gap-1.5">
-                      <span className="flex-1 text-right text-xs md:text-sm text-muted-foreground truncate">
-                        {activity.profiles.username}
-                      </span>
-                      <span className="flex-shrink-0">
-                        {getActivityLabel(activity).icon}
-                      </span>
-                      <span className="flex-1 text-left text-xs md:text-sm text-muted-foreground truncate">
-                        {getActivityLabel(activity).label}
-                      </span>
-                    </div>
-                  )}
+                  <div className="flex items-center justify-center gap-1.5">
+                    <span className="flex-1 text-right text-xs md:text-sm text-muted-foreground truncate">
+                      {activity.profiles.username}
+                    </span>
+                    <span className="flex-shrink-0">
+                      {getActivityLabel(activity).icon}
+                    </span>
+                    <span className="flex-1 text-left text-xs md:text-sm text-muted-foreground truncate">
+                      {getActivityLabel(activity).label}
+                    </span>
+                  </div>
                 </div>
 
                 {/* Quick action buttons - desktop only */}
@@ -537,25 +471,6 @@ const Feed = () => {
             );
           })}
         </div>
-      )}
-
-      {selectedReview && selectedReview.album && (
-        <ReviewDetailSheet
-          open={!!selectedReview}
-          onOpenChange={(open) => !open && setSelectedReview(null)}
-          review={selectedReview.review}
-          album={{
-            album_title: selectedReview.album.album_title,
-            artist_name: selectedReview.album.artist_name,
-            artwork_url: selectedReview.album.artwork_url,
-            year: selectedReview.album.year ?? undefined,
-          }}
-          user={{
-            id: selectedReview.user.id,
-            username: selectedReview.user.username,
-            avatar_url: selectedReview.user.avatar_url,
-          }}
-        />
       )}
     </div>
   );
