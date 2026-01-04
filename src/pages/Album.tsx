@@ -373,8 +373,8 @@ const Album = () => {
             <div className="flex justify-center">
               <TabsList>
                 <TabsTrigger value="details">Details</TabsTrigger>
-                <TabsTrigger value="currents">Currents</TabsTrigger>
-                <TabsTrigger value="favorites">Favorites</TabsTrigger>
+                <TabsTrigger value="current">Current</TabsTrigger>
+                <TabsTrigger value="favorite">Favorite</TabsTrigger>
                 <TabsTrigger value="lists">Lists</TabsTrigger>
               </TabsList>
             </div>
@@ -471,13 +471,13 @@ const Album = () => {
                 </div>
               )}
             </TabsContent>
-            <TabsContent value="currents" className="mt-6">
+            <TabsContent value="current" className="mt-6">
               <PeopleGrid
                 people={currentUsers}
                 emptyMessage="No one is currently listening to this album"
               />
             </TabsContent>
-            <TabsContent value="favorites" className="mt-6">
+            <TabsContent value="favorite" className="mt-6">
               <PeopleGrid
                 people={favoriteUsers}
                 emptyMessage="No one has favorited this album yet"

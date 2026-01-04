@@ -47,6 +47,8 @@ interface List {
 interface StatusUser {
   id: string;
   username: string;
+  first_name: string | null;
+  last_name: string | null;
   avatar_url: string | null;
 }
 
@@ -276,7 +278,7 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
       // Load users who have this album as current
       const { data: currentStatuses } = await supabase
         .from("statuses")
-        .select("user_id, profiles(id, username, avatar_url)")
+        .select("user_id, profiles(id, username, first_name, last_name, avatar_url)")
         .eq("album_id", album.id)
         .eq("type", "current")
         .order("created_at", { ascending: false });
@@ -288,6 +290,8 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
           .map((p: any) => ({
             id: p.id,
             username: p.username,
+            first_name: p.first_name,
+            last_name: p.last_name,
             avatar_url: p.avatar_url,
           }));
         setCurrentUsers(users);
@@ -296,7 +300,7 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
       // Load users who have this album as favorite
       const { data: favoriteStatuses } = await supabase
         .from("statuses")
-        .select("user_id, profiles(id, username, avatar_url)")
+        .select("user_id, profiles(id, username, first_name, last_name, avatar_url)")
         .eq("album_id", album.id)
         .eq("type", "favorite")
         .order("created_at", { ascending: false });
@@ -308,6 +312,8 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
           .map((p: any) => ({
             id: p.id,
             username: p.username,
+            first_name: p.first_name,
+            last_name: p.last_name,
             avatar_url: p.avatar_url,
           }));
         setFavoriteUsers(users);
@@ -486,7 +492,7 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
     // Load users who have this album as current
     const { data: currentStatuses } = await supabase
       .from("statuses")
-      .select("user_id, profiles(id, username, avatar_url)")
+      .select("user_id, profiles(id, username, first_name, last_name, avatar_url)")
       .eq("album_id", album.id)
       .eq("type", "current")
       .order("created_at", { ascending: false });
@@ -498,6 +504,8 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
         .map((p: any) => ({
           id: p.id,
           username: p.username,
+          first_name: p.first_name,
+          last_name: p.last_name,
           avatar_url: p.avatar_url,
         }));
       setCurrentUsers(users);
@@ -506,7 +514,7 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
     // Load users who have this album as favorite
     const { data: favoriteStatuses } = await supabase
       .from("statuses")
-      .select("user_id, profiles(id, username, avatar_url)")
+      .select("user_id, profiles(id, username, first_name, last_name, avatar_url)")
       .eq("album_id", album.id)
       .eq("type", "favorite")
       .order("created_at", { ascending: false });
@@ -518,6 +526,8 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
         .map((p: any) => ({
           id: p.id,
           username: p.username,
+          first_name: p.first_name,
+          last_name: p.last_name,
           avatar_url: p.avatar_url,
         }));
       setFavoriteUsers(users);

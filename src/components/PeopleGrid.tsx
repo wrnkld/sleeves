@@ -4,6 +4,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 interface Person {
   id: string;
   username: string;
+  first_name: string | null;
+  last_name: string | null;
   avatar_url: string | null;
 }
 
@@ -13,8 +15,8 @@ interface PeopleGridProps {
 }
 
 /**
- * Grid component for displaying users (avatar + username).
- * Used for Currents and Favorites tabs on album pages.
+ * Grid component for displaying users (avatar + username + real name).
+ * Used for Current and Favorite tabs on album pages.
  */
 const PeopleGrid = ({ people, emptyMessage = "No one yet" }: PeopleGridProps) => {
   const navigate = useNavigate();
@@ -28,6 +30,7 @@ const PeopleGrid = ({ people, emptyMessage = "No one yet" }: PeopleGridProps) =>
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
       {people.map((person) => {
+        const realName = [person.first_name, person.last_name].filter(Boolean).join(" ");
         const handlePersonClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
           if (e.metaKey || e.ctrlKey) return;
           e.preventDefault();
@@ -49,8 +52,11 @@ const PeopleGrid = ({ people, emptyMessage = "No one yet" }: PeopleGridProps) =>
                 </AvatarFallback>
               </Avatar>
             </div>
-            <div className="text-center">
+            <div className="space-y-1 text-center">
               <p className="text-xs md:text-sm text-muted-foreground truncate">{person.username}</p>
+              {realName && (
+                <p className="text-sm md:text-base font-medium truncate">{realName}</p>
+              )}
             </div>
           </a>
         );
