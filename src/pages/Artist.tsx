@@ -4,7 +4,6 @@ import { getArtistInfo, getArtistAlbums, AlbumSearchResult, ArtistInfo } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { createOrNavigateToAlbum } from "@/lib/album-utils";
 import AlbumGrid from "@/components/AlbumGrid";
-import AddToListDialog from "@/components/AddToListDialog";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { ArrowUpDown } from "lucide-react";
@@ -27,10 +26,6 @@ const Artist = () => {
   const [loading, setLoading] = useState(true);
   const [sortNewestFirst, setSortNewestFirst] = useState(true);
   const showLoader = useStableLoading(loading);
-  
-  // Add to list dialog state
-  const [listDialogOpen, setListDialogOpen] = useState(false);
-  const [selectedAlbumDbId, setSelectedAlbumDbId] = useState<string | null>(null);
 
   const sortedAlbums = useMemo(() => {
     return [...albums].sort((a, b) => {
@@ -41,7 +36,7 @@ const Artist = () => {
   }, [albums, sortNewestFirst]);
 
   // Quick actions hook for favorite/current buttons
-  const { userId, statuses, toggleFavorite, toggleCurrent, getDbAlbumId } = useQuickAlbumActions(albums);
+  const { userId, statuses, toggleFavorite, toggleCurrent, dbAlbumMap } = useQuickAlbumActions(albums);
   
   useEffect(() => {
     if (slug) {
@@ -110,14 +105,6 @@ const Artist = () => {
     });
   };
 
-  const handleAddToList = async (appleId: string) => {
-    const dbId = await getDbAlbumId(appleId);
-    if (dbId) {
-      setSelectedAlbumDbId(dbId);
-      setListDialogOpen(true);
-    }
-  };
-
   if (loading) {
     return showLoader ? <FullScreenLoader /> : <div className="py-4" aria-busy="true" />;
   }
@@ -164,17 +151,9 @@ const Artist = () => {
         albumStatuses={statuses}
         onToggleFavorite={toggleFavorite}
         onToggleCurrent={toggleCurrent}
-        onAddToList={userId ? handleAddToList : undefined}
+        userId={userId || undefined}
+        dbAlbumIdMap={dbAlbumMap}
       />
-
-      {userId && selectedAlbumDbId && (
-        <AddToListDialog
-          albumId={selectedAlbumDbId}
-          userId={userId}
-          open={listDialogOpen}
-          onOpenChange={setListDialogOpen}
-        />
-      )}
     </div>
   );
 };

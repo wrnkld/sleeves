@@ -1,0 +1,248 @@
+import { useState, useEffect } from "react";
+import { ListPlus, Check, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+interface UserList {
+  id: string;
+  title: string;
+  containsAlbum: boolean;
+}
+
+interface ListDropdownProps {
+  albumId: string;
+  userId: string;
+  className?: string;
+}
+
+/**
+ * Dropdown menu for adding albums to lists.
+ * Shows user's lists with checkmarks for lists that already contain the album.
+ * Includes option to create a new list.
+ */
+const ListDropdown = ({ albumId, userId, className }: ListDropdownProps) => {
+  const [lists, setLists] = useState<UserList[]>([]);
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [newListTitle, setNewListTitle] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const loadLists = async () => {
+    // Get user's lists
+    const { data: userLists } = await supabase
+      .from("lists")
+      .select("id, title")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
+
+    if (!userLists) return;
+
+    // Check which lists contain this album
+    const { data: listItems } = await supabase
+      .from("list_items")
+      .select("list_id")
+      .eq("album_id", albumId)
+      .in("list_id", userLists.map(l => l.id));
+
+    const containingListIds = new Set(listItems?.map(li => li.list_id) || []);
+
+    setLists(userLists.map(list => ({
+      ...list,
+      containsAlbum: containingListIds.has(list.id),
+    })));
+  };
+
+  const handleAddToList = async (listId: string) => {
+    // Optimistic update
+    setLists(prev => prev.map(list =>
+      list.id === listId ? { ...list, containsAlbum: true } : list
+    ));
+
+    try {
+      // Get max position
+      const { data: maxPosData } = await supabase
+        .from("list_items")
+        .select("position")
+        .eq("list_id", listId)
+        .order("position", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      const nextPosition = maxPosData ? maxPosData.position + 1 : 0;
+
+      const { error } = await supabase.from("list_items").insert({
+        list_id: listId,
+        album_id: albumId,
+        position: nextPosition,
+      });
+
+      if (error) {
+        if (error.code === "23505") {
+          toast.error("Album already in list");
+        } else {
+          throw error;
+        }
+      } else {
+        await supabase.from("activities").insert({
+          user_id: userId,
+          type: "list_add",
+          album_id: albumId,
+          list_id: listId,
+        });
+        toast.success("Added to list");
+      }
+    } catch (error) {
+      // Revert on error
+      setLists(prev => prev.map(list =>
+        list.id === listId ? { ...list, containsAlbum: false } : list
+      ));
+      console.error("Error adding to list:", error);
+      toast.error("Failed to add to list");
+    }
+  };
+
+  const handleCreateList = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newListTitle.trim()) return;
+
+    setLoading(true);
+    try {
+      const { data: newList, error: listError } = await supabase
+        .from("lists")
+        .insert({
+          user_id: userId,
+          title: newListTitle.trim(),
+        })
+        .select()
+        .single();
+
+      if (listError) throw listError;
+
+      // Add the album to the new list
+      const { error: itemError } = await supabase.from("list_items").insert({
+        list_id: newList.id,
+        album_id: albumId,
+        position: 0,
+      });
+
+      if (itemError) throw itemError;
+
+      // Log activities
+      await supabase.from("activities").insert([
+        { user_id: userId, type: "list_create", list_id: newList.id },
+        { user_id: userId, type: "list_add", album_id: albumId, list_id: newList.id },
+      ]);
+
+      toast.success("List created");
+      setNewListTitle("");
+      setCreateDialogOpen(false);
+      
+      // Add to local state
+      setLists(prev => [{ id: newList.id, title: newList.title, containsAlbum: true }, ...prev]);
+    } catch (error) {
+      console.error("Error creating list:", error);
+      toast.error("Failed to create list");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <>
+      <DropdownMenu onOpenChange={(open) => open && loadLists()}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                className={`h-8 w-8 rounded-lg transition-colors duration-200 bg-transparent ${className}`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <ListPlus className="w-4 h-4 flex-shrink-0" />
+              </Button>
+            </DropdownMenuTrigger>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>Add to list</p>
+          </TooltipContent>
+        </Tooltip>
+        <DropdownMenuContent align="end" className="w-56 rounded-lg">
+          <DropdownMenuItem onClick={(e) => {
+            e.stopPropagation();
+            setCreateDialogOpen(true);
+          }}>
+            <Plus className="w-4 h-4 mr-2" />
+            New list
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          {lists.length === 0 ? (
+            <DropdownMenuItem disabled>
+              No lists yet
+            </DropdownMenuItem>
+          ) : (
+            lists.map((list) => (
+              <DropdownMenuItem
+                key={list.id}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (!list.containsAlbum) {
+                    handleAddToList(list.id);
+                  }
+                }}
+                className="flex items-center justify-between"
+              >
+                <span>{list.title}</span>
+                {list.containsAlbum && (
+                  <Check className="w-4 h-4 text-muted-foreground" />
+                )}
+              </DropdownMenuItem>
+            ))
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
+        <DialogContent className="sm:max-w-md" onClick={(e) => e.stopPropagation()}>
+          <DialogHeader>
+            <DialogTitle>Create new list</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleCreateList}>
+            <Input
+              value={newListTitle}
+              onChange={(e) => setNewListTitle(e.target.value)}
+              placeholder="List name"
+              autoFocus
+            />
+            <DialogFooter className="mt-4">
+              <Button type="submit" disabled={loading || !newListTitle.trim()}>
+                Create & add album
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
+
+export default ListDropdown;

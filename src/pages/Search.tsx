@@ -6,7 +6,6 @@ import { createOrNavigateToAlbum } from "@/lib/album-utils";
 import AlbumGrid from "@/components/AlbumGrid";
 import ArtistGrid from "@/components/ArtistGrid";
 import ListGrid from "@/components/ListGrid";
-import AddToListDialog from "@/components/AddToListDialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import FullScreenLoader from "@/components/FullScreenLoader";
@@ -45,9 +44,6 @@ const SearchAlbumsTab = ({
   albumResults: AlbumSearchResult[];
   onAlbumClick: (albumId: string, e: React.MouseEvent) => void;
 }) => {
-  const [listDialogOpen, setListDialogOpen] = useState(false);
-  const [selectedAlbumDbId, setSelectedAlbumDbId] = useState<string | null>(null);
-
   const albumsData = useMemo(
     () =>
       albumResults.map((a) => ({
@@ -60,15 +56,7 @@ const SearchAlbumsTab = ({
     [albumResults]
   );
 
-  const { statuses, toggleFavorite, toggleCurrent, userId, getDbAlbumId } = useQuickAlbumActions(albumsData);
-
-  const handleAddToList = async (appleId: string) => {
-    const dbId = await getDbAlbumId(appleId);
-    if (dbId) {
-      setSelectedAlbumDbId(dbId);
-      setListDialogOpen(true);
-    }
-  };
+  const { statuses, toggleFavorite, toggleCurrent, userId, dbAlbumMap } = useQuickAlbumActions(albumsData);
 
   if (loading) {
     return showSearchLoader ? (
@@ -79,32 +67,22 @@ const SearchAlbumsTab = ({
   }
 
   return (
-    <>
-      <AlbumGrid
-        albums={albumResults.map((album) => ({
-          id: album.appleId,
-          album_title: album.albumTitle,
-          artist_name: album.artistName,
-          year: album.year,
-          artwork_url: album.artworkUrl,
-        }))}
-        onAlbumClick={onAlbumClick}
-        showQuickActions={!!userId}
-        albumStatuses={statuses}
-        onToggleFavorite={toggleFavorite}
-        onToggleCurrent={toggleCurrent}
-        onAddToList={userId ? handleAddToList : undefined}
-      />
-
-      {userId && selectedAlbumDbId && (
-        <AddToListDialog
-          albumId={selectedAlbumDbId}
-          userId={userId}
-          open={listDialogOpen}
-          onOpenChange={setListDialogOpen}
-        />
-      )}
-    </>
+    <AlbumGrid
+      albums={albumResults.map((album) => ({
+        id: album.appleId,
+        album_title: album.albumTitle,
+        artist_name: album.artistName,
+        year: album.year,
+        artwork_url: album.artworkUrl,
+      }))}
+      onAlbumClick={onAlbumClick}
+      showQuickActions={!!userId}
+      albumStatuses={statuses}
+      onToggleFavorite={toggleFavorite}
+      onToggleCurrent={toggleCurrent}
+      userId={userId || undefined}
+      dbAlbumIdMap={dbAlbumMap}
+    />
   );
 };
 

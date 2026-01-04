@@ -2,7 +2,6 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import AlbumGrid from "@/components/AlbumGrid";
-import AddToListDialog from "@/components/AddToListDialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -63,10 +62,6 @@ const List = () => {
   const isDragging = useRef<boolean>(false);
   const showLoader = useStableLoading(loading);
   const { userId, statuses, toggleFavorite, toggleCurrent } = useProfileAlbumActions(albums);
-  
-  // Add to list dialog state
-  const [listDialogOpen, setListDialogOpen] = useState(false);
-  const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(null);
 
   useEffect(() => {
     loadList();
@@ -334,20 +329,8 @@ const List = () => {
         albumStatuses={statuses}
         onToggleFavorite={toggleFavorite}
         onToggleCurrent={toggleCurrent}
-        onAddToList={userId ? (albumId) => {
-          setSelectedAlbumId(albumId);
-          setListDialogOpen(true);
-        } : undefined}
+        userId={userId || undefined}
       />
-
-      {userId && selectedAlbumId && (
-        <AddToListDialog
-          albumId={selectedAlbumId}
-          userId={userId}
-          open={listDialogOpen}
-          onOpenChange={setListDialogOpen}
-        />
-      )}
 
       {/* Edit Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>

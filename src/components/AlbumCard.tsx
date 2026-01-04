@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Music, Heart, Headphones, Check, ListPlus } from "lucide-react";
+import { Music, Heart, Headphones, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import {
@@ -9,6 +9,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useIsMobile } from "@/hooks/use-mobile";
+import ListDropdown from "./ListDropdown";
 
 interface AlbumCardProps {
   id: string;
@@ -28,8 +29,10 @@ interface AlbumCardProps {
   onToggleFavorite?: (albumId: string) => Promise<boolean>;
   /** Callback when current is toggled - return true if action succeeded */
   onToggleCurrent?: (albumId: string) => Promise<boolean>;
-  /** Callback when add to list is clicked */
-  onAddToList?: (albumId: string) => void;
+  /** Database album ID for list dropdown (may differ from id prop for Apple Music albums) */
+  dbAlbumId?: string;
+  /** User ID for list dropdown */
+  userId?: string;
 }
 
 const AlbumCard = ({
@@ -45,7 +48,8 @@ const AlbumCard = ({
   isCurrent: propCurrent = false,
   onToggleFavorite,
   onToggleCurrent,
-  onAddToList,
+  dbAlbumId,
+  userId,
 }: AlbumCardProps) => {
   const [isFavorite, setIsFavorite] = useState(propFavorite);
   const [isCurrent, setIsCurrent] = useState(propCurrent);
@@ -102,11 +106,8 @@ const AlbumCard = ({
     }
   };
 
-  const handleAddToListClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    onAddToList?.(id);
-  };
+  // Determine the album ID to use for the list dropdown
+  const listAlbumId = dbAlbumId || id;
 
   return (
     <a 
@@ -178,21 +179,8 @@ const AlbumCard = ({
                 </TooltipContent>
               </Tooltip>
 
-              {onAddToList && (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      onClick={handleAddToListClick}
-                      className="h-8 w-8 rounded-lg transition-colors duration-200 bg-transparent"
-                    >
-                      <ListPlus className="w-4 h-4 flex-shrink-0" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Add to list</p>
-                  </TooltipContent>
-                </Tooltip>
+              {userId && (
+                <ListDropdown albumId={listAlbumId} userId={userId} />
               )}
             </div>
           </TooltipProvider>

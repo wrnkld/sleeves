@@ -260,5 +260,6 @@ export function useQuickAlbumActions(albums: AlbumData[]) {
     toggleFavorite,
     toggleCurrent,
     getDbAlbumId,
+    dbAlbumMap,
   };
 }

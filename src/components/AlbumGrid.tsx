@@ -28,8 +28,10 @@ interface AlbumGridProps {
   onToggleFavorite?: (albumId: string) => Promise<boolean>;
   /** Callback when current is toggled */
   onToggleCurrent?: (albumId: string) => Promise<boolean>;
-  /** Callback when add to list is clicked */
-  onAddToList?: (albumId: string) => void;
+  /** User ID for list dropdown */
+  userId?: string;
+  /** Map of display IDs to database IDs (for Apple Music albums) */
+  dbAlbumIdMap?: Map<string, string>;
 }
 
 const AlbumGrid = ({
@@ -40,7 +42,8 @@ const AlbumGrid = ({
   albumStatuses = [],
   onToggleFavorite,
   onToggleCurrent,
-  onAddToList,
+  userId,
+  dbAlbumIdMap,
 }: AlbumGridProps) => {
   if (albums.length === 0) {
     return (
@@ -58,6 +61,7 @@ const AlbumGrid = ({
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
       {albums.map((album) => {
         const status = getStatus(album.id);
+        const dbAlbumId = dbAlbumIdMap?.get(album.id) || album.id;
         return (
           <AlbumCard
             key={album.id}
@@ -73,7 +77,8 @@ const AlbumGrid = ({
             isCurrent={status?.isCurrent ?? false}
             onToggleFavorite={onToggleFavorite}
             onToggleCurrent={onToggleCurrent}
-            onAddToList={onAddToList}
+            dbAlbumId={dbAlbumId}
+            userId={userId}
           />
         );
       })}
