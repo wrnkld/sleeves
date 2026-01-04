@@ -389,7 +389,7 @@ const Album = () => {
 
                   <div className="space-y-4">
                     <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                      Ratings
+                      Review Ratings
                     </h3>
                     <QuickRating
                       quickRatings={quickRatings}
