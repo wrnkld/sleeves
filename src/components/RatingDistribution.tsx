@@ -35,23 +35,23 @@ export function RatingDistribution({ ratings, variant = "default" }: RatingDistr
       <TooltipProvider delayDuration={0}>
         <Tooltip>
           <TooltipTrigger asChild>
-            <div className="flex items-end gap-1 cursor-default">
-              <div className="flex items-end gap-px h-3">
+            <div className="flex items-end gap-1.5 cursor-default">
+              <div className="flex items-end gap-[2px] h-4">
                 {distribution.map(({ rating, count }) => {
                   const heightPercentage = maxCount > 0 ? (count / maxCount) * 100 : 0;
                   return (
                     <div
                       key={rating}
-                      className="w-[3px] bg-foreground/70 rounded-t-[0.5px]"
+                      className="w-1 bg-foreground/70 rounded-t-[1px]"
                       style={{ 
                         height: `${heightPercentage}%`, 
-                        minHeight: count > 0 ? '2px' : '1px' 
+                        minHeight: count > 0 ? '3px' : '2px' 
                       }}
                     />
                   );
                 })}
               </div>
-              <span className="text-[10px] font-medium leading-none">{averageRating}</span>
+              <span className="text-xs font-medium leading-none">{averageRating}</span>
             </div>
           </TooltipTrigger>
           <TooltipContent>
