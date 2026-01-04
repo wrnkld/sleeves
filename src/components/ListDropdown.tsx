@@ -169,8 +169,8 @@ const ListDropdown = ({ albumId, userId, className }: ListDropdownProps) => {
 
   return (
     <>
-      <DropdownMenu onOpenChange={(open) => open && loadLists()}>
-        <Tooltip>
+      <Tooltip>
+        <DropdownMenu onOpenChange={(open) => open && loadLists()}>
           <TooltipTrigger asChild>
             <DropdownMenuTrigger asChild>
               <Button
@@ -182,44 +182,44 @@ const ListDropdown = ({ albumId, userId, className }: ListDropdownProps) => {
               </Button>
             </DropdownMenuTrigger>
           </TooltipTrigger>
-          <TooltipContent>
-            <p>Add to list</p>
-          </TooltipContent>
-        </Tooltip>
-        <DropdownMenuContent align="end" className="w-56 rounded-lg">
-          <DropdownMenuItem onClick={(e) => {
-            e.stopPropagation();
-            setCreateDialogOpen(true);
-          }}>
-            <Plus className="w-4 h-4 mr-2" />
-            New list
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          {lists.length === 0 ? (
-            <DropdownMenuItem disabled>
-              No lists yet
+          <DropdownMenuContent align="end" className="w-56 rounded-lg z-50">
+            <DropdownMenuItem onClick={(e) => {
+              e.stopPropagation();
+              setCreateDialogOpen(true);
+            }}>
+              <Plus className="w-4 h-4 mr-2" />
+              New list
             </DropdownMenuItem>
-          ) : (
-            lists.map((list) => (
-              <DropdownMenuItem
-                key={list.id}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (!list.containsAlbum) {
-                    handleAddToList(list.id);
-                  }
-                }}
-                className="flex items-center justify-between"
-              >
-                <span>{list.title}</span>
-                {list.containsAlbum && (
-                  <Check className="w-4 h-4 text-muted-foreground" />
-                )}
+            <DropdownMenuSeparator />
+            {lists.length === 0 ? (
+              <DropdownMenuItem disabled>
+                No lists yet
               </DropdownMenuItem>
-            ))
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+            ) : (
+              lists.map((list) => (
+                <DropdownMenuItem
+                  key={list.id}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (!list.containsAlbum) {
+                      handleAddToList(list.id);
+                    }
+                  }}
+                  className="flex items-center justify-between"
+                >
+                  <span>{list.title}</span>
+                  {list.containsAlbum && (
+                    <Check className="w-4 h-4 text-muted-foreground" />
+                  )}
+                </DropdownMenuItem>
+              ))
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <TooltipContent>
+          <p>Add to list</p>
+        </TooltipContent>
+      </Tooltip>
 
       <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
         <DialogContent className="sm:max-w-md" onClick={(e) => e.stopPropagation()}>
