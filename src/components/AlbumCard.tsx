@@ -75,8 +75,11 @@ const AlbumCard = ({
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     // Allow Ctrl+click / Cmd+click to open in new tab naturally
     if (e.metaKey || e.ctrlKey) return;
+    // Always prevent default first to stop anchor navigation
     e.preventDefault();
-    onClick?.(e);
+    if (onClick) {
+      onClick(e);
+    }
   };
 
   const handleFavoriteClick = async (e: React.MouseEvent) => {
