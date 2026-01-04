@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useState, useMemo } from "react";
 import { getArtistInfo, getArtistAlbums, AlbumSearchResult, ArtistInfo } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,11 +21,14 @@ import { useQuickAlbumActions } from "@/hooks/useQuickAlbumActions";
 const Artist = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { toast } = useToast();
   const [artist, setArtist] = useState<ArtistInfo | null>(null);
   const [albums, setAlbums] = useState<AlbumSearchResult[]>([]);
   const [loading, setLoading] = useState(true);
-  const [sortNewestFirst, setSortNewestFirst] = useState(true);
+  
+  // Read sort order from URL, default to newest first
+  const sortNewestFirst = searchParams.get("sort") !== "oldest";
   const showLoader = useStableLoading(loading);
 
   // Set document title
@@ -132,7 +135,7 @@ const Artist = () => {
               <Button
                 variant="outline"
                 size="icon"
-                onClick={() => setSortNewestFirst(!sortNewestFirst)}
+                onClick={() => setSearchParams(sortNewestFirst ? { sort: "oldest" } : {})}
                 className="self-center md:self-auto h-8 w-8 rounded-lg"
               >
                 {sortNewestFirst ? (
