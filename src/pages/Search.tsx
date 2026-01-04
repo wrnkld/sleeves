@@ -247,8 +247,14 @@ const Search = () => {
     }
   }, [query, performSearch]);
 
-  const handleAlbumClick = (albumId: string, e: React.MouseEvent) => {
-    const album = albumResults.find(a => a.appleId === albumId);
+  const handleAlbumClick = (albumIdOrSlug: string, e: React.MouseEvent) => {
+    // AlbumGrid may pass either the generated slug or the Apple Music ID.
+    const album =
+      albumResults.find((a) => a.appleId === albumIdOrSlug) ||
+      albumResults.find(
+        (a) =>
+          generateClientAlbumSlug(a.artistName, a.albumTitle) === albumIdOrSlug,
+      );
     if (!album) return;
 
     // Fire and forget - navigation happens inside createOrNavigateToAlbum
