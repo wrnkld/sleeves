@@ -183,10 +183,11 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange }: ListDropdown
                 variant="outline"
                 className={`h-8 w-8 rounded-lg transition-colors duration-200 bg-transparent ${className}`}
                 onPointerDown={(e) => {
-                  e.preventDefault();
+                  // Radix opens the menu on pointerdown; don't preventDefault here.
                   e.stopPropagation();
                 }}
                 onClick={(e) => {
+                  // Prevent the parent album-card link from activating.
                   e.preventDefault();
                   e.stopPropagation();
                 }}
