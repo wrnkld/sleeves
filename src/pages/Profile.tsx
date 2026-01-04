@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import AlbumGrid from "@/components/AlbumGrid";
 import ListGrid from "@/components/ListGrid";
 import ReviewGrid from "@/components/ReviewGrid";
+import AddToListDialog from "@/components/AddToListDialog";
 import FollowButton from "@/components/FollowButton";
 import CreateListDialog from "@/components/CreateListDialog";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
@@ -84,6 +85,8 @@ const ProfileAlbumsTab = ({
   tabType: "favorites" | "current";
 }) => {
   const [hiddenIds, setHiddenIds] = useState<Set<string>>(new Set());
+  const [listDialogOpen, setListDialogOpen] = useState(false);
+  const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(null);
   const { statuses, toggleFavorite, toggleCurrent, userId } = useProfileAlbumActions(albums);
 
   // Filter out albums that have been removed
@@ -110,16 +113,33 @@ const ProfileAlbumsTab = ({
     return success;
   };
 
+  const handleAddToList = (albumId: string) => {
+    setSelectedAlbumId(albumId);
+    setListDialogOpen(true);
+  };
+
   return (
-    <AlbumGrid
-      albums={visibleAlbums}
-      onAlbumClick={(slug, e) => onAlbumClick(slug)}
-      emptyMessage={emptyMessage}
-      showQuickActions={!!userId}
-      albumStatuses={statuses}
-      onToggleFavorite={handleToggleFavorite}
-      onToggleCurrent={handleToggleCurrent}
-    />
+    <>
+      <AlbumGrid
+        albums={visibleAlbums}
+        onAlbumClick={(slug, e) => onAlbumClick(slug)}
+        emptyMessage={emptyMessage}
+        showQuickActions={!!userId}
+        albumStatuses={statuses}
+        onToggleFavorite={handleToggleFavorite}
+        onToggleCurrent={handleToggleCurrent}
+        onAddToList={userId ? handleAddToList : undefined}
+      />
+
+      {userId && selectedAlbumId && (
+        <AddToListDialog
+          albumId={selectedAlbumId}
+          userId={userId}
+          open={listDialogOpen}
+          onOpenChange={setListDialogOpen}
+        />
+      )}
+    </>
   );
 };
 

@@ -141,6 +141,17 @@ export function useQuickAlbumActions(albums: AlbumData[]) {
     return dbId;
   };
 
+  /**
+   * Gets the database ID for an album, ensuring it exists first
+   */
+  const getDbAlbumId = useCallback(async (appleId: string): Promise<string | null> => {
+    if (!userId) {
+      toast.error("Please sign in");
+      return null;
+    }
+    return ensureAlbumExists(appleId);
+  }, [userId, albums, dbAlbumMap]);
+
   const toggleFavorite = useCallback(async (appleId: string): Promise<boolean> => {
     if (!userId) {
       toast.error("Please sign in to add favorites");
@@ -248,5 +259,6 @@ export function useQuickAlbumActions(albums: AlbumData[]) {
     statuses,
     toggleFavorite,
     toggleCurrent,
+    getDbAlbumId,
   };
 }

@@ -28,6 +28,8 @@ interface AlbumGridProps {
   onToggleFavorite?: (albumId: string) => Promise<boolean>;
   /** Callback when current is toggled */
   onToggleCurrent?: (albumId: string) => Promise<boolean>;
+  /** Callback when add to list is clicked */
+  onAddToList?: (albumId: string) => void;
 }
 
 const AlbumGrid = ({
@@ -38,6 +40,7 @@ const AlbumGrid = ({
   albumStatuses = [],
   onToggleFavorite,
   onToggleCurrent,
+  onAddToList,
 }: AlbumGridProps) => {
   if (albums.length === 0) {
     return (
@@ -70,6 +73,7 @@ const AlbumGrid = ({
             isCurrent={status?.isCurrent ?? false}
             onToggleFavorite={onToggleFavorite}
             onToggleCurrent={onToggleCurrent}
+            onAddToList={onAddToList}
           />
         );
       })}

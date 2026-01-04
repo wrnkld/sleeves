@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Music, Heart, Headphones, Check } from "lucide-react";
+import { Music, Heart, Headphones, Check, ListPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import {
@@ -28,6 +28,8 @@ interface AlbumCardProps {
   onToggleFavorite?: (albumId: string) => Promise<boolean>;
   /** Callback when current is toggled - return true if action succeeded */
   onToggleCurrent?: (albumId: string) => Promise<boolean>;
+  /** Callback when add to list is clicked */
+  onAddToList?: (albumId: string) => void;
 }
 
 const AlbumCard = ({
@@ -43,6 +45,7 @@ const AlbumCard = ({
   isCurrent: propCurrent = false,
   onToggleFavorite,
   onToggleCurrent,
+  onAddToList,
 }: AlbumCardProps) => {
   const [isFavorite, setIsFavorite] = useState(propFavorite);
   const [isCurrent, setIsCurrent] = useState(propCurrent);
@@ -97,6 +100,12 @@ const AlbumCard = ({
     } else {
       setIsCurrent(previousState); // Revert on failure
     }
+  };
+
+  const handleAddToListClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onAddToList?.(id);
   };
 
   return (
@@ -168,6 +177,23 @@ const AlbumCard = ({
                   <p>{isCurrent ? "Remove from current" : "Add to current"}</p>
                 </TooltipContent>
               </Tooltip>
+
+              {onAddToList && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      onClick={handleAddToListClick}
+                      className="h-8 w-8 rounded-lg transition-colors duration-200 bg-transparent"
+                    >
+                      <ListPlus className="w-4 h-4 flex-shrink-0" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Add to list</p>
+                  </TooltipContent>
+                </Tooltip>
+              )}
             </div>
           </TooltipProvider>
         </div>
