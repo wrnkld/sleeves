@@ -152,6 +152,20 @@ export function useAlbumActions(
     if (!userId || !album?.id) return;
 
     try {
+      // Check if review already exists and if it changed
+      const { data: existingReview } = await supabase
+        .from("reviews")
+        .select("id, rating, body")
+        .eq("user_id", userId)
+        .eq("album_id", album.id)
+        .maybeSingle();
+
+      const isNew = !existingReview;
+      const hasChanged = existingReview && (
+        existingReview.rating !== rating || 
+        (existingReview.body || "") !== (body || "")
+      );
+
       const { data, error } = await supabase
         .from("reviews")
         .upsert({
@@ -167,13 +181,15 @@ export function useAlbumActions(
 
       if (error) throw error;
 
-      // Log activity with rating
-      await supabase.from("activities").insert({
-        user_id: userId,
-        type: "review",
-        album_id: album.id,
-        rating,
-      });
+      // Only log activity for new reviews or when rating/body changed
+      if (isNew || hasChanged) {
+        await supabase.from("activities").insert({
+          user_id: userId,
+          type: "review",
+          album_id: album.id,
+          rating,
+        });
+      }
 
       toast.success("Review saved");
       
