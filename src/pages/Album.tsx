@@ -142,6 +142,8 @@ const Album = () => {
     handleCreateList: createList,
     handleArtistClick,
     handleDeleteReview: deleteReview,
+    isFavoritePending,
+    isCurrentPending,
   } = useAlbumActions(
     album,
     userId,
@@ -231,6 +233,7 @@ const Album = () => {
                     <Button
                       variant="outline"
                       onClick={toggleFavorite}
+                      disabled={isFavoritePending}
                       className={`h-8 rounded-lg transition-colors duration-200 ${isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"}`}
                     >
                       <Heart className="w-4 h-4 flex-shrink-0" />
@@ -247,6 +250,7 @@ const Album = () => {
                     <Button
                       variant="outline"
                       onClick={toggleCurrent}
+                      disabled={isCurrentPending}
                       className={`h-8 rounded-lg transition-colors duration-200 ${isCurrent ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"}`}
                     >
                       <Headphones className="w-4 h-4 flex-shrink-0" />
