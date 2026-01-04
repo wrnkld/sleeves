@@ -96,8 +96,11 @@ const Artist = () => {
     }
   };
 
-  const handleAlbumClick = async (albumId: string, e: React.MouseEvent) => {
-    const album = albums.find(a => a.appleId === albumId);
+  const handleAlbumClick = async (albumIdOrSlug: string, e: React.MouseEvent) => {
+    // albumIdOrSlug could be the slug (from AlbumGrid) or the appleId
+    // We need to find by appleId since that's what albums array uses
+    const album = albums.find(a => a.appleId === albumIdOrSlug) || 
+                  albums.find(a => generateClientAlbumSlug(a.artistName, a.albumTitle) === albumIdOrSlug);
     if (!album) return;
 
     await createOrNavigateToAlbum(album, navigate, (error) => {
