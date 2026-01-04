@@ -2,7 +2,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState, useMemo } from "react";
 import { getArtistInfo, getArtistAlbums, AlbumSearchResult, ArtistInfo } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
-import { createOrNavigateToAlbum } from "@/lib/album-utils";
+import { createOrNavigateToAlbum, generateClientAlbumSlug } from "@/lib/album-utils";
 import AlbumGrid from "@/components/AlbumGrid";
 import { useToast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -153,6 +153,7 @@ const Artist = () => {
           artist_name: album.artistName,
           year: album.year,
           artwork_url: album.artworkUrl,
+          slug: generateClientAlbumSlug(album.artistName, album.albumTitle),
         }))}
         onAlbumClick={handleAlbumClick}
         showQuickActions={!!userId}
