@@ -96,6 +96,7 @@ const Album = () => {
     favoriteUsers,
     quickRatings,
     userQuickRating,
+    userProfile,
     setIsFavorite,
     setIsCurrent,
     setUserLists,
@@ -390,6 +391,7 @@ const Album = () => {
                     quickRatings={quickRatings}
                     userQuickRating={userQuickRating}
                     userId={userId}
+                    userProfile={userProfile}
                     onSubmit={handleQuickRatingSubmit}
                     onDelete={handleQuickRatingDelete}
                   />
