@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import ReviewForm from "@/components/ReviewForm";
 import ListGrid from "@/components/ListGrid";
 import ReviewGrid from "@/components/ReviewGrid";
+import CreateListDialog from "@/components/CreateListDialog";
 import { toast } from "sonner";
 import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
@@ -158,8 +159,6 @@ const Album = () => {
   // UI state (dialogs, forms, etc.)
   const [reviewSheetOpen, setReviewSheetOpen] = useState(false);
   const [createListDialogOpen, setCreateListDialogOpen] = useState(false);
-  const [newListTitle, setNewListTitle] = useState("");
-  const [creatingList, setCreatingList] = useState(false);
   const [selectedReview, setSelectedReview] = useState<Review | null>(null);
   const [reviewDetailOpen, setReviewDetailOpen] = useState(false);
   const [showReviewDeleteConfirm, setShowReviewDeleteConfirm] = useState(false);
@@ -169,18 +168,6 @@ const Album = () => {
   const handleReviewSubmit = async (rating: number, body: string) => {
     await submitReview(rating, body);
     setReviewSheetOpen(false);
-  };
-
-  // Wrapper for create list that handles form submission
-  const handleCreateList = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newListTitle.trim()) return;
-
-    setCreatingList(true);
-    await createList(newListTitle);
-    setNewListTitle("");
-    setCreateListDialogOpen(false);
-    setCreatingList(false);
   };
 
   const activeTab = searchParams.get("tab") || "details";
@@ -505,33 +492,19 @@ const Album = () => {
       </Dialog>
 
       {/* Create List Dialog */}
-      <Dialog open={createListDialogOpen} onOpenChange={setCreateListDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>New list</DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleCreateList} className="space-y-4">
-            <div>
-              <Label htmlFor="list-title">Name</Label>
-              <Input
-                id="list-title"
-                value={newListTitle}
-                onChange={(e) => setNewListTitle(e.target.value)}
-                placeholder="My favorite albums"
-                required
-              />
-            </div>
-            <div className="flex gap-2">
-              <Button type="submit" size="sm" disabled={creatingList || !newListTitle.trim()}>
-                {creatingList ? "Saving..." : "Save"}
-              </Button>
-              <Button type="button" size="sm" variant="outline" onClick={() => setCreateListDialogOpen(false)}>
-                Cancel
-              </Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
+      {userId && album && (
+        <CreateListDialog
+          userId={userId}
+          albumId={album.id}
+          open={createListDialogOpen}
+          onOpenChange={setCreateListDialogOpen}
+          navigateAfterCreate={false}
+          onListCreated={async () => {
+            await reloadUserLists();
+            await reloadLists();
+          }}
+        />
+      )}
 
       {/* Review Detail Sheet */}
       {selectedReview && album && (
