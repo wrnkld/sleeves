@@ -356,7 +356,11 @@ const Feed = () => {
           {/* Show newest users */}
           {newUsers.length > 0 && (
             <div className="w-full">
-              <PeopleGrid people={newUsers} emptyMessage="No users yet" />
+              <PeopleGrid 
+                people={newUsers} 
+                emptyMessage="No users yet" 
+                currentUserId={userId}
+              />
             </div>
           )}
         </div>

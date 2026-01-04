@@ -7,6 +7,7 @@ import { fetchListDetails } from "@/lib/list-utils";
 import AlbumGrid from "@/components/AlbumGrid";
 import ArtistGrid from "@/components/ArtistGrid";
 import ListGrid from "@/components/ListGrid";
+import PeopleGrid from "@/components/PeopleGrid";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -92,9 +93,19 @@ const Search = () => {
   const [listResults, setListResults] = useState<ListResult[]>([]);
   const [peopleResults, setPeopleResults] = useState<PersonResult[]>([]);
   const [loading, setLoading] = useState(false);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const showSearchLoader = useStableLoading(loading);
   const query = searchParams.get("q") || "";
   const requestIdRef = useRef(0);
+
+  // Get current user
+  useEffect(() => {
+    const getUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      setCurrentUserId(user?.id || null);
+    };
+    getUser();
+  }, []);
 
   // Set document title
   useDocumentTitle(query ? `Search: ${query}` : "Search");
@@ -375,45 +386,12 @@ const Search = () => {
             ) : (
               <div className="py-4" aria-busy="true" />
             )
-          ) : peopleResults.length === 0 ? (
-            <div className="py-8 text-center text-muted-foreground">No people found</div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {peopleResults.map((person) => {
-                const realName = [person.first_name, person.last_name].filter(Boolean).join(" ");
-                const handlePersonClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-                  if (e.metaKey || e.ctrlKey) return;
-                  e.preventDefault();
-                  navigate(`/u/${person.username}`);
-                };
-                return (
-                  <a
-                    key={person.id}
-                    href={`/u/${person.username}`}
-                    onClick={handlePersonClick}
-                    className="block py-4 px-3 md:py-16 md:px-10 border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-hover-overlay transition-colors"
-                  >
-                    <div className="flex items-center justify-center mb-3">
-                      <div className="w-8 h-8 rounded-full bg-muted overflow-hidden flex items-center justify-center">
-                        {person.avatar_url ? (
-                          <img src={person.avatar_url} alt="" className="w-full h-full object-cover" />
-                        ) : (
-                          <span className="text-sm text-muted-foreground">
-                            {person.username[0]?.toUpperCase()}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    <div className="space-y-1 text-center">
-                      <p className="text-xs md:text-sm text-muted-foreground truncate">{person.username}</p>
-                      {realName && (
-                        <p className="text-sm md:text-base font-medium truncate">{realName}</p>
-                      )}
-                    </div>
-                  </a>
-                );
-              })}
-            </div>
+            <PeopleGrid 
+              people={peopleResults} 
+              emptyMessage="No people found"
+              currentUserId={currentUserId}
+            />
           )}
         </TabsContent>
       </Tabs>
