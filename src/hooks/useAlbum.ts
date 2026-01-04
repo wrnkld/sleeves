@@ -96,6 +96,7 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
   const [favoriteUsers, setFavoriteUsers] = useState<StatusUser[]>([]);
   const [quickRatings, setQuickRatings] = useState<QuickRating[]>([]);
   const [userQuickRating, setUserQuickRating] = useState<QuickRating | null>(null);
+  const [userProfile, setUserProfile] = useState<{ username: string; avatar_url: string | null } | null>(null);
 
   // True immediately on navigation so the UI never shows stale album content.
   const isNavigating = albumSlug !== loadedSlugRef.current;
@@ -126,8 +127,9 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
     setAlbumDetails(null);
     setCurrentUsers([]);
     setFavoriteUsers([]);
-    setQuickRatings([]);
-    setUserQuickRating(null);
+      setQuickRatings([]);
+      setUserQuickRating(null);
+      setUserProfile(null);
 
     const loadAlbum = async () => {
       try {
@@ -172,6 +174,17 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
       if (!user || !album?.id) return;
 
       setUserId(user.id);
+
+      // Load user's profile
+      const { data: profileData } = await supabase
+        .from("profiles")
+        .select("username, avatar_url")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (profileData) {
+        setUserProfile(profileData);
+      }
 
       // Check favorite status
       const { data: favoriteData } = await supabase
@@ -581,6 +594,7 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
     favoriteUsers,
     quickRatings,
     userQuickRating,
+    userProfile,
     setIsFavorite,
     setIsCurrent,
     setUserReview,

@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { Star } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -20,83 +19,72 @@ interface QuickRatingProps {
   quickRatings: QuickRatingEntry[];
   userQuickRating: QuickRatingEntry | null;
   userId: string | null;
+  userProfile?: {
+    username: string;
+    avatar_url: string | null;
+  } | null;
   onSubmit: (rating: number) => Promise<void>;
   onDelete: () => Promise<void>;
 }
 
 /**
- * Quick rating component with 5-star rating.
- * Shows a feed of ratings from other users below.
+ * Quick rating component - simple list format.
+ * Current user at top (editable), others below (display only).
  */
 const QuickRating = ({
   quickRatings,
   userQuickRating,
   userId,
+  userProfile,
   onSubmit,
   onDelete,
 }: QuickRatingProps) => {
   const navigate = useNavigate();
-  const [rating, setRating] = useState<number>(userQuickRating?.rating || 0);
   const [hoverRating, setHoverRating] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isEditing, setIsEditing] = useState(!userQuickRating);
 
-  // Sync state when userQuickRating changes
-  useEffect(() => {
-    if (userQuickRating) {
-      setRating(userQuickRating.rating);
-      setIsEditing(false);
-    } else {
-      setRating(0);
-      setIsEditing(true);
-    }
-  }, [userQuickRating]);
-
-  const handleStarClick = (value: number, isHalf: boolean) => {
-    const newRating = isHalf ? value - 0.5 : value;
-    setRating(newRating);
-    if (!isEditing) setIsEditing(true);
-  };
-
-  const handleSubmit = async () => {
-    if (rating === 0) return;
-    setIsSubmitting(true);
-    try {
-      await onSubmit(rating);
-      setIsEditing(false);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleDelete = async () => {
-    setIsSubmitting(true);
-    try {
-      await onDelete();
-      setRating(0);
-      setIsEditing(true);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const displayRating = hoverRating !== null ? hoverRating : rating;
+  const currentRating = userQuickRating?.rating || 0;
+  const displayRating = hoverRating !== null ? hoverRating : currentRating;
 
   // Other users' ratings (excluding current user)
   const otherRatings = quickRatings.filter((r) => r.user_id !== userId);
 
+  const handleStarClick = async (value: number, isHalf: boolean) => {
+    const newRating = isHalf ? value - 0.5 : value;
+    
+    // If clicking the same rating, delete it
+    if (newRating === currentRating) {
+      setIsSubmitting(true);
+      try {
+        await onDelete();
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+    
+    // Otherwise save the new rating
+    setIsSubmitting(true);
+    try {
+      await onSubmit(newRating);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const renderStars = (
-    currentRating: number,
+    rating: number,
     interactive: boolean,
     size: "sm" | "md" = "md"
   ) => {
-    const starSize = size === "sm" ? "w-3 h-3" : "w-5 h-5";
+    const starSize = size === "sm" ? "w-4 h-4" : "w-5 h-5";
+    const displayValue = interactive && hoverRating !== null ? hoverRating : rating;
     
     return (
       <div className="flex gap-0.5">
         {[1, 2, 3, 4, 5].map((star) => {
-          const isFull = currentRating >= star;
-          const isHalf = currentRating >= star - 0.5 && currentRating < star;
+          const isFull = displayValue >= star;
+          const isHalf = displayValue >= star - 0.5 && displayValue < star;
 
           return (
             <div key={star} className="relative">
@@ -108,11 +96,11 @@ const QuickRating = ({
                 className="absolute inset-0 overflow-hidden"
                 style={{ width: isFull ? "100%" : isHalf ? "50%" : "0%" }}
               >
-                <Star className={cn(starSize, "fill-primary text-primary")} />
+                <Star className={cn(starSize, "fill-foreground text-foreground")} />
               </div>
 
               {/* Interactive click areas */}
-              {interactive && (
+              {interactive && !isSubmitting && (
                 <>
                   <button
                     type="button"
@@ -139,107 +127,98 @@ const QuickRating = ({
     );
   };
 
+  const RatingRow = ({ 
+    username, 
+    avatarUrl, 
+    rating, 
+    interactive = false,
+    isCurrentUser = false
+  }: { 
+    username: string; 
+    avatarUrl: string | null; 
+    rating: number;
+    interactive?: boolean;
+    isCurrentUser?: boolean;
+  }) => (
+    <div className="flex items-center justify-between py-3">
+      <div className="flex items-center gap-3">
+        <a
+          href={`/u/${username}`}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey) return;
+            e.preventDefault();
+            navigate(`/u/${username}`);
+          }}
+        >
+          <Avatar className="w-8 h-8">
+            <AvatarImage src={avatarUrl || undefined} />
+            <AvatarFallback className="text-sm">
+              {username[0]?.toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+        </a>
+        <a
+          href={`/u/${username}`}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey) return;
+            e.preventDefault();
+            navigate(`/u/${username}`);
+          }}
+          className="text-sm font-medium hover:underline"
+        >
+          {username}
+        </a>
+      </div>
+      <div className={cn(isSubmitting && interactive && "opacity-50")}>
+        {renderStars(rating, interactive)}
+      </div>
+    </div>
+  );
+
+  // If not logged in, just show other ratings
+  if (!userId) {
+    if (otherRatings.length === 0) {
+      return <p className="text-sm text-muted-foreground py-4">No ratings yet</p>;
+    }
+    
+    return (
+      <div className="divide-y divide-border">
+        {otherRatings.map((entry) => (
+          <RatingRow
+            key={entry.id}
+            username={entry.profiles.username}
+            avatarUrl={entry.profiles.avatar_url}
+            rating={entry.rating}
+          />
+        ))}
+      </div>
+    );
+  }
+
+  // Logged in - show current user at top, then others
+  const currentUserUsername = userQuickRating?.profiles?.username || userProfile?.username || "You";
+  const currentUserAvatar = userQuickRating?.profiles?.avatar_url || userProfile?.avatar_url || null;
+
   return (
-    <div className="space-y-6">
-      {/* User's rating input (only if logged in) */}
-      {userId && (
-        <div className="space-y-3">
-          <div className="flex items-center gap-3">
-            {renderStars(displayRating, isEditing, "md")}
-            {rating > 0 && (
-              <span className="text-sm text-muted-foreground">{rating}</span>
-            )}
-          </div>
-
-          {isEditing && rating > 0 && (
-            <div className="flex gap-2">
-              {userQuickRating && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setRating(userQuickRating.rating);
-                    setIsEditing(false);
-                  }}
-                  disabled={isSubmitting}
-                >
-                  Cancel
-                </Button>
-              )}
-              <Button
-                size="sm"
-                onClick={handleSubmit}
-                disabled={rating === 0 || isSubmitting}
-              >
-                {isSubmitting ? "Saving..." : userQuickRating ? "Update" : "Rate"}
-              </Button>
-            </div>
-          )}
-
-          {!isEditing && userQuickRating && (
-            <div className="flex gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setIsEditing(true)}
-              >
-                Edit
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleDelete}
-                disabled={isSubmitting}
-                className="text-destructive hover:text-destructive"
-              >
-                Delete
-              </Button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Other users' ratings feed */}
-      {otherRatings.length > 0 && (
-        <div className="space-y-4 pt-4 border-t border-border">
-          {otherRatings.map((entry) => (
-            <div key={entry.id} className="flex gap-3 items-center">
-              <a
-                href={`/u/${entry.profiles.username}`}
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey) return;
-                  e.preventDefault();
-                  navigate(`/u/${entry.profiles.username}`);
-                }}
-              >
-                <Avatar className="w-6 h-6">
-                  <AvatarImage src={entry.profiles.avatar_url || undefined} />
-                  <AvatarFallback className="text-xs">
-                    {entry.profiles.username[0]?.toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-              </a>
-              <a
-                href={`/u/${entry.profiles.username}`}
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey) return;
-                  e.preventDefault();
-                  navigate(`/u/${entry.profiles.username}`);
-                }}
-                className="text-sm font-medium hover:underline"
-              >
-                {entry.profiles.username}
-              </a>
-              {renderStars(entry.rating, false, "sm")}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Empty state when not logged in and no ratings */}
-      {!userId && otherRatings.length === 0 && (
-        <p className="text-sm text-muted-foreground">No ratings yet</p>
-      )}
+    <div className="divide-y divide-border">
+      {/* Current user - always at top with interactive stars */}
+      <RatingRow
+        username={currentUserUsername}
+        avatarUrl={currentUserAvatar}
+        rating={displayRating}
+        interactive={true}
+        isCurrentUser={true}
+      />
+      
+      {/* Other users' ratings */}
+      {otherRatings.map((entry) => (
+        <RatingRow
+          key={entry.id}
+          username={entry.profiles.username}
+          avatarUrl={entry.profiles.avatar_url}
+          rating={entry.rating}
+        />
+      ))}
     </div>
   );
 };
