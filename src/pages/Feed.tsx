@@ -321,36 +321,36 @@ const Feed = () => {
     <div className="p-8">
       {!hasFollows ? (
         <div className="flex flex-col items-center">
-          {/* Hand-drawn arrow pointing up to search */}
+          {/* Elegant curved arrow pointing up */}
           <svg 
-            className="w-16 h-16 text-muted-foreground mb-2" 
-            viewBox="0 0 64 64" 
+            className="w-12 h-12 text-muted-foreground mb-3" 
+            viewBox="0 0 48 48" 
             fill="none" 
             stroke="currentColor" 
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           >
-            <path d="M32 48 C30 40, 28 30, 30 20 C31 15, 33 10, 35 6" />
-            <path d="M28 14 C30 10, 34 6, 35 6 C35 6, 38 10, 42 16" />
+            <path d="M24 40 C24 28, 24 20, 24 12" />
+            <path d="M16 20 L24 12 L32 20" />
           </svg>
           
-          <p className="text-muted-foreground text-center mb-2">
+          <p className="text-muted-foreground text-center mb-3">
             Search albums above. Follow people to see activity.
           </p>
           
-          {/* Hand-drawn arrow pointing down to people */}
+          {/* Elegant curved arrow pointing down */}
           <svg 
-            className="w-16 h-16 text-muted-foreground mt-2 mb-6" 
-            viewBox="0 0 64 64" 
+            className="w-12 h-12 text-muted-foreground mt-3 mb-8" 
+            viewBox="0 0 48 48" 
             fill="none" 
             stroke="currentColor" 
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           >
-            <path d="M32 16 C34 24, 36 34, 34 44 C33 49, 31 54, 29 58" />
-            <path d="M36 50 C34 54, 30 58, 29 58 C29 58, 26 54, 22 48" />
+            <path d="M24 8 C24 20, 24 28, 24 36" />
+            <path d="M16 28 L24 36 L32 28" />
           </svg>
 
           {/* Show newest users */}
