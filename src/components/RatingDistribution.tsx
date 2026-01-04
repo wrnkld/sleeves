@@ -8,9 +8,10 @@ import { Star } from "lucide-react";
 
 interface RatingDistributionProps {
   ratings: Array<{ rating: number }>;
+  variant?: "default" | "tiny";
 }
 
-export function RatingDistribution({ ratings }: RatingDistributionProps) {
+export function RatingDistribution({ ratings, variant = "default" }: RatingDistributionProps) {
   // Calculate distribution for half-star ratings (0.5 to 5.0)
   const ratingValues = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
   const distribution = ratingValues.map(rating => {
@@ -27,6 +28,39 @@ export function RatingDistribution({ ratings }: RatingDistributionProps) {
     : "0.0";
 
   if (totalRatings === 0) return null;
+
+  // Tiny variant - just bars and average score, inline
+  if (variant === "tiny") {
+    return (
+      <TooltipProvider delayDuration={0}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div className="flex items-end gap-1 cursor-default">
+              <div className="flex items-end gap-px h-3">
+                {distribution.map(({ rating, count }) => {
+                  const heightPercentage = maxCount > 0 ? (count / maxCount) * 100 : 0;
+                  return (
+                    <div
+                      key={rating}
+                      className="w-[3px] bg-foreground/70 rounded-t-[0.5px]"
+                      style={{ 
+                        height: `${heightPercentage}%`, 
+                        minHeight: count > 0 ? '2px' : '1px' 
+                      }}
+                    />
+                  );
+                })}
+              </div>
+              <span className="text-[10px] font-medium leading-none">{averageRating}</span>
+            </div>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p className="text-xs">{totalRatings} rating{totalRatings !== 1 ? 's' : ''} · avg {averageRating}</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    );
+  }
 
   return (
     <div className="flex items-end gap-1.5 md:gap-2">
