@@ -425,12 +425,14 @@ const Album = () => {
               <PeopleGrid
                 people={currentUsers}
                 emptyMessage="No one is currently listening to this album"
+                currentUserId={userId}
               />
             </TabsContent>
             <TabsContent value="favorite" className="mt-6">
               <PeopleGrid
                 people={favoriteUsers}
                 emptyMessage="No one has favorited this album yet"
+                currentUserId={userId}
               />
             </TabsContent>
             <TabsContent value="lists" className="mt-6">
