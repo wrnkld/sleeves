@@ -231,13 +231,13 @@ const Feed = () => {
       return;
     }
 
-    const status = albumStatuses.get(albumId);
-    const isFavorite = status?.isFavorite ?? false;
+    const status = albumStatuses.get(albumId) ?? { isFavorite: false, isCurrent: false };
+    const isFavorite = status.isFavorite;
 
     // Optimistic update
     setAlbumStatuses(prev => {
       const newMap = new Map(prev);
-      newMap.set(albumId, { ...status!, isFavorite: !isFavorite });
+      newMap.set(albumId, { ...status, isFavorite: !isFavorite });
       return newMap;
     });
 
@@ -263,7 +263,7 @@ const Feed = () => {
       // Revert on error
       setAlbumStatuses(prev => {
         const newMap = new Map(prev);
-        newMap.set(albumId, { ...status!, isFavorite });
+        newMap.set(albumId, { ...status, isFavorite });
         return newMap;
       });
       toast.error("Failed to update favorite");
@@ -276,13 +276,13 @@ const Feed = () => {
       return;
     }
 
-    const status = albumStatuses.get(albumId);
-    const isCurrent = status?.isCurrent ?? false;
+    const status = albumStatuses.get(albumId) ?? { isFavorite: false, isCurrent: false };
+    const isCurrent = status.isCurrent;
 
     // Optimistic update
     setAlbumStatuses(prev => {
       const newMap = new Map(prev);
-      newMap.set(albumId, { ...status!, isCurrent: !isCurrent });
+      newMap.set(albumId, { ...status, isCurrent: !isCurrent });
       return newMap;
     });
 
@@ -308,7 +308,7 @@ const Feed = () => {
       // Revert on error
       setAlbumStatuses(prev => {
         const newMap = new Map(prev);
-        newMap.set(albumId, { ...status!, isCurrent });
+        newMap.set(albumId, { ...status, isCurrent });
         return newMap;
       });
       toast.error("Failed to update current");
