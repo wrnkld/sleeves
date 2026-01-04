@@ -302,6 +302,7 @@ const Album = () => {
                   </Tooltip>
                   <DropdownMenuContent align="end" className="w-56 rounded-lg">
                     <DropdownMenuItem onClick={() => setCreateListDialogOpen(true)}>
+                      <Plus className="w-4 h-4 mr-2" />
                       New list
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
