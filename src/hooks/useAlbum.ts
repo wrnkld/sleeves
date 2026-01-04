@@ -181,6 +181,9 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
       const baseUsername = (metaUsername || (user.email ? user.email.split("@")[0] : "")).trim();
       const fallbackUsername = baseUsername || `user-${user.id.slice(0, 6)}`;
 
+      // Immediately show a reasonable fallback so the UI never renders a blank row.
+      setUserProfile((prev) => prev ?? { username: fallbackUsername, avatar_url: null });
+
       const { data: profileData, error: profileError } = await supabase
         .from("profiles")
         .select("username, avatar_url")
