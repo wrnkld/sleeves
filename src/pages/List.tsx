@@ -146,13 +146,17 @@ const List = () => {
         if (deleteError) throw deleteError;
       }
 
-      // Update positions for all remaining albums
-      for (let i = 0; i < editedAlbums.length; i++) {
+      // Update positions for all remaining albums in a single upsert
+      if (editedAlbums.length > 0) {
+        const positionUpdates = editedAlbums.map((album, i) => ({
+          list_id: list.id,
+          album_id: album.id,
+          position: i,
+        }));
+
         const { error: updateError } = await supabase
           .from("list_items")
-          .update({ position: i })
-          .eq("list_id", list.id)
-          .eq("album_id", editedAlbums[i].id);
+          .upsert(positionUpdates, { onConflict: "list_id,album_id" });
 
         if (updateError) throw updateError;
       }
