@@ -189,10 +189,12 @@ const Feed = () => {
 
         setActivities(deduplicatedActivities);
 
-        // Fetch current user's statuses for album activities
-        const albumIds = deduplicatedActivities
-          .filter(a => a.albums?.id)
-          .map(a => a.albums!.id);
+        // Fetch current user's statuses for album activities (dedupe IDs first)
+        const albumIds = [...new Set(
+          deduplicatedActivities
+            .filter(a => a.albums?.id)
+            .map(a => a.albums!.id)
+        )];
 
         if (albumIds.length > 0) {
           const { data: statusData } = await supabase

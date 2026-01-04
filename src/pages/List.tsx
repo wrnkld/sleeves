@@ -161,8 +161,8 @@ const List = () => {
         if (updateError) throw updateError;
       }
 
-      setList({ ...list, title: validatedTitle });
-      setAlbums(editedAlbums);
+      // Reload from DB to ensure local state matches server truth
+      await loadList();
       toast.success("List updated");
       return true;
     } catch (error) {
