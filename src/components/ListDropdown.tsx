@@ -18,9 +18,9 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -260,22 +260,29 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange }: ListDropdown
       </Tooltip>
 
       <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
-        <DialogContent className="sm:max-w-md" onClick={(e) => e.stopPropagation()}>
+        <DialogContent onClick={(e) => e.stopPropagation()}>
           <DialogHeader>
-            <DialogTitle>Create new list</DialogTitle>
+            <DialogTitle>New list</DialogTitle>
           </DialogHeader>
-          <form onSubmit={handleCreateList}>
-            <Input
-              value={newListTitle}
-              onChange={(e) => setNewListTitle(e.target.value)}
-              placeholder="List name"
-              autoFocus
-            />
-            <DialogFooter className="mt-4">
-              <Button type="submit" disabled={loading || !newListTitle.trim()}>
-                Create & add album
+          <form onSubmit={handleCreateList} className="space-y-4">
+            <div>
+              <Label htmlFor="list-title">Name</Label>
+              <Input
+                id="list-title"
+                value={newListTitle}
+                onChange={(e) => setNewListTitle(e.target.value)}
+                placeholder="My favorite albums"
+                autoFocus
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button type="submit" size="sm" disabled={loading || !newListTitle.trim()}>
+                {loading ? "Saving..." : "Save"}
               </Button>
-            </DialogFooter>
+              <Button type="button" size="sm" variant="outline" onClick={() => setCreateDialogOpen(false)}>
+                Cancel
+              </Button>
+            </div>
           </form>
         </DialogContent>
       </Dialog>
