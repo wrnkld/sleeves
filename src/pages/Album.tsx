@@ -182,7 +182,7 @@ const Album = () => {
   const [createListDialogOpen, setCreateListDialogOpen] = useState(false);
 
   // Quick rating handlers
-  const handleQuickRatingSubmit = async (rating: number, comment: string) => {
+  const handleQuickRatingSubmit = async (rating: number) => {
     if (!userId || !album?.id) return;
 
     try {
@@ -192,7 +192,6 @@ const Album = () => {
           user_id: userId,
           album_id: album.id,
           rating,
-          comment: comment || null,
         }, {
           onConflict: "user_id,album_id",
         });
