@@ -313,11 +313,11 @@ const List = () => {
               onClick={() => navigate(`/u/${list.profiles.username}?tab=lists`)}
             >
               <span className="text-sm text-muted-foreground hover:text-foreground transition-colors">{list.profiles.username}</span>
-              <Avatar className="w-8 h-8">
+              <Avatar className="w-6 h-6">
                 {list.profiles.avatar_url && (
                   <AvatarImage src={list.profiles.avatar_url} alt={list.profiles.username} />
                 )}
-                <AvatarFallback className="text-sm">
+                <AvatarFallback className="text-xs">
                   {list.profiles.username[0].toUpperCase()}
                 </AvatarFallback>
               </Avatar>
