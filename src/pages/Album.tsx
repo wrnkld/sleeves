@@ -379,26 +379,27 @@ const Album = () => {
               </TabsList>
             </div>
             <TabsContent value="details" className="mt-6">
-              {albumDetails?.editorialNotes && albumDetails?.tracks && albumDetails.tracks.length > 0 ? (
-                /* Side-by-side layout when both editorial and tracks exist */
-                <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12">
-                  {/* Editorial Notes + Quick Rating */}
-                  <div className="space-y-8">
+              <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12">
+                {/* Left: Editorial Notes (if any) + Quick Rating */}
+                <div className="space-y-8">
+                  {albumDetails?.editorialNotes && (
                     <p className="text-muted-foreground leading-relaxed text-sm" 
                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(albumDetails.editorialNotes, { ALLOWED_TAGS: ['p', 'strong', 'em', 'br', 'a', 'i', 'b'], ALLOWED_ATTR: ['href', 'target', 'rel'] }) }} 
                     />
-                    <QuickRating
-                      quickRatings={quickRatings}
-                      userQuickRating={userQuickRating}
-                      userId={userId}
-                      onSubmit={handleQuickRatingSubmit}
-                      onDelete={handleQuickRatingDelete}
-                    />
-                  </div>
-                  
-                  {/* Track Listing */}
-                  <div className="space-y-1">
-                    {albumDetails.tracks.map((track) => (
+                  )}
+                  <QuickRating
+                    quickRatings={quickRatings}
+                    userQuickRating={userQuickRating}
+                    userId={userId}
+                    onSubmit={handleQuickRatingSubmit}
+                    onDelete={handleQuickRatingDelete}
+                  />
+                </div>
+                
+                {/* Right: Track Listing */}
+                <div className="space-y-1">
+                  {albumDetails?.tracks && albumDetails.tracks.length > 0 ? (
+                    albumDetails.tracks.map((track) => (
                       <div 
                         key={track.id} 
                         className="flex items-center justify-between py-2 border-b border-border last:border-b-0"
@@ -413,63 +414,12 @@ const Album = () => {
                           {formatDuration(track.durationMs)}
                         </span>
                       </div>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                /* Centered layout for tracks only or empty state */
-                <div className="max-w-2xl mx-auto space-y-8">
-                  {albumDetails?.editorialNotes && (
-                    <div className="space-y-8">
-                      <p className="text-muted-foreground leading-relaxed text-sm" 
-                         dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(albumDetails.editorialNotes, { ALLOWED_TAGS: ['p', 'strong', 'em', 'br', 'a', 'i', 'b'], ALLOWED_ATTR: ['href', 'target', 'rel'] }) }} 
-                      />
-                      <QuickRating
-                        quickRatings={quickRatings}
-                        userQuickRating={userQuickRating}
-                        userId={userId}
-                        onSubmit={handleQuickRatingSubmit}
-                        onDelete={handleQuickRatingDelete}
-                      />
-                    </div>
-                  )}
-                  
-                  {albumDetails?.tracks && albumDetails.tracks.length > 0 && (
-                    <div className="space-y-1">
-                      {albumDetails.tracks.map((track) => (
-                        <div 
-                          key={track.id} 
-                          className="flex items-center justify-between py-2 border-b border-border last:border-b-0"
-                        >
-                          <div className="flex items-center gap-3">
-                            <span className="text-muted-foreground text-sm w-6 text-right">
-                              {track.trackNumber}
-                            </span>
-                            <span className="text-sm">{track.name}</span>
-                          </div>
-                          <span className="text-muted-foreground text-sm">
-                            {formatDuration(track.durationMs)}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {!albumDetails?.editorialNotes && (
-                    <QuickRating
-                      quickRatings={quickRatings}
-                      userQuickRating={userQuickRating}
-                      userId={userId}
-                      onSubmit={handleQuickRatingSubmit}
-                      onDelete={handleQuickRatingDelete}
-                    />
-                  )}
-
-                  {!albumDetails?.editorialNotes && (!albumDetails?.tracks || albumDetails.tracks.length === 0) && quickRatings.length === 0 && !userId && (
-                    <p className="text-muted-foreground text-center py-8">No details available</p>
+                    ))
+                  ) : (
+                    <p className="text-muted-foreground py-4">No tracks available</p>
                   )}
                 </div>
-              )}
+              </div>
             </TabsContent>
             <TabsContent value="current" className="mt-6">
               <PeopleGrid
