@@ -81,6 +81,7 @@ const Feed = () => {
   const [hoveredAlbumId, setHoveredAlbumId] = useState<string | null>(null);
   const [openListMenuActivityId, setOpenListMenuActivityId] = useState<string | null>(null);
   const [newUsers, setNewUsers] = useState<NewUser[]>([]);
+  const [hasFollows, setHasFollows] = useState(false);
   const navigate = useNavigate();
   const showLoader = useStableLoading(loading);
   const isMobile = useIsMobile();
@@ -103,6 +104,7 @@ const Feed = () => {
         .eq("follower", user.id);
 
       if (!followsData || followsData.length === 0) {
+        setHasFollows(false);
         // Fetch newest users to display
         const { data: usersData } = await supabase
           .from("profiles")
@@ -117,6 +119,8 @@ const Feed = () => {
         setLoading(false);
         return;
       }
+
+      setHasFollows(true);
 
       const followingIds = followsData.map((f) => f.following);
 
@@ -315,7 +319,7 @@ const Feed = () => {
 
   return (
     <div className="p-8">
-      {activities.length === 0 ? (
+      {!hasFollows ? (
         <div className="flex flex-col items-center">
           {/* Hand-drawn arrow pointing up to search */}
           <svg 
@@ -355,6 +359,10 @@ const Feed = () => {
               <PeopleGrid people={newUsers} emptyMessage="No users yet" />
             </div>
           )}
+        </div>
+      ) : activities.length === 0 ? (
+        <div className="py-8 text-center text-muted-foreground">
+          No activity yet from people you follow.
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
