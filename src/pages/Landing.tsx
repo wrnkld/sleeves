@@ -145,13 +145,16 @@ const Landing = () => {
         if (error) throw error;
         toast.success("Welcome back");
       } else {
-        const usernameToUse = username || email.split("@")[0];
+        if (!username.trim()) {
+          throw new Error("Username is required");
+        }
+        
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
             data: {
-              username: usernameToUse,
+              username: username.trim(),
               first_name: firstName.trim() || null,
               last_name: lastName.trim() || null,
             },
@@ -168,7 +171,7 @@ const Landing = () => {
               body: {
                 to: email,
                 type: "welcome",
-                data: { username: usernameToUse },
+                data: { username: username.trim() },
               },
             });
           } catch (emailError) {
@@ -176,7 +179,14 @@ const Landing = () => {
           }
         }
 
-        toast.success("Welcome to Sleeves!");
+        // Show check email state if email confirmation is required
+        // (identities array is empty when confirmation is pending)
+        if (data.user && (!data.user.identities || data.user.identities.length === 0)) {
+          setShowCheckEmail(true);
+          toast.success("Check your email to confirm your account");
+        } else {
+          toast.success("Welcome to Sleeves!");
+        }
       }
     } catch (error: any) {
       const message = error.message?.replace(" credentials", "") || "Login failed";
