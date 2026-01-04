@@ -1,9 +1,8 @@
-import { useState, useEffect } from "react";
-import { Star, X } from "lucide-react";
+import { useState } from "react";
+import { Star } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 
 interface QuickRatingEntry {
   id: string;
@@ -53,13 +52,15 @@ const QuickRating = ({
   const handleStarClick = async (value: number, isHalf: boolean) => {
     const newRating = isHalf ? value - 0.5 : value;
     
-    // If clicking the same rating, delete it
-    if (newRating === currentRating) {
-      setIsSubmitting(true);
-      try {
-        await onDelete();
-      } finally {
-        setIsSubmitting(false);
+    // If clicking the same rating or 0, delete it
+    if (newRating === currentRating || newRating === 0) {
+      if (currentRating > 0) {
+        setIsSubmitting(true);
+        try {
+          await onDelete();
+        } finally {
+          setIsSubmitting(false);
+        }
       }
       return;
     }
@@ -82,7 +83,18 @@ const QuickRating = ({
     const displayValue = interactive && hoverRating !== null ? hoverRating : rating;
     
     return (
-      <div className="flex gap-0.5">
+      <div className="flex gap-0.5 items-center">
+        {/* Zero/clear zone - clickable area to the left of stars */}
+        {interactive && !isSubmitting && (
+          <button
+            type="button"
+            className="w-3 h-4 cursor-pointer -mr-1"
+            onClick={() => handleStarClick(0, false)}
+            onMouseEnter={() => setHoverRating(0)}
+            onMouseLeave={() => setHoverRating(null)}
+            aria-label="Clear rating"
+          />
+        )}
         {[1, 2, 3, 4, 5].map((star) => {
           const isFull = displayValue >= star;
           const isHalf = displayValue >= star - 0.5 && displayValue < star;
@@ -134,16 +146,12 @@ const QuickRating = ({
     rating,
     interactive = false,
     linkable = true,
-    showClear = false,
-    onClear,
   }: {
     username: string;
     avatarUrl: string | null;
     rating: number;
     interactive?: boolean;
     linkable?: boolean;
-    showClear?: boolean;
-    onClear?: () => void;
   }) => {
     const displayName = username || "Loading…";
     const fallbackChar = displayName[0] ? displayName[0].toUpperCase() : "?";
@@ -189,21 +197,8 @@ const QuickRating = ({
             </>
           )}
         </div>
-        <div className="flex items-center gap-1">
-          <div className={cn(isSubmitting && interactive && "opacity-50")}>
-            {renderStars(rating, interactive)}
-          </div>
-          {showClear && rating > 0 && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-6 w-6 text-muted-foreground hover:text-foreground"
-              onClick={onClear}
-              disabled={isSubmitting}
-            >
-              <X className="h-3.5 w-3.5" />
-            </Button>
-          )}
+        <div className={cn(isSubmitting && interactive && "opacity-50")}>
+          {renderStars(rating, interactive)}
         </div>
       </div>
     );
@@ -243,17 +238,6 @@ const QuickRating = ({
         rating={displayRating}
         interactive={true}
         linkable={currentUserLinkable}
-        showClear={true}
-        onClear={async () => {
-          if (currentRating > 0) {
-            setIsSubmitting(true);
-            try {
-              await onDelete();
-            } finally {
-              setIsSubmitting(false);
-            }
-          }
-        }}
       />
       {/* Other users' ratings */}
       {otherRatings.map((entry) => (
