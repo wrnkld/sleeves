@@ -7,26 +7,26 @@ import {
 import { Star } from "lucide-react";
 
 interface RatingDistributionProps {
-  reviews: Array<{ rating: number }>;
+  ratings: Array<{ rating: number }>;
 }
 
-export function RatingDistribution({ reviews }: RatingDistributionProps) {
+export function RatingDistribution({ ratings }: RatingDistributionProps) {
   // Calculate distribution for half-star ratings (0.5 to 5.0)
-  const ratings = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
-  const distribution = ratings.map(rating => {
-    const count = reviews.filter(r => r.rating === rating).length;
+  const ratingValues = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
+  const distribution = ratingValues.map(rating => {
+    const count = ratings.filter(r => r.rating === rating).length;
     return { rating, count };
   });
 
   const maxCount = Math.max(...distribution.map(d => d.count), 1);
-  const totalReviews = reviews.length;
+  const totalRatings = ratings.length;
   
   // Calculate average rating
-  const averageRating = totalReviews > 0 
-    ? (reviews.reduce((sum, r) => sum + r.rating, 0) / totalReviews).toFixed(1)
+  const averageRating = totalRatings > 0 
+    ? (ratings.reduce((sum, r) => sum + r.rating, 0) / totalRatings).toFixed(1)
     : "0.0";
 
-  if (totalReviews === 0) return null;
+  if (totalRatings === 0) return null;
 
   return (
     <div className="flex items-end gap-1.5 md:gap-2">
@@ -36,7 +36,7 @@ export function RatingDistribution({ reviews }: RatingDistributionProps) {
       {/* Middle: Chart */}
       <TooltipProvider delayDuration={0}>
         <div className="flex items-end gap-px md:gap-0.5 h-8 md:h-12">
-          {distribution.map(({ rating, count }, index) => {
+          {distribution.map(({ rating, count }) => {
             const heightPercentage = maxCount > 0 ? (count / maxCount) * 100 : 0;
             
             return (

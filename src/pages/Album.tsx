@@ -276,9 +276,9 @@ const Album = () => {
             </p>
             <h1 className="text-xl md:text-2xl font-bold">{album.album_title}</h1>
             <p className="text-sm text-muted-foreground">{album.year || "—"}</p>
-            {reviews.length > 0 && (
+            {quickRatings.length > 0 && (
               <div className="pt-2 flex justify-center md:justify-start">
-                <RatingDistribution reviews={reviews} />
+                <RatingDistribution ratings={quickRatings} />
               </div>
             )}
           </div>
