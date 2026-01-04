@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -48,7 +48,7 @@ interface Review {
  * @param reloadReviews - Function to reload reviews list
  * @param reloadLists - Function to reload lists containing this album
  * @param reloadUserLists - Function to reload user's own lists
- * @returns Object containing all action handlers
+ * @returns Object containing all action handlers and pending states
  */
 export function useAlbumActions(
   album: Album | null,
@@ -65,31 +65,44 @@ export function useAlbumActions(
 ) {
   const navigate = useNavigate();
   const [, setSearchParams] = useSearchParams();
+  
+  // Pending states to prevent double-clicks
+  const [isFavoritePending, setIsFavoritePending] = useState(false);
+  const [isCurrentPending, setIsCurrentPending] = useState(false);
 
-  const toggleFavorite = async () => {
-    if (!userId || !album?.id) return;
+  const toggleFavorite = useCallback(async () => {
+    if (!userId || !album?.id || isFavoritePending) return;
 
+    setIsFavoritePending(true);
+    const wasIsFavorite = isFavorite;
+    
     try {
-      if (isFavorite) {
-        // Remove favorite
-        await supabase
+      if (wasIsFavorite) {
+        // Optimistic update
+        setIsFavorite(false);
+        
+        const { error } = await supabase
           .from("statuses")
           .delete()
           .eq("user_id", userId)
           .eq("album_id", album.id)
           .eq("type", "favorite");
         
-        setIsFavorite(false);
+        if (error) throw error;
         toast.success("Removed from favorites");
       } else {
-        // Add favorite
-        await supabase
+        // Optimistic update
+        setIsFavorite(true);
+        
+        const { error } = await supabase
           .from("statuses")
           .insert({
             user_id: userId,
             album_id: album.id,
             type: "favorite",
           });
+
+        if (error) throw error;
 
         // Log activity
         await supabase.from("activities").insert({
@@ -98,39 +111,51 @@ export function useAlbumActions(
           album_id: album.id,
         });
         
-        setIsFavorite(true);
         toast.success("Added to favorites");
       }
     } catch (error) {
+      // Revert optimistic update on error
+      setIsFavorite(wasIsFavorite);
       console.error("Error toggling favorite:", error);
       toast.error("Could not update");
+    } finally {
+      setIsFavoritePending(false);
     }
-  };
+  }, [userId, album?.id, isFavorite, isFavoritePending, setIsFavorite]);
 
-  const toggleCurrent = async () => {
-    if (!userId || !album?.id) return;
+  const toggleCurrent = useCallback(async () => {
+    if (!userId || !album?.id || isCurrentPending) return;
 
+    setIsCurrentPending(true);
+    const wasIsCurrent = isCurrent;
+    
     try {
-      if (isCurrent) {
-        // Remove current
-        await supabase
+      if (wasIsCurrent) {
+        // Optimistic update
+        setIsCurrent(false);
+        
+        const { error } = await supabase
           .from("statuses")
           .delete()
           .eq("user_id", userId)
           .eq("album_id", album.id)
           .eq("type", "current");
         
-        setIsCurrent(false);
+        if (error) throw error;
         toast.success("Removed from current");
       } else {
-        // Add current
-        await supabase
+        // Optimistic update
+        setIsCurrent(true);
+        
+        const { error } = await supabase
           .from("statuses")
           .insert({
             user_id: userId,
             album_id: album.id,
             type: "current",
           });
+
+        if (error) throw error;
 
         // Log activity
         await supabase.from("activities").insert({
@@ -139,14 +164,17 @@ export function useAlbumActions(
           album_id: album.id,
         });
         
-        setIsCurrent(true);
         toast.success("Added to current");
       }
     } catch (error) {
+      // Revert optimistic update on error
+      setIsCurrent(wasIsCurrent);
       console.error("Error toggling current:", error);
       toast.error("Could not update");
+    } finally {
+      setIsCurrentPending(false);
     }
-  };
+  }, [userId, album?.id, isCurrent, isCurrentPending, setIsCurrent]);
 
   const handleReviewSubmit = async (rating: number, body: string) => {
     if (!userId || !album?.id) return;
@@ -413,6 +441,8 @@ export function useAlbumActions(
     handleCreateList,
     handleArtistClick,
     handleDeleteReview,
+    isFavoritePending,
+    isCurrentPending,
   };
 }
 
