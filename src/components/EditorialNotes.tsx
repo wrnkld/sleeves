@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import DOMPurify from "dompurify";
 
 interface EditorialNotesProps {
@@ -8,43 +9,29 @@ interface EditorialNotesProps {
 const EditorialNotes = ({ content }: EditorialNotesProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const sanitizedContent = useMemo(
-    () =>
-      DOMPurify.sanitize(content, {
-        ALLOWED_TAGS: ["p", "strong", "em", "br", "a", "i", "b"],
-        ALLOWED_ATTR: ["href", "target", "rel"],
-      }),
-    [content]
-  );
+  const sanitizedContent = DOMPurify.sanitize(content, {
+    ALLOWED_TAGS: ['p', 'strong', 'em', 'br', 'a', 'i', 'b'],
+    ALLOWED_ATTR: ['href', 'target', 'rel']
+  });
 
   return (
-    <div className="space-y-2">
-      <div className="relative">
-        <div
-          className={`text-muted-foreground leading-relaxed text-sm ${
-            !isExpanded ? "line-clamp-3" : ""
-          }`}
-          dangerouslySetInnerHTML={{ __html: sanitizedContent }}
-        />
-
-        {!isExpanded && (
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-background to-transparent"
-            aria-hidden="true"
-          />
-        )}
-      </div>
-
-      <button
-        type="button"
-        onClick={() => setIsExpanded((v) => !v)}
-        className="text-xs text-muted-foreground hover:text-foreground transition-colors story-link"
+    <div className="space-y-3">
+      <div
+        className={`text-muted-foreground leading-relaxed text-sm ${
+          !isExpanded ? "line-clamp-3" : ""
+        }`}
+        dangerouslySetInnerHTML={{ __html: sanitizedContent }}
+      />
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setIsExpanded(!isExpanded)}
+        className="h-7 px-3 text-xs"
       >
         {isExpanded ? "Show less" : "Read more"}
-      </button>
+      </Button>
     </div>
   );
 };
 
 export default EditorialNotes;
-
