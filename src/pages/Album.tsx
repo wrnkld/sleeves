@@ -314,7 +314,7 @@ const Album = () => {
                       userLists.map((list) => (
                         <DropdownMenuItem
                           key={list.id}
-                          onClick={() => handleAddToList(list.id)}
+                          onClick={() => handleAddToList(list.id, list.containsAlbum)}
                           className="flex items-center justify-between"
                         >
                           <span>{list.title}</span>

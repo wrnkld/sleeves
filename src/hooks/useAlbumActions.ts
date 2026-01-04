@@ -191,56 +191,83 @@ export function useAlbumActions(
     }
   };
 
-  const handleAddToList = async (listId: string) => {
+  const handleAddToList = async (listId: string, containsAlbum: boolean) => {
     if (!userId || !album?.id) return;
 
-    // Optimistically update the checkmark
-    setUserLists(prev => prev.map(list => 
-      list.id === listId ? { ...list, containsAlbum: true } : list
-    ));
-
-    try {
-      // Get the max position in the list
-      const { data: maxPosData } = await supabase
-        .from("list_items")
-        .select("position")
-        .eq("list_id", listId)
-        .order("position", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      
-      const nextPosition = maxPosData ? maxPosData.position + 1 : 0;
-
-      const { error } = await supabase.from("list_items").insert({
-        list_id: listId,
-        album_id: album.id,
-        position: nextPosition,
-      });
-
-      if (error) {
-        if (error.code === "23505") {
-          toast.error("Album already in list");
-        } else {
-          throw error;
-        }
-      } else {
-        await supabase.from("activities").insert({
-          user_id: userId,
-          type: "list_add",
-          album_id: album.id,
-          list_id: listId,
-        });
-
-        toast.success("Added to list");
-        await reloadLists(); // Refresh the lists tab
-      }
-    } catch (error) {
-      // Revert optimistic update on error
+    if (containsAlbum) {
+      // Remove from list
       setUserLists(prev => prev.map(list => 
         list.id === listId ? { ...list, containsAlbum: false } : list
       ));
-      console.error("Error adding to list:", error);
-      toast.error("Failed to add to list");
+
+      try {
+        const { error } = await supabase
+          .from("list_items")
+          .delete()
+          .eq("list_id", listId)
+          .eq("album_id", album.id);
+
+        if (error) throw error;
+
+        toast.success("Removed from list");
+        await reloadLists();
+      } catch (error) {
+        // Revert optimistic update on error
+        setUserLists(prev => prev.map(list => 
+          list.id === listId ? { ...list, containsAlbum: true } : list
+        ));
+        console.error("Error removing from list:", error);
+        toast.error("Failed to remove from list");
+      }
+    } else {
+      // Add to list
+      setUserLists(prev => prev.map(list => 
+        list.id === listId ? { ...list, containsAlbum: true } : list
+      ));
+
+      try {
+        // Get the max position in the list
+        const { data: maxPosData } = await supabase
+          .from("list_items")
+          .select("position")
+          .eq("list_id", listId)
+          .order("position", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        
+        const nextPosition = maxPosData ? maxPosData.position + 1 : 0;
+
+        const { error } = await supabase.from("list_items").insert({
+          list_id: listId,
+          album_id: album.id,
+          position: nextPosition,
+        });
+
+        if (error) {
+          if (error.code === "23505") {
+            toast.error("Album already in list");
+          } else {
+            throw error;
+          }
+        } else {
+          await supabase.from("activities").insert({
+            user_id: userId,
+            type: "list_add",
+            album_id: album.id,
+            list_id: listId,
+          });
+
+          toast.success("Added to list");
+          await reloadLists();
+        }
+      } catch (error) {
+        // Revert optimistic update on error
+        setUserLists(prev => prev.map(list => 
+          list.id === listId ? { ...list, containsAlbum: false } : list
+        ));
+        console.error("Error adding to list:", error);
+        toast.error("Failed to add to list");
+      }
     }
   };
 
