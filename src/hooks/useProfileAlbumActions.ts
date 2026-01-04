@@ -27,8 +27,12 @@ export function useProfileAlbumActions(albums: DbAlbum[]) {
 
   // Load user and existing statuses
   useEffect(() => {
+    let cancelled = false;
+
     const loadUserAndStatuses = async () => {
       const { data: { user } } = await supabase.auth.getUser();
+      if (cancelled) return;
+      
       if (!user) {
         setUserId(null);
         setStatuses(albums.map(a => ({ albumId: a.id, isFavorite: false, isCurrent: false })));
@@ -49,6 +53,8 @@ export function useProfileAlbumActions(albums: DbAlbum[]) {
         .select("album_id, type")
         .eq("user_id", user.id)
         .in("album_id", dbIds);
+
+      if (cancelled) return;
 
       // Build status map
       const statusMap = new Map<string, { favorite: boolean; current: boolean }>();
@@ -72,6 +78,8 @@ export function useProfileAlbumActions(albums: DbAlbum[]) {
     };
 
     loadUserAndStatuses();
+    
+    return () => { cancelled = true; };
   }, [albums]);
 
   const toggleFavorite = useCallback(async (albumId: string): Promise<boolean> => {
