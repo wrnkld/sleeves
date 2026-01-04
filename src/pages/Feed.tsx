@@ -109,6 +109,7 @@ const Feed = () => {
   const [userId, setUserId] = useState<string | null>(null);
   const [albumStatuses, setAlbumStatuses] = useState<Map<string, { isFavorite: boolean; isCurrent: boolean }>>(new Map());
   const [hoveredAlbumId, setHoveredAlbumId] = useState<string | null>(null);
+  const [openListMenuActivityId, setOpenListMenuActivityId] = useState<string | null>(null);
   const navigate = useNavigate();
   const showLoader = useStableLoading(loading);
   const isMobile = useIsMobile();
@@ -413,7 +414,7 @@ const Feed = () => {
             const albumId = activity.albums?.id;
             const status = albumId ? albumStatuses.get(albumId) : null;
             const isHovered = hoveredAlbumId === activity.id;
-
+            const showQuickActions = isHovered || openListMenuActivityId === activity.id;
             return (
               <a
                 key={activity.id}
@@ -465,7 +466,7 @@ const Feed = () => {
                 </div>
 
                 {/* Quick action buttons - desktop only */}
-                {isHovered && albumId && !isMobile && (
+                {showQuickActions && albumId && userId && !isMobile && (
                   <div className="absolute bottom-1 md:bottom-5 left-0 right-0 flex justify-center animate-fade-in-up">
                     <TooltipProvider delayDuration={300}>
                       <div className="flex gap-2 justify-center">
@@ -513,7 +514,15 @@ const Feed = () => {
                           </TooltipContent>
                         </Tooltip>
 
-                        <ListDropdown albumId={albumId} userId={userId} />
+                        <ListDropdown
+                          albumId={albumId}
+                          userId={userId}
+                          onOpenChange={(open) => {
+                            setOpenListMenuActivityId((prev) =>
+                              open ? activity.id : prev === activity.id ? null : prev,
+                            );
+                          }}
+                        />
                       </div>
                     </TooltipProvider>
                   </div>
