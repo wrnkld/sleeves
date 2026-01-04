@@ -54,6 +54,7 @@ const AlbumCard = ({
   const [isFavorite, setIsFavorite] = useState(propFavorite);
   const [isCurrent, setIsCurrent] = useState(propCurrent);
   const [isHovered, setIsHovered] = useState(false);
+  const [isListMenuOpen, setIsListMenuOpen] = useState(false);
   const isMobile = useIsMobile();
 
   // Sync local state with props when they change (after async fetch)
@@ -139,7 +140,7 @@ const AlbumCard = ({
       </div>
       
       {/* Quick action buttons - desktop only */}
-      {showQuickActions && isHovered && !isMobile && (
+      {showQuickActions && (isHovered || isListMenuOpen) && !isMobile && (
         <div className="absolute bottom-1 md:bottom-5 left-0 right-0 flex justify-center animate-fade-in-up">
           <TooltipProvider delayDuration={300}>
             <div className="flex gap-2 justify-center">
@@ -180,7 +181,11 @@ const AlbumCard = ({
               </Tooltip>
 
               {userId && (
-                <ListDropdown albumId={listAlbumId} userId={userId} />
+                <ListDropdown
+                  albumId={listAlbumId}
+                  userId={userId}
+                  onOpenChange={setIsListMenuOpen}
+                />
               )}
             </div>
           </TooltipProvider>
