@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { listTitleSchema, validateInput, isValidationError } from "@/lib/validation";
 
 interface CreateListDialogProps {
   userId: string;
@@ -44,13 +45,19 @@ const CreateListDialog = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
+    
+    // Validate title
+    const titleResult = validateInput(listTitleSchema, title);
+    if (isValidationError(titleResult)) {
+      toast.error(titleResult.error);
+      return;
+    }
 
     setLoading(true);
     try {
       const { data, error } = await supabase.from("lists").insert({
         user_id: userId,
-        title: title.trim(),
+        title: titleResult.data,
       }).select('id').single();
 
       if (error) throw error;

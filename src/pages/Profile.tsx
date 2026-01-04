@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback, useMemo } from "react";
 import { useTheme } from "next-themes";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchListDetails } from "@/lib/list-utils";
+import { usernameSchema, profileNameSchema, validateInput, isValidationError } from "@/lib/validation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -510,6 +511,25 @@ const Profile = () => {
   const handleSaveProfile = async () => {
     if (!currentUserId || !profile) return;
 
+    // Validate inputs
+    const usernameResult = validateInput(usernameSchema, editedUsername);
+    if (isValidationError(usernameResult)) {
+      toast.error(usernameResult.error);
+      return;
+    }
+
+    const firstNameResult = validateInput(profileNameSchema, editedFirstName);
+    if (isValidationError(firstNameResult)) {
+      toast.error(firstNameResult.error);
+      return;
+    }
+
+    const lastNameResult = validateInput(profileNameSchema, editedLastName);
+    if (isValidationError(lastNameResult)) {
+      toast.error(lastNameResult.error);
+      return;
+    }
+
     setIsSaving(true);
     try {
       let avatarUrl = profile.avatar_url;
@@ -563,13 +583,13 @@ const Profile = () => {
         avatarUrl = publicUrl;
       }
 
-      // Update profile
+      // Update profile with validated data
       const { error } = await supabase
         .from('profiles')
         .update({
-          username: editedUsername.trim(),
-          first_name: editedFirstName.trim() || null,
-          last_name: editedLastName.trim() || null,
+          username: usernameResult.data,
+          first_name: firstNameResult.data,
+          last_name: lastNameResult.data,
           avatar_url: avatarUrl,
         })
         .eq('id', currentUserId);
@@ -578,9 +598,9 @@ const Profile = () => {
 
       setProfile({ 
         ...profile, 
-        username: editedUsername.trim(), 
-        first_name: editedFirstName.trim() || null,
-        last_name: editedLastName.trim() || null,
+        username: usernameResult.data, 
+        first_name: firstNameResult.data,
+        last_name: lastNameResult.data,
         avatar_url: avatarUrl 
       });
       
