@@ -196,7 +196,7 @@ const QuickRating = ({
   }
 
   // Logged in - show current user at top, then others
-  const currentUserUsername = userQuickRating?.profiles?.username || userProfile?.username || "You";
+  const currentUserUsername = userQuickRating?.profiles?.username || userProfile?.username || "";
   const currentUserAvatar = userQuickRating?.profiles?.avatar_url || userProfile?.avatar_url || null;
 
   return (
