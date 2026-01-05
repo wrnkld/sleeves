@@ -813,7 +813,7 @@ const Profile = () => {
                 >
                   <div className="max-w-40 mx-auto">
                     <div className="aspect-square bg-muted mb-3 flex items-center justify-center">
-                      <ListPlus className="w-12 h-12 text-muted-foreground" />
+                      <ListPlus className="w-5 h-5 text-muted-foreground/70" />
                     </div>
                     <div className="space-y-1 text-center">
                       <p className="text-xs md:text-sm text-muted-foreground">&nbsp;</p>
