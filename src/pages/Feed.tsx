@@ -466,7 +466,7 @@ const Feed = () => {
 
         <TabsContent value="currents">
           {!hasFollows ? (
-            renderEmptyState("No currents yet. Follow people to see activity.")
+            renderEmptyState("Follow people to see currents.")
           ) : currentActivities.length === 0 ? (
             renderEmptyState("No current albums from people you follow.")
           ) : (
@@ -478,7 +478,7 @@ const Feed = () => {
 
         <TabsContent value="favorites">
           {!hasFollows ? (
-            renderEmptyState("No favorites yet. Follow people to see activity.")
+            renderEmptyState("Follow people to see favorites.")
           ) : favoriteActivities.length === 0 ? (
             renderEmptyState("No favorite albums from people you follow.")
           ) : (
@@ -490,7 +490,7 @@ const Feed = () => {
 
         <TabsContent value="lists">
           {!hasFollows ? (
-            renderEmptyState("No lists yet. Follow people to see activity.")
+            renderEmptyState("Follow people to see lists.")
           ) : listActivities.length === 0 ? (
             renderEmptyState("No lists from people you follow.")
           ) : (
