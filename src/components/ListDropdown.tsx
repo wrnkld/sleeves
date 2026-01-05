@@ -222,7 +222,6 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemoved
               e.stopPropagation();
               setCreateDialogOpen(true);
             }}>
-              <Plus className="w-4 h-4 mr-2" />
               New list
             </DropdownMenuItem>
             <DropdownMenuSeparator />

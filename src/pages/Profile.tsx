@@ -24,7 +24,7 @@ import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useProfileAlbumActions } from "@/hooks/useProfileAlbumActions";
-import { Plus, UserPen, LogOut, Moon, Check, Star } from "lucide-react";
+import { ListPlus, UserPen, LogOut, Moon, Check, Star } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -813,7 +813,7 @@ const Profile = () => {
                 >
                   <div className="max-w-40 mx-auto">
                     <div className="aspect-square bg-muted mb-3 flex items-center justify-center">
-                      <Plus className="w-12 h-12 text-muted-foreground" />
+                      <ListPlus className="w-12 h-12 text-muted-foreground" />
                     </div>
                     <div className="space-y-1 text-center">
                       <p className="text-xs md:text-sm text-muted-foreground">&nbsp;</p>
