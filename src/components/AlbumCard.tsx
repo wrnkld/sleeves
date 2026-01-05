@@ -16,6 +16,8 @@ interface AlbumCardProps {
   title: string;
   artistName: string;
   year?: number;
+  /** Optional extra content rendered below the year line (e.g., star rating) */
+  footer?: React.ReactNode;
   coverUrl?: string;
   href?: string;
   onClick?: (e: React.MouseEvent) => void;
@@ -45,6 +47,7 @@ const AlbumCard = ({
   title,
   artistName,
   year,
+  footer,
   coverUrl,
   href,
   onClick,
@@ -142,6 +145,7 @@ const AlbumCard = ({
           <p className="text-xs md:text-sm text-muted-foreground truncate">{artistName}</p>
           <p className="text-sm md:text-base font-medium truncate">{title}</p>
           <p className="text-xs md:text-sm text-muted-foreground">{year || '—'}</p>
+          {footer ? <div className="pt-1 flex justify-center">{footer}</div> : null}
         </div>
       </div>
       

@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import AlbumGrid from "@/components/AlbumGrid";
+import AlbumCard from "@/components/AlbumCard";
 import ListGrid from "@/components/ListGrid";
 import ReviewGrid from "@/components/ReviewGrid";
 import FollowButton from "@/components/FollowButton";
@@ -814,47 +815,52 @@ const Profile = () => {
           {ratings.length === 0 ? (
             <p className="text-muted-foreground text-center py-8">No ratings yet</p>
           ) : (
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 md:gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
               {ratings.map((album) => (
-                <a
+                <AlbumCard
                   key={album.id}
+                  id={album.id}
+                  title={album.album_title}
+                  artistName={album.artist_name}
+                  year={album.year || undefined}
+                  coverUrl={album.artwork_url || undefined}
                   href={`/album/${album.slug}`}
                   onClick={(e) => {
                     e.preventDefault();
                     navigate(`/album/${album.slug}`);
                   }}
-                  className="group cursor-pointer"
-                >
-                  <div className="relative aspect-square rounded-md overflow-hidden mb-2">
-                    <img
-                      src={album.artwork_url || "/placeholder.svg"}
-                      alt={album.album_title}
-                      className="w-full h-full object-cover transition-transform group-hover:scale-105"
-                    />
-                  </div>
-                  <h3 className="font-medium text-sm truncate">{album.album_title}</h3>
-                  <p className="text-xs text-muted-foreground truncate">{album.artist_name}</p>
-                  <p className="text-xs text-muted-foreground">{album.year}</p>
-                  <div className="flex items-center gap-0.5 mt-0.5">
-                    {[1, 2, 3, 4, 5].map((value) => {
-                      const isFull = value <= album.rating;
-                      const isHalf = !isFull && value - 0.5 <= album.rating;
-                      return (
-                        <div key={value} className="relative w-3 h-3">
-                          <Star className="w-3 h-3 fill-muted-foreground/40 absolute" strokeWidth={0} />
-                          {isFull && (
-                            <Star className="w-3 h-3 fill-foreground absolute" strokeWidth={0} />
-                          )}
-                          {isHalf && (
-                            <div className="absolute overflow-hidden w-[50%] h-full">
-                              <Star className="w-3 h-3 fill-foreground" strokeWidth={0} />
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </a>
+                  showQuickActions={false}
+                  footer={
+                    <div className="flex items-center gap-0.5">
+                      {[1, 2, 3, 4, 5].map((value) => {
+                        const isFull = value <= album.rating;
+                        const isHalf = !isFull && value - 0.5 <= album.rating;
+                        return (
+                          <div key={value} className="relative w-3.5 h-3.5 md:w-4 md:h-4">
+                            <Star
+                              className="w-3.5 h-3.5 md:w-4 md:h-4 fill-muted-foreground/40 absolute"
+                              strokeWidth={0}
+                            />
+                            {isFull && (
+                              <Star
+                                className="w-3.5 h-3.5 md:w-4 md:h-4 fill-foreground absolute"
+                                strokeWidth={0}
+                              />
+                            )}
+                            {isHalf && (
+                              <div className="absolute overflow-hidden w-[50%] h-full">
+                                <Star
+                                  className="w-3.5 h-3.5 md:w-4 md:h-4 fill-foreground"
+                                  strokeWidth={0}
+                                />
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  }
+                />
               ))}
             </div>
           )}
