@@ -809,7 +809,7 @@ const Profile = () => {
               </button>
             )}
             {lists.length === 0 && (
-              <div className={`${currentUserId === profile.id ? 'col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-4' : 'col-span-2 md:col-span-3 lg:col-span-4 xl:col-span-5'} flex items-center justify-center`}>
+              <div className={`${currentUserId === profile.id ? 'col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-4' : 'col-span-2 md:col-span-3 lg:col-span-4 xl:col-span-5'} flex items-center justify-center py-8`}>
                 <p className="text-muted-foreground text-center">No lists yet</p>
               </div>
             )}
