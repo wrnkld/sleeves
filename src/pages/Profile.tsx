@@ -790,8 +790,8 @@ const Profile = () => {
         </TabsContent>
         <TabsContent value="lists" className="mt-6">
           {lists.length === 0 ? (
-            <div className="text-center text-muted-foreground py-8">
-              <p>No lists yet</p>
+            <div className="text-center py-8">
+              <p className="text-muted-foreground">No lists yet</p>
               {currentUserId === profile.id && (
                 <Button
                   variant="outline"
