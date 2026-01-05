@@ -35,9 +35,8 @@ const EditorialNotes = ({ content }: EditorialNotesProps) => {
       {(isTruncated || isExpanded) && (
         <Button
           variant="outline"
-          size="sm"
+          size="xs"
           onClick={() => setIsExpanded(!isExpanded)}
-          className="h-6 px-2 text-[10px]"
         >
           {isExpanded ? "Show less" : "Show more"}
         </Button>
