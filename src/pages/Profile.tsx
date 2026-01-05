@@ -794,7 +794,6 @@ const Profile = () => {
               <p>No lists yet</p>
               {currentUserId === profile.id && (
                 <Button
-                  variant="outline"
                   size="sm"
                   onClick={() => setCreateListOpen(true)}
                   className="mt-3"
