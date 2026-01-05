@@ -457,11 +457,13 @@ const Feed = () => {
         />
       ) : (
         <Tabs defaultValue="currents" className="w-full">
-          <TabsList className="mb-6">
-            <TabsTrigger value="currents">Currents</TabsTrigger>
-            <TabsTrigger value="favorites">Favorites</TabsTrigger>
-            <TabsTrigger value="lists">Lists</TabsTrigger>
-          </TabsList>
+          <div className="flex justify-center mb-6">
+            <TabsList>
+              <TabsTrigger value="currents">Currents</TabsTrigger>
+              <TabsTrigger value="favorites">Favorites</TabsTrigger>
+              <TabsTrigger value="lists">Lists</TabsTrigger>
+            </TabsList>
+          </div>
 
           <TabsContent value="currents">
             {currentActivities.length === 0 ? (
