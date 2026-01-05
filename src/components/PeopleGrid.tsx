@@ -132,19 +132,21 @@ const PeopleGrid = ({
             onMouseLeave={() => setHoveredPersonId(null)}
             className="relative block py-4 px-3 md:py-16 md:px-10 border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-hover-overlay transition-colors"
           >
-            <div className="flex items-center justify-center mb-3">
-              <Avatar className="w-8 h-8">
-                <AvatarImage src={person.avatar_url || undefined} alt="" />
-                <AvatarFallback className="text-sm text-muted-foreground">
-                  {person.username[0]?.toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-            </div>
-            <div className="space-y-1 text-center">
-              <p className="text-xs md:text-sm text-muted-foreground truncate">{person.username}</p>
-              {realName && (
-                <p className="text-sm md:text-base font-medium truncate">{realName}</p>
-              )}
+            <div className="max-w-40 mx-auto">
+              <div className="aspect-square bg-muted mb-3 flex items-center justify-center">
+                <Avatar className="w-16 h-16 md:w-20 md:h-20">
+                  <AvatarImage src={person.avatar_url || undefined} alt="" />
+                  <AvatarFallback className="text-2xl md:text-3xl text-muted-foreground">
+                    {person.username[0]?.toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+              </div>
+              <div className="space-y-1 text-center">
+                <p className="text-xs md:text-sm text-muted-foreground truncate">{person.username}</p>
+                {realName && (
+                  <p className="text-sm md:text-base font-medium truncate">{realName}</p>
+                )}
+              </div>
             </div>
 
             {/* Follow button on hover */}
