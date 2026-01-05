@@ -812,8 +812,8 @@ const Profile = () => {
                   className="relative block cursor-pointer hover:bg-hover-overlay transition-colors duration-300 ease-in-out overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none text-left"
                 >
                   <div className="max-w-40 mx-auto">
-                    <div className="aspect-square bg-muted mb-3 flex items-center justify-center">
-                      <ListPlus className="w-5 h-5 text-foreground" />
+                    <div className="aspect-square bg-muted mb-3 flex items-center justify-center text-foreground">
+                      <ListPlus className="w-5 h-5" />
                     </div>
                     <div className="space-y-1 text-center">
                       <p className="text-xs md:text-sm text-muted-foreground">&nbsp;</p>
