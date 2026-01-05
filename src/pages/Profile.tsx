@@ -821,7 +821,7 @@ const Profile = () => {
               />
             ))}
           </div>
-          {lists.length === 0 && currentUserId !== profile.id && (
+          {lists.length === 0 && (
             <p className="text-muted-foreground text-center py-8">No lists yet</p>
           )}
         </TabsContent>
