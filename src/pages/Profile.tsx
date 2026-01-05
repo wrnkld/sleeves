@@ -789,43 +789,52 @@ const Profile = () => {
           />
         </TabsContent>
         <TabsContent value="lists" className="mt-6">
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-            {/* Add List card - only for own profile */}
-            {currentUserId === profile.id && (
-              <button
-                onClick={() => setCreateListOpen(true)}
-                className="relative block cursor-pointer hover:bg-hover-overlay transition-colors duration-300 ease-in-out overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none text-left"
-              >
-                <div className="max-w-40 mx-auto">
-                  <div className="aspect-square bg-muted mb-3 flex items-center justify-center">
-                    <Plus className="w-12 h-12 text-muted-foreground" />
+          {lists.length === 0 ? (
+            <div className="text-center text-muted-foreground py-8">
+              <p>No lists yet</p>
+              {currentUserId === profile.id && (
+                <button
+                  onClick={() => setCreateListOpen(true)}
+                  className="mt-3 text-sm text-primary hover:underline"
+                >
+                  New
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
+              {/* Add List card - only for own profile */}
+              {currentUserId === profile.id && (
+                <button
+                  onClick={() => setCreateListOpen(true)}
+                  className="relative block cursor-pointer hover:bg-hover-overlay transition-colors duration-300 ease-in-out overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none text-left"
+                >
+                  <div className="max-w-40 mx-auto">
+                    <div className="aspect-square bg-muted mb-3 flex items-center justify-center">
+                      <Plus className="w-12 h-12 text-muted-foreground" />
+                    </div>
+                    <div className="space-y-1 text-center">
+                      <p className="text-xs md:text-sm text-muted-foreground">&nbsp;</p>
+                      <p className="text-sm md:text-base font-medium">New list</p>
+                      <p className="text-xs md:text-sm text-muted-foreground">&nbsp;</p>
+                    </div>
                   </div>
-                  <div className="space-y-1 text-center">
-                    <p className="text-xs md:text-sm text-muted-foreground">&nbsp;</p>
-                    <p className="text-sm md:text-base font-medium">New list</p>
-                    <p className="text-xs md:text-sm text-muted-foreground">&nbsp;</p>
-                  </div>
-                </div>
-              </button>
-            )}
-            {lists.length === 0 && (
-              <div className={`${currentUserId === profile.id ? 'col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-4' : 'col-span-2 md:col-span-3 lg:col-span-4 xl:col-span-5'} flex items-center justify-center py-8`}>
-                <p className="text-muted-foreground text-center">No lists yet</p>
-              </div>
-            )}
-            {lists.map((list) => (
-              <ListCard
-                key={list.id}
-                id={list.id}
-                title={list.title}
-                artworkUrl={list.artwork_url}
-                albumCount={list.album_count}
-                ownerUsername={list.profiles?.username}
-                href={`/list/${list.id}`}
-                onClick={(e) => navigate(`/list/${list.id}`)}
-              />
-            ))}
-          </div>
+                </button>
+              )}
+              {lists.map((list) => (
+                <ListCard
+                  key={list.id}
+                  id={list.id}
+                  title={list.title}
+                  artworkUrl={list.artwork_url}
+                  albumCount={list.album_count}
+                  ownerUsername={list.profiles?.username}
+                  href={`/list/${list.id}`}
+                  onClick={(e) => navigate(`/list/${list.id}`)}
+                />
+              ))}
+            </div>
+          )}
         </TabsContent>
         <TabsContent value="ratings" className="mt-6">
           {ratings.length === 0 ? (
