@@ -131,8 +131,6 @@ const Layout = ({ children }: LayoutProps) => {
     const trimmed = searchTerm.trim();
     if (trimmed) {
       navigate(`/search?q=${encodeURIComponent(trimmed)}`);
-      // Clear the search input after navigating
-      setSearchTerm("");
     }
   };
 
