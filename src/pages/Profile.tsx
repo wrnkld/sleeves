@@ -808,6 +808,11 @@ const Profile = () => {
                 </div>
               </button>
             )}
+            {lists.length === 0 && (
+              <div className={`${currentUserId === profile.id ? 'col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-4' : 'col-span-2 md:col-span-3 lg:col-span-4 xl:col-span-5'} flex items-center justify-center`}>
+                <p className="text-muted-foreground text-center">No lists yet</p>
+              </div>
+            )}
             {lists.map((list) => (
               <ListCard
                 key={list.id}
@@ -821,9 +826,6 @@ const Profile = () => {
               />
             ))}
           </div>
-          {lists.length === 0 && (
-            <p className="text-muted-foreground text-center py-8">No lists yet</p>
-          )}
         </TabsContent>
         <TabsContent value="ratings" className="mt-6">
           {ratings.length === 0 ? (
