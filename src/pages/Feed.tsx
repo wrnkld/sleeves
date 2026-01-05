@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Headphones, Heart, ListPlus, Disc, Check } from "lucide-react";
+import { Headphones, Heart, ListPlus, Disc, Check, Star } from "lucide-react";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -35,6 +35,7 @@ interface RatedAlbum {
   year?: number | null;
   rater_username: string;
   rater_id: string;
+  rating: number;
 }
 
 interface Activity {
@@ -199,7 +200,7 @@ const Feed = () => {
         // Fetch quick ratings from followed users
         const { data: ratingsData } = await supabase
           .from("quick_ratings")
-          .select("albums(*), profiles:user_id(id, username)")
+          .select("rating, albums(*), profiles:user_id(id, username)")
           .in("user_id", followingIds)
           .order("updated_at", { ascending: false })
           .limit(100);
@@ -211,6 +212,7 @@ const Feed = () => {
               ...r.albums,
               rater_username: r.profiles?.username || "Unknown",
               rater_id: r.profiles?.id || "",
+              rating: r.rating,
             }));
           setRatedAlbums(formattedRatings);
         }
@@ -509,6 +511,25 @@ const Feed = () => {
           <p className="text-xs md:text-sm text-muted-foreground truncate">
             {album.rater_username}
           </p>
+          <div className="flex items-center justify-center gap-0.5">
+            {[1, 2, 3, 4, 5].map((value) => {
+              const isFull = value <= album.rating;
+              const isHalf = !isFull && value - 0.5 <= album.rating;
+              return (
+                <div key={value} className="relative w-3 h-3 md:w-4 md:h-4">
+                  <Star className="w-3 h-3 md:w-4 md:h-4 fill-muted-foreground/40 absolute" strokeWidth={0} />
+                  {isFull && (
+                    <Star className="w-3 h-3 md:w-4 md:h-4 fill-foreground absolute" strokeWidth={0} />
+                  )}
+                  {isHalf && (
+                    <div className="absolute overflow-hidden w-[50%] h-full">
+                      <Star className="w-3 h-3 md:w-4 md:h-4 fill-foreground" strokeWidth={0} />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </a>
     );
