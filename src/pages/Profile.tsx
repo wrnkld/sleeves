@@ -793,12 +793,14 @@ const Profile = () => {
             <div className="text-center text-muted-foreground py-8">
               <p>No lists yet</p>
               {currentUserId === profile.id && (
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => setCreateListOpen(true)}
-                  className="mt-3 text-sm text-primary hover:underline"
+                  className="mt-3"
                 >
                   New
-                </button>
+                </Button>
               )}
             </div>
           ) : (
