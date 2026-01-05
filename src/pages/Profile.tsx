@@ -801,7 +801,9 @@ const Profile = () => {
                     <Plus className="w-12 h-12 text-muted-foreground" />
                   </div>
                   <div className="space-y-1 text-center">
-                    <p className="text-sm md:text-base font-medium">New List</p>
+                    <p className="text-xs md:text-sm text-muted-foreground">&nbsp;</p>
+                    <p className="text-sm md:text-base font-medium">New list</p>
+                    <p className="text-xs md:text-sm text-muted-foreground">&nbsp;</p>
                   </div>
                 </div>
               </button>

@@ -312,7 +312,6 @@ const List = () => {
               className="flex items-center gap-2 cursor-pointer hover:text-foreground transition-colors"
               onClick={() => navigate(`/u/${list.profiles.username}?tab=lists`)}
             >
-              <span className="text-sm text-muted-foreground hover:text-foreground transition-colors">{list.profiles.username}</span>
               <Avatar className="w-6 h-6">
                 {list.profiles.avatar_url && (
                   <AvatarImage src={list.profiles.avatar_url} alt={list.profiles.username} />
@@ -321,6 +320,7 @@ const List = () => {
                   {list.profiles.username[0].toUpperCase()}
                 </AvatarFallback>
               </Avatar>
+              <span className="text-sm text-muted-foreground hover:text-foreground transition-colors">{list.profiles.username}</span>
             </div>
           )}
         </div>
