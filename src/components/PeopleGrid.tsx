@@ -23,6 +23,26 @@ interface PeopleGridProps {
   onFollowChange?: () => void;
 }
 
+// Avatar fallback colors - deterministic based on user id
+const AVATAR_COLORS = [
+  "bg-rose-500",
+  "bg-amber-500", 
+  "bg-emerald-500",
+  "bg-sky-500",
+  "bg-violet-500",
+  "bg-fuchsia-500",
+];
+
+const getAvatarColor = (id: string) => {
+  // Simple hash to pick a consistent color per user
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) {
+    hash = ((hash << 5) - hash) + id.charCodeAt(i);
+    hash = hash & hash;
+  }
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+};
+
 /**
  * Grid component for displaying users (avatar + username + real name).
  * Used for Current and Favorite tabs on album pages, search results, and feed.
@@ -134,7 +154,7 @@ const PeopleGrid = ({
           >
             <Avatar className="w-12 h-12 md:w-14 md:h-14 mb-3">
               <AvatarImage src={person.avatar_url || undefined} alt="" />
-              <AvatarFallback className="text-lg md:text-xl text-muted-foreground">
+              <AvatarFallback className={`text-lg md:text-xl text-white ${getAvatarColor(person.id)}`}>
                 {person.username[0]?.toUpperCase()}
               </AvatarFallback>
             </Avatar>
