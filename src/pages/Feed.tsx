@@ -82,18 +82,20 @@ const Feed = () => {
         .select("following")
         .eq("follower", user.id);
 
+      // Always fetch users for the People tab
+      const { data: usersData } = await supabase
+        .from("profiles")
+        .select("id, username, first_name, last_name, avatar_url")
+        .neq("id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(20);
+      
+      if (usersData) {
+        setNewUsers(usersData);
+      }
+
       if (!followsData || followsData.length === 0) {
         setHasFollows(false);
-        const { data: usersData } = await supabase
-          .from("profiles")
-          .select("id, username, first_name, last_name, avatar_url")
-          .neq("id", user.id)
-          .order("created_at", { ascending: false })
-          .limit(20);
-        
-        if (usersData) {
-          setNewUsers(usersData);
-        }
         setLoading(false);
         return;
       }
@@ -447,55 +449,66 @@ const Feed = () => {
     </div>
   );
 
+  // Default to "people" tab for new users, "currents" for those with follows
+  const defaultTab = hasFollows ? "currents" : "people";
+
   return (
     <div className="p-8">
-      {!hasFollows ? (
-        <PeopleGrid 
-          people={newUsers} 
-          emptyMessage="No users yet" 
-          currentUserId={userId}
-        />
-      ) : (
-        <Tabs defaultValue="currents" className="w-full">
-          <div className="flex justify-center mb-6">
-            <TabsList>
-              <TabsTrigger value="currents">Currents</TabsTrigger>
-              <TabsTrigger value="favorites">Favorites</TabsTrigger>
-              <TabsTrigger value="lists">Lists</TabsTrigger>
-            </TabsList>
-          </div>
+      <Tabs defaultValue={defaultTab} className="w-full">
+        <div className="flex justify-center mb-6">
+          <TabsList>
+            <TabsTrigger value="currents">Currents</TabsTrigger>
+            <TabsTrigger value="favorites">Favorites</TabsTrigger>
+            <TabsTrigger value="lists">Lists</TabsTrigger>
+            <TabsTrigger value="people">People</TabsTrigger>
+          </TabsList>
+        </div>
 
-          <TabsContent value="currents">
-            {currentActivities.length === 0 ? (
-              renderEmptyState("No current albums from people you follow.")
-            ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-                {currentActivities.map(renderAlbumTile)}
-              </div>
-            )}
-          </TabsContent>
+        <TabsContent value="currents">
+          {!hasFollows ? (
+            renderEmptyState("No currents yet. Follow people to see activity.")
+          ) : currentActivities.length === 0 ? (
+            renderEmptyState("No current albums from people you follow.")
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
+              {currentActivities.map(renderAlbumTile)}
+            </div>
+          )}
+        </TabsContent>
 
-          <TabsContent value="favorites">
-            {favoriteActivities.length === 0 ? (
-              renderEmptyState("No favorite albums from people you follow.")
-            ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-                {favoriteActivities.map(renderAlbumTile)}
-              </div>
-            )}
-          </TabsContent>
+        <TabsContent value="favorites">
+          {!hasFollows ? (
+            renderEmptyState("No favorites yet. Follow people to see activity.")
+          ) : favoriteActivities.length === 0 ? (
+            renderEmptyState("No favorite albums from people you follow.")
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
+              {favoriteActivities.map(renderAlbumTile)}
+            </div>
+          )}
+        </TabsContent>
 
-          <TabsContent value="lists">
-            {listActivities.length === 0 ? (
-              renderEmptyState("No lists from people you follow.")
-            ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-                {listActivities.map(renderListTile)}
-              </div>
-            )}
-          </TabsContent>
-        </Tabs>
-      )}
+        <TabsContent value="lists">
+          {!hasFollows ? (
+            renderEmptyState("No lists yet. Follow people to see activity.")
+          ) : listActivities.length === 0 ? (
+            renderEmptyState("No lists from people you follow.")
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
+              {listActivities.map(renderListTile)}
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="people">
+          <PeopleGrid 
+            people={newUsers} 
+            emptyMessage="No users yet" 
+            currentUserId={userId}
+            onFollowChange={loadFeed}
+          />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
