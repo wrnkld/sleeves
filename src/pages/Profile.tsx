@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import AlbumGrid from "@/components/AlbumGrid";
 import AlbumCard from "@/components/AlbumCard";
-import ListGrid from "@/components/ListGrid";
+import ListCard from "@/components/ListCard";
 import ReviewGrid from "@/components/ReviewGrid";
 import FollowButton from "@/components/FollowButton";
 import CreateListDialog from "@/components/CreateListDialog";
@@ -24,7 +24,7 @@ import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useProfileAlbumActions } from "@/hooks/useProfileAlbumActions";
-import { ListPlus, UserPen, LogOut, Moon, Check, Star } from "lucide-react";
+import { Plus, UserPen, LogOut, Moon, Check, Star } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -57,6 +57,7 @@ interface List {
   created_at: string;
   artwork_url?: string | null;
   album_count?: number;
+  profiles?: { username: string };
 }
 
 interface Review {
@@ -702,22 +703,6 @@ const Profile = () => {
                       <Button
                         variant="outline"
                         size="icon"
-                        onClick={() => setCreateListOpen(true)}
-                        className="h-8 w-8 rounded-lg"
-                      >
-                        <ListPlus className="w-4 h-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>New list</p>
-                    </TooltipContent>
-                  </Tooltip>
-                  
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="icon"
                         onClick={handleEditProfile}
                         className="h-8 w-8 rounded-lg"
                       >
@@ -804,12 +789,39 @@ const Profile = () => {
           />
         </TabsContent>
         <TabsContent value="lists" className="mt-6">
-          <ListGrid
-            lists={lists}
-            showOwner
-            onListClick={(listId, e) => navigate(`/list/${listId}`)}
-            emptyMessage="No lists yet"
-          />
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
+            {/* Add List card - only for own profile */}
+            {currentUserId === profile.id && (
+              <button
+                onClick={() => setCreateListOpen(true)}
+                className="relative block cursor-pointer hover:bg-hover-overlay transition-colors duration-300 ease-in-out overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none text-left"
+              >
+                <div className="max-w-40 mx-auto">
+                  <div className="aspect-square bg-muted mb-3 flex items-center justify-center">
+                    <Plus className="w-12 h-12 text-muted-foreground" />
+                  </div>
+                  <div className="space-y-1 text-center">
+                    <p className="text-sm md:text-base font-medium">New List</p>
+                  </div>
+                </div>
+              </button>
+            )}
+            {lists.map((list) => (
+              <ListCard
+                key={list.id}
+                id={list.id}
+                title={list.title}
+                artworkUrl={list.artwork_url}
+                albumCount={list.album_count}
+                ownerUsername={list.profiles?.username}
+                href={`/list/${list.id}`}
+                onClick={(e) => navigate(`/list/${list.id}`)}
+              />
+            ))}
+          </div>
+          {lists.length === 0 && currentUserId !== profile.id && (
+            <p className="text-muted-foreground text-center py-8">No lists yet</p>
+          )}
         </TabsContent>
         <TabsContent value="ratings" className="mt-6">
           {ratings.length === 0 ? (
