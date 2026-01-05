@@ -154,24 +154,6 @@ const AlbumCard = ({
                 <TooltipTrigger asChild>
                   <Button
                     variant="outline"
-                    onClick={handleFavoriteClick}
-                    className={`h-8 rounded-lg transition-colors duration-200 ${
-                      isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"
-                    }`}
-                  >
-                    <Heart className="w-4 h-4 flex-shrink-0" />
-                    {isFavorite && <Check className="w-3 h-3 flex-shrink-0" />}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>{isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
-                </TooltipContent>
-              </Tooltip>
-
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="outline"
                     onClick={handleCurrentClick}
                     className={`h-8 rounded-lg transition-colors duration-200 ${
                       isCurrent ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"
@@ -183,6 +165,24 @@ const AlbumCard = ({
                 </TooltipTrigger>
                 <TooltipContent>
                   <p>{isCurrent ? "Remove from current" : "Add to current"}</p>
+                </TooltipContent>
+              </Tooltip>
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="outline"
+                    onClick={handleFavoriteClick}
+                    className={`h-8 rounded-lg transition-colors duration-200 ${
+                      isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"
+                    }`}
+                  >
+                    <Heart className="w-4 h-4 flex-shrink-0" />
+                    {isFavorite && <Check className="w-3 h-3 flex-shrink-0" />}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>{isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
                 </TooltipContent>
               </Tooltip>
 
