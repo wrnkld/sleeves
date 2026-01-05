@@ -23,7 +23,7 @@ import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useProfileAlbumActions } from "@/hooks/useProfileAlbumActions";
-import { ListPlus, UserPen, LogOut, Moon, Check } from "lucide-react";
+import { ListPlus, UserPen, LogOut, Moon, Check, Star } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -153,7 +153,7 @@ const Profile = () => {
   const [current, setCurrent] = useState<Album[]>([]);
   const [lists, setLists] = useState<List[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
-  const [ratings, setRatings] = useState<Album[]>([]);
+  const [ratings, setRatings] = useState<(Album & { rating: number })[]>([]);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isFollowing, setIsFollowing] = useState(false);
   const [followerCount, setFollowerCount] = useState(0);
@@ -277,12 +277,12 @@ const Profile = () => {
       // Load quick ratings (albums the user has rated with stars)
       const { data: ratingsData } = await supabase
         .from("quick_ratings")
-        .select("albums(*)")
+        .select("rating, albums(*)")
         .eq("user_id", profileData.id)
         .order("updated_at", { ascending: false });
 
       if (ratingsData) {
-        setRatings(ratingsData.map((r: any) => r.albums).filter(Boolean));
+        setRatings(ratingsData.map((r: any) => ({ ...r.albums, rating: r.rating })).filter(Boolean));
       }
 
       // Check if current user follows this profile
@@ -811,14 +811,53 @@ const Profile = () => {
           />
         </TabsContent>
         <TabsContent value="ratings" className="mt-6">
-          <ProfileAlbumsTab
-            albums={ratings}
-            onAlbumClick={(slug) => navigate(`/album/${slug}`)}
-            emptyMessage="No ratings yet"
-            tabType="favorites"
-            onFavoriteRemoved={(id) => setFavorites(prev => prev.filter(a => a.id !== id))}
-            onCurrentRemoved={(id) => setCurrent(prev => prev.filter(a => a.id !== id))}
-          />
+          {ratings.length === 0 ? (
+            <p className="text-muted-foreground text-center py-8">No ratings yet</p>
+          ) : (
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 md:gap-4">
+              {ratings.map((album) => (
+                <a
+                  key={album.id}
+                  href={`/album/${album.slug}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate(`/album/${album.slug}`);
+                  }}
+                  className="group cursor-pointer"
+                >
+                  <div className="relative aspect-square rounded-md overflow-hidden mb-2">
+                    <img
+                      src={album.artwork_url || "/placeholder.svg"}
+                      alt={album.album_title}
+                      className="w-full h-full object-cover transition-transform group-hover:scale-105"
+                    />
+                  </div>
+                  <h3 className="font-medium text-sm truncate">{album.album_title}</h3>
+                  <p className="text-xs text-muted-foreground truncate">{album.artist_name}</p>
+                  <p className="text-xs text-muted-foreground">{album.year}</p>
+                  <div className="flex items-center gap-0.5 mt-0.5">
+                    {[1, 2, 3, 4, 5].map((value) => {
+                      const isFull = value <= album.rating;
+                      const isHalf = !isFull && value - 0.5 <= album.rating;
+                      return (
+                        <div key={value} className="relative w-3 h-3">
+                          <Star className="w-3 h-3 fill-muted-foreground/40 absolute" strokeWidth={0} />
+                          {isFull && (
+                            <Star className="w-3 h-3 fill-foreground absolute" strokeWidth={0} />
+                          )}
+                          {isHalf && (
+                            <div className="absolute overflow-hidden w-[50%] h-full">
+                              <Star className="w-3 h-3 fill-foreground" strokeWidth={0} />
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </a>
+              ))}
+            </div>
+          )}
         </TabsContent>
       </Tabs>
 
