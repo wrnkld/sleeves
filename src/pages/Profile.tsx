@@ -799,7 +799,6 @@ const Profile = () => {
                   onClick={() => setCreateListOpen(true)}
                   className="mt-3"
                 >
-                  <Plus className="w-3 h-3" />
                   New
                 </Button>
               )}
