@@ -26,6 +26,17 @@ interface NewUser {
   avatar_url: string | null;
 }
 
+interface RatedAlbum {
+  id: string;
+  album_title: string;
+  artist_name: string;
+  artwork_url: string | null;
+  slug: string;
+  year?: number | null;
+  rater_username: string;
+  rater_id: string;
+}
+
 interface Activity {
   id: string;
   type: string;
@@ -61,6 +72,7 @@ const Feed = () => {
   const [hoveredAlbumId, setHoveredAlbumId] = useState<string | null>(null);
   const [openListMenuActivityId, setOpenListMenuActivityId] = useState<string | null>(null);
   const [newUsers, setNewUsers] = useState<NewUser[]>([]);
+  const [ratedAlbums, setRatedAlbums] = useState<RatedAlbum[]>([]);
   const [hasFollows, setHasFollows] = useState(false);
   const navigate = useNavigate();
   const showLoader = useStableLoading(loading);
@@ -182,6 +194,25 @@ const Feed = () => {
           });
 
           setAlbumStatuses(statusMap);
+        }
+
+        // Fetch quick ratings from followed users
+        const { data: ratingsData } = await supabase
+          .from("quick_ratings")
+          .select("albums(*), profiles:user_id(id, username)")
+          .in("user_id", followingIds)
+          .order("updated_at", { ascending: false })
+          .limit(100);
+
+        if (ratingsData) {
+          const formattedRatings: RatedAlbum[] = ratingsData
+            .filter((r: any) => r.albums)
+            .map((r: any) => ({
+              ...r.albums,
+              rater_username: r.profiles?.username || "Unknown",
+              rater_id: r.profiles?.id || "",
+            }));
+          setRatedAlbums(formattedRatings);
         }
       }
     } catch (error) {
@@ -443,6 +474,46 @@ const Feed = () => {
     );
   };
 
+  const renderRatedAlbumTile = (album: RatedAlbum, index: number) => {
+    const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (e.metaKey || e.ctrlKey) return;
+      e.preventDefault();
+      navigate(`/album/${album.slug}`);
+    };
+
+    return (
+      <a
+        key={`${album.id}-${album.rater_id}-${index}`}
+        href={`/album/${album.slug}`}
+        onClick={handleClick}
+        className="block cursor-pointer hover:bg-hover-overlay transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
+      >
+        <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40 overflow-hidden">
+          {album.artwork_url ? (
+            <img
+              src={album.artwork_url}
+              alt={album.album_title}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full bg-muted" />
+          )}
+        </div>
+        <div className="space-y-1 text-center">
+          <p className="text-xs md:text-sm text-muted-foreground truncate">
+            {album.artist_name}
+          </p>
+          <p className="text-sm md:text-base font-medium truncate">
+            {album.album_title}
+          </p>
+          <p className="text-xs md:text-sm text-muted-foreground truncate">
+            {album.rater_username}
+          </p>
+        </div>
+      </a>
+    );
+  };
+
   const renderEmptyState = (message: string) => (
     <div className="py-8 text-center text-muted-foreground">
       {message}
@@ -460,6 +531,7 @@ const Feed = () => {
             <TabsTrigger value="currents">Currents</TabsTrigger>
             <TabsTrigger value="favorites">Favorites</TabsTrigger>
             <TabsTrigger value="lists">Lists</TabsTrigger>
+            <TabsTrigger value="ratings">Ratings</TabsTrigger>
             <TabsTrigger value="people">People</TabsTrigger>
           </TabsList>
         </div>
@@ -496,6 +568,18 @@ const Feed = () => {
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
               {listActivities.map(renderListTile)}
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="ratings">
+          {!hasFollows ? (
+            renderEmptyState("Follow people to see their ratings")
+          ) : ratedAlbums.length === 0 ? (
+            renderEmptyState("No ratings from people you follow.")
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
+              {ratedAlbums.map(renderRatedAlbumTile)}
             </div>
           )}
         </TabsContent>

@@ -153,6 +153,7 @@ const Profile = () => {
   const [current, setCurrent] = useState<Album[]>([]);
   const [lists, setLists] = useState<List[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [ratings, setRatings] = useState<Album[]>([]);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isFollowing, setIsFollowing] = useState(false);
   const [followerCount, setFollowerCount] = useState(0);
@@ -271,6 +272,17 @@ const Profile = () => {
 
       if (reviewsData) {
         setReviews(reviewsData as Review[]);
+      }
+
+      // Load quick ratings (albums the user has rated with stars)
+      const { data: ratingsData } = await supabase
+        .from("quick_ratings")
+        .select("albums(*)")
+        .eq("user_id", profileData.id)
+        .order("updated_at", { ascending: false });
+
+      if (ratingsData) {
+        setRatings(ratingsData.map((r: any) => r.albums).filter(Boolean));
       }
 
       // Check if current user follows this profile
@@ -767,7 +779,7 @@ const Profile = () => {
             <TabsTrigger value="currents">Currents</TabsTrigger>
             <TabsTrigger value="favorites">Favorites</TabsTrigger>
             <TabsTrigger value="lists">Lists</TabsTrigger>
-            <TabsTrigger value="reviews">Reviews</TabsTrigger>
+            <TabsTrigger value="ratings">Ratings</TabsTrigger>
           </TabsList>
         </div>
         <TabsContent value="favorites" className="mt-6">
@@ -798,23 +810,14 @@ const Profile = () => {
             emptyMessage="No lists yet"
           />
         </TabsContent>
-        <TabsContent value="reviews" className="mt-6">
-          <ReviewGrid
-            reviews={reviews}
-            variant="profile"
-            onReviewClick={(review) => {
-              const fullReview = reviews.find(r => r.id === review.id);
-              if (fullReview) {
-                // Navigate to album page reviews tab for editing
-                if (currentUserId === profile.id) {
-                  navigate(`/album/${fullReview.albums.slug}?tab=reviews`);
-                } else {
-                  setSelectedReview(fullReview);
-                  setReviewDetailOpen(true);
-                }
-              }
-            }}
-            emptyMessage="No reviews yet"
+        <TabsContent value="ratings" className="mt-6">
+          <ProfileAlbumsTab
+            albums={ratings}
+            onAlbumClick={(slug) => navigate(`/album/${slug}`)}
+            emptyMessage="No ratings yet"
+            tabType="favorites"
+            onFavoriteRemoved={(id) => setFavorites(prev => prev.filter(a => a.id !== id))}
+            onCurrentRemoved={(id) => setCurrent(prev => prev.filter(a => a.id !== id))}
           />
         </TabsContent>
       </Tabs>
