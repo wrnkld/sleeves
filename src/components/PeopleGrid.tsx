@@ -130,23 +130,19 @@ const PeopleGrid = ({
             onClick={handlePersonClick}
             onMouseEnter={() => setHoveredPersonId(person.id)}
             onMouseLeave={() => setHoveredPersonId(null)}
-            className="relative block py-4 px-3 md:py-16 md:px-10 border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-hover-overlay transition-colors"
+            className="relative flex flex-col items-center justify-center py-6 px-3 md:py-10 md:px-6 border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-hover-overlay transition-colors"
           >
-            <div className="max-w-40 mx-auto">
-              <div className="aspect-square bg-muted mb-3 flex items-center justify-center">
-                <Avatar className="w-16 h-16 md:w-20 md:h-20">
-                  <AvatarImage src={person.avatar_url || undefined} alt="" />
-                  <AvatarFallback className="text-2xl md:text-3xl text-muted-foreground">
-                    {person.username[0]?.toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-              </div>
-              <div className="space-y-1 text-center">
-                <p className="text-xs md:text-sm text-muted-foreground truncate">{person.username}</p>
-                {realName && (
-                  <p className="text-sm md:text-base font-medium truncate">{realName}</p>
-                )}
-              </div>
+            <Avatar className="w-12 h-12 md:w-14 md:h-14 mb-3">
+              <AvatarImage src={person.avatar_url || undefined} alt="" />
+              <AvatarFallback className="text-lg md:text-xl text-muted-foreground">
+                {person.username[0]?.toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <div className="space-y-0.5 text-center max-w-full">
+              <p className="text-xs md:text-sm text-muted-foreground truncate">{person.username}</p>
+              {realName && (
+                <p className="text-sm md:text-base font-medium truncate">{realName}</p>
+              )}
             </div>
 
             {/* Follow button on hover */}
