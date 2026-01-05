@@ -345,28 +345,6 @@ const Feed = () => {
                       onClick={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
-                        handleToggleFavorite(albumId);
-                      }}
-                      className={`h-8 rounded-lg transition-colors duration-200 ${
-                        status?.isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"
-                      }`}
-                    >
-                      <Heart className="w-4 h-4 flex-shrink-0" />
-                      {status?.isFavorite && <Check className="w-3 h-3 flex-shrink-0" />}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>{status?.isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
-                  </TooltipContent>
-                </Tooltip>
-
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
                         handleToggleCurrent(albumId);
                       }}
                       className={`h-8 rounded-lg transition-colors duration-200 ${
@@ -379,6 +357,28 @@ const Feed = () => {
                   </TooltipTrigger>
                   <TooltipContent>
                     <p>{status?.isCurrent ? "Remove from current" : "Add to current"}</p>
+                  </TooltipContent>
+                </Tooltip>
+
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        handleToggleFavorite(albumId);
+                      }}
+                      className={`h-8 rounded-lg transition-colors duration-200 ${
+                        status?.isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"
+                      }`}
+                    >
+                      <Heart className="w-4 h-4 flex-shrink-0" />
+                      {status?.isFavorite && <Check className="w-3 h-3 flex-shrink-0" />}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{status?.isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
                   </TooltipContent>
                 </Tooltip>
 

@@ -370,8 +370,8 @@ const Album = () => {
             <div className="flex justify-center">
             <TabsList>
                 <TabsTrigger value="details">Details</TabsTrigger>
-                <TabsTrigger value="favorites">Favorites</TabsTrigger>
                 <TabsTrigger value="currents">Currents</TabsTrigger>
+                <TabsTrigger value="favorites">Favorites</TabsTrigger>
                 <TabsTrigger value="lists">Lists</TabsTrigger>
               </TabsList>
             </div>

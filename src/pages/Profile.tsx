@@ -761,11 +761,11 @@ const Profile = () => {
         </div>
       </div>
 
-      <Tabs value={searchParams.get("tab") || "favorites"} onValueChange={(value) => setSearchParams({ tab: value })}>
+      <Tabs value={searchParams.get("tab") || "currents"} onValueChange={(value) => setSearchParams({ tab: value })}>
         <div className="flex justify-center">
           <TabsList>
-            <TabsTrigger value="favorites">Favorites</TabsTrigger>
             <TabsTrigger value="currents">Currents</TabsTrigger>
+            <TabsTrigger value="favorites">Favorites</TabsTrigger>
             <TabsTrigger value="lists">Lists</TabsTrigger>
             <TabsTrigger value="reviews">Reviews</TabsTrigger>
           </TabsList>
