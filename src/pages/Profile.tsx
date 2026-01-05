@@ -794,10 +794,11 @@ const Profile = () => {
               <p>No lists yet</p>
               {currentUserId === profile.id && (
                 <Button
-                  size="sm"
+                  size="xs"
                   onClick={() => setCreateListOpen(true)}
                   className="mt-3"
                 >
+                  <Plus className="w-3 h-3" />
                   New
                 </Button>
               )}
