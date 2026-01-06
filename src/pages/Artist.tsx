@@ -128,33 +128,31 @@ const Artist = () => {
 
   return (
     <div className="p-8">
-      <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <h1 className="text-3xl font-bold text-center md:text-left">{artist.name}</h1>
-        <TooltipProvider delayDuration={300}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => setSearchParams(sortNewestFirst ? { sort: "oldest" } : {})}
-                className="self-center md:self-auto h-8 w-8 rounded-lg"
-              >
-                {sortNewestFirst ? (
-                  <CalendarArrowDown className="w-4 h-4" />
-                ) : (
-                  <CalendarArrowUp className="w-4 h-4" />
-                )}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>{sortNewestFirst ? "Oldest first" : "Newest first"}</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      </div>
-
-      {/* Tour Dates Section */}
-      <div className="mb-8">
+      <div className="mb-6 flex flex-col gap-3">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <h1 className="text-3xl font-bold text-center md:text-left">{artist.name}</h1>
+          <TooltipProvider delayDuration={300}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setSearchParams(sortNewestFirst ? { sort: "oldest" } : {})}
+                  className="self-center md:self-auto h-8 w-8 rounded-lg"
+                >
+                  {sortNewestFirst ? (
+                    <CalendarArrowDown className="w-4 h-4" />
+                  ) : (
+                    <CalendarArrowUp className="w-4 h-4" />
+                  )}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{sortNewestFirst ? "Oldest first" : "Newest first"}</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
         <TourDates artistName={artist.name} />
       </div>
 
