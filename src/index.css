@@ -160,7 +160,6 @@ All colors MUST be HSL.
   /* Gradient border for buttons */
   .gradient-border-btn {
     position: relative;
-    background: transparent;
     z-index: 0;
   }
 
