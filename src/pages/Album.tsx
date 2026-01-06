@@ -367,108 +367,107 @@ const Album = () => {
       </div>
 
       {/* Tabs */}
-      <div className="mt-6">
-          <Tabs 
-            value={activeTab}
-            onValueChange={(value) => setSearchParams({ tab: value })}
-          >
-            <div className="flex justify-center">
-            <TabsList>
-                <TabsTrigger value="details">Details</TabsTrigger>
-                <TabsTrigger value="currents">Currents</TabsTrigger>
-                <TabsTrigger value="favorites">Favorites</TabsTrigger>
-                <TabsTrigger value="lists">Lists</TabsTrigger>
-              </TabsList>
-            </div>
-            <TabsContent value="details" className="mt-6">
-              <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-start">
-                {/* Left: Editorial Notes + Ratings */}
-                <div className="space-y-8">
-                  {albumDetails?.editorialNotes && (
-                    <div className="space-y-4">
-                      <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
-                        Review
-                      </Badge>
-                      <EditorialNotes content={albumDetails.editorialNotes} />
-                    </div>
-                  )}
-
-                  <div className="space-y-4">
-                    <div className="flex items-start justify-between">
-                      <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
-                        Ratings{quickRatings.length > 0 && ` ${(quickRatings.reduce((sum, r) => sum + r.rating, 0) / quickRatings.length).toFixed(1)}`}
-                      </Badge>
-                      {quickRatings.length > 0 && (
-                        <RatingDistribution ratings={quickRatings} variant="tiny" />
-                      )}
-                    </div>
-                    <QuickRating
-                      quickRatings={quickRatings}
-                      userQuickRating={userQuickRating}
-                      userId={userId}
-                      userProfile={userProfile}
-                      onSubmit={handleQuickRatingSubmit}
-                      onDelete={handleQuickRatingDelete}
-                    />
-                  </div>
-                </div>
-                
-                {/* Right: Track Listing */}
-                <div className="space-y-4">
-                  <div className="flex items-start justify-between">
-                    <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
-                      Tracks
-                    </Badge>
-                  </div>
-                  <div className="space-y-0">
-                    {albumDetails?.tracks && albumDetails.tracks.length > 0 ? (
-                      albumDetails.tracks.map((track) => (
-                        <div 
-                          key={track.id} 
-                          className="flex items-center justify-between py-2 border-b border-border last:border-b-0"
-                        >
-                          <div className="flex items-center gap-3">
-                            <span className="text-muted-foreground text-sm w-6 text-right">
-                              {track.trackNumber}
-                            </span>
-                            <span className="text-sm">{track.name}</span>
-                          </div>
-                          <span className="text-muted-foreground text-sm">
-                            {formatDuration(track.durationMs)}
-                          </span>
-                        </div>
-                      ))
-                    ) : (
-                      <p className="text-muted-foreground py-4">No tracks available</p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </TabsContent>
-            <TabsContent value="favorites" className="mt-6">
-              <PeopleGrid
-                people={favoriteUsers}
-                emptyMessage="No favorites yet"
-                currentUserId={userId}
-              />
-            </TabsContent>
-            <TabsContent value="currents" className="mt-6">
-              <PeopleGrid
-                people={currentUsers}
-                emptyMessage="No currents yet"
-                currentUserId={userId}
-              />
-            </TabsContent>
-            <TabsContent value="lists" className="mt-6">
-              <ListGrid
-                lists={lists}
-                showOwner
-                onListClick={(listId, e) => navigate(`/list/${listId}`)}
-                emptyMessage="No lists yet"
-              />
-            </TabsContent>
-          </Tabs>
+      <Tabs 
+        value={activeTab}
+        onValueChange={(value) => setSearchParams({ tab: value })}
+        className="mt-6"
+      >
+        <div className="flex justify-center">
+          <TabsList>
+            <TabsTrigger value="details">Details</TabsTrigger>
+            <TabsTrigger value="currents">Currents</TabsTrigger>
+            <TabsTrigger value="favorites">Favorites</TabsTrigger>
+            <TabsTrigger value="lists">Lists</TabsTrigger>
+          </TabsList>
         </div>
+        <TabsContent value="details" className="mt-6">
+          <div className="grid md:grid-cols-2 gap-12 items-start">
+            {/* Left: Editorial Notes + Ratings */}
+            <div className="space-y-8">
+              {albumDetails?.editorialNotes && (
+                <div className="space-y-4">
+                  <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
+                    Review
+                  </Badge>
+                  <EditorialNotes content={albumDetails.editorialNotes} />
+                </div>
+              )}
+
+              <div className="space-y-4">
+                <div className="flex items-start justify-between">
+                  <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
+                    Ratings{quickRatings.length > 0 && ` ${(quickRatings.reduce((sum, r) => sum + r.rating, 0) / quickRatings.length).toFixed(1)}`}
+                  </Badge>
+                  {quickRatings.length > 0 && (
+                    <RatingDistribution ratings={quickRatings} variant="tiny" />
+                  )}
+                </div>
+                <QuickRating
+                  quickRatings={quickRatings}
+                  userQuickRating={userQuickRating}
+                  userId={userId}
+                  userProfile={userProfile}
+                  onSubmit={handleQuickRatingSubmit}
+                  onDelete={handleQuickRatingDelete}
+                />
+              </div>
+            </div>
+            
+            {/* Right: Track Listing */}
+            <div className="space-y-4">
+              <div className="flex items-start justify-between">
+                <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
+                  Tracks
+                </Badge>
+              </div>
+              <div className="space-y-0">
+                {albumDetails?.tracks && albumDetails.tracks.length > 0 ? (
+                  albumDetails.tracks.map((track) => (
+                    <div 
+                      key={track.id} 
+                      className="flex items-center justify-between py-2 border-b border-border last:border-b-0"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="text-muted-foreground text-sm w-6 text-right">
+                          {track.trackNumber}
+                        </span>
+                        <span className="text-sm">{track.name}</span>
+                      </div>
+                      <span className="text-muted-foreground text-sm">
+                        {formatDuration(track.durationMs)}
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-muted-foreground py-4">No tracks available</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </TabsContent>
+        <TabsContent value="favorites" className="mt-6">
+          <PeopleGrid
+            people={favoriteUsers}
+            emptyMessage="No favorites yet"
+            currentUserId={userId}
+          />
+        </TabsContent>
+        <TabsContent value="currents" className="mt-6">
+          <PeopleGrid
+            people={currentUsers}
+            emptyMessage="No currents yet"
+            currentUserId={userId}
+          />
+        </TabsContent>
+        <TabsContent value="lists" className="mt-6">
+          <ListGrid
+            lists={lists}
+            showOwner
+            onListClick={(listId, e) => navigate(`/list/${listId}`)}
+            emptyMessage="No lists yet"
+          />
+        </TabsContent>
+      </Tabs>
 
       {/* Create List Dialog */}
       {userId && album && (
