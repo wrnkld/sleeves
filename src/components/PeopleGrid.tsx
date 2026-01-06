@@ -152,7 +152,7 @@ const PeopleGrid = ({
             onClick={handlePersonClick}
             onMouseEnter={() => setHoveredPersonId(person.id)}
             onMouseLeave={() => setHoveredPersonId(null)}
-            className="relative flex flex-col items-center justify-center py-14 px-3 md:py-20 md:px-6 border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-hover-overlay transition-colors"
+            className="relative flex flex-col items-center justify-center py-14 px-3 md:py-20 md:px-6 border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-hover-overlay transition-colors gradient-border-grid"
           >
             <Avatar className="w-12 h-12 md:w-14 md:h-14 mb-3">
               <AvatarImage src={person.avatar_url || undefined} alt="" />
