@@ -256,7 +256,7 @@ const Album = () => {
         {/* Mobile: stacked centered layout, Desktop: side-by-side with justify-between */}
         <div className="flex flex-col items-center text-center md:flex-row md:items-start md:text-left md:justify-between mb-4">
           <div className="flex flex-col items-center md:flex-row md:items-start gap-4">
-            <div className="w-32 h-32 sm:w-36 sm:h-36 md:w-40 md:h-40 bg-muted flex-shrink-0">
+            <div className="w-40 h-40 md:w-48 md:h-48 bg-muted flex-shrink-0">
               {album.artwork_url ? (
                 <img
                   src={album.artwork_url}
