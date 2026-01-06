@@ -118,7 +118,7 @@ All colors MUST be HSL.
   }
 }
 
-/* Gradient border effect for grids - uses pseudo-elements for conic gradient */
+/* Gradient border effect for grids - overlays the existing border */
 @layer utilities {
   .gradient-border-grid {
     position: relative;
@@ -127,17 +127,15 @@ All colors MUST be HSL.
   .gradient-border-grid::before {
     content: '';
     position: absolute;
-    inset: 0;
-    padding: 1px;
+    inset: -1px;
     background: conic-gradient(
-      from 0deg,
-      hsl(180 70% 60%) 0deg,
-      hsl(120 60% 50%) 60deg,
-      hsl(60 70% 55%) 120deg,
-      hsl(30 80% 55%) 180deg,
-      hsl(330 70% 60%) 240deg,
-      hsl(270 60% 60%) 300deg,
-      hsl(180 70% 60%) 360deg
+      from 180deg,
+      hsl(180 60% 55%) 0deg,
+      hsl(160 55% 45%) 60deg,
+      hsl(45 85% 55%) 120deg,
+      hsl(330 65% 60%) 200deg,
+      hsl(270 55% 60%) 280deg,
+      hsl(180 60% 55%) 360deg
     );
     -webkit-mask: 
       linear-gradient(#fff 0 0) content-box, 
@@ -147,10 +145,11 @@ All colors MUST be HSL.
       linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
+    padding: 1px;
     opacity: 0;
     transition: opacity 0.3s ease-in-out;
     pointer-events: none;
-    border-radius: inherit;
+    z-index: 10;
   }
 
   .gradient-border-grid:hover::before {
@@ -167,17 +166,15 @@ All colors MUST be HSL.
   .gradient-border-btn::before {
     content: '';
     position: absolute;
-    inset: 0;
-    padding: 1px;
+    inset: -1px;
     background: conic-gradient(
-      from 0deg,
-      hsl(180 70% 60%) 0deg,
-      hsl(120 60% 50%) 60deg,
-      hsl(60 70% 55%) 120deg,
-      hsl(30 80% 55%) 180deg,
-      hsl(330 70% 60%) 240deg,
-      hsl(270 60% 60%) 300deg,
-      hsl(180 70% 60%) 360deg
+      from 180deg,
+      hsl(180 60% 55%) 0deg,
+      hsl(160 55% 45%) 60deg,
+      hsl(45 85% 55%) 120deg,
+      hsl(330 65% 60%) 200deg,
+      hsl(270 55% 60%) 280deg,
+      hsl(180 60% 55%) 360deg
     );
     -webkit-mask: 
       linear-gradient(#fff 0 0) content-box, 
@@ -187,6 +184,7 @@ All colors MUST be HSL.
       linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
+    padding: 1px;
     opacity: 0;
     transition: opacity 0.3s ease-in-out;
     pointer-events: none;
