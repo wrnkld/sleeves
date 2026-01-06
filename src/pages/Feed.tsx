@@ -330,30 +330,12 @@ const Feed = () => {
     }
   };
 
-  if (loading) {
-    return showLoader ? <FullScreenLoader /> : <div className="py-4" aria-busy="true" />;
-  }
-
-  // Filter activities by type
+  // Filter activities by type (must be before early returns to avoid hook order issues)
   const currentActivities = activities.filter(a => a.type === "current" && a.albums);
   const favoriteActivities = activities.filter(a => a.type === "favorite" && a.albums);
   const listActivities = activities.filter(a => (a.type === "list_add" || a.type === "list_create") && a.lists);
 
-  // Sort helpers
-  const updateSort = (newSort: string) => {
-    const params: Record<string, string> = {};
-    if (currentTab) params.tab = currentTab;
-    if (newSort) params.sort = newSort;
-    setSearchParams(params);
-  };
-
-  const updateTab = (newTab: string) => {
-    const params: Record<string, string> = { tab: newTab };
-    // Reset sort when changing tabs
-    setSearchParams(params);
-  };
-
-  // Sorted activities (by date)
+  // Sorted activities (by date) - hooks must be called before any return
   const sortedCurrentActivities = useMemo(() => {
     return [...currentActivities].sort((a, b) => {
       const dateA = new Date(a.created_at).getTime();
@@ -396,6 +378,24 @@ const Feed = () => {
       return a.username.localeCompare(b.username);
     });
   }, [newUsers, sortParam]);
+
+  // Sort helpers
+  const updateSort = (newSort: string) => {
+    const params: Record<string, string> = {};
+    if (currentTab) params.tab = currentTab;
+    if (newSort) params.sort = newSort;
+    setSearchParams(params);
+  };
+
+  const updateTab = (newTab: string) => {
+    const params: Record<string, string> = { tab: newTab };
+    // Reset sort when changing tabs
+    setSearchParams(params);
+  };
+
+  if (loading) {
+    return showLoader ? <FullScreenLoader /> : <div className="py-4" aria-busy="true" />;
+  }
 
   const renderAlbumTile = (activity: Activity) => {
     const albumId = activity.albums?.id;
