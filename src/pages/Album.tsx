@@ -415,11 +415,9 @@ const Album = () => {
             
             {/* Right: Track Listing */}
             <div className="space-y-4">
-              <div className="flex items-start justify-between">
-                <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
-                  Tracks
-                </Badge>
-              </div>
+              <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
+                Tracks
+              </Badge>
               <div className="space-y-0">
                 {albumDetails?.tracks && albumDetails.tracks.length > 0 ? (
                   albumDetails.tracks.map((track) => (
