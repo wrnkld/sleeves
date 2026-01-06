@@ -204,7 +204,7 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemoved
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
-                className={`h-8 w-8 rounded-lg transition-colors duration-200 bg-transparent ${className}`}
+                className={`h-8 w-8 rounded-lg transition-colors duration-200 bg-card hover:bg-card hover:text-foreground data-[state=open]:bg-card ${className}`}
                 onPointerDown={(e) => {
                   e.stopPropagation();
                 }}

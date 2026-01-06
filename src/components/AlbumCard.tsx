@@ -160,7 +160,9 @@ const AlbumCard = ({
                     variant="outline"
                     onClick={handleCurrentClick}
                     className={`h-8 rounded-lg transition-colors duration-200 border-border ${
-                      isCurrent ? "bg-accent text-primary px-2 gap-1" : "w-8 !bg-white dark:!bg-card"
+                      isCurrent
+                        ? "bg-accent text-primary px-2 gap-1"
+                        : "w-8 bg-card hover:bg-card hover:text-foreground"
                     }`}
                   >
                     <Headphones className="w-4 h-4 flex-shrink-0" />
@@ -178,7 +180,9 @@ const AlbumCard = ({
                     variant="outline"
                     onClick={handleFavoriteClick}
                     className={`h-8 rounded-lg transition-colors duration-200 border-border ${
-                      isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8 !bg-white dark:!bg-card"
+                      isFavorite
+                        ? "bg-accent text-primary px-2 gap-1"
+                        : "w-8 bg-card hover:bg-card hover:text-foreground"
                     }`}
                   >
                     <Heart className="w-4 h-4 flex-shrink-0" />

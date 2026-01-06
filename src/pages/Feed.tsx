@@ -392,7 +392,9 @@ const Feed = () => {
                         handleToggleCurrent(albumId);
                       }}
                       className={`h-8 rounded-lg transition-colors duration-200 border-border ${
-                        status?.isCurrent ? "bg-accent text-primary px-2 gap-1" : "w-8 !bg-white dark:!bg-card"
+                        status?.isCurrent
+                          ? "bg-accent text-primary px-2 gap-1"
+                          : "w-8 bg-card hover:bg-card hover:text-foreground"
                       }`}
                     >
                       <Headphones className="w-4 h-4 flex-shrink-0" />
@@ -414,7 +416,9 @@ const Feed = () => {
                         handleToggleFavorite(albumId);
                       }}
                       className={`h-8 rounded-lg transition-colors duration-200 border-border ${
-                        status?.isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8 !bg-white dark:!bg-card"
+                        status?.isFavorite
+                          ? "bg-accent text-primary px-2 gap-1"
+                          : "w-8 bg-card hover:bg-card hover:text-foreground"
                       }`}
                     >
                       <Heart className="w-4 h-4 flex-shrink-0" />
