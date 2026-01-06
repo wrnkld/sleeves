@@ -21,7 +21,7 @@ const ListCard = ({ id, title, artworkUrl, albumCount = 0, ownerUsername, href, 
     <a
       href={href || "#"}
       onClick={handleClick}
-      className="block border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-hover-overlay transition-colors px-4 py-6 sm:px-6 sm:py-8 md:py-16 md:px-10"
+      className="block border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-hover-overlay transition-colors px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10"
     >
       <div className="aspect-square bg-muted mx-auto mb-3 max-w-32 sm:max-w-36 md:max-w-40">
         {artworkUrl ? (
