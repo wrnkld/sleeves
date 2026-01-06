@@ -133,24 +133,37 @@ const Feed = () => {
         .limit(100);
 
       if (activitiesData) {
-        // Deduplicate: keep only the most recent activity per list
+        // Deduplicate (feed is ordered newest → oldest):
+        // - Keep only the most recent list activity per list
+        // - Keep only the most recent current/favorite activity per (user, album, type)
         const seenListIds = new Set<string>();
-        const deduplicatedActivities = (activitiesData as Activity[]).filter(activity => {
-          if (activity.type === "list_add" || activity.type === "list_create") {
-            if (activity.lists?.id) {
-              if (seenListIds.has(activity.lists.id)) {
-                return false;
-              }
-              seenListIds.add(activity.lists.id);
+        const seenAlbumActivityKeys = new Set<string>();
+
+        const deduplicatedActivities = (activitiesData as Activity[]).filter((activity) => {
+          // Lists: one tile per list
+          if ((activity.type === "list_add" || activity.type === "list_create") && activity.lists?.id) {
+            if (seenListIds.has(activity.lists.id)) return false;
+            seenListIds.add(activity.lists.id);
+            return true;
+          }
+
+          // Albums: avoid duplicates when someone toggles on/off/on
+          if ((activity.type === "current" || activity.type === "favorite")) {
+            const albumId = activity.album_id ?? activity.albums?.id;
+            if (albumId) {
+              const key = `${activity.type}:${activity.user_id}:${albumId}`;
+              if (seenAlbumActivityKeys.has(key)) return false;
+              seenAlbumActivityKeys.add(key);
             }
           }
+
           return true;
         });
 
         // Fetch album counts for list activities
         const listIds = deduplicatedActivities
-          .filter(a => a.lists?.id)
-          .map(a => a.lists!.id);
+          .filter((a) => a.lists?.id)
+          .map((a) => a.lists!.id);
 
         if (listIds.length > 0) {
           const countsMap = new Map<string, number>();
@@ -164,7 +177,7 @@ const Feed = () => {
             })
           );
 
-          deduplicatedActivities.forEach(activity => {
+          deduplicatedActivities.forEach((activity) => {
             if (activity.lists?.id) {
               activity.listAlbumCount = countsMap.get(activity.lists.id) || 0;
             }
@@ -318,9 +331,27 @@ const Feed = () => {
   };
 
   // Filter activities by type (must be before early returns to avoid hook order issues)
-  const currentActivities = activities.filter(a => a.type === "current" && a.albums);
-  const favoriteActivities = activities.filter(a => a.type === "favorite" && a.albums);
-  const listActivities = activities.filter(a => (a.type === "list_add" || a.type === "list_create") && a.lists);
+  const dedupeByAlbum = (items: Activity[]) => {
+    const seen = new Set<string>();
+    return items.filter((a) => {
+      const albumId = a.album_id ?? a.albums?.id;
+      if (!albumId) return true;
+      const key = `${a.type}:${a.user_id}:${albumId}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  };
+
+  const currentActivities = dedupeByAlbum(
+    activities.filter((a) => a.type === "current" && a.albums),
+  );
+  const favoriteActivities = dedupeByAlbum(
+    activities.filter((a) => a.type === "favorite" && a.albums),
+  );
+  const listActivities = activities.filter(
+    (a) => (a.type === "list_add" || a.type === "list_create") && a.lists,
+  );
 
   const updateTab = (newTab: string) => {
     setSearchParams({ tab: newTab });
