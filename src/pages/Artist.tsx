@@ -14,11 +14,9 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useQuickAlbumActions } from "@/hooks/useQuickAlbumActions";
-import TourDates, { BandsintownEvent } from "@/components/TourDates";
 
 const Artist = () => {
   const { slug } = useParams();
@@ -28,9 +26,6 @@ const Artist = () => {
   const [artist, setArtist] = useState<ArtistInfo | null>(null);
   const [albums, setAlbums] = useState<AlbumSearchResult[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("albums");
-  const [tourDates, setTourDates] = useState<BandsintownEvent[]>([]);
-  const [tourDatesLoading, setTourDatesLoading] = useState(true);
   
   // Read sort order from URL, default to newest first
   const sortNewestFirst = searchParams.get("sort") !== "oldest";
@@ -56,31 +51,6 @@ const Artist = () => {
     }
   }, [slug]);
 
-  // Fetch tour dates when artist is loaded
-  useEffect(() => {
-    if (!artist?.name) return;
-
-    const fetchTourDates = async () => {
-      setTourDatesLoading(true);
-      try {
-        const encodedArtist = encodeURIComponent(artist.name);
-        const response = await fetch(
-          `https://rest.bandsintown.com/artists/${encodedArtist}/events?app_id=lovable_music_app&date=upcoming`
-        );
-        
-        if (response.ok) {
-          const data = await response.json();
-          setTourDates(Array.isArray(data) ? data : []);
-        }
-      } catch (err) {
-        console.error("Error fetching tour dates:", err);
-      } finally {
-        setTourDatesLoading(false);
-      }
-    };
-
-    fetchTourDates();
-  }, [artist?.name]);
 
   const loadArtist = async () => {
     if (!slug) return;
@@ -156,8 +126,6 @@ const Artist = () => {
     );
   }
 
-  const hasTourDates = !tourDatesLoading && tourDates.length > 0;
-
   const albumGrid = (
     <AlbumGrid
       albums={sortedAlbums.map(album => ({
@@ -204,43 +172,13 @@ const Artist = () => {
     </TooltipProvider>
   );
 
-  // No tour dates — simple layout without tabs
-  if (!hasTourDates) {
-    return (
-      <div className="p-8">
-        <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-3xl font-bold">{artist.name}</h1>
-          {sortButton}
-        </div>
-        {albumGrid}
-      </div>
-    );
-  }
-
-  // Has tour dates — show tabs
   return (
     <div className="p-8">
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <div className="mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <h1 className="text-3xl font-bold">{artist.name}</h1>
-            <TabsList className="bg-muted/50">
-              <TabsTrigger value="albums">Albums</TabsTrigger>
-              <TabsTrigger value="tour">Tour Dates</TabsTrigger>
-            </TabsList>
-          </div>
-
-          {activeTab === "albums" && sortButton}
-        </div>
-
-        <TabsContent value="albums" className="mt-0">
-          {albumGrid}
-        </TabsContent>
-
-        <TabsContent value="tour" className="mt-0">
-          <TourDates artistName={artist.name} events={tourDates} />
-        </TabsContent>
-      </Tabs>
+      <div className="mb-6 flex items-center justify-between">
+        <h1 className="text-3xl font-bold">{artist.name}</h1>
+        {sortButton}
+      </div>
+      {albumGrid}
     </div>
   );
 };
