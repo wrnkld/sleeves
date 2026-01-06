@@ -125,9 +125,9 @@ const AlbumCard = ({
       onClick={handleClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="relative block cursor-pointer hover:bg-hover-overlay transition-colors duration-300 ease-in-out overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
+      className="relative block cursor-pointer hover:bg-hover-overlay transition-colors duration-300 ease-in-out overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-6 px-4 md:py-16 md:px-10 shadow-none"
     >
-      <div className="max-w-40 mx-auto">
+      <div className="max-w-32 sm:max-w-36 md:max-w-40 mx-auto">
         <div className="aspect-square bg-muted mb-3">
         {coverUrl ? (
           <img 
