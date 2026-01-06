@@ -14,6 +14,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useQuickAlbumActions } from "@/hooks/useQuickAlbumActions";
@@ -27,6 +28,7 @@ const Artist = () => {
   const [artist, setArtist] = useState<ArtistInfo | null>(null);
   const [albums, setAlbums] = useState<AlbumSearchResult[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("albums");
   
   // Read sort order from URL, default to newest first
   const sortNewestFirst = searchParams.get("sort") !== "oldest";
@@ -128,53 +130,71 @@ const Artist = () => {
 
   return (
     <div className="p-8">
-      <div className="mb-6 flex flex-col gap-3">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <h1 className="text-3xl font-bold text-center md:text-left">{artist.name}</h1>
-          <TooltipProvider delayDuration={300}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() => setSearchParams(sortNewestFirst ? { sort: "oldest" } : {})}
-                  className="self-center md:self-auto h-8 w-8 rounded-lg"
-                >
-                  {sortNewestFirst ? (
-                    <CalendarArrowDown className="w-4 h-4" />
-                  ) : (
-                    <CalendarArrowUp className="w-4 h-4" />
-                  )}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>{sortNewestFirst ? "Oldest first" : "Newest first"}</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
-        <TourDates artistName={artist.name} />
-      </div>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <div className="mb-6 flex items-center justify-between">
+          <div className="w-8" /> {/* Spacer for centering */}
+          
+          <div className="flex items-center gap-4">
+            <h1 className="text-3xl font-bold">{artist.name}</h1>
+            <TabsList className="bg-muted/50">
+              <TabsTrigger value="albums">Albums</TabsTrigger>
+              <TabsTrigger value="tour">Tour Dates</TabsTrigger>
+            </TabsList>
+          </div>
 
-      <AlbumGrid
-        albums={sortedAlbums.map(album => ({
-          id: album.appleId,
-          album_title: album.albumTitle,
-          artist_name: album.artistName,
-          year: album.year,
-          artwork_url: album.artworkUrl,
-          apple_music_id: album.appleId,
-          slug: generateClientAlbumSlug(album.artistName, album.albumTitle),
-        }))}
-        onAlbumClick={handleAlbumClick}
-        showQuickActions={!!userId}
-        albumStatuses={statuses}
-        onToggleFavorite={toggleFavorite}
-        onToggleCurrent={toggleCurrent}
-        userId={userId || undefined}
-        dbAlbumIdMap={dbAlbumMap}
-        getDbAlbumId={getDbAlbumId}
-      />
+          <div className="w-8">
+            {activeTab === "albums" && (
+              <TooltipProvider delayDuration={300}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => setSearchParams(sortNewestFirst ? { sort: "oldest" } : {})}
+                      className="h-8 w-8 rounded-lg"
+                    >
+                      {sortNewestFirst ? (
+                        <CalendarArrowDown className="w-4 h-4" />
+                      ) : (
+                        <CalendarArrowUp className="w-4 h-4" />
+                      )}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{sortNewestFirst ? "Oldest first" : "Newest first"}</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
+          </div>
+        </div>
+
+        <TabsContent value="albums" className="mt-0">
+          <AlbumGrid
+            albums={sortedAlbums.map(album => ({
+              id: album.appleId,
+              album_title: album.albumTitle,
+              artist_name: album.artistName,
+              year: album.year,
+              artwork_url: album.artworkUrl,
+              apple_music_id: album.appleId,
+              slug: generateClientAlbumSlug(album.artistName, album.albumTitle),
+            }))}
+            onAlbumClick={handleAlbumClick}
+            showQuickActions={!!userId}
+            albumStatuses={statuses}
+            onToggleFavorite={toggleFavorite}
+            onToggleCurrent={toggleCurrent}
+            userId={userId || undefined}
+            dbAlbumIdMap={dbAlbumMap}
+            getDbAlbumId={getDbAlbumId}
+          />
+        </TabsContent>
+
+        <TabsContent value="tour" className="mt-0">
+          <TourDates artistName={artist.name} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
