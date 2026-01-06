@@ -252,37 +252,41 @@ const Album = () => {
 
   return (
     <div className={`p-4 md:p-8 transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
-      <div>
-        {/* Mobile: stacked, Desktop: side-by-side */}
-        <div className="flex flex-col md:flex-row gap-4 md:gap-6 mb-6">
-          <div className="w-40 h-40 md:w-48 md:h-48 bg-muted flex-shrink-0 mx-auto md:mx-0">
-            {album.artwork_url ? (
-              <img
-                src={album.artwork_url}
-                alt={`${album.album_title} by ${album.artist_name}`}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                No cover
-              </div>
-            )}
+      <div className="mb-6">
+        {/* Mobile: stacked centered layout, Desktop: side-by-side with justify-between */}
+        <div className="flex flex-col items-center text-center md:flex-row md:items-start md:text-left md:justify-between mb-4">
+          <div className="flex flex-col items-center md:flex-row md:items-start gap-4">
+            <div className="w-40 h-40 md:w-48 md:h-48 bg-muted flex-shrink-0">
+              {album.artwork_url ? (
+                <img
+                  src={album.artwork_url}
+                  alt={`${album.album_title} by ${album.artist_name}`}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                  No cover
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <p 
+                className="text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+                onClick={handleArtistClick}
+              >
+                {album.artist_name}
+              </p>
+              <h1 className="text-xl md:text-2xl font-bold">{album.album_title}</h1>
+              <p className="text-sm text-muted-foreground">{album.year || "—"}</p>
+            </div>
           </div>
 
-          <div className="flex-1 space-y-2 text-center md:text-left">
-            <p 
-              className="text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
-              onClick={handleArtistClick}
-            >
-              {album.artist_name}
-            </p>
-            <h1 className="text-xl md:text-2xl font-bold">{album.album_title}</h1>
-            <p className="text-sm text-muted-foreground">{album.year || "—"}</p>
-          </div>
-
-          {userId && (
-            <TooltipProvider>
-              <div className="flex gap-2 justify-center md:justify-start mt-4 md:mt-0">
+          {/* Action buttons - centered on mobile, right-aligned on desktop */}
+          <div className="mt-4 md:mt-0">
+            {userId && (
+              <TooltipProvider>
+                <div className="flex gap-2 justify-center">
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
@@ -355,13 +359,15 @@ const Album = () => {
                     )}
                   </DropdownMenuContent>
                 </DropdownMenu>
-              </div>
-            </TooltipProvider>
-          )}
+                </div>
+              </TooltipProvider>
+            )}
+          </div>
         </div>
+      </div>
 
-        {/* Tabs */}
-        <div className="mt-12">
+      {/* Tabs */}
+      <div className="mt-6">
           <Tabs 
             value={activeTab}
             onValueChange={(value) => setSearchParams({ tab: value })}
@@ -463,7 +469,6 @@ const Album = () => {
             </TabsContent>
           </Tabs>
         </div>
-      </div>
 
       {/* Create List Dialog */}
       {userId && album && (
