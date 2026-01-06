@@ -375,7 +375,7 @@ const Album = () => {
               </TabsList>
             </div>
             <TabsContent value="details" className="mt-6">
-              <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12">
+              <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-start">
                 {/* Left: Editorial Notes + Ratings */}
                 <div className="space-y-8">
                   {albumDetails?.editorialNotes && (
