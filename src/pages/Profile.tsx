@@ -810,7 +810,7 @@ const Profile = () => {
               {currentUserId === profile.id && (
                 <button
                   onClick={() => setCreateListOpen(true)}
-                  className="relative block cursor-pointer hover:bg-hover-overlay transition-colors duration-300 ease-in-out overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 shadow-none text-left gradient-border-grid"
+                  className="block cursor-pointer hover:bg-hover-overlay transition-colors duration-300 ease-in-out rounded-none border border-border -mr-[1px] -mb-[1px] px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 shadow-none text-left gradient-border-grid"
                 >
                   <div className="max-w-32 sm:max-w-36 md:max-w-40 mx-auto">
                     <div className="aspect-square bg-muted mb-3 flex items-center justify-center text-foreground">
