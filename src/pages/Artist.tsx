@@ -17,6 +17,7 @@ import {
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useQuickAlbumActions } from "@/hooks/useQuickAlbumActions";
+import TourDates from "@/components/TourDates";
 
 const Artist = () => {
   const { slug } = useParams();
@@ -150,6 +151,11 @@ const Artist = () => {
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
+      </div>
+
+      {/* Tour Dates Section */}
+      <div className="mb-8">
+        <TourDates artistName={artist.name} />
       </div>
 
       <AlbumGrid
