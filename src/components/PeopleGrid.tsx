@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Check } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { getAvatarColor } from "@/lib/avatar-utils";
 
 interface Person {
   id: string;
@@ -23,26 +24,6 @@ interface PeopleGridProps {
   /** Called when follow state changes */
   onFollowChange?: () => void;
 }
-
-// Avatar fallback colors - deterministic based on user id
-const AVATAR_COLORS = [
-  "bg-rose-500",
-  "bg-amber-500", 
-  "bg-emerald-500",
-  "bg-sky-500",
-  "bg-violet-500",
-  "bg-fuchsia-500",
-];
-
-const getAvatarColor = (id: string) => {
-  // Simple hash to pick a consistent color per user
-  let hash = 0;
-  for (let i = 0; i < id.length; i++) {
-    hash = ((hash << 5) - hash) + id.charCodeAt(i);
-    hash = hash & hash;
-  }
-  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
-};
 
 /**
  * Grid component for displaying users (avatar + username + real name).

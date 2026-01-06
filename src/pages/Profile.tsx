@@ -4,6 +4,7 @@ import { useTheme } from "next-themes";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchListDetails } from "@/lib/list-utils";
 import { usernameSchema, profileNameSchema, validateInput, isValidationError } from "@/lib/validation";
+import { getAvatarColor } from "@/lib/avatar-utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -651,7 +652,7 @@ const Profile = () => {
           <div className="flex flex-col items-center md:flex-row md:items-start gap-4">
             <Avatar className="w-24 h-24 md:w-20 md:h-20">
               {profile.avatar_url && <AvatarImage src={profile.avatar_url} />}
-              <AvatarFallback className="text-2xl">
+              <AvatarFallback className={`text-2xl text-white ${getAvatarColor(profile.id)}`}>
                 {profile.username[0].toUpperCase()}
               </AvatarFallback>
             </Avatar>
