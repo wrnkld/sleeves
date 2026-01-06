@@ -1,7 +1,7 @@
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Headphones, Heart, ListPlus, Disc, Check, Star, CalendarArrowDown, CalendarArrowUp, ArrowDownAZ, ArrowUpAZ } from "lucide-react";
+import { Headphones, Heart, ListPlus, Disc, Check, Star } from "lucide-react";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -70,7 +70,6 @@ const Feed = () => {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
-  const [username, setUsername] = useState<string | null>(null);
   const [albumStatuses, setAlbumStatuses] = useState<Map<string, { isFavorite: boolean; isCurrent: boolean }>>(new Map());
   const [hoveredAlbumId, setHoveredAlbumId] = useState<string | null>(null);
   const [openListMenuActivityId, setOpenListMenuActivityId] = useState<string | null>(null);
@@ -82,7 +81,6 @@ const Feed = () => {
   const isMobile = useIsMobile();
 
   const currentTab = searchParams.get("tab") || "";
-  const sortParam = searchParams.get("sort") || "";
 
   useDocumentTitle("Feed");
 
@@ -94,17 +92,6 @@ const Feed = () => {
         return;
       }
       setUserId(user.id);
-
-      // Fetch user profile for greeting
-      const { data: profileData } = await supabase
-        .from("profiles")
-        .select("username")
-        .eq("id", user.id)
-        .single();
-      
-      if (profileData) {
-        setUsername(profileData.username);
-      }
 
       const { data: followsData } = await supabase
         .from("follows")
@@ -335,62 +322,8 @@ const Feed = () => {
   const favoriteActivities = activities.filter(a => a.type === "favorite" && a.albums);
   const listActivities = activities.filter(a => (a.type === "list_add" || a.type === "list_create") && a.lists);
 
-  // Sorted activities (by date) - hooks must be called before any return
-  const sortedCurrentActivities = useMemo(() => {
-    return [...currentActivities].sort((a, b) => {
-      const dateA = new Date(a.created_at).getTime();
-      const dateB = new Date(b.created_at).getTime();
-      return sortParam === "oldest" ? dateA - dateB : dateB - dateA;
-    });
-  }, [currentActivities, sortParam]);
-
-  const sortedFavoriteActivities = useMemo(() => {
-    return [...favoriteActivities].sort((a, b) => {
-      const dateA = new Date(a.created_at).getTime();
-      const dateB = new Date(b.created_at).getTime();
-      return sortParam === "oldest" ? dateA - dateB : dateB - dateA;
-    });
-  }, [favoriteActivities, sortParam]);
-
-  const sortedListActivities = useMemo(() => {
-    return [...listActivities].sort((a, b) => {
-      if (sortParam === "za") {
-        return (b.lists?.title || "").localeCompare(a.lists?.title || "");
-      }
-      return (a.lists?.title || "").localeCompare(b.lists?.title || "");
-    });
-  }, [listActivities, sortParam]);
-
-  const sortedRatedAlbums = useMemo(() => {
-    return [...ratedAlbums].sort((a, b) => {
-      if (sortParam === "oldest") {
-        return a.rating - b.rating;
-      }
-      return b.rating - a.rating;
-    });
-  }, [ratedAlbums, sortParam]);
-
-  const sortedNewUsers = useMemo(() => {
-    return [...newUsers].sort((a, b) => {
-      if (sortParam === "za") {
-        return b.username.localeCompare(a.username);
-      }
-      return a.username.localeCompare(b.username);
-    });
-  }, [newUsers, sortParam]);
-
-  // Sort helpers
-  const updateSort = (newSort: string) => {
-    const params: Record<string, string> = {};
-    if (currentTab) params.tab = currentTab;
-    if (newSort) params.sort = newSort;
-    setSearchParams(params);
-  };
-
   const updateTab = (newTab: string) => {
-    const params: Record<string, string> = { tab: newTab };
-    // Reset sort when changing tabs
-    setSearchParams(params);
+    setSearchParams({ tab: newTab });
   };
 
   if (loading) {
@@ -619,94 +552,28 @@ const Feed = () => {
   const defaultTab = hasFollows ? "currents" : "people";
   const activeTab = currentTab || defaultTab;
 
-  const renderSortButton = () => {
-    // Currents, Favorites, Ratings use date sorting (newest/oldest)
-    if (activeTab === "currents" || activeTab === "favorites" || activeTab === "ratings") {
-      const isNewest = sortParam !== "oldest";
-      const label = activeTab === "ratings" 
-        ? (isNewest ? "Lowest first" : "Highest first")
-        : (isNewest ? "Oldest first" : "Newest first");
-      return (
-        <TooltipProvider delayDuration={300}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => updateSort(isNewest ? "oldest" : "")}
-                className="h-8 w-8 rounded-lg"
-              >
-                {isNewest ? (
-                  <CalendarArrowDown className="w-4 h-4" />
-                ) : (
-                  <CalendarArrowUp className="w-4 h-4" />
-                )}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>{label}</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      );
-    }
-
-    // Lists, People use A-Z sorting
-    const isAZ = sortParam !== "za";
-    return (
-      <TooltipProvider delayDuration={300}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => updateSort(isAZ ? "za" : "")}
-              className="h-8 w-8 rounded-lg"
-            >
-              {isAZ ? (
-                <ArrowDownAZ className="w-4 h-4" />
-              ) : (
-                <ArrowUpAZ className="w-4 h-4" />
-              )}
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>{isAZ ? "Z to A" : "A to Z"}</p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-    );
-  };
 
   return (
     <div className="p-8">
       <Tabs value={activeTab} onValueChange={updateTab} className="w-full">
-        <div className="flex flex-col md:flex-row md:items-center gap-4 mb-6">
-          <h1 className="text-2xl font-bold text-center md:text-left md:w-1/3">
-            Hey {username || "there"}!
-          </h1>
-          <div className="flex justify-center md:flex-1">
-            <TabsList>
-              <TabsTrigger value="currents">Currents</TabsTrigger>
-              <TabsTrigger value="favorites">Favorites</TabsTrigger>
-              <TabsTrigger value="lists">Lists</TabsTrigger>
-              <TabsTrigger value="ratings">Ratings</TabsTrigger>
-              <TabsTrigger value="people">People</TabsTrigger>
-            </TabsList>
-          </div>
-          <div className="hidden md:flex md:w-1/3 md:justify-end">
-            {renderSortButton()}
-          </div>
+        <div className="flex justify-center mb-6">
+          <TabsList>
+            <TabsTrigger value="currents">Currents</TabsTrigger>
+            <TabsTrigger value="favorites">Favorites</TabsTrigger>
+            <TabsTrigger value="lists">Lists</TabsTrigger>
+            <TabsTrigger value="ratings">Ratings</TabsTrigger>
+            <TabsTrigger value="people">People</TabsTrigger>
+          </TabsList>
         </div>
 
         <TabsContent value="currents">
           {!hasFollows ? (
             renderEmptyState("Follow people to see their currents")
-          ) : sortedCurrentActivities.length === 0 ? (
+          ) : currentActivities.length === 0 ? (
             renderEmptyState("No current albums from people you follow.")
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-              {sortedCurrentActivities.map(renderAlbumTile)}
+              {currentActivities.map(renderAlbumTile)}
             </div>
           )}
         </TabsContent>
@@ -714,11 +581,11 @@ const Feed = () => {
         <TabsContent value="favorites">
           {!hasFollows ? (
             renderEmptyState("Follow people to see their favorites")
-          ) : sortedFavoriteActivities.length === 0 ? (
+          ) : favoriteActivities.length === 0 ? (
             renderEmptyState("No favorite albums from people you follow.")
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-              {sortedFavoriteActivities.map(renderAlbumTile)}
+              {favoriteActivities.map(renderAlbumTile)}
             </div>
           )}
         </TabsContent>
@@ -726,11 +593,11 @@ const Feed = () => {
         <TabsContent value="lists">
           {!hasFollows ? (
             renderEmptyState("Follow people to see their lists")
-          ) : sortedListActivities.length === 0 ? (
+          ) : listActivities.length === 0 ? (
             renderEmptyState("No lists from people you follow.")
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-              {sortedListActivities.map(renderListTile)}
+              {listActivities.map(renderListTile)}
             </div>
           )}
         </TabsContent>
@@ -738,18 +605,18 @@ const Feed = () => {
         <TabsContent value="ratings">
           {!hasFollows ? (
             renderEmptyState("Follow people to see their ratings")
-          ) : sortedRatedAlbums.length === 0 ? (
+          ) : ratedAlbums.length === 0 ? (
             renderEmptyState("No ratings from people you follow.")
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-              {sortedRatedAlbums.map(renderRatedAlbumTile)}
+              {ratedAlbums.map(renderRatedAlbumTile)}
             </div>
           )}
         </TabsContent>
 
         <TabsContent value="people">
           <PeopleGrid 
-            people={sortedNewUsers} 
+            people={newUsers} 
             emptyMessage="No users yet" 
             currentUserId={userId}
             onFollowChange={loadFeed}
