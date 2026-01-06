@@ -328,8 +328,8 @@ const Search = () => {
       <Tabs value={currentTab} onValueChange={(value) => {
         setSearchParams({ q: query, tab: value });
       }}>
-        <div className="mb-6 flex flex-col gap-4 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
-          <h1 className="text-2xl font-bold">Results for "{query}"</h1>
+        <div className="mb-6 flex flex-col items-center gap-4 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
+          <h1 className="text-2xl font-bold text-center md:text-left">Results for "{query}"</h1>
 
           <div className="md:justify-self-center">
             <TabsList className="mb-0">
