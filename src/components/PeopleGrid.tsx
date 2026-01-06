@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Check } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface Person {
   id: string;
@@ -54,6 +55,7 @@ const PeopleGrid = ({
   onFollowChange,
 }: PeopleGridProps) => {
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const [hoveredPersonId, setHoveredPersonId] = useState<string | null>(null);
   const [followingMap, setFollowingMap] = useState<Map<string, boolean>>(new Map());
   const [loadingMap, setLoadingMap] = useState<Map<string, boolean>>(new Map());
@@ -135,7 +137,7 @@ const PeopleGrid = ({
         const isHovered = hoveredPersonId === person.id;
         const isFollowing = followingMap.get(person.id) || false;
         const isLoading = loadingMap.get(person.id) || false;
-        const showFollowButton = currentUserId && currentUserId !== person.id && isHovered;
+        const showFollowButton = currentUserId && currentUserId !== person.id && isHovered && !isMobile;
 
         const handlePersonClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
           if (e.metaKey || e.ctrlKey) return;
