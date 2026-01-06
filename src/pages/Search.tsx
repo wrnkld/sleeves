@@ -325,10 +325,9 @@ const Search = () => {
 
   return (
     <div className="p-8">
-      <h1 className="text-2xl font-bold mb-6 text-center md:text-left">Results for "{query}"</h1>
-
       <Tabs value={currentTab} onValueChange={(value) => setSearchParams({ q: query, tab: value })}>
-        <div className="flex justify-center">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+          <h1 className="text-2xl font-bold text-center md:text-left">Results for "{query}"</h1>
           <TabsList>
             <TabsTrigger value="albums">Albums</TabsTrigger>
             <TabsTrigger value="artists">Artists</TabsTrigger>
