@@ -113,7 +113,7 @@ const AlbumCard = ({
     
     const success = await onToggleCurrent(id);
     if (success) {
-      toast.success(newState ? "Added to current" : "Removed from current");
+      toast.success(newState ? "Added to currents" : "Removed from currents");
     } else {
       setIsCurrent(previousState); // Revert on failure
     }
@@ -168,7 +168,7 @@ const AlbumCard = ({
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>{isCurrent ? "Remove from current" : "Add to current"}</p>
+                  <p>{isCurrent ? "Remove from currents" : "Add to currents"}</p>
                 </TooltipContent>
               </Tooltip>
 

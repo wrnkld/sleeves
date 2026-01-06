@@ -174,7 +174,7 @@ export function useQuickAlbumActions(albums: AlbumSearchResult[]) {
 
   const toggleCurrent = useCallback(async (appleId: string): Promise<boolean> => {
     if (!userId) {
-      toast.error("Please sign in to add to current");
+      toast.error("Please sign in to add to currents");
       return false;
     }
 

@@ -276,7 +276,7 @@ const Feed = () => {
 
   const handleToggleCurrent = async (albumId: string) => {
     if (!userId) {
-      toast.error("Please sign in to add to current");
+      toast.error("Please sign in to add to currents");
       return;
     }
 
@@ -305,7 +305,7 @@ const Feed = () => {
         await supabase
           .from("activities")
           .insert({ user_id: userId, album_id: albumId, type: "current" });
-        toast.success("Added to current");
+        toast.success("Added to currents");
       }
     } catch (error) {
       setAlbumStatuses(prev => {
@@ -398,7 +398,7 @@ const Feed = () => {
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
-                    <p>{status?.isCurrent ? "Remove from current" : "Add to current"}</p>
+                    <p>{status?.isCurrent ? "Remove from currents" : "Add to currents"}</p>
                   </TooltipContent>
                 </Tooltip>
 
