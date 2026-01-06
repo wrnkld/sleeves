@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { searchAlbums, searchArtists, AlbumSearchResult, ArtistSearchResult } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,14 +14,6 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useQuickAlbumActions } from "@/hooks/useQuickAlbumActions";
-import { Button } from "@/components/ui/button";
-import { CalendarArrowDown, CalendarArrowUp, ArrowDownAZ, ArrowUpAZ } from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 
 interface ListResult {
   id: string;
@@ -95,7 +87,6 @@ const Search = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const currentTab = searchParams.get("tab") || "albums";
-  const sortParam = searchParams.get("sort") || "";
   const { toast } = useToast();
   const [albumResults, setAlbumResults] = useState<AlbumSearchResult[]>([]);
   const [artistResults, setArtistResults] = useState<ArtistSearchResult[]>([]);
@@ -106,46 +97,6 @@ const Search = () => {
   const showSearchLoader = useStableLoading(loading);
   const query = searchParams.get("q") || "";
   const requestIdRef = useRef(0);
-
-  // Sort helpers
-  const updateSort = (newSort: string) => {
-    const params: Record<string, string> = { q: query, tab: currentTab };
-    if (newSort) params.sort = newSort;
-    setSearchParams(params);
-  };
-
-  // Sorted results
-  const sortedAlbums = useMemo(() => {
-    return [...albumResults].sort((a, b) => {
-      const yearA = a.year || 0;
-      const yearB = b.year || 0;
-      return sortParam === "oldest" ? yearA - yearB : yearB - yearA;
-    });
-  }, [albumResults, sortParam]);
-
-  const sortedArtists = useMemo(() => {
-    return [...artistResults].sort((a, b) => {
-      return sortParam === "za" 
-        ? b.name.localeCompare(a.name) 
-        : a.name.localeCompare(b.name);
-    });
-  }, [artistResults, sortParam]);
-
-  const sortedLists = useMemo(() => {
-    return [...listResults].sort((a, b) => {
-      return sortParam === "za" 
-        ? b.title.localeCompare(a.title) 
-        : a.title.localeCompare(b.title);
-    });
-  }, [listResults, sortParam]);
-
-  const sortedPeople = useMemo(() => {
-    return [...peopleResults].sort((a, b) => {
-      return sortParam === "za" 
-        ? b.username.localeCompare(a.username) 
-        : a.username.localeCompare(b.username);
-    });
-  }, [peopleResults, sortParam]);
 
   // Get current user
   useEffect(() => {
@@ -372,88 +323,24 @@ const Search = () => {
     );
   }
 
-  const renderSortButton = () => {
-    if (currentTab === "albums") {
-      const isNewest = sortParam !== "oldest";
-      return (
-        <TooltipProvider delayDuration={300}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => updateSort(isNewest ? "oldest" : "")}
-                className="h-8 w-8 rounded-lg"
-              >
-                {isNewest ? (
-                  <CalendarArrowDown className="w-4 h-4" />
-                ) : (
-                  <CalendarArrowUp className="w-4 h-4" />
-                )}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>{isNewest ? "Oldest first" : "Newest first"}</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      );
-    }
-
-    // Artists, Lists, People use A-Z sorting
-    const isAZ = sortParam !== "za";
-    return (
-      <TooltipProvider delayDuration={300}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => updateSort(isAZ ? "za" : "")}
-              className="h-8 w-8 rounded-lg"
-            >
-              {isAZ ? (
-                <ArrowDownAZ className="w-4 h-4" />
-              ) : (
-                <ArrowUpAZ className="w-4 h-4" />
-              )}
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>{isAZ ? "Z to A" : "A to Z"}</p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-    );
-  };
-
   return (
     <div className="p-8">
       <Tabs value={currentTab} onValueChange={(value) => {
-        const params: Record<string, string> = { q: query, tab: value };
-        // Reset sort when changing tabs
-        setSearchParams(params);
+        setSearchParams({ q: query, tab: value });
       }}>
-        <div className="flex flex-col md:flex-row md:items-center gap-4 mb-6">
-          <h1 className="text-2xl font-bold text-center md:text-left md:w-1/3">Results for "{query}"</h1>
-          <div className="flex justify-center md:flex-1">
-            <TabsList>
-              <TabsTrigger value="albums">Albums</TabsTrigger>
-              <TabsTrigger value="artists">Artists</TabsTrigger>
-              <TabsTrigger value="lists">Lists</TabsTrigger>
-              <TabsTrigger value="people">People</TabsTrigger>
-            </TabsList>
-          </div>
-          <div className="hidden md:flex md:w-1/3 md:justify-end">
-            {renderSortButton()}
-          </div>
-        </div>
+        <h1 className="text-2xl font-bold mb-4">Results for "{query}"</h1>
+        <TabsList className="mb-6">
+          <TabsTrigger value="albums">Albums</TabsTrigger>
+          <TabsTrigger value="artists">Artists</TabsTrigger>
+          <TabsTrigger value="lists">Lists</TabsTrigger>
+          <TabsTrigger value="people">People</TabsTrigger>
+        </TabsList>
 
         <TabsContent value="albums" className="mt-6">
           <SearchAlbumsTab
             loading={loading}
             showSearchLoader={showSearchLoader}
-            albumResults={sortedAlbums}
+            albumResults={albumResults}
             onAlbumClick={handleAlbumClick}
           />
         </TabsContent>
@@ -467,7 +354,7 @@ const Search = () => {
             )
           ) : (
             <ArtistGrid
-              artists={sortedArtists.map(artist => ({
+              artists={artistResults.map(artist => ({
                 id: artist.artistId,
                 name: artist.name,
                 genre: artist.genre,
@@ -489,7 +376,7 @@ const Search = () => {
             )
           ) : (
             <ListGrid
-              lists={sortedLists}
+              lists={listResults}
               showOwner
               onListClick={(listId, e) => navigate(`/list/${listId}`)}
               emptyMessage="No lists found"
@@ -506,7 +393,7 @@ const Search = () => {
             )
           ) : (
             <PeopleGrid 
-              people={sortedPeople} 
+              people={peopleResults} 
               emptyMessage="No people found"
               currentUserId={currentUserId}
             />
