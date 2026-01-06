@@ -90,7 +90,10 @@ const QuickRating = ({
 
     return (
       <TooltipProvider delayDuration={0}>
-        <div className="flex gap-0.5 items-center">
+        <div 
+          className="flex gap-0.5 items-center"
+          onMouseLeave={() => interactive && setHoverRating(null)}
+        >
           {/* Zero/clear zone - clickable area to the left of stars */}
           {interactive && !isSubmitting && (
             <Tooltip open={hoverRating === 0}>
@@ -100,7 +103,6 @@ const QuickRating = ({
                   className="w-3 h-4 cursor-pointer -mr-1"
                   onClick={() => handleStarClick(0, false)}
                   onMouseEnter={() => setHoverRating(0)}
-                  onMouseLeave={() => setHoverRating(null)}
                   aria-label="Clear rating"
                 />
               </TooltipTrigger>
@@ -136,7 +138,6 @@ const QuickRating = ({
                           className="absolute inset-y-0 left-0 w-1/2 cursor-pointer"
                           onClick={() => handleStarClick(star, true)}
                           onMouseEnter={() => setHoverRating(star - 0.5)}
-                          onMouseLeave={() => setHoverRating(null)}
                           aria-label={`Rate ${star - 0.5} stars`}
                         />
                       </TooltipTrigger>
@@ -151,7 +152,6 @@ const QuickRating = ({
                           className="absolute inset-y-0 right-0 w-1/2 cursor-pointer"
                           onClick={() => handleStarClick(star, false)}
                           onMouseEnter={() => setHoverRating(star)}
-                          onMouseLeave={() => setHoverRating(null)}
                           aria-label={`Rate ${star} stars`}
                         />
                       </TooltipTrigger>
