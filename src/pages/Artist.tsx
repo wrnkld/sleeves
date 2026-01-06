@@ -18,7 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useQuickAlbumActions } from "@/hooks/useQuickAlbumActions";
-import TourDates from "@/components/TourDates";
+import TourDates, { BandsintownEvent } from "@/components/TourDates";
 
 const Artist = () => {
   const { slug } = useParams();
@@ -29,6 +29,8 @@ const Artist = () => {
   const [albums, setAlbums] = useState<AlbumSearchResult[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("albums");
+  const [tourDates, setTourDates] = useState<BandsintownEvent[]>([]);
+  const [tourDatesLoading, setTourDatesLoading] = useState(true);
   
   // Read sort order from URL, default to newest first
   const sortNewestFirst = searchParams.get("sort") !== "oldest";
@@ -53,6 +55,32 @@ const Artist = () => {
       loadArtist();
     }
   }, [slug]);
+
+  // Fetch tour dates when artist is loaded
+  useEffect(() => {
+    if (!artist?.name) return;
+
+    const fetchTourDates = async () => {
+      setTourDatesLoading(true);
+      try {
+        const encodedArtist = encodeURIComponent(artist.name);
+        const response = await fetch(
+          `https://rest.bandsintown.com/artists/${encodedArtist}/events?app_id=lovable_music_app&date=upcoming`
+        );
+        
+        if (response.ok) {
+          const data = await response.json();
+          setTourDates(Array.isArray(data) ? data : []);
+        }
+      } catch (err) {
+        console.error("Error fetching tour dates:", err);
+      } finally {
+        setTourDatesLoading(false);
+      }
+    };
+
+    fetchTourDates();
+  }, [artist?.name]);
 
   const loadArtist = async () => {
     if (!slug) return;
@@ -128,11 +156,74 @@ const Artist = () => {
     );
   }
 
+  const hasTourDates = !tourDatesLoading && tourDates.length > 0;
+
+  const albumGrid = (
+    <AlbumGrid
+      albums={sortedAlbums.map(album => ({
+        id: album.appleId,
+        album_title: album.albumTitle,
+        artist_name: album.artistName,
+        year: album.year,
+        artwork_url: album.artworkUrl,
+        apple_music_id: album.appleId,
+        slug: generateClientAlbumSlug(album.artistName, album.albumTitle),
+      }))}
+      onAlbumClick={handleAlbumClick}
+      showQuickActions={!!userId}
+      albumStatuses={statuses}
+      onToggleFavorite={toggleFavorite}
+      onToggleCurrent={toggleCurrent}
+      userId={userId || undefined}
+      dbAlbumIdMap={dbAlbumMap}
+      getDbAlbumId={getDbAlbumId}
+    />
+  );
+
+  const sortButton = (
+    <TooltipProvider delayDuration={300}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setSearchParams(sortNewestFirst ? { sort: "oldest" } : {})}
+            className="h-8 w-8 rounded-lg"
+          >
+            {sortNewestFirst ? (
+              <CalendarArrowDown className="w-4 h-4" />
+            ) : (
+              <CalendarArrowUp className="w-4 h-4" />
+            )}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>
+          <p>{sortNewestFirst ? "Oldest first" : "Newest first"}</p>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+
+  // No tour dates — simple layout without tabs
+  if (!hasTourDates) {
+    return (
+      <div className="p-8">
+        <div className="mb-6 flex items-center justify-between">
+          <div className="w-8" />
+          <h1 className="text-3xl font-bold">{artist.name}</h1>
+          <div className="w-8">{sortButton}</div>
+        </div>
+        {albumGrid}
+      </div>
+    );
+  }
+
+  // Has tour dates — show tabs
   return (
     <div className="p-8">
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="mb-6 flex items-center justify-between">
-          <div className="w-8" /> {/* Spacer for centering */}
+          <div className="w-8" />
           
           <div className="flex items-center gap-4">
             <h1 className="text-3xl font-bold">{artist.name}</h1>
@@ -143,56 +234,16 @@ const Artist = () => {
           </div>
 
           <div className="w-8">
-            {activeTab === "albums" && (
-              <TooltipProvider delayDuration={300}>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => setSearchParams(sortNewestFirst ? { sort: "oldest" } : {})}
-                      className="h-8 w-8 rounded-lg"
-                    >
-                      {sortNewestFirst ? (
-                        <CalendarArrowDown className="w-4 h-4" />
-                      ) : (
-                        <CalendarArrowUp className="w-4 h-4" />
-                      )}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>{sortNewestFirst ? "Oldest first" : "Newest first"}</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            )}
+            {activeTab === "albums" && sortButton}
           </div>
         </div>
 
         <TabsContent value="albums" className="mt-0">
-          <AlbumGrid
-            albums={sortedAlbums.map(album => ({
-              id: album.appleId,
-              album_title: album.albumTitle,
-              artist_name: album.artistName,
-              year: album.year,
-              artwork_url: album.artworkUrl,
-              apple_music_id: album.appleId,
-              slug: generateClientAlbumSlug(album.artistName, album.albumTitle),
-            }))}
-            onAlbumClick={handleAlbumClick}
-            showQuickActions={!!userId}
-            albumStatuses={statuses}
-            onToggleFavorite={toggleFavorite}
-            onToggleCurrent={toggleCurrent}
-            userId={userId || undefined}
-            dbAlbumIdMap={dbAlbumMap}
-            getDbAlbumId={getDbAlbumId}
-          />
+          {albumGrid}
         </TabsContent>
 
         <TabsContent value="tour" className="mt-0">
-          <TourDates artistName={artist.name} />
+          <TourDates artistName={artist.name} events={tourDates} />
         </TabsContent>
       </Tabs>
     </div>
