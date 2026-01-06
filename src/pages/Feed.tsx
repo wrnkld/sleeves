@@ -351,29 +351,31 @@ const Feed = () => {
         onClick={handleActivityClick}
         onMouseEnter={() => setHoveredAlbumId(activity.id)}
         onMouseLeave={() => setHoveredAlbumId(null)}
-        className="relative block cursor-pointer hover:bg-hover-overlay transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
+        className="relative block cursor-pointer hover:bg-hover-overlay transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 shadow-none"
       >
-        <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40 overflow-hidden">
-          {activity.albums?.artwork_url ? (
-            <img
-              src={activity.albums.artwork_url}
-              alt={activity.albums.album_title}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full bg-muted" />
-          )}
-        </div>
-        <div className="space-y-1 text-center">
-          <p className="text-xs md:text-sm text-muted-foreground truncate">
-            {activity.albums?.artist_name}
-          </p>
-          <p className="text-sm md:text-base font-medium truncate">
-            {activity.albums?.album_title}
-          </p>
-          <p className="text-xs md:text-sm text-muted-foreground truncate">
-            {activity.profiles.username}
-          </p>
+        <div className="max-w-32 sm:max-w-36 md:max-w-40 mx-auto">
+          <div className="aspect-square bg-muted mb-3 overflow-hidden">
+            {activity.albums?.artwork_url ? (
+              <img
+                src={activity.albums.artwork_url}
+                alt={activity.albums.album_title}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full bg-muted" />
+            )}
+          </div>
+          <div className="space-y-1 text-center">
+            <p className="text-xs md:text-sm text-muted-foreground truncate">
+              {activity.albums?.artist_name}
+            </p>
+            <p className="text-sm md:text-base font-medium truncate">
+              {activity.albums?.album_title}
+            </p>
+            <p className="text-xs md:text-sm text-muted-foreground truncate">
+              {activity.profiles.username}
+            </p>
+          </div>
         </div>
 
         {showQuickActions && albumId && userId && !isMobile && (
@@ -455,29 +457,31 @@ const Feed = () => {
         key={activity.id}
         href={activity.lists ? `/list/${activity.lists.id}` : "#"}
         onClick={handleActivityClick}
-        className="block cursor-pointer hover:bg-hover-overlay transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
+        className="block cursor-pointer hover:bg-hover-overlay transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 shadow-none"
       >
-        <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40 overflow-hidden">
-          {activity.albums?.artwork_url ? (
-            <img
-              src={activity.albums.artwork_url}
-              alt={activity.lists?.title || "List"}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-              <Disc size={48} />
-            </div>
-          )}
-        </div>
-        <div className="space-y-1 text-center">
-          <p className="text-xs md:text-sm text-muted-foreground">
-            {activity.listAlbumCount} {activity.listAlbumCount === 1 ? 'album' : 'albums'}
-          </p>
-          <p className="text-sm md:text-base font-medium truncate">{activity.lists?.title}</p>
-          <p className="text-xs md:text-sm text-muted-foreground truncate">
-            {activity.profiles.username}
-          </p>
+        <div className="max-w-32 sm:max-w-36 md:max-w-40 mx-auto">
+          <div className="aspect-square bg-muted mb-3 overflow-hidden">
+            {activity.albums?.artwork_url ? (
+              <img
+                src={activity.albums.artwork_url}
+                alt={activity.lists?.title || "List"}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                <Disc size={48} />
+              </div>
+            )}
+          </div>
+          <div className="space-y-1 text-center">
+            <p className="text-xs md:text-sm text-muted-foreground">
+              {activity.listAlbumCount} {activity.listAlbumCount === 1 ? 'album' : 'albums'}
+            </p>
+            <p className="text-sm md:text-base font-medium truncate">{activity.lists?.title}</p>
+            <p className="text-xs md:text-sm text-muted-foreground truncate">
+              {activity.profiles.username}
+            </p>
+          </div>
         </div>
       </a>
     );
@@ -495,47 +499,49 @@ const Feed = () => {
         key={`${album.id}-${album.rater_id}-${index}`}
         href={`/album/${album.slug}`}
         onClick={handleClick}
-        className="block cursor-pointer hover:bg-hover-overlay transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] py-4 px-3 md:py-16 md:px-10 shadow-none"
+        className="block cursor-pointer hover:bg-hover-overlay transition-colors overflow-hidden rounded-none border border-border -mr-[1px] -mb-[1px] px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 shadow-none"
       >
-        <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40 overflow-hidden">
-          {album.artwork_url ? (
-            <img
-              src={album.artwork_url}
-              alt={album.album_title}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full bg-muted" />
-          )}
-        </div>
-        <div className="space-y-1 text-center">
-          <p className="text-xs md:text-sm text-muted-foreground truncate">
-            {album.artist_name}
-          </p>
-          <p className="text-sm md:text-base font-medium truncate">
-            {album.album_title}
-          </p>
-          <p className="text-xs md:text-sm text-muted-foreground truncate">
-            {album.rater_username}
-          </p>
-          <div className="flex items-center justify-center gap-0.5">
-            {[1, 2, 3, 4, 5].map((value) => {
-              const isFull = value <= album.rating;
-              const isHalf = !isFull && value - 0.5 <= album.rating;
-              return (
-                <div key={value} className="relative w-3 h-3 md:w-4 md:h-4">
-                  <Star className="w-3 h-3 md:w-4 md:h-4 fill-muted-foreground/40 absolute" strokeWidth={0} />
-                  {isFull && (
-                    <Star className="w-3 h-3 md:w-4 md:h-4 fill-foreground absolute" strokeWidth={0} />
-                  )}
-                  {isHalf && (
-                    <div className="absolute overflow-hidden w-[50%] h-full">
-                      <Star className="w-3 h-3 md:w-4 md:h-4 fill-foreground" strokeWidth={0} />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+        <div className="max-w-32 sm:max-w-36 md:max-w-40 mx-auto">
+          <div className="aspect-square bg-muted mb-3 overflow-hidden">
+            {album.artwork_url ? (
+              <img
+                src={album.artwork_url}
+                alt={album.album_title}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full bg-muted" />
+            )}
+          </div>
+          <div className="space-y-1 text-center">
+            <p className="text-xs md:text-sm text-muted-foreground truncate">
+              {album.artist_name}
+            </p>
+            <p className="text-sm md:text-base font-medium truncate">
+              {album.album_title}
+            </p>
+            <p className="text-xs md:text-sm text-muted-foreground truncate">
+              {album.rater_username}
+            </p>
+            <div className="flex items-center justify-center gap-0.5">
+              {[1, 2, 3, 4, 5].map((value) => {
+                const isFull = value <= album.rating;
+                const isHalf = !isFull && value - 0.5 <= album.rating;
+                return (
+                  <div key={value} className="relative w-3 h-3 md:w-4 md:h-4">
+                    <Star className="w-3 h-3 md:w-4 md:h-4 fill-muted-foreground/40 absolute" strokeWidth={0} />
+                    {isFull && (
+                      <Star className="w-3 h-3 md:w-4 md:h-4 fill-foreground absolute" strokeWidth={0} />
+                    )}
+                    {isHalf && (
+                      <div className="absolute overflow-hidden w-[50%] h-full">
+                        <Star className="w-3 h-3 md:w-4 md:h-4 fill-foreground" strokeWidth={0} />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </a>
