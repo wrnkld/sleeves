@@ -19,6 +19,7 @@ import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useProfileAlbumActions } from "@/hooks/useProfileAlbumActions";
 import { listTitleSchema, validateInput, isValidationError } from "@/lib/validation";
+import { getAvatarColor } from "@/lib/avatar-utils";
 
 interface List {
   id: string;
@@ -316,7 +317,9 @@ const List = () => {
                 {list.profiles.avatar_url && (
                   <AvatarImage src={list.profiles.avatar_url} alt={list.profiles.username} />
                 )}
-                <AvatarFallback className="text-xs">
+                <AvatarFallback
+                  className={`text-xs text-white ${getAvatarColor(list.user_id)}`}
+                >
                   {list.profiles.username[0].toUpperCase()}
                 </AvatarFallback>
               </Avatar>
