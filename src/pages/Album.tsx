@@ -253,116 +253,111 @@ const Album = () => {
   return (
     <div className={`p-4 md:p-8 transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
       <div>
-        {/* Mobile: stacked centered, Desktop: tight grouping like Profile */}
-        <div className="flex flex-col items-center text-center md:flex-row md:items-start md:text-left md:justify-between mb-4">
-          <div className="flex flex-col items-center md:flex-row md:items-start gap-4">
-            <div className="w-32 h-32 md:w-24 md:h-24 bg-muted flex-shrink-0">
-              {album.artwork_url ? (
-                <img
-                  src={album.artwork_url}
-                  alt={`${album.album_title} by ${album.artist_name}`}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                  No cover
-                </div>
-              )}
-            </div>
-
-            <div>
-              <p 
-                className="text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
-                onClick={handleArtistClick}
-              >
-                {album.artist_name}
-              </p>
-              <h1 className="text-xl md:text-2xl font-bold">{album.album_title}</h1>
-              <p className="text-sm text-muted-foreground">{album.year || "—"}</p>
-            </div>
-          </div>
-
-          {/* Action buttons - centered on mobile, right-aligned on desktop */}
-          <div className="mt-4 md:mt-0">
-            {userId && (
-              <TooltipProvider>
-                <div className="flex gap-2 justify-center">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        onClick={toggleCurrent}
-                        disabled={isCurrentPending || isNavigating}
-                        className={`h-8 rounded-lg transition-colors duration-200 ${isCurrent ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"}`}
-                      >
-                        <Headphones className="w-4 h-4 flex-shrink-0" />
-                        {isCurrent && <Check className="w-3 h-3 flex-shrink-0" />}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>{isCurrent ? "Remove from currents" : "Add to currents"}</p>
-                    </TooltipContent>
-                  </Tooltip>
-
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        onClick={toggleFavorite}
-                        disabled={isFavoritePending || isNavigating}
-                        className={`h-8 rounded-lg transition-colors duration-200 ${isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"}`}
-                      >
-                        <Heart className="w-4 h-4 flex-shrink-0" />
-                        {isFavorite && <Check className="w-3 h-3 flex-shrink-0" />}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>{isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
-                    </TooltipContent>
-                  </Tooltip>
-
-                  <DropdownMenu>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg" disabled={isNavigating}>
-                            <ListPlus className="w-4 h-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Add to list</p>
-                      </TooltipContent>
-                    </Tooltip>
-                    <DropdownMenuContent align="end" className="w-56 rounded-lg">
-                      <DropdownMenuItem onClick={() => setCreateListDialogOpen(true)}>
-                        New list
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      {userLists.length === 0 ? (
-                        <DropdownMenuItem disabled>
-                          No lists yet
-                        </DropdownMenuItem>
-                      ) : (
-                        userLists.map((list) => (
-                          <DropdownMenuItem
-                            key={list.id}
-                            onClick={() => handleAddToList(list.id, list.containsAlbum)}
-                            className="flex items-center justify-between"
-                          >
-                            <span>{list.title}</span>
-                            {list.containsAlbum && (
-                              <Check className="w-4 h-4 text-muted-foreground" />
-                            )}
-                          </DropdownMenuItem>
-                        ))
-                      )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-              </TooltipProvider>
+        {/* Mobile: stacked, Desktop: side-by-side */}
+        <div className="flex flex-col md:flex-row gap-4 md:gap-6 mb-6">
+          <div className="w-40 h-40 md:w-48 md:h-48 bg-muted flex-shrink-0 mx-auto md:mx-0">
+            {album.artwork_url ? (
+              <img
+                src={album.artwork_url}
+                alt={`${album.album_title} by ${album.artist_name}`}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                No cover
+              </div>
             )}
           </div>
+
+          <div className="flex-1 space-y-2 text-center md:text-left">
+            <p 
+              className="text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+              onClick={handleArtistClick}
+            >
+              {album.artist_name}
+            </p>
+            <h1 className="text-xl md:text-2xl font-bold">{album.album_title}</h1>
+            <p className="text-sm text-muted-foreground">{album.year || "—"}</p>
+          </div>
+
+          {userId && (
+            <TooltipProvider>
+              <div className="flex gap-2 justify-center md:justify-start mt-4 md:mt-0">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      onClick={toggleCurrent}
+                      disabled={isCurrentPending || isNavigating}
+                      className={`h-8 rounded-lg transition-colors duration-200 ${isCurrent ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"}`}
+                    >
+                      <Headphones className="w-4 h-4 flex-shrink-0" />
+                      {isCurrent && <Check className="w-3 h-3 flex-shrink-0" />}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{isCurrent ? "Remove from currents" : "Add to currents"}</p>
+                  </TooltipContent>
+                </Tooltip>
+
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      onClick={toggleFavorite}
+                      disabled={isFavoritePending || isNavigating}
+                      className={`h-8 rounded-lg transition-colors duration-200 ${isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"}`}
+                    >
+                      <Heart className="w-4 h-4 flex-shrink-0" />
+                      {isFavorite && <Check className="w-3 h-3 flex-shrink-0" />}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
+                  </TooltipContent>
+                </Tooltip>
+
+                <DropdownMenu>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg" disabled={isNavigating}>
+                          <ListPlus className="w-4 h-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Add to list</p>
+                    </TooltipContent>
+                  </Tooltip>
+                  <DropdownMenuContent align="end" className="w-56 rounded-lg">
+                    <DropdownMenuItem onClick={() => setCreateListDialogOpen(true)}>
+                      New list
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    {userLists.length === 0 ? (
+                      <DropdownMenuItem disabled>
+                        No lists yet
+                      </DropdownMenuItem>
+                    ) : (
+                      userLists.map((list) => (
+                        <DropdownMenuItem
+                          key={list.id}
+                          onClick={() => handleAddToList(list.id, list.containsAlbum)}
+                          className="flex items-center justify-between"
+                        >
+                          <span>{list.title}</span>
+                          {list.containsAlbum && (
+                            <Check className="w-4 h-4 text-muted-foreground" />
+                          )}
+                        </DropdownMenuItem>
+                      ))
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </TooltipProvider>
+          )}
         </div>
 
         {/* Tabs */}
