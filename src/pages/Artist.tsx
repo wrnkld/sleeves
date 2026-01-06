@@ -209,9 +209,8 @@ const Artist = () => {
     return (
       <div className="p-8">
         <div className="mb-6 flex items-center justify-between">
-          <div className="w-8" />
           <h1 className="text-3xl font-bold">{artist.name}</h1>
-          <div className="w-8">{sortButton}</div>
+          {sortButton}
         </div>
         {albumGrid}
       </div>
@@ -223,8 +222,6 @@ const Artist = () => {
     <div className="p-8">
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="mb-6 flex items-center justify-between">
-          <div className="w-8" />
-          
           <div className="flex items-center gap-4">
             <h1 className="text-3xl font-bold">{artist.name}</h1>
             <TabsList className="bg-muted/50">
@@ -233,9 +230,7 @@ const Artist = () => {
             </TabsList>
           </div>
 
-          <div className="w-8">
-            {activeTab === "albums" && sortButton}
-          </div>
+          {activeTab === "albums" && sortButton}
         </div>
 
         <TabsContent value="albums" className="mt-0">
