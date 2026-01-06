@@ -130,12 +130,13 @@ All colors MUST be HSL.
     inset: -1px;
     background: conic-gradient(
       from 180deg,
-      hsl(180 60% 55%) 0deg,
-      hsl(160 55% 45%) 60deg,
-      hsl(45 85% 55%) 120deg,
-      hsl(330 65% 60%) 200deg,
-      hsl(270 55% 60%) 280deg,
-      hsl(180 60% 55%) 360deg
+      hsl(199 89% 48%) 0deg,
+      hsl(160 84% 39%) 60deg,
+      hsl(38 92% 50%) 120deg,
+      hsl(355 78% 56%) 180deg,
+      hsl(292 84% 61%) 240deg,
+      hsl(258 90% 66%) 300deg,
+      hsl(199 89% 48%) 360deg
     );
     -webkit-mask: 
       linear-gradient(#fff 0 0) content-box, 
@@ -169,12 +170,13 @@ All colors MUST be HSL.
     inset: -1px;
     background: conic-gradient(
       from 180deg,
-      hsl(180 60% 55%) 0deg,
-      hsl(160 55% 45%) 60deg,
-      hsl(45 85% 55%) 120deg,
-      hsl(330 65% 60%) 200deg,
-      hsl(270 55% 60%) 280deg,
-      hsl(180 60% 55%) 360deg
+      hsl(199 89% 48%) 0deg,
+      hsl(160 84% 39%) 60deg,
+      hsl(38 92% 50%) 120deg,
+      hsl(355 78% 56%) 180deg,
+      hsl(292 84% 61%) 240deg,
+      hsl(258 90% 66%) 300deg,
+      hsl(199 89% 48%) 360deg
     );
     -webkit-mask: 
       linear-gradient(#fff 0 0) content-box, 
