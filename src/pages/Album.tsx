@@ -423,15 +423,13 @@ const Album = () => {
                   albumDetails.tracks.map((track) => (
                     <div 
                       key={track.id} 
-                      className="flex items-center justify-between py-2 border-b border-border last:border-b-0"
+                      className="flex items-start gap-3 py-2 border-b border-border last:border-b-0"
                     >
-                      <div className="flex items-center gap-3">
-                        <span className="text-muted-foreground text-sm w-6 text-right">
-                          {track.trackNumber}
-                        </span>
-                        <span className="text-sm">{track.name}</span>
-                      </div>
-                      <span className="text-muted-foreground text-sm">
+                      <span className="text-muted-foreground text-sm w-5 text-right shrink-0 pt-0.5">
+                        {track.trackNumber}
+                      </span>
+                      <span className="text-sm flex-1 min-w-0">{track.name}</span>
+                      <span className="text-muted-foreground text-sm shrink-0 pt-0.5">
                         {formatDuration(track.durationMs)}
                       </span>
                     </div>
