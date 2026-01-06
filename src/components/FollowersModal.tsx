@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import FollowButton from "@/components/FollowButton";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
+import { getAvatarColor } from "@/lib/avatar-utils";
 
 
 interface FollowUser {
@@ -127,7 +128,7 @@ export function FollowersModal({
                     onClick={() => handleUserClick(user.username)}
                   >
                     {user.avatar_url && <AvatarImage src={user.avatar_url} alt={user.username} />}
-                    <AvatarFallback className="text-xs sm:text-sm">
+                    <AvatarFallback className={`text-xs sm:text-sm text-white ${getAvatarColor(user.id)}`}>
                       {user.username[0].toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
