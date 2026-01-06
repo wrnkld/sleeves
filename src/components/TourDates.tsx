@@ -1,12 +1,6 @@
-import { useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
 
-interface TourDatesProps {
-  artistName: string;
-}
-
-interface BandsintownEvent {
+export interface BandsintownEvent {
   id: string;
   datetime: string;
   venue: {
@@ -23,53 +17,22 @@ interface BandsintownEvent {
   url: string;
 }
 
-const TourDates = ({ artistName }: TourDatesProps) => {
-  const [events, setEvents] = useState<BandsintownEvent[]>([]);
-  const [loading, setLoading] = useState(true);
+interface TourDatesProps {
+  artistName: string;
+  events: BandsintownEvent[];
+}
 
-  useEffect(() => {
-    if (!artistName) return;
-
-    const fetchEvents = async () => {
-      setLoading(true);
-      try {
-        const encodedArtist = encodeURIComponent(artistName);
-        const response = await fetch(
-          `https://rest.bandsintown.com/artists/${encodedArtist}/events?app_id=lovable_music_app&date=upcoming`
-        );
-        
-        if (response.ok) {
-          const data = await response.json();
-          setEvents(Array.isArray(data) ? data.slice(0, 5) : []);
-        }
-      } catch (err) {
-        console.error("Error fetching tour dates:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchEvents();
-  }, [artistName]);
-
+const TourDates = ({ artistName, events }: TourDatesProps) => {
   const formatLocation = (venue: BandsintownEvent["venue"]) => {
     const parts = [venue.city];
     if (venue.region) parts.push(venue.region);
     return parts.join(", ");
   };
 
-  if (loading) {
-    return (
-      <div className="flex gap-2 overflow-hidden">
-        {[1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-6 w-24 rounded-full" />
-        ))}
-      </div>
-    );
-  }
-
   if (events.length === 0) {
-    return null;
+    return (
+      <p className="text-muted-foreground text-center py-8">No upcoming tour dates</p>
+    );
   }
 
   return (
