@@ -165,7 +165,7 @@ export function useAlbumActions(
           album_id: album.id,
         });
         
-        toast.success("Added to current");
+        toast.success("Added to currents");
       }
     } catch (error) {
       // Revert optimistic update on error

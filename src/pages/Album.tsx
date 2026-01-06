@@ -296,7 +296,7 @@ const Album = () => {
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
-                    <p>{isCurrent ? "Remove from current" : "Add to current"}</p>
+                    <p>{isCurrent ? "Remove from currents" : "Add to currents"}</p>
                   </TooltipContent>
                 </Tooltip>
 
