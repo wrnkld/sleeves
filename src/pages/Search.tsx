@@ -326,14 +326,17 @@ const Search = () => {
   return (
     <div className="p-8">
       <Tabs value={currentTab} onValueChange={(value) => setSearchParams({ q: query, tab: value })}>
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-          <h1 className="text-2xl font-bold text-center md:text-left">Results for "{query}"</h1>
-          <TabsList>
-            <TabsTrigger value="albums">Albums</TabsTrigger>
-            <TabsTrigger value="artists">Artists</TabsTrigger>
-            <TabsTrigger value="lists">Lists</TabsTrigger>
-            <TabsTrigger value="people">People</TabsTrigger>
-          </TabsList>
+        <div className="flex flex-col md:flex-row md:items-center gap-4 mb-6">
+          <h1 className="text-2xl font-bold text-center md:text-left md:w-1/3">Results for "{query}"</h1>
+          <div className="flex justify-center md:flex-1">
+            <TabsList>
+              <TabsTrigger value="albums">Albums</TabsTrigger>
+              <TabsTrigger value="artists">Artists</TabsTrigger>
+              <TabsTrigger value="lists">Lists</TabsTrigger>
+              <TabsTrigger value="people">People</TabsTrigger>
+            </TabsList>
+          </div>
+          <div className="hidden md:block md:w-1/3" />
         </div>
 
         <TabsContent value="albums" className="mt-6">
