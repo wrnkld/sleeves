@@ -343,7 +343,11 @@ const Album = () => {
       {/* Tabs */}
       <Tabs 
         value={activeTab}
-        onValueChange={(value) => setSearchParams({ tab: value })}
+        onValueChange={(value) => setSearchParams(prev => {
+          const next = new URLSearchParams(prev);
+          next.set("tab", value);
+          return next;
+        })}
         className="mt-6"
       >
         <div className="flex justify-center">
