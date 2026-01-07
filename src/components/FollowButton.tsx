@@ -66,7 +66,7 @@ const FollowButton = ({
       disabled={loading}
       variant="outline"
       size="sm"
-      className={`rounded-lg border-border ${isFollowing ? "bg-accent text-primary" : ""}`}
+      className="rounded-lg border-border"
     >
       {isFollowing ? "Following" : "Follow"}
       {isFollowing && <Check className="w-4 h-4 flex-shrink-0" />}
