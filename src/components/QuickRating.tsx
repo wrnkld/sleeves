@@ -185,46 +185,31 @@ const QuickRating = ({
     const displayName = username || "Loading…";
     const fallbackChar = displayName[0] ? displayName[0].toUpperCase() : "?";
 
+    const handleRowClick = (e: React.MouseEvent) => {
+      // Don't navigate if clicking on interactive star buttons
+      if ((e.target as HTMLElement).closest('button')) return;
+      if (!linkable || !username) return;
+      if (e.metaKey || e.ctrlKey) {
+        window.open(`/u/${username}`, '_blank');
+        return;
+      }
+      navigate(`/u/${username}`);
+    };
+
     return (
-      <div className="flex items-center justify-between py-3">
+      <div 
+        className={cn(
+          "flex items-center justify-between py-3 px-3 -mx-3 transition-colors",
+          linkable && "cursor-pointer hover:bg-muted/50"
+        )}
+        onClick={handleRowClick}
+      >
         <div className="flex items-center gap-2">
-          {linkable ? (
-            <>
-              <a
-                href={`/u/${username}`}
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey) return;
-                  e.preventDefault();
-                  navigate(`/u/${username}`);
-                }}
-                className="hover:opacity-80 transition-opacity"
-              >
-                <Avatar className="w-6 h-6">
-                  <AvatarImage src={avatarUrl || undefined} />
-                  <AvatarFallback className="text-xs">{fallbackChar}</AvatarFallback>
-                </Avatar>
-              </a>
-              <a
-                href={`/u/${username}`}
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey) return;
-                  e.preventDefault();
-                  navigate(`/u/${username}`);
-                }}
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {displayName}
-              </a>
-            </>
-          ) : (
-            <>
-              <Avatar className="w-6 h-6">
-                <AvatarImage src={avatarUrl || undefined} />
-                <AvatarFallback className="text-xs">{fallbackChar}</AvatarFallback>
-              </Avatar>
-              <span className="text-sm text-muted-foreground">{displayName}</span>
-            </>
-          )}
+          <Avatar className="w-6 h-6">
+            <AvatarImage src={avatarUrl || undefined} />
+            <AvatarFallback className="text-xs">{fallbackChar}</AvatarFallback>
+          </Avatar>
+          <span className="text-sm text-muted-foreground">{displayName}</span>
         </div>
         <div className={cn(isSubmitting && interactive && "opacity-50")}>
           {renderStars(rating, interactive)}
