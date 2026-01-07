@@ -795,22 +795,21 @@ const Profile = () => {
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-px bg-border p-px">
               {/* Add List card - only for own profile */}
               {currentUserId === profile.id && (
                 <button
+                  type="button"
                   onClick={() => setCreateListOpen(true)}
-                  className="block cursor-pointer hover:bg-hover-overlay transition-colors duration-300 ease-in-out rounded-none border border-border -mr-[1px] -mb-[1px] px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 shadow-none text-left gradient-border-grid"
+                  className="block cursor-pointer hover:bg-hover-overlay transition-colors px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 bg-background text-left"
                 >
-                  <div className="max-w-32 sm:max-w-36 md:max-w-40 mx-auto">
-                    <div className="aspect-square bg-muted mb-3 flex items-center justify-center text-foreground">
-                      <ListPlus className="w-5 h-5" />
-                    </div>
-                    <div className="space-y-1 text-center">
-                      <p className="text-xs md:text-sm text-muted-foreground">&nbsp;</p>
-                      <p className="text-sm md:text-base font-medium">New list</p>
-                      <p className="text-xs md:text-sm text-muted-foreground">&nbsp;</p>
-                    </div>
+                  <div className="aspect-square bg-muted mx-auto mb-3 max-w-32 sm:max-w-36 md:max-w-40 flex items-center justify-center text-foreground">
+                    <ListPlus className="w-5 h-5" />
+                  </div>
+                  <div className="space-y-1 text-center">
+                    <p className="text-xs md:text-sm text-muted-foreground">&nbsp;</p>
+                    <p className="text-sm md:text-base font-medium truncate">New list</p>
+                    <p className="text-xs md:text-sm text-muted-foreground">&nbsp;</p>
                   </div>
                 </button>
               )}
