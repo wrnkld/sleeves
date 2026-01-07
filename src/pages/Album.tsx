@@ -6,14 +6,13 @@ import DOMPurify from "dompurify";
 import { Button } from "@/components/ui/button";
 import ListGrid from "@/components/ListGrid";
 import PeopleGrid from "@/components/PeopleGrid";
-import QuickRating from "@/components/QuickRating";
 import CreateListDialog from "@/components/CreateListDialog";
 import { toast } from "sonner";
 import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
 import { ensureAlbumExistsByAppleId } from "@/lib/album-utils";
 import { supabase } from "@/integrations/supabase/client";
-import { Heart, ListPlus, Headphones, Check, Plus, Play, Pause } from "lucide-react";
+import { Heart, ListPlus, Headphones, Check } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,10 +27,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { RatingDistribution } from "@/components/RatingDistribution";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import EditorialNotes from "@/components/EditorialNotes";
-import { Badge } from "@/components/ui/badge";
 
 interface Album {
   id: string;
@@ -60,120 +57,27 @@ const formatDuration = (ms: number): string => {
 };
 
 const TrackList = ({ tracks }: { tracks?: AlbumDetails["tracks"] }) => {
-  // Keep playback state isolated so ratings UI doesn't re-render every timeupdate tick.
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
-  const [playbackProgress, setPlaybackProgress] = useState(0);
-
-  const handleTrackPlay = (track: AlbumDetails["tracks"][number]) => {
-    if (!track.previewUrl) return;
-
-    // If clicking the same track, toggle pause/play
-    if (playingTrackId === track.id) {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
-      }
-      setPlayingTrackId(null);
-      setPlaybackProgress(0);
-      return;
-    }
-
-    // Stop any currently playing track
-    if (audioRef.current) {
-      audioRef.current.pause();
-    }
-
-    // Play new track
-    const audio = new Audio(track.previewUrl);
-    audio.volume = 0.5;
-    audio.play().catch(() => {});
-    audio.onended = () => {
-      setPlayingTrackId(null);
-      setPlaybackProgress(0);
-    };
-    audio.ontimeupdate = () => {
-      if (audio.duration) {
-        setPlaybackProgress((audio.currentTime / audio.duration) * 100);
-      }
-    };
-
-    audioRef.current = audio;
-    setPlayingTrackId(track.id);
-    setPlaybackProgress(0);
-  };
-
-  // Cleanup audio on unmount
-  useEffect(() => {
-    return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
-      }
-    };
-  }, []);
-
   return (
-    <div className="space-y-4">
-      <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
-        Tracks
-      </Badge>
-      <div className="space-y-0">
-        {tracks && tracks.length > 0 ? (
-          tracks.map((track) => {
-            const isPlaying = playingTrackId === track.id;
-            const hasPreview = !!track.previewUrl;
-
-            return (
-              <div
-                key={track.id}
-                onClick={() => hasPreview && handleTrackPlay(track)}
-                className={`group relative flex items-center gap-3 py-2 px-3 transition-colors duration-300 ease-in-out ${
-                  hasPreview ? "cursor-pointer hover:bg-accent/50" : ""
-                } ${isPlaying ? "bg-accent/30" : ""}`}
-              >
-                {/* Border/progress bar */}
-                <div className="absolute bottom-0 left-0 right-0 h-px bg-border" />
-                {isPlaying && (
-                  <div
-                    className="absolute bottom-0 left-0 h-px transition-all duration-100"
-                    style={{
-                      width: `${playbackProgress}%`,
-                      background:
-                        "linear-gradient(to right, hsl(199 89% 48%), hsl(160 84% 39%), hsl(38 92% 50%), hsl(355 78% 56%))",
-                    }}
-                  />
-                )}
-
-                <span className="text-muted-foreground text-sm w-5 shrink-0 flex items-center justify-center">
-                  {hasPreview ? (
-                    <>
-                      <span className={`${isPlaying ? "hidden" : "group-hover:hidden"}`}>
-                        {track.trackNumber}
-                      </span>
-                      <span className={`${isPlaying ? "block" : "hidden group-hover:block group-hover:animate-fade-in-up"}`}>
-                        {isPlaying ? (
-                          <Pause className="w-3.5 h-3.5" />
-                        ) : (
-                          <Play className="w-3.5 h-3.5" />
-                        )}
-                      </span>
-                    </>
-                  ) : (
-                    track.trackNumber
-                  )}
-                </span>
-                <span className="text-sm flex-1 min-w-0">{track.name}</span>
-                <span className="text-muted-foreground text-sm shrink-0">
-                  {formatDuration(track.durationMs)}
-                </span>
-              </div>
-            );
-          })
-        ) : (
-          <p className="text-muted-foreground py-4">No tracks available</p>
-        )}
-      </div>
+    <div className="space-y-0">
+      {tracks && tracks.length > 0 ? (
+        tracks.map((track) => (
+          <div
+            key={track.id}
+            className="relative flex items-center gap-3 py-2 px-3"
+          >
+            <div className="absolute bottom-0 left-0 right-0 h-px bg-border" />
+            <span className="text-muted-foreground text-sm w-5 shrink-0 flex items-center justify-center">
+              {track.trackNumber}
+            </span>
+            <span className="text-sm flex-1 min-w-0">{track.name}</span>
+            <span className="text-muted-foreground text-sm shrink-0">
+              {formatDuration(track.durationMs)}
+            </span>
+          </div>
+        ))
+      ) : (
+        <p className="text-muted-foreground py-4">No tracks available</p>
+      )}
     </div>
   );
 };
@@ -216,17 +120,12 @@ const Album = () => {
     loadingDetails,
     currentUsers,
     favoriteUsers,
-    quickRatings,
-    userQuickRating,
-    userProfile,
     setIsFavorite,
     setIsCurrent,
     setUserLists,
-    setUserQuickRating,
     reloadLists,
     reloadUserLists,
     reloadStatusUsers,
-    reloadQuickRatings,
   } = useAlbum(id, albumReloadToken);
 
   useEffect(() => {
@@ -303,51 +202,6 @@ const Album = () => {
 
   // UI state (dialogs)
   const [createListDialogOpen, setCreateListDialogOpen] = useState(false);
-
-  // Quick rating handlers
-  const handleQuickRatingSubmit = async (rating: number) => {
-    if (!userId || !album?.id) return;
-
-    try {
-      const { error } = await supabase
-        .from("quick_ratings")
-        .upsert({
-          user_id: userId,
-          album_id: album.id,
-          rating,
-        }, {
-          onConflict: "user_id,album_id",
-        });
-
-      if (error) throw error;
-
-      toast.success("Rating saved");
-      await reloadQuickRatings();
-    } catch (error) {
-      console.error("Error saving quick rating:", error);
-      toast.error("Failed to save rating");
-    }
-  };
-
-  const handleQuickRatingDelete = async () => {
-    if (!userId || !userQuickRating) return;
-
-    try {
-      const { error } = await supabase
-        .from("quick_ratings")
-        .delete()
-        .eq("id", userQuickRating.id);
-
-      if (error) throw error;
-
-      toast.success("Rating deleted");
-      setUserQuickRating(null);
-      await reloadQuickRatings();
-    } catch (error) {
-      console.error("Error deleting quick rating:", error);
-      toast.error("Failed to delete rating");
-    }
-  };
 
   const activeTab = searchParams.get("tab") || "details";
   const isLoading = isResolvingAid || isNavigating || loading || (activeTab === "details" && loadingDetails);
@@ -501,41 +355,21 @@ const Album = () => {
           </TabsList>
         </div>
         <TabsContent value="details" className="mt-6">
-          <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-start">
-            {/* Left: Editorial Notes + Ratings */}
-            <div className="space-y-8">
-              {albumDetails?.editorialNotes && (
-                <div className="space-y-4">
-                  <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
-                    Review
-                  </Badge>
-                  <EditorialNotes content={albumDetails.editorialNotes} />
-                </div>
-              )}
-
-              <div className="space-y-4">
-                <div className="flex items-start justify-between">
-                  <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
-                    Ratings{quickRatings.length > 0 && ` ${(quickRatings.reduce((sum, r) => sum + r.rating, 0) / quickRatings.length).toFixed(1)}`}
-                  </Badge>
-                  {quickRatings.length > 0 && (
-                    <RatingDistribution ratings={quickRatings} variant="tiny" />
-                  )}
-                </div>
-                <QuickRating
-                  quickRatings={quickRatings}
-                  userQuickRating={userQuickRating}
-                  userId={userId}
-                  userProfile={userProfile}
-                  onSubmit={handleQuickRatingSubmit}
-                  onDelete={handleQuickRatingDelete}
-                />
+          {albumDetails?.editorialNotes ? (
+            <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-start">
+              {/* Left: Editorial Notes */}
+              <div>
+                <EditorialNotes content={albumDetails.editorialNotes} />
               </div>
+              
+              {/* Right: Track Listing */}
+              <TrackList tracks={albumDetails?.tracks} />
             </div>
-            
-            {/* Right: Track Listing */}
-            <TrackList tracks={albumDetails?.tracks} />
-          </div>
+          ) : (
+            <div className="max-w-lg mx-auto">
+              <TrackList tracks={albumDetails?.tracks} />
+            </div>
+          )}
         </TabsContent>
         <TabsContent value="favorites" className="mt-6">
           <PeopleGrid
