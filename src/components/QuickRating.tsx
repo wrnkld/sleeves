@@ -106,7 +106,7 @@ const QuickRating = ({
                   aria-label="Clear rating"
                 />
               </TooltipTrigger>
-              <TooltipContent className="pointer-events-none">
+              <TooltipContent side="top" align="center" sideOffset={12} className="pointer-events-none">
                 <p className="text-xs">Clear</p>
               </TooltipContent>
             </Tooltip>
@@ -141,7 +141,7 @@ const QuickRating = ({
                           aria-label={`Rate ${star - 0.5} stars`}
                         />
                       </TooltipTrigger>
-                      <TooltipContent className="pointer-events-none">
+                      <TooltipContent side="top" align="center" sideOffset={12} className="pointer-events-none">
                         <p className="text-xs">{star - 0.5} {star - 0.5 === 1 ? 'star' : 'stars'}</p>
                       </TooltipContent>
                     </Tooltip>
@@ -155,7 +155,7 @@ const QuickRating = ({
                           aria-label={`Rate ${star} stars`}
                         />
                       </TooltipTrigger>
-                      <TooltipContent className="pointer-events-none">
+                      <TooltipContent side="top" align="center" sideOffset={12} className="pointer-events-none">
                         <p className="text-xs">{star} {star === 1 ? 'star' : 'stars'}</p>
                       </TooltipContent>
                     </Tooltip>
@@ -200,7 +200,8 @@ const QuickRating = ({
       <div 
         className={cn(
           "group flex items-center justify-between py-3 px-3 -mx-3 transition-colors duration-300 ease-in-out",
-          linkable && "cursor-pointer hover:bg-muted/50"
+          linkable && "cursor-pointer",
+          (linkable || interactive) && "hover:bg-muted/50"
         )}
         onClick={handleRowClick}
       >
