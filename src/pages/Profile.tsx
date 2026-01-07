@@ -1052,11 +1052,13 @@ const Profile = () => {
                         <p className="px-4 py-2">Advanced stats</p>
                         <p className="px-4 py-2">Priority support</p>
                       </div>
+                      <div className="px-4 py-3">
+                        <Button variant="outline" size="xs" className="w-full">
+                          Upgrade
+                        </Button>
+                      </div>
                     </div>
                   </div>
-                  <Button variant="outline" size="sm" className="w-full mt-3">
-                    Upgrade
-                  </Button>
                 </div>
 
                 <div className="flex justify-between w-full">
