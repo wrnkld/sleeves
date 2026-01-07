@@ -118,86 +118,21 @@ All colors MUST be HSL.
   }
 }
 
-/* Gradient border effect for grids - overlays the existing border */
+/* Subtle hover effects */
 @layer utilities {
   .gradient-border-grid {
-    position: relative;
+    transition: border-color 0.2s ease-in-out;
   }
 
-  .gradient-border-grid::before {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    background: conic-gradient(
-      from 180deg,
-      hsl(199 89% 48%) 0deg,
-      hsl(160 84% 39%) 60deg,
-      hsl(38 92% 50%) 120deg,
-      hsl(355 78% 56%) 180deg,
-      hsl(292 84% 61%) 240deg,
-      hsl(258 90% 66%) 300deg,
-      hsl(199 89% 48%) 360deg
-    );
-    -webkit-mask: 
-      linear-gradient(#fff 0 0) content-box, 
-      linear-gradient(#fff 0 0);
-    mask: 
-      linear-gradient(#fff 0 0) content-box, 
-      linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    padding: 1px;
-    opacity: 0;
-    transition: opacity 0.3s ease-in-out;
-    pointer-events: none;
-    z-index: 10;
+  .gradient-border-grid:hover {
+    border-color: hsl(var(--foreground) / 0.3);
   }
 
-  .gradient-border-grid:hover::before {
-    opacity: 1;
-  }
-
-  /* Gradient border for buttons */
   .gradient-border-btn {
-    position: relative;
-    z-index: 0;
-  }
-
-  .gradient-border-btn::before {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    background: conic-gradient(
-      from 180deg,
-      hsl(199 89% 48%) 0deg,
-      hsl(160 84% 39%) 60deg,
-      hsl(38 92% 50%) 120deg,
-      hsl(355 78% 56%) 180deg,
-      hsl(292 84% 61%) 240deg,
-      hsl(258 90% 66%) 300deg,
-      hsl(199 89% 48%) 360deg
-    );
-    -webkit-mask: 
-      linear-gradient(#fff 0 0) content-box, 
-      linear-gradient(#fff 0 0);
-    mask: 
-      linear-gradient(#fff 0 0) content-box, 
-      linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    padding: 1px;
-    opacity: 0;
-    transition: opacity 0.3s ease-in-out;
-    pointer-events: none;
-    border-radius: inherit;
-    z-index: -1;
-  }
-
-  .gradient-border-btn:hover::before {
-    opacity: 1;
+    transition: border-color 0.2s ease-in-out, background-color 0.2s ease-in-out;
   }
 
   .gradient-border-btn:hover {
-    border-color: transparent;
+    border-color: hsl(var(--foreground) / 0.3);
   }
 }
