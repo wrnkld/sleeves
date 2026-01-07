@@ -121,7 +121,7 @@ const QuickRating = ({
 
     return (
       <TooltipProvider delayDuration={0}>
-        <Tooltip open={hoverRating !== null}>
+        <Tooltip open={hoverRating !== null} key={hoverRating}>
           <TooltipTrigger asChild>
             <div
               className="flex gap-0.5 items-center"
@@ -223,10 +223,9 @@ const QuickRating = ({
     return (
       <div 
         className={cn(
-          "group flex items-center justify-between py-3 px-3 -mx-3 transition-colors duration-300 ease-in-out",
+          "group flex items-center justify-between py-3 px-3 -mx-3",
           linkable && "cursor-pointer",
-          (linkable || interactive) && "hover:bg-muted/50",
-          interactive && hoverRating !== null && "bg-muted/50"
+          (linkable || interactive) && "hover:bg-muted/50"
         )}
         onClick={handleRowClick}
       >
