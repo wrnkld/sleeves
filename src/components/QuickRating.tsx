@@ -199,7 +199,7 @@ const QuickRating = ({
     return (
       <div 
         className={cn(
-          "flex items-center justify-between py-3 px-3 -mx-3",
+          "group flex items-center justify-between py-3 px-3 -mx-3",
           linkable && "cursor-pointer hover:bg-muted/50"
         )}
         onClick={handleRowClick}
@@ -209,7 +209,10 @@ const QuickRating = ({
             <AvatarImage src={avatarUrl || undefined} />
             <AvatarFallback className="text-xs">{fallbackChar}</AvatarFallback>
           </Avatar>
-          <span className="text-sm text-muted-foreground">{displayName}</span>
+          <span className={cn(
+            "text-sm text-muted-foreground transition-colors",
+            linkable && "group-hover:text-foreground"
+          )}>{displayName}</span>
         </div>
         <div className={cn(isSubmitting && interactive && "opacity-50")}>
           {renderStars(rating, interactive)}
@@ -225,7 +228,10 @@ const QuickRating = ({
     }
     
     return (
-      <div className="divide-y divide-border">
+      <div className={cn(
+        "divide-y divide-border",
+        otherRatings.length > 1 && "border-b border-border"
+      )}>
         {otherRatings.map((entry) => (
           <RatingRow
             key={entry.id}
@@ -243,8 +249,13 @@ const QuickRating = ({
   const currentUserAvatar = userQuickRating?.profiles?.avatar_url || userProfile?.avatar_url || null;
   const currentUserLinkable = currentUserUsername.length > 0;
 
+  const totalRows = 1 + otherRatings.length; // current user + others
+
   return (
-    <div className="divide-y divide-border">
+    <div className={cn(
+      "divide-y divide-border",
+      totalRows > 1 && "border-b border-border"
+    )}>
       {/* Current user - always at top with interactive stars */}
       <RatingRow
         username={currentUserUsername}
