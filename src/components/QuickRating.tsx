@@ -235,7 +235,7 @@ const QuickRating = ({
             <AvatarFallback className="text-xs">{fallbackChar}</AvatarFallback>
           </Avatar>
           <span className={cn(
-            "text-sm text-muted-foreground transition-colors",
+            "text-sm text-muted-foreground",
             linkable && "group-hover:text-foreground"
           )}>{displayName}</span>
         </div>
