@@ -1025,6 +1025,33 @@ const Profile = () => {
                   />
                 </div>
 
+                {/* Subscription Section */}
+                <div>
+                  <Label>Subscription</Label>
+                  <div className="grid grid-cols-2 gap-3 mt-2">
+                    {/* Free Plan Card */}
+                    <div className="border border-foreground/20 rounded-md p-4 bg-accent/30">
+                      <h4 className="font-semibold text-sm mb-3">Free</h4>
+                      <ul className="space-y-2 text-xs text-muted-foreground">
+                        <li>• 5 lists</li>
+                        <li>• Basic stats</li>
+                        <li>• Community access</li>
+                      </ul>
+                    </div>
+                    {/* Plus Plan Card */}
+                    <div className="border border-border rounded-md p-4">
+                      <h4 className="font-semibold text-sm mb-3">Plus</h4>
+                      <ul className="space-y-2 text-xs text-muted-foreground">
+                        <li>• Unlimited lists</li>
+                        <li>• Advanced stats</li>
+                        <li>• Priority support</li>
+                      </ul>
+                    </div>
+                  </div>
+                  <Button variant="outline" size="sm" className="w-full mt-3">
+                    Upgrade
+                  </Button>
+                </div>
 
                 <div className="flex justify-between w-full">
                   <div className="flex gap-2">
