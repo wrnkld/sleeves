@@ -199,7 +199,7 @@ const QuickRating = ({
     return (
       <div 
         className={cn(
-          "flex items-center justify-between py-3 px-3 -mx-3 transition-colors",
+          "flex items-center justify-between py-3 px-3 -mx-3",
           linkable && "cursor-pointer hover:bg-muted/50"
         )}
         onClick={handleRowClick}
