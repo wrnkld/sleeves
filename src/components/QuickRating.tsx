@@ -180,11 +180,12 @@ const QuickRating = ({
           </TooltipTrigger>
 
           <TooltipContent
+            forceMount
             side="top"
             align="center"
             sideOffset={12}
             avoidCollisions={false}
-            className="pointer-events-none animate-none data-[state=closed]:animate-none"
+            className="pointer-events-none animate-none data-[state=closed]:hidden"
           >
             <p className="text-xs">{tooltipLabel}</p>
           </TooltipContent>
