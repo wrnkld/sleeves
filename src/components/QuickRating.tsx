@@ -56,6 +56,7 @@ const QuickRating = ({
   const otherRatings = quickRatings.filter((r) => r.user_id !== userId);
 
   const handleStarClick = async (value: number, isHalf: boolean) => {
+    setHoverRating(null); // Clear hover immediately to prevent "sticky" state
     const newRating = isHalf ? value - 0.5 : value;
     
     // If clicking the same rating or 0, delete it
