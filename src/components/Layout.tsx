@@ -166,19 +166,21 @@ const Layout = ({ children }: LayoutProps) => {
             <Link 
               id="onboarding-logo"
               to="/feed" 
-              className="flex-shrink-0 group"
+              className="flex-shrink-0 group relative"
             >
+              {/* Default icon */}
+              <Disc3 className="w-6 h-6 group-hover:opacity-0 transition-opacity" strokeWidth={1.5} />
+              {/* Gradient icon on hover */}
               <svg 
                 xmlns="http://www.w3.org/2000/svg" 
                 width="24" 
                 height="24" 
                 viewBox="0 0 24 24" 
                 fill="none" 
-                stroke="currentColor"
                 strokeWidth="1.5" 
                 strokeLinecap="round" 
                 strokeLinejoin="round"
-                className="w-6 h-6 logo-icon"
+                className="w-6 h-6 absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity"
               >
                 <defs>
                   <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -189,9 +191,9 @@ const Layout = ({ children }: LayoutProps) => {
                     <stop offset="100%" stopColor="hsl(258, 90%, 66%)" />
                   </linearGradient>
                 </defs>
-                <circle cx="12" cy="12" r="10" />
-                <circle cx="12" cy="12" r="4" />
-                <path d="M12 12h.01" />
+                <circle cx="12" cy="12" r="10" stroke="url(#logo-gradient)" />
+                <circle cx="12" cy="12" r="4" stroke="url(#logo-gradient)" />
+                <path d="M12 12h.01" stroke="url(#logo-gradient)" />
               </svg>
             </Link>
             
