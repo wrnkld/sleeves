@@ -200,4 +200,25 @@ All colors MUST be HSL.
   .gradient-border-btn:hover {
     border-color: transparent;
   }
+
+  /* Gradient icon hover effect */
+  .gradient-icon-hover {
+    transition: color 0.2s ease-in-out;
+  }
+
+  .gradient-icon-hover:hover {
+    color: transparent;
+    background: conic-gradient(
+      from 180deg,
+      hsl(199 89% 48%) 0deg,
+      hsl(160 84% 39%) 60deg,
+      hsl(38 92% 50%) 120deg,
+      hsl(355 78% 56%) 180deg,
+      hsl(292 84% 61%) 240deg,
+      hsl(258 90% 66%) 300deg,
+      hsl(199 89% 48%) 360deg
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+  }
 }

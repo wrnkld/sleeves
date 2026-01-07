@@ -166,9 +166,9 @@ const Layout = ({ children }: LayoutProps) => {
             <Link 
               id="onboarding-logo"
               to="/feed" 
-              className="hover:opacity-80 transition-opacity flex-shrink-0"
+              className="flex-shrink-0"
             >
-              <Disc3 className="w-6 h-6" strokeWidth={1.5} />
+              <Disc3 className="w-6 h-6 gradient-icon-hover" strokeWidth={1.5} />
             </Link>
             
             <form onSubmit={handleSearch} className="flex-shrink-0">
