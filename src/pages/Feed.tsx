@@ -386,13 +386,12 @@ const Feed = () => {
                   <TooltipTrigger asChild>
                     <Button
                       variant="outline"
-                      size="icon"
                       onClick={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
                         handleToggleCurrent(albumId);
                       }}
-                      className={status?.isCurrent ? "bg-accent text-primary" : ""}
+                      className={`h-8 rounded-md transition-colors duration-200 ${status?.isCurrent ? "bg-accent text-primary w-auto px-2 gap-1" : "w-8"}`}
                     >
                       <Headphones className="w-4 h-4 flex-shrink-0" />
                       {status?.isCurrent && <Check className="w-3 h-3 flex-shrink-0" />}
@@ -407,13 +406,12 @@ const Feed = () => {
                   <TooltipTrigger asChild>
                     <Button
                       variant="outline"
-                      size="icon"
                       onClick={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
                         handleToggleFavorite(albumId);
                       }}
-                      className={status?.isFavorite ? "bg-accent text-primary" : ""}
+                      className={`h-8 rounded-md transition-colors duration-200 ${status?.isFavorite ? "bg-accent text-primary w-auto px-2 gap-1" : "w-8"}`}
                     >
                       <Heart className="w-4 h-4 flex-shrink-0" />
                       {status?.isFavorite && <Check className="w-3 h-3 flex-shrink-0" />}
