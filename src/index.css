@@ -118,7 +118,6 @@ All colors MUST be HSL.
   }
 }
 
-
 /* Gradient border effect for grids - overlays the existing border */
 @layer utilities {
   .gradient-border-grid {
@@ -201,5 +200,4 @@ All colors MUST be HSL.
   .gradient-border-btn:hover {
     border-color: transparent;
   }
-
 }

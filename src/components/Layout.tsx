@@ -166,35 +166,9 @@ const Layout = ({ children }: LayoutProps) => {
             <Link 
               id="onboarding-logo"
               to="/feed" 
-              className="flex-shrink-0 group relative"
+              className="hover:opacity-80 transition-opacity flex-shrink-0"
             >
-              {/* Default icon */}
-              <Disc3 className="w-6 h-6 group-hover:opacity-0 transition-opacity" strokeWidth={1.5} />
-              {/* Gradient icon on hover */}
-              <svg 
-                xmlns="http://www.w3.org/2000/svg" 
-                width="24" 
-                height="24" 
-                viewBox="0 0 24 24" 
-                fill="none" 
-                strokeWidth="1.5" 
-                strokeLinecap="round" 
-                strokeLinejoin="round"
-                className="w-6 h-6 absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity"
-              >
-                <defs>
-                  <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="hsl(199, 89%, 48%)" />
-                    <stop offset="25%" stopColor="hsl(160, 84%, 39%)" />
-                    <stop offset="50%" stopColor="hsl(38, 92%, 50%)" />
-                    <stop offset="75%" stopColor="hsl(292, 84%, 61%)" />
-                    <stop offset="100%" stopColor="hsl(258, 90%, 66%)" />
-                  </linearGradient>
-                </defs>
-                <circle cx="12" cy="12" r="10" stroke="url(#logo-gradient)" />
-                <circle cx="12" cy="12" r="4" stroke="url(#logo-gradient)" />
-                <path d="M12 12h.01" stroke="url(#logo-gradient)" />
-              </svg>
+              <Disc3 className="w-6 h-6" strokeWidth={1.5} />
             </Link>
             
             <form onSubmit={handleSearch} className="flex-shrink-0">
