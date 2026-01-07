@@ -151,7 +151,7 @@ const TrackList = ({ tracks }: { tracks?: AlbumDetails["tracks"] }) => {
                       <span className={`${isPlaying ? "hidden" : "group-hover:hidden"}`}>
                         {track.trackNumber}
                       </span>
-                      <span className={`${isPlaying ? "block" : "hidden group-hover:block"}`}>
+                      <span className={`${isPlaying ? "block" : "hidden group-hover:block group-hover:animate-fade-in-up"}`}>
                         {isPlaying ? (
                           <Pause className="w-3.5 h-3.5" />
                         ) : (
