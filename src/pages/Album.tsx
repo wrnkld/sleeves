@@ -489,8 +489,11 @@ const Album = () => {
                         <div className="absolute bottom-0 left-0 right-0 h-px bg-border" />
                         {isPlaying && (
                           <div 
-                            className="absolute bottom-0 left-0 h-px bg-gradient-to-r from-primary via-accent to-primary transition-all duration-100"
-                            style={{ width: `${playbackProgress}%` }}
+                            className="absolute bottom-0 left-0 h-px transition-all duration-100"
+                            style={{ 
+                              width: `${playbackProgress}%`,
+                              background: 'linear-gradient(to right, hsl(199 89% 48%), hsl(160 84% 39%), hsl(38 92% 50%), hsl(355 78% 56%))'
+                            }}
                           />
                         )}
                         
