@@ -708,10 +708,13 @@ const Profile = () => {
                         variant="outline"
                         size="icon"
                         onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                        className={theme === "dark" ? "bg-accent text-primary" : ""}
+                        className={theme === "dark" ? "bg-accent" : ""}
                       >
-                        <Moon className="w-4 h-4 flex-shrink-0" />
-                        {theme === "dark" && <Check className="w-3 h-3 flex-shrink-0" />}
+                        {theme === "dark" ? (
+                          <Check className="w-4 h-4" />
+                        ) : (
+                          <Moon className="w-4 h-4" />
+                        )}
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>
