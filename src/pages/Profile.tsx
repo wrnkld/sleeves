@@ -1031,14 +1031,17 @@ const Profile = () => {
                   <div className="grid grid-cols-2 gap-3 mt-2">
                     {/* Free Plan Card */}
                     <div className="border border-border rounded-md overflow-hidden">
-                      <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+                      <div className="px-4 py-3 border-b border-border">
                         <h4 className="font-semibold text-sm">Free</h4>
-                        <Check className="w-4 h-4" />
                       </div>
                       <div className="divide-y divide-border text-xs text-muted-foreground">
                         <p className="px-4 py-2">5 lists</p>
                         <p className="px-4 py-2">Basic stats</p>
                         <p className="px-4 py-2">Community access</p>
+                      </div>
+                      <div className="px-4 py-3 border-t border-border flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <Check className="w-3 h-3" />
+                        <span>Current plan</span>
                       </div>
                     </div>
                     {/* Plus Plan Card */}
