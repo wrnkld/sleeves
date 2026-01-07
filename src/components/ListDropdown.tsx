@@ -204,7 +204,7 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemoved
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
-                className={`h-8 w-8 rounded-lg transition-colors duration-200 ${className ?? ""}`}
+                className={`h-8 w-8 rounded-md transition-colors duration-200 ${className ?? ""}`}
                 onPointerDown={(e) => {
                   e.stopPropagation();
                 }}
@@ -217,7 +217,7 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemoved
               </Button>
             </DropdownMenuTrigger>
           </TooltipTrigger>
-          <DropdownMenuContent align="end" className="w-56 rounded-lg z-50">
+          <DropdownMenuContent align="end" className="w-56 rounded-md z-50">
             <DropdownMenuItem onClick={(e) => {
               e.stopPropagation();
               setCreateDialogOpen(true);
