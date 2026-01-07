@@ -184,7 +184,7 @@ const QuickRating = ({
             align="center"
             sideOffset={12}
             avoidCollisions={false}
-            className="pointer-events-none"
+            className="pointer-events-none animate-none data-[state=closed]:animate-none"
           >
             <p className="text-xs">{tooltipLabel}</p>
           </TooltipContent>
