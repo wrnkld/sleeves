@@ -64,12 +64,11 @@ const FollowButton = ({
     <Button
       onClick={handleToggleFollow}
       disabled={loading}
-      size="sm"
       variant="outline"
-      className={`transition-all duration-200 ${isFollowing ? "bg-accent text-accent-foreground" : ""}`}
+      className={`h-8 rounded-lg transition-colors duration-200 ${isFollowing ? "bg-accent text-accent-foreground px-2 gap-1" : "px-3"}`}
     >
       {isFollowing ? "Following" : "Follow"}
-      {isFollowing && <Check className="w-4 h-4 ml-1" />}
+      {isFollowing && <Check className="w-4 h-4" />}
     </Button>
   );
 };
