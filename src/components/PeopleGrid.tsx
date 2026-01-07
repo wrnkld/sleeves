@@ -154,12 +154,11 @@ const PeopleGrid = ({
                 <Button
                   onClick={(e) => handleToggleFollow(person.id, e)}
                   disabled={isLoading}
-                  size="sm"
                   variant="outline"
-                  className={`transition-all duration-200 ${isFollowing ? "bg-accent text-accent-foreground" : ""}`}
+                  className={`h-8 rounded-lg transition-colors duration-200 border-border ${isFollowing ? "bg-accent text-primary px-3 gap-2" : "px-3"}`}
                 >
                   {isFollowing ? "Following" : "Follow"}
-                  {isFollowing && <Check className="w-4 h-4 ml-1" />}
+                  {isFollowing && <Check className="w-4 h-4 flex-shrink-0" />}
                 </Button>
               </div>
             )}
