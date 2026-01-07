@@ -193,13 +193,11 @@ All colors MUST be HSL.
     z-index: -1;
   }
 
-  .gradient-border-btn:hover::before,
-  .gradient-border-btn.gradient-border-active::before {
+  .gradient-border-btn:hover::before {
     opacity: 1;
   }
 
-  .gradient-border-btn:hover,
-  .gradient-border-btn.gradient-border-active {
+  .gradient-border-btn:hover {
     border-color: transparent;
   }
 }

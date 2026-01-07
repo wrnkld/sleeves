@@ -156,7 +156,7 @@ const PeopleGrid = ({
                   disabled={isLoading}
                   variant="outline"
                   size="sm"
-                  className={`rounded-lg bg-background hover:bg-background ${isFollowing ? "gradient-border-active" : ""}`}
+                  className={`rounded-lg border-border ${isFollowing ? "bg-accent text-primary" : ""}`}
                 >
                   {isFollowing ? "Following" : "Follow"}
                   {isFollowing && <Check className="w-4 h-4 flex-shrink-0" />}
