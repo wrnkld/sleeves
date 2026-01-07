@@ -188,6 +188,7 @@ const Album = () => {
   // Audio preview playback state
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
+  const [playbackProgress, setPlaybackProgress] = useState(0);
 
   const handleTrackPlay = (track: { id: string; previewUrl: string | null }) => {
     if (!track.previewUrl) return;
@@ -199,6 +200,7 @@ const Album = () => {
         audioRef.current = null;
       }
       setPlayingTrackId(null);
+      setPlaybackProgress(0);
       return;
     }
 
@@ -211,9 +213,18 @@ const Album = () => {
     const audio = new Audio(track.previewUrl);
     audio.volume = 0.5;
     audio.play().catch(() => {});
-    audio.onended = () => setPlayingTrackId(null);
+    audio.onended = () => {
+      setPlayingTrackId(null);
+      setPlaybackProgress(0);
+    };
+    audio.ontimeupdate = () => {
+      if (audio.duration) {
+        setPlaybackProgress((audio.currentTime / audio.duration) * 100);
+      }
+    };
     audioRef.current = audio;
     setPlayingTrackId(track.id);
+    setPlaybackProgress(0);
   };
 
   // Cleanup audio on unmount or navigation
@@ -470,21 +481,30 @@ const Album = () => {
                       <div 
                         key={track.id} 
                         onClick={() => hasPreview && handleTrackPlay(track)}
-                        className={`group flex items-start gap-3 py-2 border-b border-border last:border-b-0 transition-colors ${
+                        className={`group relative flex items-start gap-3 py-2 transition-colors ${
                           hasPreview ? "cursor-pointer hover:bg-accent/50" : ""
                         } ${isPlaying ? "bg-accent/30" : ""}`}
                       >
-                        <span className="text-muted-foreground text-sm w-5 text-right shrink-0 pt-0.5 relative">
+                        {/* Border/progress bar */}
+                        <div className="absolute bottom-0 left-0 right-0 h-px bg-border" />
+                        {isPlaying && (
+                          <div 
+                            className="absolute bottom-0 left-0 h-px bg-gradient-to-r from-primary via-accent to-primary transition-all duration-100"
+                            style={{ width: `${playbackProgress}%` }}
+                          />
+                        )}
+                        
+                        <span className="text-muted-foreground text-sm w-5 shrink-0 pt-0.5 flex items-center justify-center">
                           {hasPreview ? (
                             <>
-                              <span className={`${isPlaying ? "opacity-0" : "group-hover:opacity-0"} transition-opacity`}>
+                              <span className={`${isPlaying ? "hidden" : "group-hover:hidden"}`}>
                                 {track.trackNumber}
                               </span>
-                              <span className={`absolute inset-0 flex items-center justify-end ${isPlaying ? "opacity-100" : "opacity-0 group-hover:opacity-100"} transition-opacity`}>
+                              <span className={`${isPlaying ? "block" : "hidden group-hover:block"}`}>
                                 {isPlaying ? (
-                                  <Pause className="w-3 h-3" />
+                                  <Pause className="w-3.5 h-3.5" />
                                 ) : (
-                                  <Play className="w-3 h-3" />
+                                  <Play className="w-3.5 h-3.5" />
                                 )}
                               </span>
                             </>
