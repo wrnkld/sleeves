@@ -1025,11 +1025,10 @@ const Profile = () => {
                   />
                 </div>
 
-                {/* Plan Section */}
+                {/* Plan Section - Hidden for now, ready for Stripe integration
                 <div>
                   <Label>Plan</Label>
                   <div className="grid grid-cols-2 gap-3 mt-2">
-                    {/* Free Plan Card */}
                     <div className="border border-border rounded-md overflow-hidden">
                       <div className="px-4 py-3 border-b border-border flex items-center justify-between">
                         <h4 className="font-semibold text-sm">Free</h4>
@@ -1041,7 +1040,6 @@ const Profile = () => {
                         <p className="px-4 py-2">Community access</p>
                       </div>
                     </div>
-                    {/* Plus Plan Card */}
                     <div className="border border-border rounded-md overflow-hidden">
                       <div className="flex items-center justify-between px-4 py-3 border-b border-border">
                         <h4 className="font-semibold text-sm">Plus</h4>
@@ -1060,6 +1058,7 @@ const Profile = () => {
                     </div>
                   </div>
                 </div>
+                */}
 
                 <div className="flex justify-between w-full">
                   <div className="flex gap-2">
