@@ -128,11 +128,4 @@ All colors MUST be HSL.
     border-color: hsl(var(--foreground) / 0.3);
   }
 
-  .gradient-border-btn {
-    transition: border-color 0.2s ease-in-out, background-color 0.2s ease-in-out;
-  }
-
-  .gradient-border-btn:hover {
-    border-color: hsl(var(--foreground) / 0.3);
-  }
 }
