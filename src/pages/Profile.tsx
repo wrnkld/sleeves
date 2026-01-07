@@ -1030,27 +1030,27 @@ const Profile = () => {
                   <Label>Subscription</Label>
                   <div className="grid grid-cols-2 gap-3 mt-2">
                     {/* Free Plan Card */}
-                    <div className="border border-foreground/20 rounded-md p-4 bg-accent/30">
-                      <div className="flex items-center justify-between mb-3">
+                    <div className="border border-foreground/20 rounded-md overflow-hidden bg-accent/30">
+                      <div className="flex items-center justify-between px-4 py-3">
                         <h4 className="font-semibold text-sm">Free</h4>
                         <Check className="w-4 h-4" />
                       </div>
                       <div className="divide-y divide-border text-xs text-muted-foreground">
-                        <p className="py-2">5 lists</p>
-                        <p className="py-2">Basic stats</p>
-                        <p className="py-2">Community access</p>
+                        <p className="px-4 py-2">5 lists</p>
+                        <p className="px-4 py-2">Basic stats</p>
+                        <p className="px-4 py-2">Community access</p>
                       </div>
                     </div>
                     {/* Plus Plan Card */}
-                    <div className="border border-border rounded-md p-4">
-                      <div className="flex items-center justify-between mb-3">
+                    <div className="border border-border rounded-md overflow-hidden">
+                      <div className="flex items-center justify-between px-4 py-3">
                         <h4 className="font-semibold text-sm">Plus</h4>
-                        <span className="text-xs text-muted-foreground">$10/mo</span>
+                        <span className="text-xs text-muted-foreground">$10/yr</span>
                       </div>
                       <div className="divide-y divide-border text-xs text-muted-foreground">
-                        <p className="py-2">Unlimited lists</p>
-                        <p className="py-2">Advanced stats</p>
-                        <p className="py-2">Priority support</p>
+                        <p className="px-4 py-2">Unlimited lists</p>
+                        <p className="px-4 py-2">Advanced stats</p>
+                        <p className="px-4 py-2">Priority support</p>
                       </div>
                     </div>
                   </div>
