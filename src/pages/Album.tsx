@@ -481,7 +481,7 @@ const Album = () => {
                       <div 
                         key={track.id} 
                         onClick={() => hasPreview && handleTrackPlay(track)}
-                        className={`group relative flex items-center gap-3 py-2 px-3 transition-colors ${
+                        className={`group relative flex items-center gap-3 py-2 px-3 transition-colors duration-300 ease-in-out ${
                           hasPreview ? "cursor-pointer hover:bg-accent/50" : ""
                         } ${isPlaying ? "bg-accent/30" : ""}`}
                       >
