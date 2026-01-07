@@ -44,7 +44,7 @@ export function RatingDistribution({ ratings, variant = "default" }: RatingDistr
   if (variant === "tiny") {
     return (
       <TooltipProvider delayDuration={0}>
-        <Tooltip open={hoveredRating !== null}>
+        <Tooltip key={hoveredRating} open={hoveredRating !== null}>
           <TooltipTrigger asChild>
             <div 
               className="flex items-end gap-[3px] h-5"
@@ -91,7 +91,7 @@ export function RatingDistribution({ ratings, variant = "default" }: RatingDistr
       
       {/* Middle: Chart */}
       <TooltipProvider delayDuration={0}>
-        <Tooltip open={hoveredRating !== null}>
+        <Tooltip key={hoveredRating} open={hoveredRating !== null}>
           <TooltipTrigger asChild>
             <div 
               className="flex items-end gap-px md:gap-0.5 h-8 md:h-12"
