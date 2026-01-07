@@ -1039,8 +1039,8 @@ const Profile = () => {
                         <p className="px-4 py-2">Basic stats</p>
                         <p className="px-4 py-2">Community access</p>
                       </div>
-                      <div className="px-4 py-3 border-t border-border flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <Check className="w-3 h-3" />
+                      <div className="px-4 py-3 border-t border-border flex items-center justify-center gap-1.5 text-sm font-medium text-foreground">
+                        <Check className="w-4 h-4" />
                         <span>Current plan</span>
                       </div>
                     </div>
