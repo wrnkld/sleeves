@@ -59,6 +59,125 @@ const formatDuration = (ms: number): string => {
   return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 };
 
+const TrackList = ({ tracks }: { tracks?: AlbumDetails["tracks"] }) => {
+  // Keep playback state isolated so ratings UI doesn't re-render every timeupdate tick.
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
+  const [playbackProgress, setPlaybackProgress] = useState(0);
+
+  const handleTrackPlay = (track: AlbumDetails["tracks"][number]) => {
+    if (!track.previewUrl) return;
+
+    // If clicking the same track, toggle pause/play
+    if (playingTrackId === track.id) {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+      setPlayingTrackId(null);
+      setPlaybackProgress(0);
+      return;
+    }
+
+    // Stop any currently playing track
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+
+    // Play new track
+    const audio = new Audio(track.previewUrl);
+    audio.volume = 0.5;
+    audio.play().catch(() => {});
+    audio.onended = () => {
+      setPlayingTrackId(null);
+      setPlaybackProgress(0);
+    };
+    audio.ontimeupdate = () => {
+      if (audio.duration) {
+        setPlaybackProgress((audio.currentTime / audio.duration) * 100);
+      }
+    };
+
+    audioRef.current = audio;
+    setPlayingTrackId(track.id);
+    setPlaybackProgress(0);
+  };
+
+  // Cleanup audio on unmount
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
+  return (
+    <div className="space-y-4">
+      <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
+        Tracks
+      </Badge>
+      <div className="space-y-0">
+        {tracks && tracks.length > 0 ? (
+          tracks.map((track) => {
+            const isPlaying = playingTrackId === track.id;
+            const hasPreview = !!track.previewUrl;
+
+            return (
+              <div
+                key={track.id}
+                onClick={() => hasPreview && handleTrackPlay(track)}
+                className={`group relative flex items-center gap-3 py-2 px-3 transition-colors duration-300 ease-in-out ${
+                  hasPreview ? "cursor-pointer hover:bg-accent/50" : ""
+                } ${isPlaying ? "bg-accent/30" : ""}`}
+              >
+                {/* Border/progress bar */}
+                <div className="absolute bottom-0 left-0 right-0 h-px bg-border" />
+                {isPlaying && (
+                  <div
+                    className="absolute bottom-0 left-0 h-px transition-all duration-100"
+                    style={{
+                      width: `${playbackProgress}%`,
+                      background:
+                        "linear-gradient(to right, hsl(199 89% 48%), hsl(160 84% 39%), hsl(38 92% 50%), hsl(355 78% 56%))",
+                    }}
+                  />
+                )}
+
+                <span className="text-muted-foreground text-sm w-5 shrink-0 flex items-center justify-center">
+                  {hasPreview ? (
+                    <>
+                      <span className={`${isPlaying ? "hidden" : "group-hover:hidden"}`}>
+                        {track.trackNumber}
+                      </span>
+                      <span className={`${isPlaying ? "block" : "hidden group-hover:block"}`}>
+                        {isPlaying ? (
+                          <Pause className="w-3.5 h-3.5" />
+                        ) : (
+                          <Play className="w-3.5 h-3.5" />
+                        )}
+                      </span>
+                    </>
+                  ) : (
+                    track.trackNumber
+                  )}
+                </span>
+                <span className="text-sm flex-1 min-w-0">{track.name}</span>
+                <span className="text-muted-foreground text-sm shrink-0">
+                  {formatDuration(track.durationMs)}
+                </span>
+              </div>
+            );
+          })
+        ) : (
+          <p className="text-muted-foreground py-4">No tracks available</p>
+        )}
+      </div>
+    </div>
+  );
+};
+
 /**
  * Album detail page component.
  * 
@@ -184,58 +303,6 @@ const Album = () => {
 
   // UI state (dialogs)
   const [createListDialogOpen, setCreateListDialogOpen] = useState(false);
-
-  // Audio preview playback state
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
-  const [playbackProgress, setPlaybackProgress] = useState(0);
-
-  const handleTrackPlay = (track: { id: string; previewUrl: string | null }) => {
-    if (!track.previewUrl) return;
-
-    // If clicking the same track, toggle pause/play
-    if (playingTrackId === track.id) {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
-      }
-      setPlayingTrackId(null);
-      setPlaybackProgress(0);
-      return;
-    }
-
-    // Stop any currently playing track
-    if (audioRef.current) {
-      audioRef.current.pause();
-    }
-
-    // Play new track
-    const audio = new Audio(track.previewUrl);
-    audio.volume = 0.5;
-    audio.play().catch(() => {});
-    audio.onended = () => {
-      setPlayingTrackId(null);
-      setPlaybackProgress(0);
-    };
-    audio.ontimeupdate = () => {
-      if (audio.duration) {
-        setPlaybackProgress((audio.currentTime / audio.duration) * 100);
-      }
-    };
-    audioRef.current = audio;
-    setPlayingTrackId(track.id);
-    setPlaybackProgress(0);
-  };
-
-  // Cleanup audio on unmount or navigation
-  useEffect(() => {
-    return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
-      }
-    };
-  }, [id]);
 
   // Quick rating handlers
   const handleQuickRatingSubmit = async (rating: number) => {
@@ -467,66 +534,7 @@ const Album = () => {
             </div>
             
             {/* Right: Track Listing */}
-            <div className="space-y-4">
-              <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
-                Tracks
-              </Badge>
-              <div className="space-y-0">
-                {albumDetails?.tracks && albumDetails.tracks.length > 0 ? (
-                  albumDetails.tracks.map((track) => {
-                    const isPlaying = playingTrackId === track.id;
-                    const hasPreview = !!track.previewUrl;
-                    
-                    return (
-                      <div 
-                        key={track.id} 
-                        onClick={() => hasPreview && handleTrackPlay(track)}
-                        className={`group relative flex items-center gap-3 py-2 px-3 transition-colors duration-300 ease-in-out ${
-                          hasPreview ? "cursor-pointer hover:bg-accent/50" : ""
-                        } ${isPlaying ? "bg-accent/30" : ""}`}
-                      >
-                        {/* Border/progress bar */}
-                        <div className="absolute bottom-0 left-0 right-0 h-px bg-border" />
-                        {isPlaying && (
-                          <div 
-                            className="absolute bottom-0 left-0 h-px transition-all duration-100"
-                            style={{ 
-                              width: `${playbackProgress}%`,
-                              background: 'linear-gradient(to right, hsl(199 89% 48%), hsl(160 84% 39%), hsl(38 92% 50%), hsl(355 78% 56%))'
-                            }}
-                          />
-                        )}
-                        
-                        <span className="text-muted-foreground text-sm w-5 shrink-0 flex items-center justify-center">
-                          {hasPreview ? (
-                            <>
-                              <span className={`${isPlaying ? "hidden" : "group-hover:hidden"}`}>
-                                {track.trackNumber}
-                              </span>
-                              <span className={`${isPlaying ? "block" : "hidden group-hover:block"}`}>
-                                {isPlaying ? (
-                                  <Pause className="w-3.5 h-3.5" />
-                                ) : (
-                                  <Play className="w-3.5 h-3.5" />
-                                )}
-                              </span>
-                            </>
-                          ) : (
-                            track.trackNumber
-                          )}
-                        </span>
-                        <span className="text-sm flex-1 min-w-0">{track.name}</span>
-                        <span className="text-muted-foreground text-sm shrink-0">
-                          {formatDuration(track.durationMs)}
-                        </span>
-                      </div>
-                    );
-                  })
-                ) : (
-                  <p className="text-muted-foreground py-4">No tracks available</p>
-                )}
-              </div>
-            </div>
+            <TrackList tracks={albumDetails?.tracks} />
           </div>
         </TabsContent>
         <TabsContent value="favorites" className="mt-6">
