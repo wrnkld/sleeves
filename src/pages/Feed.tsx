@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { useIsMobile } from "@/hooks/use-mobile";
 import ListDropdown from "@/components/ListDropdown";
 import PeopleGrid from "@/components/PeopleGrid";
+import { fetchListDetails } from "@/lib/list-utils";
 
 interface NewUser {
   id: string;
@@ -51,6 +52,7 @@ interface Activity {
     title: string;
   } | null;
   listAlbumCount?: number;
+  listArtworkUrl?: string | null;
 }
 
 const Feed = () => {
@@ -147,26 +149,21 @@ const Feed = () => {
           return true;
         });
 
-        // Fetch album counts for list activities
-        const listIds = deduplicatedActivities
-          .filter((a) => a.lists?.id)
-          .map((a) => a.lists!.id);
+        // Fetch album counts and artwork for list activities using batch utility
+        const listIds = [...new Set(
+          deduplicatedActivities
+            .filter((a) => a.lists?.id)
+            .map((a) => a.lists!.id)
+        )];
 
         if (listIds.length > 0) {
-          const countsMap = new Map<string, number>();
-          await Promise.all(
-            listIds.map(async (listId) => {
-              const { count } = await supabase
-                .from("list_items")
-                .select("*", { count: "exact", head: true })
-                .eq("list_id", listId);
-              countsMap.set(listId, count || 0);
-            })
-          );
+          const listDetails = await fetchListDetails(listIds);
 
           deduplicatedActivities.forEach((activity) => {
             if (activity.lists?.id) {
-              activity.listAlbumCount = countsMap.get(activity.lists.id) || 0;
+              const details = listDetails.get(activity.lists.id);
+              activity.listAlbumCount = details?.album_count || 0;
+              activity.listArtworkUrl = details?.artwork_url || null;
             }
           });
         }
@@ -464,9 +461,9 @@ const Feed = () => {
       >
         <div className="max-w-32 sm:max-w-36 md:max-w-40 mx-auto">
           <div className="aspect-square bg-muted mb-3 overflow-hidden">
-            {activity.albums?.artwork_url ? (
+            {activity.listArtworkUrl ? (
               <img
-                src={activity.albums.artwork_url}
+                src={activity.listArtworkUrl}
                 alt={activity.lists?.title || "List"}
                 className="w-full h-full object-cover"
               />
