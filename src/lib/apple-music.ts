@@ -229,6 +229,7 @@ export async function getAlbumDetails(albumId: string) {
         name: track.attributes.name,
         durationMs: track.attributes.durationInMillis,
         trackNumber: track.attributes.trackNumber,
+        previewUrl: track.attributes.previews?.[0]?.url || null,
       })) || [],
     };
   } catch (error) {
