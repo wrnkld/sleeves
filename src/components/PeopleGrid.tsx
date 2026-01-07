@@ -155,7 +155,8 @@ const PeopleGrid = ({
                   onClick={(e) => handleToggleFollow(person.id, e)}
                   disabled={isLoading}
                   variant="outline"
-                  className={`h-8 rounded-lg transition-colors duration-200 border-border ${isFollowing ? "bg-accent text-primary px-3 gap-2" : "px-3"}`}
+                  size="sm"
+                  className={`rounded-lg border-border ${isFollowing ? "bg-accent text-primary" : ""}`}
                 >
                   {isFollowing ? "Following" : "Follow"}
                   {isFollowing && <Check className="w-4 h-4 flex-shrink-0" />}
