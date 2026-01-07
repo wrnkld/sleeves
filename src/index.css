@@ -118,11 +118,6 @@ All colors MUST be HSL.
   }
 }
 
-/* Logo icon gradient hover */
-.group:hover .logo-icon circle,
-.group:hover .logo-icon path {
-  stroke: url(#logo-gradient);
-}
 
 /* Gradient border effect for grids - overlays the existing border */
 @layer utilities {
