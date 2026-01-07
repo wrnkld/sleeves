@@ -13,7 +13,7 @@ import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
 import { ensureAlbumExistsByAppleId } from "@/lib/album-utils";
 import { supabase } from "@/integrations/supabase/client";
-import { Heart, ListPlus, Headphones, Check, Plus } from "lucide-react";
+import { Heart, ListPlus, Headphones, Check, Plus, Play, Pause } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -49,6 +49,7 @@ interface AlbumDetails {
     name: string;
     durationMs: number;
     trackNumber: number;
+    previewUrl: string | null;
   }[];
 }
 
@@ -183,6 +184,47 @@ const Album = () => {
 
   // UI state (dialogs)
   const [createListDialogOpen, setCreateListDialogOpen] = useState(false);
+
+  // Audio preview playback state
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
+
+  const handleTrackPlay = (track: { id: string; previewUrl: string | null }) => {
+    if (!track.previewUrl) return;
+
+    // If clicking the same track, toggle pause/play
+    if (playingTrackId === track.id) {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+      setPlayingTrackId(null);
+      return;
+    }
+
+    // Stop any currently playing track
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+
+    // Play new track
+    const audio = new Audio(track.previewUrl);
+    audio.volume = 0.5;
+    audio.play().catch(() => {});
+    audio.onended = () => setPlayingTrackId(null);
+    audioRef.current = audio;
+    setPlayingTrackId(track.id);
+  };
+
+  // Cleanup audio on unmount or navigation
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
+  }, [id]);
 
   // Quick rating handlers
   const handleQuickRatingSubmit = async (rating: number) => {
@@ -420,20 +462,43 @@ const Album = () => {
               </Badge>
               <div className="space-y-0">
                 {albumDetails?.tracks && albumDetails.tracks.length > 0 ? (
-                  albumDetails.tracks.map((track) => (
-                    <div 
-                      key={track.id} 
-                      className="flex items-start gap-3 py-2 border-b border-border last:border-b-0"
-                    >
-                      <span className="text-muted-foreground text-sm w-5 text-right shrink-0 pt-0.5">
-                        {track.trackNumber}
-                      </span>
-                      <span className="text-sm flex-1 min-w-0">{track.name}</span>
-                      <span className="text-muted-foreground text-sm shrink-0 pt-0.5">
-                        {formatDuration(track.durationMs)}
-                      </span>
-                    </div>
-                  ))
+                  albumDetails.tracks.map((track) => {
+                    const isPlaying = playingTrackId === track.id;
+                    const hasPreview = !!track.previewUrl;
+                    
+                    return (
+                      <div 
+                        key={track.id} 
+                        onClick={() => hasPreview && handleTrackPlay(track)}
+                        className={`group flex items-start gap-3 py-2 border-b border-border last:border-b-0 transition-colors ${
+                          hasPreview ? "cursor-pointer hover:bg-accent/50" : ""
+                        } ${isPlaying ? "bg-accent/30" : ""}`}
+                      >
+                        <span className="text-muted-foreground text-sm w-5 text-right shrink-0 pt-0.5 relative">
+                          {hasPreview ? (
+                            <>
+                              <span className={`${isPlaying ? "opacity-0" : "group-hover:opacity-0"} transition-opacity`}>
+                                {track.trackNumber}
+                              </span>
+                              <span className={`absolute inset-0 flex items-center justify-end ${isPlaying ? "opacity-100" : "opacity-0 group-hover:opacity-100"} transition-opacity`}>
+                                {isPlaying ? (
+                                  <Pause className="w-3 h-3" />
+                                ) : (
+                                  <Play className="w-3 h-3" />
+                                )}
+                              </span>
+                            </>
+                          ) : (
+                            track.trackNumber
+                          )}
+                        </span>
+                        <span className="text-sm flex-1 min-w-0">{track.name}</span>
+                        <span className="text-muted-foreground text-sm shrink-0 pt-0.5">
+                          {formatDuration(track.durationMs)}
+                        </span>
+                      </div>
+                    );
+                  })
                 ) : (
                   <p className="text-muted-foreground py-4">No tracks available</p>
                 )}

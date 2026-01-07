@@ -18,6 +18,7 @@ interface AlbumDetails {
     name: string;
     durationMs: number;
     trackNumber: number;
+    previewUrl: string | null;
   }[];
 }
 
