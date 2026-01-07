@@ -1031,21 +1031,27 @@ const Profile = () => {
                   <div className="grid grid-cols-2 gap-3 mt-2">
                     {/* Free Plan Card */}
                     <div className="border border-foreground/20 rounded-md p-4 bg-accent/30">
-                      <h4 className="font-semibold text-sm mb-3">Free</h4>
-                      <ul className="space-y-2 text-xs text-muted-foreground">
-                        <li>• 5 lists</li>
-                        <li>• Basic stats</li>
-                        <li>• Community access</li>
-                      </ul>
+                      <div className="flex items-center justify-between mb-3">
+                        <h4 className="font-semibold text-sm">Free</h4>
+                        <Check className="w-4 h-4" />
+                      </div>
+                      <div className="divide-y divide-border text-xs text-muted-foreground">
+                        <p className="py-2">5 lists</p>
+                        <p className="py-2">Basic stats</p>
+                        <p className="py-2">Community access</p>
+                      </div>
                     </div>
                     {/* Plus Plan Card */}
                     <div className="border border-border rounded-md p-4">
-                      <h4 className="font-semibold text-sm mb-3">Plus</h4>
-                      <ul className="space-y-2 text-xs text-muted-foreground">
-                        <li>• Unlimited lists</li>
-                        <li>• Advanced stats</li>
-                        <li>• Priority support</li>
-                      </ul>
+                      <div className="flex items-center justify-between mb-3">
+                        <h4 className="font-semibold text-sm">Plus</h4>
+                        <span className="text-xs text-muted-foreground">$10/mo</span>
+                      </div>
+                      <div className="divide-y divide-border text-xs text-muted-foreground">
+                        <p className="py-2">Unlimited lists</p>
+                        <p className="py-2">Advanced stats</p>
+                        <p className="py-2">Priority support</p>
+                      </div>
                     </div>
                   </div>
                   <Button variant="outline" size="sm" className="w-full mt-3">
