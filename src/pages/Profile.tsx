@@ -1030,7 +1030,7 @@ const Profile = () => {
                   <Label>Subscription</Label>
                   <div className="grid grid-cols-2 gap-3 mt-2">
                     {/* Free Plan Card */}
-                    <div className="border border-foreground/20 rounded-md overflow-hidden bg-accent/30">
+                    <div className="border border-border rounded-md overflow-hidden">
                       <div className="flex items-center justify-between px-4 py-3">
                         <h4 className="font-semibold text-sm">Free</h4>
                         <Check className="w-4 h-4" />
