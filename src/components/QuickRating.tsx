@@ -106,7 +106,7 @@ const QuickRating = ({
                   aria-label="Clear rating"
                 />
               </TooltipTrigger>
-              <TooltipContent>
+              <TooltipContent className="pointer-events-none">
                 <p className="text-xs">Clear</p>
               </TooltipContent>
             </Tooltip>
@@ -141,7 +141,7 @@ const QuickRating = ({
                           aria-label={`Rate ${star - 0.5} stars`}
                         />
                       </TooltipTrigger>
-                      <TooltipContent>
+                      <TooltipContent className="pointer-events-none">
                         <p className="text-xs">{star - 0.5} {star - 0.5 === 1 ? 'star' : 'stars'}</p>
                       </TooltipContent>
                     </Tooltip>
@@ -155,7 +155,7 @@ const QuickRating = ({
                           aria-label={`Rate ${star} stars`}
                         />
                       </TooltipTrigger>
-                      <TooltipContent>
+                      <TooltipContent className="pointer-events-none">
                         <p className="text-xs">{star} {star === 1 ? 'star' : 'stars'}</p>
                       </TooltipContent>
                     </Tooltip>
