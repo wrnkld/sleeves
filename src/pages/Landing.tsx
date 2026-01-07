@@ -286,9 +286,8 @@ const Landing = () => {
           
           {showCheckEmail ? (
             <div className="pt-2">
-              <Button 
-                size="sm" 
-                className="w-full" 
+            <Button 
+                className="w-full h-10" 
                 onClick={() => {
                   setShowCheckEmail(false);
                   setIsLogin(true);
@@ -310,7 +309,7 @@ const Landing = () => {
                 />
               </div>
 
-              <Button type="submit" size="sm" className="w-full" disabled={loading}>
+              <Button type="submit" className="w-full h-10" disabled={loading}>
                 {loading && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
                 )}
@@ -377,7 +376,7 @@ const Landing = () => {
               </div>
 
 
-              <Button type="submit" size="sm" className="w-full" disabled={loading}>
+              <Button type="submit" className="w-full h-10" disabled={loading}>
                 {loading && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
                 )}
