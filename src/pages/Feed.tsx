@@ -322,7 +322,11 @@ const Feed = () => {
   );
 
   const updateTab = (newTab: string) => {
-    setSearchParams({ tab: newTab });
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev);
+      next.set("tab", newTab);
+      return next;
+    });
   };
 
   if (loading) {

@@ -155,7 +155,15 @@ const Artist = () => {
           <Button
             variant="outline"
             size="icon"
-            onClick={() => setSearchParams(sortNewestFirst ? { sort: "oldest" } : {})}
+            onClick={() => setSearchParams(prev => {
+              const next = new URLSearchParams(prev);
+              if (sortNewestFirst) {
+                next.set("sort", "oldest");
+              } else {
+                next.delete("sort");
+              }
+              return next;
+            })}
             className="h-8 w-8 rounded-lg"
           >
             {sortNewestFirst ? (

@@ -236,7 +236,11 @@ export function useAlbumActions(
       await reloadReviews();
       
       // Close sheet and switch to reviews tab
-      setSearchParams({ tab: "reviews" });
+      setSearchParams(prev => {
+        const next = new URLSearchParams(prev);
+        next.set("tab", "reviews");
+        return next;
+      });
     } catch (error) {
       console.error("Error saving review:", error);
       toast.error("Failed to save review");

@@ -748,7 +748,11 @@ const Profile = () => {
         </div>
       </div>
 
-      <Tabs value={searchParams.get("tab") || "currents"} onValueChange={(value) => setSearchParams({ tab: value })}>
+      <Tabs value={searchParams.get("tab") || "currents"} onValueChange={(value) => setSearchParams(prev => {
+        const next = new URLSearchParams(prev);
+        next.set("tab", value);
+        return next;
+      })}>
         <div className="flex justify-center">
           <TabsList>
             <TabsTrigger value="currents">Currents</TabsTrigger>
