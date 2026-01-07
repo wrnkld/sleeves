@@ -693,7 +693,6 @@ const Profile = () => {
                         variant="outline"
                         size="icon"
                         onClick={handleEditProfile}
-                        className="h-8 w-8 rounded-lg"
                       >
                         <UserPen className="w-4 h-4" />
                       </Button>
@@ -707,8 +706,9 @@ const Profile = () => {
                     <TooltipTrigger asChild>
                       <Button
                         variant="outline"
+                        size="icon"
                         onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                        className={`h-8 rounded-lg transition-all duration-200 ${theme === "dark" ? "bg-accent text-primary px-2 gap-1" : "w-8"}`}
+                        className={theme === "dark" ? "bg-accent text-primary" : ""}
                       >
                         <Moon className="w-4 h-4 flex-shrink-0" />
                         {theme === "dark" && <Check className="w-3 h-3 flex-shrink-0" />}
@@ -725,7 +725,6 @@ const Profile = () => {
                         variant="outline"
                         size="icon"
                         onClick={handleSignOut}
-                        className="h-8 w-8 rounded-lg"
                       >
                         <LogOut className="w-4 h-4" />
                       </Button>

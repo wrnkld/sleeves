@@ -298,7 +298,6 @@ const List = () => {
                     variant="outline"
                     size="icon"
                     onClick={handleEditClick}
-                    className="h-8 w-8 rounded-lg"
                   >
                     <Pencil className="h-4 w-4" />
                   </Button>

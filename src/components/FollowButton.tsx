@@ -65,7 +65,7 @@ const FollowButton = ({
       onClick={handleToggleFollow}
       disabled={loading}
       variant="outline"
-      size="action"
+      size="sm"
       className={`border-border ${isFollowing ? "bg-accent text-primary" : ""}`}
     >
       {isFollowing ? "Following" : "Follow"}
