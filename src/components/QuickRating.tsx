@@ -121,7 +121,7 @@ const QuickRating = ({
 
     return (
       <TooltipProvider delayDuration={0}>
-        <Tooltip open={hoverRating !== null} key={hoverRating}>
+        <Tooltip open={hoverRating !== null}>
           <TooltipTrigger asChild>
             <div
               className="flex gap-0.5 items-center"
