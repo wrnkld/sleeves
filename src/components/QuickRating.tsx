@@ -240,7 +240,7 @@ const QuickRating = ({
             linkable && "group-hover:text-foreground"
           )}>{displayName}</span>
         </div>
-        <div className={cn(isSubmitting && interactive && "opacity-50")}>
+        <div className={cn(isSubmitting && interactive && "opacity-50 transition-none")}>
           {renderStars(rating, interactive)}
         </div>
       </div>
