@@ -391,7 +391,7 @@ const Feed = () => {
                         e.stopPropagation();
                         handleToggleCurrent(albumId);
                       }}
-                      className={`h-8 rounded-lg transition-colors duration-200 border-border ${
+                      className={`h-8 rounded-md transition-colors duration-200 border-border ${
                         status?.isCurrent ? "bg-accent text-primary px-2 gap-1" : "w-8"
                       }`}
                     >
@@ -413,7 +413,7 @@ const Feed = () => {
                         e.stopPropagation();
                         handleToggleFavorite(albumId);
                       }}
-                      className={`h-8 rounded-lg transition-colors duration-200 border-border ${
+                      className={`h-8 rounded-md transition-colors duration-200 border-border ${
                         status?.isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8"
                       }`}
                     >
