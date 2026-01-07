@@ -481,7 +481,7 @@ const Album = () => {
                       <div 
                         key={track.id} 
                         onClick={() => hasPreview && handleTrackPlay(track)}
-                        className={`group relative flex items-start gap-3 py-2 px-3 transition-colors ${
+                        className={`group relative flex items-center gap-3 py-2 px-3 transition-colors ${
                           hasPreview ? "cursor-pointer hover:bg-accent/50" : ""
                         } ${isPlaying ? "bg-accent/30" : ""}`}
                       >
@@ -494,7 +494,7 @@ const Album = () => {
                           />
                         )}
                         
-                        <span className="text-muted-foreground text-sm w-5 shrink-0 pt-0.5 flex items-center justify-center">
+                        <span className="text-muted-foreground text-sm w-5 shrink-0 flex items-center justify-center">
                           {hasPreview ? (
                             <>
                               <span className={`${isPlaying ? "hidden" : "group-hover:hidden"}`}>
@@ -513,7 +513,7 @@ const Album = () => {
                           )}
                         </span>
                         <span className="text-sm flex-1 min-w-0">{track.name}</span>
-                        <span className="text-muted-foreground text-sm shrink-0 pt-0.5">
+                        <span className="text-muted-foreground text-sm shrink-0">
                           {formatDuration(track.durationMs)}
                         </span>
                       </div>
