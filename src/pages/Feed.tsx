@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Headphones, Heart, ListPlus, Disc, Check, Star } from "lucide-react";
+import { Headphones, Heart, ListPlus, Disc, Check } from "lucide-react";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -24,18 +24,6 @@ interface NewUser {
   first_name: string | null;
   last_name: string | null;
   avatar_url: string | null;
-}
-
-interface RatedAlbum {
-  id: string;
-  album_title: string;
-  artist_name: string;
-  artwork_url: string | null;
-  slug: string;
-  year?: number | null;
-  rater_username: string;
-  rater_id: string;
-  rating: number;
 }
 
 interface Activity {
@@ -74,7 +62,6 @@ const Feed = () => {
   const [hoveredAlbumId, setHoveredAlbumId] = useState<string | null>(null);
   const [openListMenuActivityId, setOpenListMenuActivityId] = useState<string | null>(null);
   const [newUsers, setNewUsers] = useState<NewUser[]>([]);
-  const [ratedAlbums, setRatedAlbums] = useState<RatedAlbum[]>([]);
   const [hasFollows, setHasFollows] = useState(false);
   const navigate = useNavigate();
   const showLoader = useStableLoading(loading);
@@ -213,25 +200,6 @@ const Feed = () => {
           setAlbumStatuses(statusMap);
         }
 
-        // Fetch quick ratings from followed users
-        const { data: ratingsData } = await supabase
-          .from("quick_ratings")
-          .select("rating, albums(*), profiles:user_id(id, username)")
-          .in("user_id", followingIds)
-          .order("updated_at", { ascending: false })
-          .limit(100);
-
-        if (ratingsData) {
-          const formattedRatings: RatedAlbum[] = ratingsData
-            .filter((r: any) => r.albums)
-            .map((r: any) => ({
-              ...r.albums,
-              rater_username: r.profiles?.username || "Unknown",
-              rater_id: r.profiles?.id || "",
-              rating: r.rating,
-            }));
-          setRatedAlbums(formattedRatings);
-        }
       }
     } catch (error) {
       console.error("Error loading feed:", error);
@@ -518,67 +486,6 @@ const Feed = () => {
     );
   };
 
-  const renderRatedAlbumTile = (album: RatedAlbum, index: number) => {
-    const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-      if (e.metaKey || e.ctrlKey) return;
-      e.preventDefault();
-      navigate(`/album/${album.slug}`);
-    };
-
-    return (
-      <a
-        key={`${album.id}-${album.rater_id}-${index}`}
-        href={`/album/${album.slug}`}
-        onClick={handleClick}
-        className="block cursor-pointer hover:bg-hover-overlay transition-colors rounded-none border border-border -mr-[1px] -mb-[1px] px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 shadow-none gradient-border-grid"
-      >
-        <div className="max-w-32 sm:max-w-36 md:max-w-40 mx-auto">
-          <div className="aspect-square bg-muted mb-3 overflow-hidden">
-            {album.artwork_url ? (
-              <img
-                src={album.artwork_url}
-                alt={album.album_title}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="w-full h-full bg-muted" />
-            )}
-          </div>
-          <div className="space-y-1 text-center">
-            <p className="text-xs md:text-sm text-muted-foreground truncate">
-              {album.artist_name}
-            </p>
-            <p className="text-sm md:text-base font-medium truncate">
-              {album.album_title}
-            </p>
-            <p className="text-xs md:text-sm text-muted-foreground truncate">
-              {album.rater_username}
-            </p>
-            <div className="flex items-center justify-center gap-0.5">
-              {[1, 2, 3, 4, 5].map((value) => {
-                const isFull = value <= album.rating;
-                const isHalf = !isFull && value - 0.5 <= album.rating;
-                return (
-                  <div key={value} className="relative w-3 h-3 md:w-4 md:h-4">
-                    <Star className="w-3 h-3 md:w-4 md:h-4 fill-muted-foreground/40 absolute" strokeWidth={0} />
-                    {isFull && (
-                      <Star className="w-3 h-3 md:w-4 md:h-4 fill-foreground absolute" strokeWidth={0} />
-                    )}
-                    {isHalf && (
-                      <div className="absolute overflow-hidden w-[50%] h-full">
-                        <Star className="w-3 h-3 md:w-4 md:h-4 fill-foreground" strokeWidth={0} />
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </a>
-    );
-  };
-
   const renderEmptyState = (message: string) => (
     <div className="py-8 text-center text-muted-foreground">
       {message}
@@ -598,7 +505,6 @@ const Feed = () => {
             <TabsTrigger value="currents">Currents</TabsTrigger>
             <TabsTrigger value="favorites">Favorites</TabsTrigger>
             <TabsTrigger value="lists">Lists</TabsTrigger>
-            <TabsTrigger value="ratings">Ratings</TabsTrigger>
             <TabsTrigger value="people">People</TabsTrigger>
           </TabsList>
         </div>
@@ -635,18 +541,6 @@ const Feed = () => {
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
               {listActivities.map(renderListTile)}
-            </div>
-          )}
-        </TabsContent>
-
-        <TabsContent value="ratings">
-          {!hasFollows ? (
-            renderEmptyState("Follow people to see their ratings")
-          ) : ratedAlbums.length === 0 ? (
-            renderEmptyState("No ratings from people you follow.")
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-              {ratedAlbums.map(renderRatedAlbumTile)}
             </div>
           )}
         </TabsContent>
