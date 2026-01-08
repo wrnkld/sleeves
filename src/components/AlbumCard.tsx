@@ -151,7 +151,7 @@ const AlbumCard = ({
       
       {/* Quick action buttons - desktop only */}
       {showQuickActions && (isHovered || isListMenuOpen) && !isMobile && (
-        <div className="absolute bottom-1 md:bottom-5 left-0 right-0 z-20 flex justify-center animate-in fade-in-0 zoom-in-90 slide-in-from-bottom-2 duration-300">
+        <div className="absolute bottom-1 md:bottom-5 left-0 right-0 z-20 flex justify-center animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-4 duration-500">
           <TooltipProvider delayDuration={300}>
             <div className="flex gap-2 justify-center">
               <Tooltip>
