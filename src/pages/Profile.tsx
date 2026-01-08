@@ -801,7 +801,7 @@ const Profile = () => {
                 <button
                   type="button"
                   onClick={() => setCreateListOpen(true)}
-                  className="block cursor-pointer hover:bg-hover-overlay transition-colors px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 bg-background text-left"
+                  className="block cursor-pointer hover:bg-hover-overlay transition-colors duration-500 ease-in-out px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 bg-background text-left border border-border -mr-[1px] -mb-[1px] gradient-border-grid hover:z-10 focus-within:z-10"
                 >
                   <div className="aspect-square bg-muted mx-auto mb-3 max-w-32 sm:max-w-36 md:max-w-40 flex items-center justify-center text-foreground">
                     <ListPlus className="w-5 h-5" />
