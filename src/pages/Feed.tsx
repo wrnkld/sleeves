@@ -351,7 +351,7 @@ const Feed = () => {
         onClick={handleActivityClick}
         onMouseEnter={() => setHoveredAlbumId(activity.id)}
         onMouseLeave={() => setHoveredAlbumId(null)}
-        className="group relative block cursor-pointer hover:bg-hover-overlay transition-colors rounded-none border border-border -mr-[1px] -mb-[1px] px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 shadow-none gradient-border-grid hover:z-10 focus-within:z-10"
+        className="group relative block cursor-pointer hover:bg-hover-overlay transition-colors duration-[2000ms] ease-in-out rounded-none border border-border -mr-[1px] -mb-[1px] px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 shadow-none gradient-border-grid hover:z-10 focus-within:z-10"
       >
         <div className="max-w-32 sm:max-w-36 md:max-w-40 mx-auto">
           <div className="aspect-square bg-muted mb-3 overflow-hidden">
@@ -379,7 +379,10 @@ const Feed = () => {
         </div>
 
         {showQuickActions && albumId && userId && !isMobile && (
-          <div className="absolute bottom-1 md:bottom-5 left-0 right-0 z-20 flex justify-center animate-in fade-in-0">
+           <div
+             className="absolute bottom-1 md:bottom-5 left-0 right-0 z-20 flex justify-center animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-4"
+             style={{ animationDuration: "2000ms" }}
+           >
             <TooltipProvider delayDuration={300}>
               <div className="flex gap-2 justify-center">
                 <Tooltip>
