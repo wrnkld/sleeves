@@ -120,7 +120,7 @@ const CreateListDialog = ({
           <DialogTitle>New list</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
+          <div className="space-y-1">
             <Label htmlFor="list-title">Name</Label>
             <Input
               id="list-title"
