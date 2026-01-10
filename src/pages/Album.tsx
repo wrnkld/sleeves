@@ -233,8 +233,8 @@ const Album = () => {
 
 
   return (
-    <div className={`p-4 md:p-8 transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
-      <div className="mb-6">
+    <div className={`transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
+      <div className="p-4 md:p-6">
         {/* Mobile: stacked centered layout, Desktop: side-by-side with justify-between */}
         <div className="flex flex-col items-center text-center md:flex-row md:items-start md:text-left md:justify-between mb-4">
           <div className="flex flex-col items-center md:flex-row md:items-start gap-4">
