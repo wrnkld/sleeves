@@ -324,7 +324,7 @@ const Search = () => {
   }
 
   return (
-    <div className="p-8">
+    <div>
       <Tabs value={currentTab} onValueChange={(value) => {
         setSearchParams(prev => {
           const next = new URLSearchParams(prev);
@@ -332,7 +332,7 @@ const Search = () => {
           return next;
         });
       }}>
-        <div className="mb-6 flex flex-col items-center gap-4 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
+        <div className="p-4 md:p-6 flex flex-col items-center gap-4 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
           <h1 className="text-2xl font-bold text-center md:text-left">Results for "{query}"</h1>
 
           <div className="md:justify-self-center">

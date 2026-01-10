@@ -351,10 +351,10 @@ const Feed = () => {
         onClick={handleActivityClick}
         onMouseEnter={() => setHoveredAlbumId(activity.id)}
         onMouseLeave={() => setHoveredAlbumId(null)}
-        className="group relative block cursor-pointer hover:bg-hover-overlay transition-colors duration-500 ease-in-out rounded-none border border-border -mr-[1px] -mb-[1px] px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 shadow-none gradient-border-grid hover:z-10 focus-within:z-10"
+        className="group relative block cursor-pointer hover:bg-hover-overlay transition-colors duration-500 ease-in-out rounded-none border border-border -mr-[1px] -mb-[1px] p-4 sm:p-5 md:p-6 shadow-none gradient-border-grid hover:z-10 focus-within:z-10"
       >
-        <div className="max-w-32 sm:max-w-36 md:max-w-40 mx-auto">
-          <div className="aspect-square bg-muted mb-3 overflow-hidden">
+        <div>
+          <div className="aspect-square bg-muted mb-3 overflow-hidden shadow-lg">
             {activity.albums?.artwork_url ? (
               <img
                 src={activity.albums.artwork_url}
@@ -453,10 +453,10 @@ const Feed = () => {
         key={activity.id}
         href={activity.lists ? `/list/${activity.lists.id}` : "#"}
         onClick={handleActivityClick}
-        className="block cursor-pointer hover:bg-hover-overlay transition-colors duration-500 ease-in-out rounded-none border border-border -mr-[1px] -mb-[1px] px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 shadow-none gradient-border-grid hover:z-10 focus-within:z-10"
+        className="block cursor-pointer hover:bg-hover-overlay transition-colors duration-500 ease-in-out rounded-none border border-border -mr-[1px] -mb-[1px] p-4 sm:p-5 md:p-6 shadow-none gradient-border-grid hover:z-10 focus-within:z-10"
       >
-        <div className="max-w-32 sm:max-w-36 md:max-w-40 mx-auto">
-          <div className="aspect-square bg-muted mb-3 overflow-hidden">
+        <div>
+          <div className="aspect-square bg-muted mb-3 overflow-hidden shadow-lg">
             {activity.listArtworkUrl ? (
               <img
                 src={activity.listArtworkUrl}
@@ -495,9 +495,9 @@ const Feed = () => {
 
 
   return (
-    <div className="p-8">
+    <div>
       <Tabs value={activeTab} onValueChange={updateTab} className="w-full">
-        <div className="flex justify-center mb-6">
+        <div className="flex justify-center py-6">
           <TabsList>
             <TabsTrigger value="currents">Currents</TabsTrigger>
             <TabsTrigger value="favorites">Favorites</TabsTrigger>
