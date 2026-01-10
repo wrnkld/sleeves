@@ -350,6 +350,7 @@ const Feed = () => {
                     id={albumId || ""}
                     title={activity.albums?.album_title || ""}
                     artistName={activity.albums?.artist_name || ""}
+                    year={activity.albums?.year ?? undefined}
                     coverUrl={activity.albums?.artwork_url || undefined}
                     href={activity.albums ? `/album/${activity.albums.slug}` : undefined}
                     onClick={() => activity.albums && navigate(`/album/${activity.albums.slug}`)}
@@ -384,6 +385,7 @@ const Feed = () => {
                     id={albumId || ""}
                     title={activity.albums?.album_title || ""}
                     artistName={activity.albums?.artist_name || ""}
+                    year={activity.albums?.year ?? undefined}
                     coverUrl={activity.albums?.artwork_url || undefined}
                     href={activity.albums ? `/album/${activity.albums.slug}` : undefined}
                     onClick={() => activity.albums && navigate(`/album/${activity.albums.slug}`)}
