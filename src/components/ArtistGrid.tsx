@@ -36,10 +36,10 @@ const ArtistGrid = ({ artists, onArtistClick }: ArtistGridProps) => {
           key={artist.id}
           href={artist.slug ? `/artist/${artist.slug}` : "#"}
           onClick={(e) => handleClick(artist, e)}
-          className="block cursor-pointer hover:bg-hover-overlay transition-colors duration-500 ease-in-out rounded-none border border-border -mr-[1px] -mb-[1px] p-4 sm:p-5 md:p-6 shadow-none gradient-border-grid hover:z-10 focus-within:z-10"
+          className="block cursor-pointer hover:bg-hover-overlay transition-colors duration-500 ease-in-out rounded-none border border-border -mr-[1px] -mb-[1px] px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 shadow-none gradient-border-grid hover:z-10 focus-within:z-10"
         >
-          <div>
-            <div className="aspect-square bg-muted mb-3 shadow-lg">
+          <div className="max-w-32 sm:max-w-36 md:max-w-40 mx-auto">
+            <div className="aspect-square bg-muted mb-3">
               {artist.artworkUrl ? (
                 <img 
                   src={artist.artworkUrl} 

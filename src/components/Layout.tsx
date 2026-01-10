@@ -203,7 +203,7 @@ const Layout = ({ children }: LayoutProps) => {
 
       <OnboardingTour />
 
-      <main>{children ?? <Outlet />}</main>
+      <main className="max-w-7xl mx-auto px-4">{children ?? <Outlet />}</main>
     </div>
   );
 };

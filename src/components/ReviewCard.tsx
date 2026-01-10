@@ -24,7 +24,7 @@ const ReviewCard = ({ id, rating, body, user, album, onClick }: ReviewCardProps)
   return (
     <div
       onClick={onClick}
-      className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-hover-overlay transition-colors duration-500 ease-in-out p-4 sm:p-5 md:p-6 gradient-border-grid hover:z-10 focus-within:z-10"
+      className="border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-hover-overlay transition-colors duration-500 ease-in-out py-4 px-3 md:py-16 md:px-10 gradient-border-grid hover:z-10 focus-within:z-10"
     >
       {/* Show user avatar for album page reviews */}
       {user && (
@@ -42,7 +42,7 @@ const ReviewCard = ({ id, rating, body, user, album, onClick }: ReviewCardProps)
 
       {/* Show album artwork for profile page reviews */}
       {album && (
-        <div className="aspect-square bg-muted mb-3 shadow-lg">
+        <div className="aspect-square bg-muted mx-auto mb-3 md:max-w-40">
           {album.artwork_url ? (
             <img
               src={album.artwork_url}
