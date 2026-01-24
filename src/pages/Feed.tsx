@@ -8,16 +8,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import AlbumCard from "@/components/AlbumCard";
 import ListCard from "@/components/ListCard";
-import PeopleGrid from "@/components/PeopleGrid";
 import { fetchListDetails } from "@/lib/list-utils";
+import { useAlbumModal } from "@/contexts/AlbumModalContext";
 
-interface NewUser {
-  id: string;
-  username: string;
-  first_name: string | null;
-  last_name: string | null;
-  avatar_url: string | null;
-}
 
 interface Activity {
   id: string;
@@ -53,9 +46,9 @@ const Feed = () => {
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
   const [albumStatuses, setAlbumStatuses] = useState<Map<string, { isFavorite: boolean; isCurrent: boolean }>>(new Map());
-  const [newUsers, setNewUsers] = useState<NewUser[]>([]);
   const [hasFollows, setHasFollows] = useState(false);
   const navigate = useNavigate();
+  const { openAlbum } = useAlbumModal();
   const showLoader = useStableLoading(loading);
 
   const currentTab = searchParams.get("tab") || "";
@@ -76,17 +69,6 @@ const Feed = () => {
         .select("following")
         .eq("follower", user.id);
 
-      // Always fetch users for the People tab
-      const { data: usersData } = await supabase
-        .from("profiles")
-        .select("id, username, first_name, last_name, avatar_url")
-        .neq("id", user.id)
-        .order("created_at", { ascending: false })
-        .limit(20);
-      
-      if (usersData) {
-        setNewUsers(usersData);
-      }
 
       if (!followsData || followsData.length === 0) {
         setHasFollows(false);
@@ -350,7 +332,15 @@ const Feed = () => {
                     artistName={activity.albums?.artist_name || ""}
                     year={activity.albums?.year ?? undefined}
                     coverUrl={activity.albums?.artwork_url || undefined}
-                    onClick={() => activity.albums && navigate(`/album/${activity.albums.slug}`)}
+                    onClick={() => activity.albums && openAlbum({
+                      id: activity.albums.id,
+                      album_title: activity.albums.album_title,
+                      artist_name: activity.albums.artist_name,
+                      year: activity.albums.year ?? undefined,
+                      artwork_url: activity.albums.artwork_url ?? undefined,
+                      apple_music_id: activity.albums.id,
+                      slug: activity.albums.slug,
+                    })}
                     footer={<span className="text-xs md:text-sm text-white/80 truncate">{activity.profiles.username}</span>}
                     showQuickActions={!!userId}
                     isFavorite={status?.isFavorite}
@@ -384,7 +374,15 @@ const Feed = () => {
                     artistName={activity.albums?.artist_name || ""}
                     year={activity.albums?.year ?? undefined}
                     coverUrl={activity.albums?.artwork_url || undefined}
-                    onClick={() => activity.albums && navigate(`/album/${activity.albums.slug}`)}
+                    onClick={() => activity.albums && openAlbum({
+                      id: activity.albums.id,
+                      album_title: activity.albums.album_title,
+                      artist_name: activity.albums.artist_name,
+                      year: activity.albums.year ?? undefined,
+                      artwork_url: activity.albums.artwork_url ?? undefined,
+                      apple_music_id: activity.albums.id,
+                      slug: activity.albums.slug,
+                    })}
                     footer={<span className="text-xs md:text-sm text-white/80 truncate">{activity.profiles.username}</span>}
                     showQuickActions={!!userId}
                     isFavorite={status?.isFavorite}

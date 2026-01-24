@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { searchAlbums, searchArtists, AlbumSearchResult, ArtistSearchResult } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
-import { createOrNavigateToAlbum, generateClientAlbumSlug, generateClientArtistSlug } from "@/lib/album-utils";
+import { ensureAlbumExists, generateClientAlbumSlug, generateClientArtistSlug } from "@/lib/album-utils";
 import { fetchListDetails } from "@/lib/list-utils";
 import AlbumGrid from "@/components/AlbumGrid";
 import ArtistGrid from "@/components/ArtistGrid";
@@ -14,6 +14,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useQuickAlbumActions } from "@/hooks/useQuickAlbumActions";
+import { useAlbumModal } from "@/contexts/AlbumModalContext";
 
 interface ListResult {
   id: string;
@@ -257,19 +258,22 @@ const Search = () => {
     }
   }, [query, performSearch]);
 
-  const handleAlbumClick = (album: { id: string; album_title: string; artist_name: string; year?: number; artwork_url?: string; apple_music_id?: string; slug?: string }, e: React.MouseEvent) => {
-    // Convert back to the format expected by createOrNavigateToAlbum
+  const { openAlbum } = useAlbumModal();
+
+  const handleAlbumClick = async (album: { id: string; album_title: string; artist_name: string; year?: number; artwork_url?: string; apple_music_id?: string; slug?: string }, e: React.MouseEvent) => {
     const appleAlbum = albumResults.find((a) => a.appleId === album.id);
     if (!appleAlbum) return;
 
-    // Fire and forget - navigation happens inside createOrNavigateToAlbum
-    createOrNavigateToAlbum(appleAlbum, navigate, (error) => {
+    try {
+      const dbAlbum = await ensureAlbumExists(appleAlbum);
+      openAlbum(dbAlbum);
+    } catch (error) {
       toast({
         title: "Error",
         description: "Could not save album. Please try again.",
         variant: "destructive",
       });
-    });
+    }
   };
 
   const handleArtistClick = async (artistId: string, e: React.MouseEvent) => {
