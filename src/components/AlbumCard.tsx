@@ -117,93 +117,97 @@ const AlbumCard = ({
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="group relative cursor-pointer aspect-square flex items-center justify-center p-6 sm:p-8 md:p-10"
+      className="group relative cursor-pointer"
       style={{
-        background: `linear-gradient(135deg, hsl(var(--album-gradient-from)), hsl(var(--album-gradient-via)), hsl(var(--album-gradient-to)))`
+        background: `linear-gradient(145deg, hsl(210 30% 95%), hsl(220 40% 92%), hsl(240 35% 93%))`
       }}
     >
-      {/* Album artwork - centered with padding */}
-      <div className="relative w-full h-full max-w-[85%] max-h-[85%] aspect-square">
-        {coverUrl ? (
-          <img
-            src={coverUrl}
-            alt={`${title} by ${artistName}`}
-            className="w-full h-full object-cover shadow-lg"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center bg-background/50 text-muted-foreground shadow-lg">
-            <Music size={48} />
+      {/* Force square aspect ratio */}
+      <div className="w-full pb-[100%] relative">
+        {/* Absolutely positioned content to fill the square */}
+        <div className="absolute inset-0 flex items-center justify-center p-[15%]">
+          {/* Album artwork */}
+          {coverUrl ? (
+            <img
+              src={coverUrl}
+              alt={`${title} by ${artistName}`}
+              className="w-full h-full object-cover shadow-xl"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-background/60 text-muted-foreground shadow-xl">
+              <Music size={48} />
+            </div>
+          )}
+        </div>
+
+        {/* Hover overlay with metadata */}
+        <div
+          className={`absolute inset-0 bg-black/65 flex flex-col items-center justify-center text-center transition-opacity duration-300 ease-in-out ${
+            showOverlay ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
+        >
+          <div className="px-4 space-y-1 max-w-full">
+            <p className="text-xs sm:text-sm text-white/80 truncate">{artistName}</p>
+            <p className="text-sm sm:text-base font-medium text-white truncate">{title}</p>
+            <p className="text-xs sm:text-sm text-white/60">{year || "—"}</p>
+            {footer && <div className="pt-1 text-white/80">{footer}</div>}
+          </div>
+        </div>
+
+        {/* Quick action buttons */}
+        {showQuickActions && showOverlay && !isMobile && (
+          <div className="absolute top-3 right-3 z-20 flex gap-1.5 animate-in fade-in-0 duration-200">
+            <TooltipProvider delayDuration={300}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="secondary"
+                    onClick={handleCurrentClick}
+                    className={`h-7 rounded-md bg-white/90 hover:bg-white text-foreground ${
+                      isCurrent ? "px-2 gap-1" : "w-7"
+                    }`}
+                  >
+                    <Headphones className="w-3.5 h-3.5 flex-shrink-0" />
+                    {isCurrent && <Check className="w-3 h-3 flex-shrink-0" />}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>{isCurrent ? "Remove from currents" : "Add to currents"}</p>
+                </TooltipContent>
+              </Tooltip>
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="secondary"
+                    onClick={handleFavoriteClick}
+                    className={`h-7 rounded-md bg-white/90 hover:bg-white text-foreground ${
+                      isFavorite ? "px-2 gap-1" : "w-7"
+                    }`}
+                  >
+                    <Heart className="w-3.5 h-3.5 flex-shrink-0" />
+                    {isFavorite && <Check className="w-3 h-3 flex-shrink-0" />}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>{isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
+                </TooltipContent>
+              </Tooltip>
+
+              {userId && (
+                <ListDropdown
+                  albumId={id}
+                  userId={userId}
+                  onOpenChange={setIsListMenuOpen}
+                  onAlbumRemovedFromList={onAlbumRemovedFromList}
+                  getDbAlbumId={getDbAlbumId}
+                  variant="light"
+                />
+              )}
+            </TooltipProvider>
           </div>
         )}
       </div>
-
-      {/* Hover overlay with metadata */}
-      <div
-        className={`absolute inset-0 bg-black/60 flex flex-col items-center justify-center text-center transition-opacity duration-300 ease-in-out ${
-          showOverlay ? "opacity-100" : "opacity-0 pointer-events-none"
-        }`}
-      >
-        <div className="px-4 space-y-1">
-          <p className="text-xs sm:text-sm text-white/80 truncate max-w-full">{artistName}</p>
-          <p className="text-sm sm:text-base font-medium text-white truncate max-w-full">{title}</p>
-          <p className="text-xs sm:text-sm text-white/60">{year || "—"}</p>
-          {footer && <div className="pt-1 text-white/80">{footer}</div>}
-        </div>
-      </div>
-
-      {/* Quick action buttons */}
-      {showQuickActions && showOverlay && !isMobile && (
-        <div className="absolute top-3 right-3 z-20 flex gap-1.5 animate-in fade-in-0 duration-200">
-          <TooltipProvider delayDuration={300}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="secondary"
-                  onClick={handleCurrentClick}
-                  className={`h-7 rounded-md bg-white/90 hover:bg-white text-foreground ${
-                    isCurrent ? "px-2 gap-1" : "w-7"
-                  }`}
-                >
-                  <Headphones className="w-3.5 h-3.5 flex-shrink-0" />
-                  {isCurrent && <Check className="w-3 h-3 flex-shrink-0" />}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>{isCurrent ? "Remove from currents" : "Add to currents"}</p>
-              </TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="secondary"
-                  onClick={handleFavoriteClick}
-                  className={`h-7 rounded-md bg-white/90 hover:bg-white text-foreground ${
-                    isFavorite ? "px-2 gap-1" : "w-7"
-                  }`}
-                >
-                  <Heart className="w-3.5 h-3.5 flex-shrink-0" />
-                  {isFavorite && <Check className="w-3 h-3 flex-shrink-0" />}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>{isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
-              </TooltipContent>
-            </Tooltip>
-
-            {userId && (
-              <ListDropdown
-                albumId={id}
-                userId={userId}
-                onOpenChange={setIsListMenuOpen}
-                onAlbumRemovedFromList={onAlbumRemovedFromList}
-                getDbAlbumId={getDbAlbumId}
-                variant="light"
-              />
-            )}
-          </TooltipProvider>
-        </div>
-      )}
     </div>
   );
 };
