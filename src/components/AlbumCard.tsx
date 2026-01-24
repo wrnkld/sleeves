@@ -19,7 +19,6 @@ interface AlbumCardProps {
   /** Optional extra content rendered below the year line (e.g., star rating) */
   footer?: React.ReactNode;
   coverUrl?: string;
-  href?: string;
   onClick?: (e: React.MouseEvent) => void;
   /** Enable quick action buttons on hover */
   showQuickActions?: boolean;
@@ -49,7 +48,6 @@ const AlbumCard = ({
   year,
   footer,
   coverUrl,
-  href,
   onClick,
   showQuickActions = false,
   isFavorite: propFavorite = false,
@@ -75,10 +73,9 @@ const AlbumCard = ({
     setIsCurrent(propCurrent);
   }, [propCurrent]);
 
-  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleClick = (e: React.MouseEvent) => {
     // Allow Ctrl+click / Cmd+click to open in new tab naturally
     if (e.metaKey || e.ctrlKey) return;
-    // Always prevent default first to stop anchor navigation
     e.preventDefault();
     if (onClick) {
       onClick(e);
@@ -120,90 +117,108 @@ const AlbumCard = ({
   };
 
   return (
-    <a 
-      href={href || "#"}
+    <div
+      role="button"
+      tabIndex={0}
       onClick={handleClick}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleClick(e as unknown as React.MouseEvent);
+        }
+      }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="group relative block cursor-pointer hover:bg-hover-overlay transition-all duration-500 ease-in-out rounded-none border border-border -mr-[1px] -mb-[1px] px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 shadow-none gradient-border-grid hover:z-10 focus-within:z-10"
+      className="group relative block cursor-pointer aspect-square overflow-hidden"
     >
-      <div className="max-w-32 sm:max-w-36 md:max-w-40 mx-auto">
-        <div className="aspect-square bg-muted mb-3">
-        {coverUrl ? (
-          <img 
-            src={coverUrl} 
-            alt={`${title} by ${artistName}`}
-            className="w-full h-full object-cover"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-            <Music size={48} />
-          </div>
-        )}
+      {/* Album artwork - full bleed */}
+      {coverUrl ? (
+        <img
+          src={coverUrl}
+          alt={`${title} by ${artistName}`}
+          className="w-full h-full object-cover transition-transform duration-500 ease-in-out group-hover:scale-105"
+        />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center bg-muted text-muted-foreground">
+          <Music size={48} />
         </div>
-        <div className="space-y-1 text-center">
-          <p className="text-xs md:text-sm text-muted-foreground truncate">{artistName}</p>
-          <p className="text-sm md:text-base font-medium truncate">{title}</p>
-          <p className="text-xs md:text-sm text-muted-foreground">{year || '—'}</p>
-          {footer ? <div className="pt-1 flex justify-center">{footer}</div> : null}
-        </div>
+      )}
+
+      {/* Gradient overlay - always present but more visible on hover */}
+      <div
+        className={`absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent transition-opacity duration-300 ease-in-out ${
+          isHovered || isListMenuOpen ? "opacity-100" : "opacity-0"
+        }`}
+      />
+
+      {/* Metadata - visible on hover */}
+      <div
+        className={`absolute bottom-0 left-0 right-0 p-3 sm:p-4 text-white transition-all duration-300 ease-in-out ${
+          isHovered || isListMenuOpen
+            ? "opacity-100 translate-y-0"
+            : "opacity-0 translate-y-2"
+        }`}
+      >
+        <p className="text-xs sm:text-sm text-white/80 truncate">{artistName}</p>
+        <p className="text-sm sm:text-base font-medium truncate">{title}</p>
+        <p className="text-xs sm:text-sm text-white/60">{year || "—"}</p>
+        {footer && <div className="pt-1">{footer}</div>}
       </div>
-      
+
       {/* Quick action buttons - desktop only */}
       {showQuickActions && (isHovered || isListMenuOpen) && !isMobile && (
-        <div className="absolute bottom-1 md:bottom-5 left-0 right-0 z-20 flex justify-center animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-4 duration-300">
+        <div className="absolute top-3 right-3 z-20 flex gap-1.5 animate-in fade-in-0 zoom-in-95 duration-200">
           <TooltipProvider delayDuration={300}>
-            <div className="flex gap-2 justify-center">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="outline"
-                    onClick={handleCurrentClick}
-                    className={`h-8 rounded-md transition-colors duration-200 border-border ${
-                      isCurrent ? "bg-accent text-primary px-2 gap-1" : "w-8"
-                    }`}
-                  >
-                    <Headphones className="w-4 h-4 flex-shrink-0" />
-                    {isCurrent && <Check className="w-3 h-3 flex-shrink-0" />}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>{isCurrent ? "Remove from currents" : "Add to currents"}</p>
-                </TooltipContent>
-              </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="secondary"
+                  onClick={handleCurrentClick}
+                  className={`h-7 rounded-md transition-colors duration-200 bg-white/90 hover:bg-white text-foreground ${
+                    isCurrent ? "px-2 gap-1" : "w-7"
+                  }`}
+                >
+                  <Headphones className="w-3.5 h-3.5 flex-shrink-0" />
+                  {isCurrent && <Check className="w-3 h-3 flex-shrink-0" />}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{isCurrent ? "Remove from currents" : "Add to currents"}</p>
+              </TooltipContent>
+            </Tooltip>
 
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="outline"
-                    onClick={handleFavoriteClick}
-                    className={`h-8 rounded-md transition-colors duration-200 border-border ${
-                      isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8"
-                    }`}
-                  >
-                    <Heart className="w-4 h-4 flex-shrink-0" />
-                    {isFavorite && <Check className="w-3 h-3 flex-shrink-0" />}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>{isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
-                </TooltipContent>
-              </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="secondary"
+                  onClick={handleFavoriteClick}
+                  className={`h-7 rounded-md transition-colors duration-200 bg-white/90 hover:bg-white text-foreground ${
+                    isFavorite ? "px-2 gap-1" : "w-7"
+                  }`}
+                >
+                  <Heart className="w-3.5 h-3.5 flex-shrink-0" />
+                  {isFavorite && <Check className="w-3 h-3 flex-shrink-0" />}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
+              </TooltipContent>
+            </Tooltip>
 
-              {userId && (
-                <ListDropdown
-                  albumId={id}
-                  userId={userId}
-                  onOpenChange={setIsListMenuOpen}
-                  onAlbumRemovedFromList={onAlbumRemovedFromList}
-                  getDbAlbumId={getDbAlbumId}
-                />
-              )}
-            </div>
+            {userId && (
+              <ListDropdown
+                albumId={id}
+                userId={userId}
+                onOpenChange={setIsListMenuOpen}
+                onAlbumRemovedFromList={onAlbumRemovedFromList}
+                getDbAlbumId={getDbAlbumId}
+                variant="light"
+              />
+            )}
           </TooltipProvider>
         </div>
       )}
-    </a>
+    </div>
   );
 };
 

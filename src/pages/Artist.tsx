@@ -100,14 +100,12 @@ const Artist = () => {
     }
   };
 
-  const handleAlbumClick = async (albumIdOrSlug: string, e: React.MouseEvent) => {
-    // albumIdOrSlug could be the slug (from AlbumGrid) or the appleId
-    // We need to find by appleId since that's what albums array uses
-    const album = albums.find(a => a.appleId === albumIdOrSlug) || 
-                  albums.find(a => generateClientAlbumSlug(a.artistName, a.albumTitle) === albumIdOrSlug);
-    if (!album) return;
+  const handleAlbumClick = async (album: { id: string; album_title: string; artist_name: string; year?: number; artwork_url?: string; apple_music_id?: string; slug?: string }, e: React.MouseEvent) => {
+    // Find the original album from albums array by appleId
+    const appleAlbum = albums.find(a => a.appleId === album.id);
+    if (!appleAlbum) return;
 
-    await createOrNavigateToAlbum(album, navigate, (error) => {
+    await createOrNavigateToAlbum(appleAlbum, navigate, (error) => {
       toast({
         title: "Error",
         description: "Could not save album. Please try again.",

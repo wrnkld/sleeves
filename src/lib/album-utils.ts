@@ -29,85 +29,73 @@ export function generateClientArtistSlug(artistName: string): string {
     .substring(0, 100);
 }
 
+export interface DbAlbum {
+  id: string;
+  album_title: string;
+  artist_name: string;
+  year?: number;
+  artwork_url?: string;
+  apple_music_id: string;
+  slug: string;
+}
+
 /**
- * Creates an album in the database if it doesn't exist, then navigates to it.
- * 
- * This is a shared utility to avoid code duplication across Search, Artist, and Feed pages.
- * It handles the common pattern of:
- * 1. Checking if album exists in local cache
- * 2. Creating it if it doesn't exist (with slug generation)
- * 3. Navigating to the album page
- * 
- * @param album - Album data from Apple Music API or compatible object
- * @param navigate - Navigation function from react-router-dom
- * @param onError - Optional error callback (e.g., for showing toast notifications)
- * @returns Promise that resolves when navigation is complete
- * 
- * @example
- * ```tsx
- * await createOrNavigateToAlbum(albumData, navigate, (error) => {
- *   toast.error("Failed to save album");
- * });
- * ```
+ * Ensures an album exists in the database and returns the full album data.
+ * Used for opening albums in the modal.
  */
-export async function createOrNavigateToAlbum(
-  album: AlbumSearchResult | { appleId: string; artistName: string; albumTitle: string; year?: number; artworkUrl?: string },
-  navigate: (path: string) => void,
-  onError?: (error: Error) => void
-): Promise<void> {
-  try {
-    // Check if album already exists
-    const { data: existing } = await supabase
+export async function ensureAlbumExists(
+  album: AlbumSearchResult | { appleId: string; artistName: string; albumTitle: string; year?: number; artworkUrl?: string }
+): Promise<DbAlbum> {
+  // Check if album already exists
+  const { data: existing } = await supabase
+    .from("albums")
+    .select("*")
+    .eq("apple_music_id", album.appleId)
+    .maybeSingle();
+
+  if (existing) {
+    return existing as DbAlbum;
+  }
+
+  // Generate slug
+  const { data: slug } = await supabase.rpc('generate_album_slug', {
+    artist_name: album.artistName,
+    album_title: album.albumTitle
+  });
+
+  // Insert new album
+  const { data, error } = await supabase
+    .from("albums")
+    .insert({
+      apple_music_id: album.appleId,
+      artist_name: album.artistName,
+      album_title: album.albumTitle,
+      year: album.year,
+      artwork_url: album.artworkUrl,
+      slug: slug || '',
+    })
+    .select()
+    .single();
+
+  if (error) {
+    // Race condition - try fetching again
+    const { data: raced } = await supabase
       .from("albums")
-      .select("slug")
+      .select("*")
       .eq("apple_music_id", album.appleId)
       .maybeSingle();
-
-    if (existing) {
-      navigate(`/album/${existing.slug}`);
-      return;
-    }
-
-    // Generate slug
-    const { data: slug } = await supabase.rpc('generate_album_slug', {
-      artist_name: album.artistName,
-      album_title: album.albumTitle
-    });
-
-    // Insert new album
-    const { data, error } = await supabase
-      .from("albums")
-      .insert({
-        apple_music_id: album.appleId,
-        artist_name: album.artistName,
-        album_title: album.albumTitle,
-        year: album.year,
-        artwork_url: album.artworkUrl,
-        slug: slug || '',
-      })
-      .select()
-      .single();
-
-    if (error) throw error;
-
-    if (data) {
-      navigate(`/album/${data.slug}`);
-    }
-  } catch (error) {
-    console.error("Error creating or navigating to album:", error);
-    if (onError) {
-      onError(error instanceof Error ? error : new Error("Failed to save album"));
-    }
+    
+    if (raced) return raced as DbAlbum;
+    throw error;
   }
+
+  return data as DbAlbum;
 }
 
 /**
  * Ensures an album exists in the database by Apple Music ID.
- * Used to make Cmd/Ctrl+Click new-tab navigation reliable even when the album
- * hasn't been saved yet or the final slug differs due to collisions.
  */
 export async function ensureAlbumExistsByAppleId(appleId: string): Promise<string> {
-  // Check if it already exists
   const { data: existing } = await supabase
     .from("albums")
     .select("slug")
@@ -116,7 +104,6 @@ export async function ensureAlbumExistsByAppleId(appleId: string): Promise<strin
 
   if (existing?.slug) return existing.slug;
 
-  // Fetch details from Apple Music so we can create it
   const { getAlbumDetails } = await import("@/lib/apple-music");
   const details = await getAlbumDetails(appleId);
   if (!details) throw new Error("Could not fetch album details");
@@ -139,7 +126,6 @@ export async function ensureAlbumExistsByAppleId(appleId: string): Promise<strin
     .select("slug")
     .single();
 
-  // If we raced another tab inserting, fetch the slug again.
   if (error) {
     const { data: raced } = await supabase
       .from("albums")
@@ -155,4 +141,19 @@ export async function ensureAlbumExistsByAppleId(appleId: string): Promise<strin
   return data.slug;
 }
 
-
+// Legacy function for backwards compatibility
+export async function createOrNavigateToAlbum(
+  album: AlbumSearchResult | { appleId: string; artistName: string; albumTitle: string; year?: number; artworkUrl?: string },
+  navigate: (path: string) => void,
+  onError?: (error: Error) => void
+): Promise<void> {
+  try {
+    const dbAlbum = await ensureAlbumExists(album);
+    navigate(`/album/${dbAlbum.slug}`);
+  } catch (error) {
+    console.error("Error creating or navigating to album:", error);
+    if (onError) {
+      onError(error instanceof Error ? error : new Error("Failed to save album"));
+    }
+  }
+}
