@@ -117,7 +117,10 @@ const AlbumCard = ({
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="group relative cursor-pointer aspect-square bg-gradient-to-br from-muted/80 via-muted to-muted/60 dark:from-muted/40 dark:via-muted/60 dark:to-muted/30 flex items-center justify-center p-6 sm:p-8 md:p-10"
+      className="group relative cursor-pointer aspect-square flex items-center justify-center p-6 sm:p-8 md:p-10"
+      style={{
+        background: `linear-gradient(135deg, hsl(var(--album-gradient-from)), hsl(var(--album-gradient-via)), hsl(var(--album-gradient-to)))`
+      }}
     >
       {/* Album artwork - centered with padding */}
       <div className="relative w-full h-full max-w-[85%] max-h-[85%] aspect-square">
