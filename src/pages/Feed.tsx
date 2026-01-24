@@ -317,9 +317,8 @@ const Feed = () => {
     </div>
   );
 
-  // Default to "people" tab for new users, "currents" for those with follows
-  const defaultTab = hasFollows ? "currents" : "people";
-  const activeTab = currentTab || defaultTab;
+  // Default to currents tab
+  const activeTab = currentTab || "currents";
 
   return (
     <div className="p-8">
@@ -329,7 +328,6 @@ const Feed = () => {
             <TabsTrigger value="currents">Currents</TabsTrigger>
             <TabsTrigger value="favorites">Favorites</TabsTrigger>
             <TabsTrigger value="lists">Lists</TabsTrigger>
-            <TabsTrigger value="people">People</TabsTrigger>
           </TabsList>
         </div>
 
@@ -424,14 +422,6 @@ const Feed = () => {
           )}
         </TabsContent>
 
-        <TabsContent value="people">
-          <PeopleGrid 
-            people={newUsers} 
-            emptyMessage="No users yet" 
-            currentUserId={userId}
-            onFollowChange={loadFeed}
-          />
-        </TabsContent>
       </Tabs>
     </div>
   );
