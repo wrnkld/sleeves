@@ -33,6 +33,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { toast } from "sonner";
+import { useAlbumModal } from "@/contexts/AlbumModalContext";
 
 interface Profile {
   id: string;
@@ -48,8 +49,9 @@ interface Album {
   album_title: string;
   artist_name: string;
   year?: number;
-  artwork_url?: string;
+  artwork_url?: string | null;
   slug: string;
+  apple_music_id?: string;
 }
 
 interface List {
@@ -80,19 +82,18 @@ interface Review {
  */
 const ProfileAlbumsTab = ({
   albums,
-  onAlbumClick,
   emptyMessage,
   tabType,
   onFavoriteRemoved,
   onCurrentRemoved,
 }: {
   albums: Album[];
-  onAlbumClick: (slug: string) => void;
   emptyMessage: string;
   tabType: "favorites" | "current";
   onFavoriteRemoved?: (albumId: string) => void;
   onCurrentRemoved?: (albumId: string) => void;
 }) => {
+  const { openAlbum } = useAlbumModal();
   const { statuses, toggleFavorite, toggleCurrent, userId } = useProfileAlbumActions(albums);
 
   const handleToggleFavorite = async (albumId: string): Promise<boolean> => {
@@ -100,7 +101,6 @@ const ProfileAlbumsTab = ({
     const wasOn = status?.isFavorite ?? false;
     const success = await toggleFavorite(albumId);
     if (success && wasOn) {
-      // Was favorite, now removed - notify parent
       onFavoriteRemoved?.(albumId);
     }
     return success;
@@ -111,16 +111,27 @@ const ProfileAlbumsTab = ({
     const wasOn = status?.isCurrent ?? false;
     const success = await toggleCurrent(albumId);
     if (success && wasOn) {
-      // Was current, now removed - notify parent
       onCurrentRemoved?.(albumId);
     }
     return success;
   };
 
+  const handleAlbumClick = (album: Album) => {
+    openAlbum({
+      id: album.id,
+      album_title: album.album_title,
+      artist_name: album.artist_name,
+      year: album.year,
+      artwork_url: album.artwork_url ?? undefined,
+      apple_music_id: album.apple_music_id || album.id,
+      slug: album.slug || album.id,
+    });
+  };
+
   return (
     <AlbumGrid
       albums={albums}
-      onAlbumClick={(album, e) => onAlbumClick(album.slug || album.id)}
+      onAlbumClick={(album, e) => handleAlbumClick(album as Album)}
       emptyMessage={emptyMessage}
       showQuickActions={!!userId}
       albumStatuses={statuses}
@@ -762,7 +773,6 @@ const Profile = () => {
         <TabsContent value="favorites" className="mt-6">
           <ProfileAlbumsTab
             albums={favorites}
-            onAlbumClick={(slug) => navigate(`/album/${slug}`)}
             emptyMessage="No favorites yet"
             tabType="favorites"
             onFavoriteRemoved={(id) => setFavorites(prev => prev.filter(a => a.id !== id))}
@@ -772,7 +782,6 @@ const Profile = () => {
         <TabsContent value="currents" className="mt-6">
           <ProfileAlbumsTab
             albums={current}
-            onAlbumClick={(slug) => navigate(`/album/${slug}`)}
             emptyMessage="No currents yet"
             tabType="current"
             onFavoriteRemoved={(id) => setFavorites(prev => prev.filter(a => a.id !== id))}

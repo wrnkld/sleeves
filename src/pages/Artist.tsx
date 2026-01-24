@@ -2,7 +2,7 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useState, useMemo } from "react";
 import { getArtistInfo, getArtistAlbums, AlbumSearchResult, ArtistInfo } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
-import { createOrNavigateToAlbum, generateClientAlbumSlug } from "@/lib/album-utils";
+import { ensureAlbumExists, generateClientAlbumSlug } from "@/lib/album-utils";
 import AlbumGrid from "@/components/AlbumGrid";
 import { useToast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -17,6 +17,7 @@ import {
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useQuickAlbumActions } from "@/hooks/useQuickAlbumActions";
+import { useAlbumModal } from "@/contexts/AlbumModalContext";
 
 const Artist = () => {
   const { slug } = useParams();
@@ -100,18 +101,22 @@ const Artist = () => {
     }
   };
 
+  const { openAlbum } = useAlbumModal();
+
   const handleAlbumClick = async (album: { id: string; album_title: string; artist_name: string; year?: number; artwork_url?: string; apple_music_id?: string; slug?: string }, e: React.MouseEvent) => {
-    // Find the original album from albums array by appleId
     const appleAlbum = albums.find(a => a.appleId === album.id);
     if (!appleAlbum) return;
 
-    await createOrNavigateToAlbum(appleAlbum, navigate, (error) => {
+    try {
+      const dbAlbum = await ensureAlbumExists(appleAlbum);
+      openAlbum(dbAlbum);
+    } catch (error) {
       toast({
         title: "Error",
         description: "Could not save album. Please try again.",
         variant: "destructive",
       });
-    });
+    }
   };
 
   if (loading) {
