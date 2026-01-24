@@ -18,7 +18,7 @@ interface AlbumStatus {
 
 interface AlbumGridProps {
   albums: Album[];
-  onAlbumClick?: (slug: string, e: React.MouseEvent) => void;
+  onAlbumClick?: (album: Album, e: React.MouseEvent) => void;
   emptyMessage?: string;
   /** Enable quick action buttons on hover */
   showQuickActions?: boolean;
@@ -63,7 +63,7 @@ const AlbumGrid = ({
   };
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0 -mt-[1px]">
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
       {albums.map((album) => {
         const status = getStatus(album.id);
         return (
@@ -74,12 +74,7 @@ const AlbumGrid = ({
             artistName={album.artist_name}
             year={album.year || undefined}
             coverUrl={album.artwork_url || undefined}
-            href={(() => {
-              if (!album.slug) return undefined;
-              const includeAid = !!album.apple_music_id && album.id === album.apple_music_id;
-              return `/album/${album.slug}${includeAid ? `?aid=${encodeURIComponent(album.apple_music_id!)}` : ""}`;
-            })()}
-            onClick={(e) => onAlbumClick?.(album.slug || album.id, e)}
+            onClick={(e) => onAlbumClick?.(album, e)}
             showQuickActions={showQuickActions}
             isFavorite={status?.isFavorite ?? false}
             isCurrent={status?.isCurrent ?? false}

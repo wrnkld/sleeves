@@ -120,7 +120,7 @@ const ProfileAlbumsTab = ({
   return (
     <AlbumGrid
       albums={albums}
-      onAlbumClick={(slug, e) => onAlbumClick(slug)}
+      onAlbumClick={(album, e) => onAlbumClick(album.slug || album.id)}
       emptyMessage={emptyMessage}
       showQuickActions={!!userId}
       albumStatuses={statuses}

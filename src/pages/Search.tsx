@@ -33,6 +33,16 @@ interface PersonResult {
   avatar_url: string | null;
 }
 
+interface Album {
+  id: string;
+  album_title: string;
+  artist_name: string;
+  year?: number;
+  artwork_url?: string;
+  apple_music_id?: string;
+  slug?: string;
+}
+
 /**
  * SearchAlbumsTab component with quick actions
  */
@@ -45,7 +55,7 @@ const SearchAlbumsTab = ({
   loading: boolean;
   showSearchLoader: boolean;
   albumResults: AlbumSearchResult[];
-  onAlbumClick: (albumId: string, e: React.MouseEvent) => void;
+  onAlbumClick: (album: Album, e: React.MouseEvent) => void;
 }) => {
   const { statuses, toggleFavorite, toggleCurrent, userId, dbAlbumMap, getDbAlbumId } = useQuickAlbumActions(albumResults);
 
@@ -247,18 +257,13 @@ const Search = () => {
     }
   }, [query, performSearch]);
 
-  const handleAlbumClick = (albumIdOrSlug: string, e: React.MouseEvent) => {
-    // AlbumGrid may pass either the generated slug or the Apple Music ID.
-    const album =
-      albumResults.find((a) => a.appleId === albumIdOrSlug) ||
-      albumResults.find(
-        (a) =>
-          generateClientAlbumSlug(a.artistName, a.albumTitle) === albumIdOrSlug,
-      );
-    if (!album) return;
+  const handleAlbumClick = (album: { id: string; album_title: string; artist_name: string; year?: number; artwork_url?: string; apple_music_id?: string; slug?: string }, e: React.MouseEvent) => {
+    // Convert back to the format expected by createOrNavigateToAlbum
+    const appleAlbum = albumResults.find((a) => a.appleId === album.id);
+    if (!appleAlbum) return;
 
     // Fire and forget - navigation happens inside createOrNavigateToAlbum
-    createOrNavigateToAlbum(album, navigate, (error) => {
+    createOrNavigateToAlbum(appleAlbum, navigate, (error) => {
       toast({
         title: "Error",
         description: "Could not save album. Please try again.",

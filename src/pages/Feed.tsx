@@ -352,9 +352,8 @@ const Feed = () => {
                     artistName={activity.albums?.artist_name || ""}
                     year={activity.albums?.year ?? undefined}
                     coverUrl={activity.albums?.artwork_url || undefined}
-                    href={activity.albums ? `/album/${activity.albums.slug}` : undefined}
                     onClick={() => activity.albums && navigate(`/album/${activity.albums.slug}`)}
-                    footer={<span className="text-xs md:text-sm text-muted-foreground truncate">{activity.profiles.username}</span>}
+                    footer={<span className="text-xs md:text-sm text-white/80 truncate">{activity.profiles.username}</span>}
                     showQuickActions={!!userId}
                     isFavorite={status?.isFavorite}
                     isCurrent={status?.isCurrent}
@@ -387,9 +386,8 @@ const Feed = () => {
                     artistName={activity.albums?.artist_name || ""}
                     year={activity.albums?.year ?? undefined}
                     coverUrl={activity.albums?.artwork_url || undefined}
-                    href={activity.albums ? `/album/${activity.albums.slug}` : undefined}
                     onClick={() => activity.albums && navigate(`/album/${activity.albums.slug}`)}
-                    footer={<span className="text-xs md:text-sm text-muted-foreground truncate">{activity.profiles.username}</span>}
+                    footer={<span className="text-xs md:text-sm text-white/80 truncate">{activity.profiles.username}</span>}
                     showQuickActions={!!userId}
                     isFavorite={status?.isFavorite}
                     isCurrent={status?.isCurrent}
