@@ -23,10 +23,10 @@ const App = () => (
   <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <AlbumModalProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <AlbumModalProvider>
             <Routes>
               <Route path="/" element={<Landing />} />
               <Route path="/reset-password" element={<ResetPassword />} />
@@ -43,8 +43,8 @@ const App = () => (
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
-          </BrowserRouter>
-        </AlbumModalProvider>
+          </AlbumModalProvider>
+        </BrowserRouter>
         <Analytics />
       </TooltipProvider>
     </QueryClientProvider>
