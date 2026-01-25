@@ -24,12 +24,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import CreateListDialog from "./CreateListDialog";
-import EditorialNotes from "./EditorialNotes";
-import PeopleGrid from "./PeopleGrid";
-import ListGrid from "./ListGrid";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
 interface Album {
@@ -51,25 +47,6 @@ interface AlbumDetails {
     trackNumber: number;
     previewUrl: string | null;
   }[];
-}
-
-interface StatusUser {
-  id: string;
-  username: string;
-  first_name: string | null;
-  last_name: string | null;
-  avatar_url: string | null;
-}
-
-interface List {
-  id: string;
-  title: string;
-  description: string | null;
-  profiles: {
-    username: string;
-  };
-  artwork_url?: string | null;
-  album_count?: number;
 }
 
 interface AlbumDetailModalProps {
@@ -128,22 +105,15 @@ const AlbumDetailModal = ({ album, open, onOpenChange }: AlbumDetailModalProps) 
   const [albumDetails, setAlbumDetails] = useState<AlbumDetails | null>(null);
   const [loadingDetails, setLoadingDetails] = useState(false);
   const [userLists, setUserLists] = useState<{ id: string; title: string; containsAlbum: boolean }[]>([]);
-  const [lists, setLists] = useState<List[]>([]);
-  const [currentUsers, setCurrentUsers] = useState<StatusUser[]>([]);
-  const [favoriteUsers, setFavoriteUsers] = useState<StatusUser[]>([]);
   const [createListDialogOpen, setCreateListDialogOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState("details");
 
+  // Reset state when album changes
   // Reset state when album changes
   useEffect(() => {
     if (!album) return;
     
     setAlbumDetails(null);
     setUserLists([]);
-    setLists([]);
-    setCurrentUsers([]);
-    setFavoriteUsers([]);
-    setActiveTab("details");
   }, [album?.id]);
 
   // Load user auth and statuses
@@ -238,101 +208,6 @@ const AlbumDetailModal = ({ album, open, onOpenChange }: AlbumDetailModalProps) 
     loadUserLists();
   }, [userId, album?.id, open]);
 
-  // Load lists containing this album
-  useEffect(() => {
-    if (!album?.id || !open) return;
-
-    const loadLists = async () => {
-      const { data: listItemsData } = await supabase
-        .from("list_items")
-        .select("lists(id, title, description, user_id, profiles(username))")
-        .eq("album_id", album.id);
-
-      if (listItemsData) {
-        const listsWithDetails = await Promise.all(
-          listItemsData
-            .map((item: any) => item.lists)
-            .filter(Boolean)
-            .map(async (list: any) => {
-              const { data: firstItem } = await supabase
-                .from("list_items")
-                .select("albums(artwork_url)")
-                .eq("list_id", list.id)
-                .order("position", { ascending: true })
-                .limit(1)
-                .maybeSingle();
-
-              const { count } = await supabase
-                .from("list_items")
-                .select("*", { count: "exact", head: true })
-                .eq("list_id", list.id);
-
-              return {
-                ...list,
-                artwork_url: firstItem?.albums?.artwork_url || null,
-                album_count: count || 0,
-              };
-            })
-        );
-        setLists(listsWithDetails);
-      }
-    };
-
-    loadLists();
-  }, [album?.id, open]);
-
-  // Load status users
-  useEffect(() => {
-    if (!album?.id || !open) return;
-
-    const loadStatusUsers = async () => {
-      const [currentStatuses, favoriteStatuses] = await Promise.all([
-        supabase
-          .from("statuses")
-          .select("user_id, profiles(id, username, first_name, last_name, avatar_url)")
-          .eq("album_id", album.id)
-          .eq("type", "current")
-          .order("created_at", { ascending: false }),
-        supabase
-          .from("statuses")
-          .select("user_id, profiles(id, username, first_name, last_name, avatar_url)")
-          .eq("album_id", album.id)
-          .eq("type", "favorite")
-          .order("created_at", { ascending: false }),
-      ]);
-
-      if (currentStatuses.data) {
-        const users = currentStatuses.data
-          .map((s: any) => s.profiles)
-          .filter(Boolean)
-          .map((p: any) => ({
-            id: p.id,
-            username: p.username,
-            first_name: p.first_name,
-            last_name: p.last_name,
-            avatar_url: p.avatar_url,
-          }));
-        setCurrentUsers(users);
-      }
-
-      if (favoriteStatuses.data) {
-        const users = favoriteStatuses.data
-          .map((s: any) => s.profiles)
-          .filter(Boolean)
-          .map((p: any) => ({
-            id: p.id,
-            username: p.username,
-            first_name: p.first_name,
-            last_name: p.last_name,
-            avatar_url: p.avatar_url,
-          }));
-        setFavoriteUsers(users);
-      }
-    };
-
-    loadStatusUsers();
-  }, [album?.id, open]);
-
   const toggleFavorite = async () => {
     if (!userId || !album?.id || isFavoritePending) return;
     
@@ -354,7 +229,6 @@ const AlbumDetailModal = ({ album, open, onOpenChange }: AlbumDetailModalProps) 
           .eq("type", "favorite");
         
         setIsFavorite(false);
-        setFavoriteUsers((prev) => prev.filter((u) => u.id !== userId));
         toast.success("Removed from favorites");
       } else {
         await supabase.from("statuses").insert({
@@ -401,7 +275,6 @@ const AlbumDetailModal = ({ album, open, onOpenChange }: AlbumDetailModalProps) 
           .eq("type", "current");
         
         setIsCurrent(false);
-        setCurrentUsers((prev) => prev.filter((u) => u.id !== userId));
         toast.success("Removed from currents");
       } else {
         await supabase.from("statuses").insert({
@@ -628,58 +501,10 @@ const AlbumDetailModal = ({ album, open, onOpenChange }: AlbumDetailModalProps) 
                     </TooltipProvider>
                   )}
 
-                  {/* Tabs for details */}
-                  <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-4">
-                    <TabsList className="w-full justify-start">
-                      <TabsTrigger value="details">Details</TabsTrigger>
-                      <TabsTrigger value="currents">Currents</TabsTrigger>
-                      <TabsTrigger value="favorites">Favorites</TabsTrigger>
-                      <TabsTrigger value="lists">Lists</TabsTrigger>
-                    </TabsList>
-                    
-                    <TabsContent value="details" className="mt-4">
-                      {loadingDetails ? (
-                        <div className="flex justify-center py-8">
-                          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-                        </div>
-                      ) : (
-                        <div className="space-y-4">
-                          {albumDetails?.editorialNotes && (
-                            <EditorialNotes content={albumDetails.editorialNotes} />
-                          )}
-                          <TrackList tracks={albumDetails?.tracks} />
-                        </div>
-                      )}
-                    </TabsContent>
-                    
-                    <TabsContent value="currents" className="mt-4">
-                      <PeopleGrid
-                        people={currentUsers}
-                        emptyMessage="No currents yet"
-                        currentUserId={userId}
-                      />
-                    </TabsContent>
-                    
-                    <TabsContent value="favorites" className="mt-4">
-                      <PeopleGrid
-                        people={favoriteUsers}
-                        emptyMessage="No favorites yet"
-                        currentUserId={userId}
-                      />
-                    </TabsContent>
-                    
-                    <TabsContent value="lists" className="mt-4">
-                      <ListGrid
-                        lists={lists}
-                        showOwner
-                        onListClick={(listId) => {
-                          onOpenChange(false);
-                          navigate(`/list/${listId}`);
-                        }}
-                        emptyMessage="No lists yet"
-                      />
-                    </TabsContent>
-                  </Tabs>
+                  {/* Track list */}
+                  <div className="mt-4">
+                    <TrackList tracks={albumDetails?.tracks} loading={loadingDetails} />
+                  </div>
                 </div>
               </ScrollArea>
             </div>
