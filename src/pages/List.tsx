@@ -291,7 +291,7 @@ const List = () => {
       {/* List title with avatar - fixed center of viewport */}
       <div className="pointer-events-none fixed inset-0 flex items-center justify-center z-10">
         <button 
-          className="flex items-center gap-4 pointer-events-auto cursor-pointer transition-transform duration-300 ease-in-out hover:scale-105"
+          className="group flex items-center gap-4 pointer-events-auto cursor-pointer"
           onClick={() => navigate(`/u/${list.profiles.username}`)}
         >
           <Avatar className="w-16 h-16 shadow-lg">
@@ -300,7 +300,7 @@ const List = () => {
               {list.profiles.username[0].toUpperCase()}
             </AvatarFallback>
           </Avatar>
-          <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)] text-center">
+          <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)] group-hover:underline underline-offset-8 decoration-2 text-center">
             {list.title}
           </h1>
         </button>

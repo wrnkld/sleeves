@@ -318,7 +318,7 @@ const Profile = () => {
       {/* Username + avatar - scrollable on mobile, fixed center on desktop */}
       <div className="flex items-center justify-center py-16 md:py-0 md:pointer-events-none md:fixed md:inset-0 z-10">
         <button 
-          className="flex items-center gap-4 md:pointer-events-auto cursor-pointer transition-transform duration-300 ease-in-out hover:scale-105"
+          className="group flex items-center gap-4 md:pointer-events-auto cursor-pointer"
           onClick={() => openModal(isOwnProfile ? "edit" : "followers")}
         >
           <Avatar className="w-16 h-16 shadow-lg">
@@ -327,7 +327,7 @@ const Profile = () => {
               {profile.username[0].toUpperCase()}
             </AvatarFallback>
           </Avatar>
-          <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)]">
+          <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)] group-hover:underline underline-offset-8 decoration-2">
             {profile.username}
           </h1>
         </button>
