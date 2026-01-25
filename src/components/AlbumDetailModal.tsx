@@ -384,15 +384,16 @@ const AlbumDetailModal = ({ album, open, onOpenChange }: AlbumDetailModalProps) 
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-4xl p-0 gap-0 overflow-hidden max-h-[90vh] md:max-h-none">
+        <DialogContent className="max-w-4xl p-0 gap-0 overflow-hidden max-h-[90vh] landscape:max-h-[95vh] md:max-h-none">
           <VisuallyHidden>
             <DialogTitle>{album.album_title} by {album.artist_name}</DialogTitle>
           </VisuallyHidden>
 
-          <div className="flex flex-col md:flex-row h-full max-h-[90vh] md:max-h-none">
-            {/* Left: Album artwork - square aspect ratio, flexible on mobile */}
-            <div className="w-full md:w-1/2 flex-shrink-0 bg-muted">
-              <div className="aspect-square w-full">
+          {/* Use side-by-side in landscape (any device) or md+ screens */}
+          <div className="flex flex-col landscape:flex-row md:flex-row h-full max-h-[90vh] landscape:max-h-[95vh] md:max-h-none">
+            {/* Left: Album artwork - square aspect ratio */}
+            <div className="w-full landscape:w-1/2 md:w-1/2 flex-shrink-0 bg-muted landscape:max-h-[95vh]">
+              <div className="aspect-square w-full landscape:h-full landscape:aspect-auto md:aspect-square">
                 {album.artwork_url ? (
                   <img
                     src={album.artwork_url.replace("600x600", "1200x1200")}
@@ -407,8 +408,8 @@ const AlbumDetailModal = ({ album, open, onOpenChange }: AlbumDetailModalProps) 
               </div>
             </div>
 
-            {/* Right: Album details - scrollable on mobile */}
-            <div className="w-full md:w-1/2 bg-background flex flex-col min-h-0 flex-1 md:aspect-square overflow-hidden">
+            {/* Right: Album details - scrollable */}
+            <div className="w-full landscape:w-1/2 md:w-1/2 bg-background flex flex-col min-h-0 flex-1 landscape:max-h-[95vh] md:aspect-square overflow-hidden">
               <ScrollArea className="flex-1 h-full">
                 <div className="p-6 space-y-4">
                   {/* Album info - centered */}
