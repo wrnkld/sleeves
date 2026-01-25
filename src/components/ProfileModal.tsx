@@ -245,7 +245,7 @@ export function ProfileModal({
   const renderUserList = (type: "followers" | "following") => {
     if (loading) {
       return (
-        <div className="min-h-[200px] flex items-center justify-center">
+        <div className="flex items-center justify-center h-full">
           {showLoader ? (
             <FullScreenLoader className="py-2" />
           ) : (
@@ -257,14 +257,14 @@ export function ProfileModal({
 
     if (users.length === 0) {
       return (
-        <p className="text-sm text-muted-foreground py-4 min-h-[200px]">
+        <p className="text-sm text-muted-foreground py-4">
           {type === "followers" ? "No followers yet" : "Not following anyone yet"}
         </p>
       );
     }
 
     return (
-      <div className="min-h-[200px]">
+      <div>
         {users.map((user, index) => (
           <div 
             key={user.id}
@@ -338,15 +338,15 @@ export function ProfileModal({
             <DialogHeader>
               <DialogTitle>{profile.username}</DialogTitle>
             </DialogHeader>
-            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)}>
-              <TabsList className="w-full">
+            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)} className="flex flex-col flex-1 min-h-0">
+              <TabsList className="w-full flex-shrink-0">
                 {isOwnProfile && <TabsTrigger value="edit" className="flex-1">Profile</TabsTrigger>}
                 <TabsTrigger value="followers" className="flex-1">Followers</TabsTrigger>
                 <TabsTrigger value="following" className="flex-1">Following</TabsTrigger>
               </TabsList>
 
               {isOwnProfile && (
-                <TabsContent value="edit" className="mt-4 space-y-4">
+                <TabsContent value="edit" className="mt-4 space-y-4 flex-1 overflow-y-auto">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="first-name">First name</Label>
@@ -421,11 +421,11 @@ export function ProfileModal({
                 </TabsContent>
               )}
 
-              <TabsContent value="followers" className="mt-4 flex-1 overflow-y-auto">
+              <TabsContent value="followers" className="mt-4 flex-1 overflow-y-auto min-h-[300px]">
                 {renderUserList("followers")}
               </TabsContent>
 
-              <TabsContent value="following" className="mt-4 flex-1 overflow-y-auto">
+              <TabsContent value="following" className="mt-4 flex-1 overflow-y-auto min-h-[300px]">
                 {renderUserList("following")}
               </TabsContent>
             </Tabs>
