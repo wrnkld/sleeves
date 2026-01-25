@@ -553,8 +553,8 @@ const Profile = () => {
 
   return (
     <div className="relative">
-      {/* Username + avatar - fixed center of viewport */}
-      <div className="pointer-events-none fixed inset-0 flex items-center justify-center z-10">
+      {/* Username + avatar - scrollable on mobile, fixed center on desktop */}
+      <div className="flex items-center justify-center py-16 md:py-0 md:pointer-events-none md:fixed md:inset-0 z-10">
         <div className="flex flex-col items-center gap-3">
           <Avatar className="w-16 h-16 shadow-lg">
             {profile.avatar_url && <AvatarImage src={profile.avatar_url} />}
@@ -565,7 +565,7 @@ const Profile = () => {
           <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-lg">
             {profile.username}
           </h1>
-          <div className="pointer-events-auto flex gap-4 text-sm text-muted-foreground">
+          <div className="md:pointer-events-auto flex gap-4 text-sm text-muted-foreground">
             <button
               onClick={() => { setFollowersModalType("followers"); setFollowersModalOpen(true); }}
               className="hover:text-foreground transition-colors"
@@ -580,7 +580,7 @@ const Profile = () => {
             </button>
           </div>
           {/* Action buttons */}
-          <div className="pointer-events-auto mt-2">
+          <div className="md:pointer-events-auto mt-2">
             {currentUserId === profile.id ? (
               <TooltipProvider>
                 <div className="flex gap-2 justify-center">
