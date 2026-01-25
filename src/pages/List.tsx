@@ -324,7 +324,7 @@ const List = () => {
 
       {/* Edit Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="sm:max-w-md max-h-[90vh] flex flex-col">
+        <DialogContent className="sm:max-w-md max-h-[70vh] flex flex-col">
           <DialogHeader>
             <DialogTitle>{showDeleteConfirm ? "Delete list" : "Edit list"}</DialogTitle>
           </DialogHeader>
