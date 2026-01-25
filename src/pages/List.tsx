@@ -332,17 +332,6 @@ const List = () => {
         albums={albums}
         onAlbumClick={(slug, e) => navigate(`/album/${slug}`)}
         emptyMessage="No albums yet"
-        showQuickActions={!!userId}
-        albumStatuses={statuses}
-        onToggleFavorite={toggleFavorite}
-        onToggleCurrent={toggleCurrent}
-        userId={userId || undefined}
-        onAlbumRemovedFromList={(listId, albumId) => {
-          // If the album was removed from THIS list, remove it from local state immediately
-          if (listId === id) {
-            setAlbums(prev => prev.filter(a => a.id !== albumId));
-          }
-        }}
       />
 
       {/* Edit Dialog */}

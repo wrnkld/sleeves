@@ -80,13 +80,6 @@ const SearchAlbumsTab = ({
         slug: generateClientAlbumSlug(album.artistName, album.albumTitle),
       }))}
       onAlbumClick={onAlbumClick}
-      showQuickActions={!!userId}
-      albumStatuses={statuses}
-      onToggleFavorite={toggleFavorite}
-      onToggleCurrent={toggleCurrent}
-      userId={userId || undefined}
-      dbAlbumIdMap={dbAlbumMap}
-      getDbAlbumId={getDbAlbumId}
     />
   );
 };

@@ -133,11 +133,6 @@ const ProfileAlbumsTab = ({
       albums={albums}
       onAlbumClick={(album, e) => handleAlbumClick(album as Album)}
       emptyMessage={emptyMessage}
-      showQuickActions={!!userId}
-      albumStatuses={statuses}
-      onToggleFavorite={handleToggleFavorite}
-      onToggleCurrent={handleToggleCurrent}
-      userId={userId || undefined}
     />
   );
 };

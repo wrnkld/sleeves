@@ -343,12 +343,6 @@ const Feed = () => {
                       slug: activity.albums.slug,
                     })}
                     footer={<span className="text-xs md:text-sm text-white/80 truncate">{activity.profiles.username}</span>}
-                    showQuickActions={!!userId}
-                    isFavorite={status?.isFavorite}
-                    isCurrent={status?.isCurrent}
-                    onToggleFavorite={handleToggleFavorite}
-                    onToggleCurrent={handleToggleCurrent}
-                    userId={userId || undefined}
                   />
                 );
               })}
@@ -385,12 +379,6 @@ const Feed = () => {
                       slug: activity.albums.slug,
                     })}
                     footer={<span className="text-xs md:text-sm text-white/80 truncate">{activity.profiles.username}</span>}
-                    showQuickActions={!!userId}
-                    isFavorite={status?.isFavorite}
-                    isCurrent={status?.isCurrent}
-                    onToggleFavorite={handleToggleFavorite}
-                    onToggleCurrent={handleToggleCurrent}
-                    userId={userId || undefined}
                   />
                 );
               })}
