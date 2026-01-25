@@ -38,7 +38,7 @@ const AlbumCard = ({
           handleClick(e as unknown as React.MouseEvent);
         }
       }}
-      className="group relative cursor-pointer bg-muted hover:bg-accent transition-colors duration-300 ease-in-out"
+      className="group relative cursor-pointer bg-muted hover:bg-foreground/10 transition-colors duration-300 ease-in-out"
     >
       {/* Force square aspect ratio */}
       <div className="w-full pb-[100%] relative">
