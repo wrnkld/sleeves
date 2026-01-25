@@ -318,23 +318,18 @@ const Profile = () => {
       {/* Username + avatar - scrollable on mobile, fixed center on desktop */}
       <div className="flex items-center justify-center py-16 md:py-0 md:pointer-events-none md:fixed md:inset-0 z-10">
         <button 
-          className="flex flex-col items-center gap-3 md:pointer-events-auto cursor-pointer hover:opacity-80 transition-opacity"
+          className="flex items-center gap-4 md:pointer-events-auto cursor-pointer hover:opacity-80 transition-opacity"
           onClick={() => openModal(isOwnProfile ? "edit" : "followers")}
         >
-          <div className="flex items-center gap-4">
-            <Avatar className="w-16 h-16 shadow-lg">
-              {profile.avatar_url && <AvatarImage src={profile.avatar_url} />}
-              <AvatarFallback className={`text-2xl text-white ${getAvatarColor(profile.id)}`}>
-                {profile.username[0].toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-lg">
-              {profile.username}
-            </h1>
-          </div>
-          <div className="text-sm text-muted-foreground">
-            <strong className="font-semibold text-foreground">{followerCount}</strong> followers
-          </div>
+          <Avatar className="w-16 h-16 shadow-lg">
+            {profile.avatar_url && <AvatarImage src={profile.avatar_url} />}
+            <AvatarFallback className={`text-2xl text-white ${getAvatarColor(profile.id)}`}>
+              {profile.username[0].toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+          <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-lg">
+            {profile.username}
+          </h1>
         </button>
       </div>
 
