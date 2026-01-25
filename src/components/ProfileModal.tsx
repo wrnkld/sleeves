@@ -244,16 +244,20 @@ export function ProfileModal({
 
   const renderUserList = (type: "followers" | "following") => {
     if (loading) {
-      return showLoader ? (
-        <FullScreenLoader className="py-2" />
-      ) : (
-        <div className="py-4" aria-busy="true" />
+      return (
+        <div className="min-h-[200px] flex items-center justify-center">
+          {showLoader ? (
+            <FullScreenLoader className="py-2" />
+          ) : (
+            <div className="py-4" aria-busy="true" />
+          )}
+        </div>
       );
     }
 
     if (users.length === 0) {
       return (
-        <p className="text-sm text-muted-foreground py-4">
+        <p className="text-sm text-muted-foreground py-4 min-h-[200px]">
           {type === "followers" ? "No followers yet" : "Not following anyone yet"}
         </p>
       );
