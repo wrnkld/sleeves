@@ -364,12 +364,12 @@ const List = () => {
                     ) : (
                       <>
                         <p className="text-sm text-muted-foreground mt-1">Drag to reorder. First album is the cover.</p>
-                        <div ref={albumListRef} className="border rounded-md overflow-hidden mt-2">
+                        <div ref={albumListRef} className="mt-2">
                         {editedAlbums.map((album, index) => (
                           <div 
                             key={album.id}
                             data-album-item
-                            className={`flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 border-b last:border-b-0 bg-background touch-none
+                            className={`flex items-center gap-1.5 sm:gap-2 py-2 touch-none ${index < editedAlbums.length - 1 ? 'border-b' : ''}
                               ${draggedIndex === index ? 'opacity-60 bg-muted' : ''}
                             `}
                             draggable
@@ -388,14 +388,13 @@ const List = () => {
                               <p className="text-xs sm:text-sm font-medium truncate">{album.album_title}</p>
                               <p className="text-[10px] sm:text-xs text-muted-foreground truncate">{album.artist_name}</p>
                             </div>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="flex-shrink-0 h-7 w-7 sm:h-8 sm:w-8"
+                            <button
+                              type="button"
+                              className="flex-shrink-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                               onClick={() => handleRemoveAlbum(album.id)}
                             >
-                              <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                            </Button>
+                              <X className="h-4 w-4" />
+                            </button>
                           </div>
                         ))}
                         </div>
