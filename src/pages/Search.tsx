@@ -177,6 +177,7 @@ const Search = () => {
           return {
             ...list,
             artwork_url: details?.artwork_url || null,
+            artwork_stack: details?.artwork_stack || [],
             album_count: details?.album_count || 0,
           };
         });

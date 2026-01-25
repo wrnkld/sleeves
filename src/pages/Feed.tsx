@@ -36,6 +36,7 @@ interface Activity {
   } | null;
   listAlbumCount?: number;
   listArtworkUrl?: string | null;
+  listArtworkStack?: string[];
 }
 
 const Feed = () => {
@@ -127,6 +128,7 @@ const Feed = () => {
               const details = listDetails.get(activity.lists.id);
               activity.listAlbumCount = details?.album_count || 0;
               activity.listArtworkUrl = details?.artwork_url || null;
+              activity.listArtworkStack = details?.artwork_stack || [];
             }
           });
         }
@@ -206,6 +208,7 @@ const Feed = () => {
                 id={activity.lists.id}
                 title={activity.lists.title}
                 artworkUrl={activity.listArtworkUrl}
+                artworkStack={activity.listArtworkStack}
                 albumCount={activity.listAlbumCount}
                 ownerUsername={activity.profiles.username}
                 href={`/list/${activity.lists.id}`}

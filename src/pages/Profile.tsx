@@ -264,6 +264,7 @@ const Profile = () => {
           return {
             ...list,
             artwork_url: details?.artwork_url || null,
+            artwork_stack: details?.artwork_stack || [],
             album_count: details?.album_count || 0,
             profiles: list.profiles,
           };
@@ -345,6 +346,7 @@ const Profile = () => {
         return {
           ...list,
           artwork_url: details?.artwork_url || null,
+          artwork_stack: details?.artwork_stack || [],
           album_count: details?.album_count || 0,
           profiles: list.profiles,
         };
