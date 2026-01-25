@@ -33,7 +33,7 @@ const ListCard = ({ id, title, artworkUrl, albumCount = 0, ownerUsername, href, 
       {/* Force square aspect ratio */}
       <div className="w-full pb-[100%] relative">
         {/* Absolutely positioned content to fill the square */}
-        <div className="absolute inset-0 flex items-center justify-center p-[12%]">
+        <div className="absolute inset-0 flex items-center justify-center p-[16%]">
           {/* List artwork with shadow */}
           {artworkUrl ? (
             <img
