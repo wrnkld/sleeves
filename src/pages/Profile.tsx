@@ -780,7 +780,7 @@ const Profile = () => {
             <TabsTrigger value="lists">Lists</TabsTrigger>
           </TabsList>
         </div>
-        <TabsContent value="favorites" className="mt-6">
+        <TabsContent value="favorites" className="mt-0">
           <ProfileAlbumsTab
             albums={favorites}
             emptyMessage="No favorites yet"
@@ -789,7 +789,7 @@ const Profile = () => {
             onCurrentRemoved={(id) => setCurrent(prev => prev.filter(a => a.id !== id))}
           />
         </TabsContent>
-        <TabsContent value="currents" className="mt-6">
+        <TabsContent value="currents" className="mt-0">
           <ProfileAlbumsTab
             albums={current}
             emptyMessage="No currents yet"
@@ -798,13 +798,13 @@ const Profile = () => {
             onCurrentRemoved={(id) => setCurrent(prev => prev.filter(a => a.id !== id))}
           />
         </TabsContent>
-        <TabsContent value="lists" className="mt-6">
+        <TabsContent value="lists" className="mt-0">
           {lists.length === 0 ? (
             <div className="text-center text-muted-foreground py-8">
               No lists yet
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0 -mt-[1px]">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
               {lists.map((list) => (
                 <ListCard
                   key={list.id}
