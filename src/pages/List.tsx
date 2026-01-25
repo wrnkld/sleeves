@@ -291,7 +291,7 @@ const List = () => {
       {/* List title with avatar - fixed center of viewport */}
       <div className="pointer-events-none fixed inset-0 flex items-center justify-center z-10">
         <button 
-          className="flex items-center gap-4 pointer-events-auto cursor-pointer hover:opacity-80 transition-opacity"
+          className="flex items-center gap-4 pointer-events-auto cursor-pointer transition-transform duration-300 ease-in-out hover:scale-105"
           onClick={() => navigate(`/u/${list.profiles.username}`)}
         >
           <Avatar className="w-16 h-16 shadow-lg">
