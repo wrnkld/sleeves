@@ -713,6 +713,21 @@ const Profile = () => {
                       <Button
                         variant="outline"
                         size="icon"
+                        onClick={() => setCreateListOpen(true)}
+                      >
+                        <ListPlus className="w-4 h-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>New list</p>
+                    </TooltipContent>
+                  </Tooltip>
+                  
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="icon"
                         onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
                         className={theme === "dark" ? "bg-accent w-auto px-2 gap-1" : ""}
                       >
@@ -785,38 +800,11 @@ const Profile = () => {
         </TabsContent>
         <TabsContent value="lists" className="mt-6">
           {lists.length === 0 ? (
-            <div className="text-center py-8">
-              <p className="text-muted-foreground">No lists yet</p>
-              {currentUserId === profile.id && (
-                <Button
-                  variant="outline"
-                  size="xs"
-                  onClick={() => setCreateListOpen(true)}
-                  className="mt-3"
-                >
-                  New
-                </Button>
-              )}
+            <div className="text-center text-muted-foreground py-8">
+              No lists yet
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0 -mt-[1px]">
-              {/* Add List card - only for own profile */}
-              {currentUserId === profile.id && (
-                <button
-                  type="button"
-                  onClick={() => setCreateListOpen(true)}
-                  className="block cursor-pointer hover:bg-hover-overlay transition-colors duration-500 ease-in-out px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 bg-background text-left border border-border -mr-[1px] -mb-[1px] gradient-border-grid hover:z-10 focus-within:z-10"
-                >
-                  <div className="aspect-square bg-muted mx-auto mb-3 max-w-32 sm:max-w-36 md:max-w-40 flex items-center justify-center text-foreground">
-                    <ListPlus className="w-5 h-5" />
-                  </div>
-                  <div className="space-y-1 text-center">
-                    <p className="text-xs md:text-sm text-muted-foreground">&nbsp;</p>
-                    <p className="text-sm md:text-base font-medium truncate">New list</p>
-                    <p className="text-xs md:text-sm text-muted-foreground">&nbsp;</p>
-                  </div>
-                </button>
-              )}
               {lists.map((list) => (
                 <ListCard
                   key={list.id}
