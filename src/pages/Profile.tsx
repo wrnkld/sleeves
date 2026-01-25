@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import AlbumCard from "@/components/AlbumCard";
 import ListCard from "@/components/ListCard";
 import CreateListDialog from "@/components/CreateListDialog";
-import { ProfileModal } from "@/components/ProfileModal";
+import { ProfilePanel } from "@/components/ProfilePanel";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -398,8 +398,8 @@ const Profile = () => {
         />
       )}
 
-      {/* Profile Modal - contains Edit, Followers, Following tabs */}
-      <ProfileModal
+      {/* Profile Panel - slides in from right with Edit, Followers, Following tabs */}
+      <ProfilePanel
         open={profileModalOpen}
         onOpenChange={setProfileModalOpen}
         profile={profile}
