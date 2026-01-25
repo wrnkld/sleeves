@@ -5,13 +5,7 @@ import AlbumGrid from "@/components/AlbumGrid";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Pencil, X, GripVertical } from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { X, GripVertical } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import FullScreenLoader from "@/components/FullScreenLoader";
@@ -292,7 +286,13 @@ const List = () => {
       <div className="pointer-events-none fixed inset-0 flex items-center justify-center z-10">
         <button 
           className="group flex items-center gap-4 pointer-events-auto cursor-pointer"
-          onClick={() => navigate(`/u/${list.profiles.username}`)}
+          onClick={() => {
+            if (isOwner) {
+              handleEditClick();
+            } else {
+              navigate(`/u/${list.profiles.username}`);
+            }
+          }}
         >
           <Avatar className="w-16 h-16 shadow-lg">
             {list.profiles.avatar_url && <AvatarImage src={list.profiles.avatar_url} />}
@@ -305,28 +305,6 @@ const List = () => {
           </h1>
         </button>
       </div>
-
-      {/* Edit button - fixed top right */}
-      {isOwner && (
-        <div className="fixed top-20 right-4 z-20">
-          <TooltipProvider delayDuration={300}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={handleEditClick}
-                >
-                  <Pencil className="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Edit list</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
-      )}
 
       <AlbumGrid
         albums={albums}
