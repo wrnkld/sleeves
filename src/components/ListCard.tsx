@@ -48,7 +48,7 @@ const ListCard = ({ id, title, artworkUrl, artworkStack = [], albumCount = 0, ow
                 alt=""
                 className="absolute w-full h-full object-cover shadow-[0_4px_20px_rgba(0,0,0,0.2)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.4)]"
                 style={{ 
-                  transform: 'translate(8%, 8%)',
+                  transform: 'translateX(8%)',
                   zIndex: 1,
                 }}
               />
@@ -61,7 +61,7 @@ const ListCard = ({ id, title, artworkUrl, artworkStack = [], albumCount = 0, ow
                 alt=""
                 className="absolute w-full h-full object-cover shadow-[0_6px_25px_rgba(0,0,0,0.22)] dark:shadow-[0_6px_25px_rgba(0,0,0,0.45)]"
                 style={{ 
-                  transform: 'translate(4%, 4%)',
+                  transform: 'translateX(4%)',
                   zIndex: 2,
                 }}
               />
