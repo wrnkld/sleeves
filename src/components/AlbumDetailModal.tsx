@@ -384,33 +384,35 @@ const AlbumDetailModal = ({ album, open, onOpenChange }: AlbumDetailModalProps) 
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-4xl p-0 gap-0 overflow-hidden">
+        <DialogContent className="max-w-4xl p-0 gap-0 overflow-hidden max-h-[90vh] md:max-h-none">
           <VisuallyHidden>
             <DialogTitle>{album.album_title} by {album.artist_name}</DialogTitle>
           </VisuallyHidden>
 
-          <div className="flex flex-col md:flex-row">
-            {/* Left: Album artwork - square aspect ratio */}
-            <div className="w-full md:w-1/2 flex-shrink-0 aspect-square bg-muted">
-              {album.artwork_url ? (
-                <img
-                  src={album.artwork_url.replace("600x600", "1200x1200")}
-                  alt={`${album.album_title} by ${album.artist_name}`}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                  No cover
-                </div>
-              )}
+          <div className="flex flex-col md:flex-row h-full max-h-[90vh] md:max-h-none">
+            {/* Left: Album artwork - square aspect ratio, flexible on mobile */}
+            <div className="w-full md:w-1/2 flex-shrink-0 bg-muted">
+              <div className="aspect-square w-full">
+                {album.artwork_url ? (
+                  <img
+                    src={album.artwork_url.replace("600x600", "1200x1200")}
+                    alt={`${album.album_title} by ${album.artist_name}`}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                    No cover
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* Right: Album details - height matches artwork on desktop */}
-            <div className="w-full md:w-1/2 bg-background flex flex-col md:aspect-square overflow-hidden">
+            {/* Right: Album details - scrollable on mobile */}
+            <div className="w-full md:w-1/2 bg-background flex flex-col min-h-0 flex-1 md:aspect-square overflow-hidden">
               <ScrollArea className="flex-1 h-full">
                 <div className="p-6 space-y-4">
-                  {/* Album info */}
-                  <div className="space-y-2">
+                  {/* Album info - centered */}
+                  <div className="space-y-1 text-center">
                     <p
                       className="text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
                       onClick={handleArtistClick}
@@ -420,86 +422,6 @@ const AlbumDetailModal = ({ album, open, onOpenChange }: AlbumDetailModalProps) 
                     <h2 className="text-xl font-bold">{album.album_title}</h2>
                     <p className="text-sm text-muted-foreground">{album.year || "—"}</p>
                   </div>
-
-                  {/* Action buttons */}
-                  {userId && (
-                    <TooltipProvider>
-                      <div className="flex gap-2">
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              variant="outline"
-                              onClick={toggleCurrent}
-                              disabled={isCurrentPending}
-                              className={`h-8 rounded-md transition-colors duration-200 ${
-                                isCurrent ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"
-                              }`}
-                            >
-                              <Headphones className="w-4 h-4 flex-shrink-0" />
-                              {isCurrent && <Check className="w-3 h-3 flex-shrink-0" />}
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>{isCurrent ? "Remove from currents" : "Add to currents"}</p>
-                          </TooltipContent>
-                        </Tooltip>
-
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              variant="outline"
-                              onClick={toggleFavorite}
-                              disabled={isFavoritePending}
-                              className={`h-8 rounded-md transition-colors duration-200 ${
-                                isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"
-                              }`}
-                            >
-                              <Heart className="w-4 h-4 flex-shrink-0" />
-                              {isFavorite && <Check className="w-3 h-3 flex-shrink-0" />}
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>{isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
-                          </TooltipContent>
-                        </Tooltip>
-
-                        <DropdownMenu>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="outline" size="icon" className="h-8 w-8 rounded-md">
-                                  <ListPlus className="w-4 h-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <p>Add to list</p>
-                            </TooltipContent>
-                          </Tooltip>
-                          <DropdownMenuContent align="start" className="w-56 rounded-md">
-                            <DropdownMenuItem onClick={() => setCreateListDialogOpen(true)}>
-                              New list
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            {userLists.length === 0 ? (
-                              <DropdownMenuItem disabled>No lists yet</DropdownMenuItem>
-                            ) : (
-                              userLists.map((list) => (
-                                <DropdownMenuItem
-                                  key={list.id}
-                                  onClick={() => handleAddToList(list.id, list.containsAlbum)}
-                                  className="flex items-center justify-between"
-                                >
-                                  <span>{list.title}</span>
-                                  {list.containsAlbum && <Check className="w-4 h-4 text-muted-foreground" />}
-                                </DropdownMenuItem>
-                              ))
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    </TooltipProvider>
-                  )}
 
                   {/* Track list */}
                   <div className="mt-4">
