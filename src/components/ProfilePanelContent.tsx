@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "next-themes";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -23,9 +22,7 @@ interface FollowUser {
   isFollowedByCurrentUser?: boolean;
 }
 
-interface ProfileModalProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+interface ProfilePanelProps {
   profile: {
     id: string;
     username: string;
@@ -35,26 +32,27 @@ interface ProfileModalProps {
   };
   currentUserId: string | null;
   isOwnProfile: boolean;
-  initialTab?: "edit" | "followers" | "following";
+  activeTab: "edit" | "followers" | "following";
+  onTabChange: (tab: "edit" | "followers" | "following") => void;
   onFollowChange?: () => void;
   onProfileUpdated?: (profile: { username: string; first_name?: string | null; last_name?: string | null; avatar_url?: string }) => void;
   onSignOut?: () => void;
+  onClose: () => void;
 }
 
-export function ProfileModal({
-  open,
-  onOpenChange,
+export function ProfilePanelContent({
   profile,
   currentUserId,
   isOwnProfile,
-  initialTab = "followers",
+  activeTab,
+  onTabChange,
   onFollowChange,
   onProfileUpdated,
   onSignOut,
-}: ProfileModalProps) {
+  onClose,
+}: ProfilePanelProps) {
   const navigate = useNavigate();
   const { theme, setTheme } = useTheme();
-  const [activeTab, setActiveTab] = useState(initialTab);
   const [users, setUsers] = useState<FollowUser[]>([]);
   const [loading, setLoading] = useState(false);
   const showLoader = useStableLoading(loading);
@@ -68,23 +66,20 @@ export function ProfileModal({
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // Reset tab when modal opens
+  // Reset form when profile changes
   useEffect(() => {
-    if (open) {
-      setActiveTab(initialTab);
-      setEditedUsername(profile.username);
-      setEditedFirstName(profile.first_name || "");
-      setEditedLastName(profile.last_name || "");
-      setShowDeleteConfirm(false);
-    }
-  }, [open, initialTab, profile]);
+    setEditedUsername(profile.username);
+    setEditedFirstName(profile.first_name || "");
+    setEditedLastName(profile.last_name || "");
+    setShowDeleteConfirm(false);
+  }, [profile]);
 
   // Load users when tab changes to followers/following
   useEffect(() => {
-    if (open && (activeTab === "followers" || activeTab === "following")) {
+    if (activeTab === "followers" || activeTab === "following") {
       loadUsers(activeTab);
     }
-  }, [open, activeTab, profile.id]);
+  }, [activeTab, profile.id]);
 
   const loadUsers = async (type: "followers" | "following") => {
     setLoading(true);
@@ -132,7 +127,7 @@ export function ProfileModal({
   };
 
   const handleUserClick = (username: string) => {
-    onOpenChange(false);
+    onClose();
     navigate(`/u/${username}`);
   };
 
@@ -198,7 +193,7 @@ export function ProfileModal({
       });
       
       toast.success("Profile updated");
-      onOpenChange(false);
+      onClose();
     } catch (error) {
       console.error("Error updating profile:", error);
       toast.error("Failed to update profile");
@@ -232,7 +227,7 @@ export function ProfileModal({
       await supabase.auth.signOut();
       
       toast.success("Account deleted");
-      onOpenChange(false);
+      onClose();
       navigate("/");
     } catch (error) {
       console.error("Error deleting account:", error);
@@ -245,7 +240,7 @@ export function ProfileModal({
   const renderUserList = (type: "followers" | "following") => {
     if (loading) {
       return (
-        <div className="flex items-center justify-center h-full">
+        <div className="flex items-center justify-center py-8">
           {showLoader ? (
             <FullScreenLoader className="py-2" />
           ) : (
@@ -264,18 +259,18 @@ export function ProfileModal({
     }
 
     return (
-      <div>
-        {users.map((user, index) => (
+      <div className="space-y-1">
+        {users.map((user) => (
           <div 
             key={user.id}
-            className="flex items-center gap-1.5 sm:gap-2 py-2"
+            className="flex items-center gap-3 py-2"
           >
             <Avatar 
-              className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
+              className="w-10 h-10 flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
               onClick={() => handleUserClick(user.username)}
             >
               {user.avatar_url && <AvatarImage src={user.avatar_url} alt={user.username} />}
-              <AvatarFallback className={`text-xs sm:text-sm text-white ${getAvatarColor(user.id)}`}>
+              <AvatarFallback className={`text-sm text-white ${getAvatarColor(user.id)}`}>
                 {user.username[0].toUpperCase()}
               </AvatarFallback>
             </Avatar>
@@ -283,7 +278,7 @@ export function ProfileModal({
               className="flex-1 min-w-0 overflow-hidden cursor-pointer hover:text-foreground transition-colors"
               onClick={() => handleUserClick(user.username)}
             >
-              <p className="text-xs sm:text-sm font-medium truncate">{user.username}</p>
+              <p className="text-sm font-medium truncate">{user.username}</p>
             </div>
             {currentUserId && currentUserId !== user.id && (
               <FollowButton
@@ -306,133 +301,119 @@ export function ProfileModal({
     );
   };
 
+  if (showDeleteConfirm) {
+    return (
+      <div className="space-y-4">
+        <p className="text-sm text-muted-foreground">
+          This action cannot be undone. This will permanently delete your account and remove all of your data.
+        </p>
+        <div className="flex gap-2">
+          <Button 
+            size="sm"
+            onClick={handleDeleteAccount}
+            disabled={isDeleting}
+          >
+            {isDeleting ? "Deleting..." : "Delete"}
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => setShowDeleteConfirm(false)}>
+            Cancel
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <Dialog open={open} onOpenChange={(open) => {
-      if (!open) setShowDeleteConfirm(false);
-      onOpenChange(open);
-    }}>
-      {/* Fixed-height dialog to prevent size jumping when switching tabs/loading */}
-      <DialogContent className="sm:max-w-md h-[70vh] max-h-[70vh] flex flex-col overflow-hidden">
-        {showDeleteConfirm ? (
-          <>
-            <DialogHeader>
-              <DialogTitle>Delete account</DialogTitle>
-              <DialogDescription>
-                This action cannot be undone. This will permanently delete your account and remove all of your data.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter className="flex-row justify-start">
-              <Button 
+    <Tabs value={activeTab} onValueChange={(v) => onTabChange(v as typeof activeTab)} className="flex flex-col flex-1 min-h-0">
+      <TabsList className="w-full">
+        {isOwnProfile && <TabsTrigger value="edit" className="flex-1">Profile</TabsTrigger>}
+        <TabsTrigger value="followers" className="flex-1">Followers</TabsTrigger>
+        <TabsTrigger value="following" className="flex-1">Following</TabsTrigger>
+      </TabsList>
+
+      {isOwnProfile && (
+        <TabsContent value="edit" className="mt-4 space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="first-name">First name</Label>
+              <Input
+                id="first-name"
+                value={editedFirstName}
+                onChange={(e) => setEditedFirstName(e.target.value)}
+                placeholder="First name"
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="last-name">Last name</Label>
+              <Input
+                id="last-name"
+                value={editedLastName}
+                onChange={(e) => setEditedLastName(e.target.value)}
+                placeholder="Last name"
+                className="mt-2"
+              />
+            </div>
+          </div>
+
+          <div>
+            <Label htmlFor="username">Username</Label>
+            <Input
+              id="username"
+              value={editedUsername}
+              onChange={(e) => setEditedUsername(e.target.value)}
+              placeholder="Username"
+              className="mt-2"
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="avatar">Avatar</Label>
+            <Input
+              id="avatar"
+              type="file"
+              accept="image/*"
+              onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}
+              className="mt-2"
+            />
+          </div>
+
+          <div className="flex items-center justify-between">
+            <Label htmlFor="dark-mode">Dark mode</Label>
+            <Switch
+              id="dark-mode"
+              checked={theme === "dark"}
+              onCheckedChange={(checked) => setTheme(checked ? "dark" : "light")}
+            />
+          </div>
+
+          <div className="flex justify-between w-full pt-4">
+            <div className="flex gap-2">
+              <Button
                 size="sm"
-                onClick={handleDeleteAccount}
-                disabled={isDeleting}
+                onClick={handleSaveProfile}
+                disabled={isSaving || !editedUsername.trim()}
               >
-                {isDeleting ? "Deleting..." : "Delete"}
+                {isSaving ? "Saving..." : "Save"}
               </Button>
-              <Button size="sm" variant="outline" onClick={() => setShowDeleteConfirm(false)}>
-                Cancel
+              <Button size="sm" variant="outline" onClick={onSignOut}>
+                Sign out
               </Button>
-            </DialogFooter>
-          </>
-        ) : (
-          <>
-            <DialogHeader>
-              <DialogTitle>{profile.username}</DialogTitle>
-            </DialogHeader>
-            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)} className="flex flex-col flex-1 min-h-0">
-              <TabsList className="w-full flex-shrink-0">
-                {isOwnProfile && <TabsTrigger value="edit" className="flex-1">Profile</TabsTrigger>}
-                <TabsTrigger value="followers" className="flex-1">Followers</TabsTrigger>
-                <TabsTrigger value="following" className="flex-1">Following</TabsTrigger>
-              </TabsList>
+            </div>
+            <Button size="sm" variant="outline" onClick={() => setShowDeleteConfirm(true)}>
+              Delete account
+            </Button>
+          </div>
+        </TabsContent>
+      )}
 
-              {isOwnProfile && (
-                <TabsContent value="edit" className="mt-4 space-y-4 flex-1 min-h-0 overflow-y-auto">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label htmlFor="first-name">First name</Label>
-                      <Input
-                        id="first-name"
-                        value={editedFirstName}
-                        onChange={(e) => setEditedFirstName(e.target.value)}
-                        placeholder="First name"
-                        className="mt-2"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="last-name">Last name</Label>
-                      <Input
-                        id="last-name"
-                        value={editedLastName}
-                        onChange={(e) => setEditedLastName(e.target.value)}
-                        placeholder="Last name"
-                        className="mt-2"
-                      />
-                    </div>
-                  </div>
+      <TabsContent value="followers" className="mt-4">
+        {renderUserList("followers")}
+      </TabsContent>
 
-                  <div>
-                    <Label htmlFor="username">Username</Label>
-                    <Input
-                      id="username"
-                      value={editedUsername}
-                      onChange={(e) => setEditedUsername(e.target.value)}
-                      placeholder="Username"
-                      className="mt-2"
-                    />
-                  </div>
-
-                  <div>
-                    <Label htmlFor="avatar">Avatar</Label>
-                    <Input
-                      id="avatar"
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}
-                      className="mt-2"
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="dark-mode">Dark mode</Label>
-                    <Switch
-                      id="dark-mode"
-                      checked={theme === "dark"}
-                      onCheckedChange={(checked) => setTheme(checked ? "dark" : "light")}
-                    />
-                  </div>
-
-                  <div className="flex justify-between w-full pt-4">
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        onClick={handleSaveProfile}
-                        disabled={isSaving || !editedUsername.trim()}
-                      >
-                        {isSaving ? "Saving..." : "Save"}
-                      </Button>
-                      <Button size="sm" variant="outline" onClick={onSignOut}>
-                        Sign out
-                      </Button>
-                    </div>
-                    <Button size="sm" variant="outline" onClick={() => setShowDeleteConfirm(true)}>
-                      Delete account
-                    </Button>
-                  </div>
-                </TabsContent>
-              )}
-
-              <TabsContent value="followers" className="mt-4 flex-1 min-h-0 overflow-y-auto">
-                {renderUserList("followers")}
-              </TabsContent>
-
-              <TabsContent value="following" className="mt-4 flex-1 min-h-0 overflow-y-auto">
-                {renderUserList("following")}
-              </TabsContent>
-            </Tabs>
-          </>
-        )}
-      </DialogContent>
-    </Dialog>
+      <TabsContent value="following" className="mt-4">
+        {renderUserList("following")}
+      </TabsContent>
+    </Tabs>
   );
 }
