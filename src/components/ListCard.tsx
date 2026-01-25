@@ -33,24 +33,21 @@ const ListCard = ({ id, title, artworkUrl, albumCount = 0, ownerUsername, href, 
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="group relative cursor-pointer"
-      style={{
-        background: `linear-gradient(145deg, hsl(210 30% 95%), hsl(220 40% 92%), hsl(240 35% 93%))`
-      }}
+      className="group relative cursor-pointer bg-muted"
     >
       {/* Force square aspect ratio */}
       <div className="w-full pb-[100%] relative">
         {/* Absolutely positioned content to fill the square */}
-        <div className="absolute inset-0 flex items-center justify-center p-[15%]">
-          {/* List artwork */}
+        <div className="absolute inset-0 flex items-center justify-center p-[12%]">
+          {/* List artwork with shadow */}
           {artworkUrl ? (
             <img
               src={artworkUrl}
               alt={title}
-              className="w-full h-full object-cover shadow-xl"
+              className="w-full h-full object-cover shadow-[0_8px_30px_rgba(0,0,0,0.25)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)]"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-background/60 text-muted-foreground shadow-xl">
+            <div className="w-full h-full flex items-center justify-center bg-background text-muted-foreground shadow-[0_8px_30px_rgba(0,0,0,0.25)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
               <Disc size={48} />
             </div>
           )}

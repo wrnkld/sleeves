@@ -110,7 +110,7 @@ const PersonCard = ({
       onClick={handleClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="group relative flex flex-col items-center justify-center py-14 px-3 md:py-20 md:px-6 border border-border -mr-[1px] -mb-[1px] cursor-pointer hover:bg-hover-overlay transition-colors duration-500 ease-in-out gradient-border-grid hover:z-10 focus-within:z-10"
+      className="group relative flex flex-col items-center justify-center py-16 px-4 md:py-24 md:px-8 cursor-pointer bg-muted hover:bg-accent transition-colors duration-300 ease-in-out"
     >
       <Avatar className="w-12 h-12 md:w-14 md:h-14 mb-3">
         <AvatarImage src={avatarUrl || undefined} alt="" />
