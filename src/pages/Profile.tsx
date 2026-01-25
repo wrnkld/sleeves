@@ -14,6 +14,7 @@ import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { toast } from "sonner";
 import { useAlbumModal } from "@/contexts/AlbumModalContext";
+import { useHeader } from "@/contexts/HeaderContext";
 
 interface Profile {
   id: string;
@@ -303,6 +304,19 @@ const Profile = () => {
     setPanelTab(tab);
     setPanelOpen(true);
   };
+
+  const { setHeader, clearHeader } = useHeader();
+
+  // Set header title when profile loads
+  useEffect(() => {
+    if (profile?.username) {
+      setHeader({ 
+        title: `@${profile.username}`,
+        onClick: isOwnProfile ? () => openPanel("edit") : undefined
+      });
+    }
+    return () => clearHeader();
+  }, [profile?.username, isOwnProfile, setHeader, clearHeader]);
 
   if (loading) {
     return showLoader ? <FullScreenLoader /> : <div className="py-4" aria-busy="true" />;
