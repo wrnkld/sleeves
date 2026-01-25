@@ -288,11 +288,22 @@ const List = () => {
 
   return (
     <div className="relative">
-      {/* List title - fixed center of viewport */}
+      {/* List title with avatar - fixed center of viewport */}
       <div className="pointer-events-none fixed inset-0 flex items-center justify-center z-10">
-        <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-lg text-center px-4">
-          {list.title}
-        </h1>
+        <button 
+          className="flex items-center gap-4 pointer-events-auto cursor-pointer hover:opacity-80 transition-opacity"
+          onClick={() => navigate(`/u/${list.profiles.username}`)}
+        >
+          <Avatar className="w-16 h-16 shadow-lg">
+            {list.profiles.avatar_url && <AvatarImage src={list.profiles.avatar_url} />}
+            <AvatarFallback className={`text-2xl text-white ${getAvatarColor(list.user_id)}`}>
+              {list.profiles.username[0].toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+          <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-lg text-center">
+            {list.title}
+          </h1>
+        </button>
       </div>
 
       {/* Edit button - fixed top right */}
