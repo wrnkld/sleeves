@@ -138,7 +138,7 @@ const Layout = ({ children }: LayoutProps) => {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
-        <header className="sticky top-0 z-50 pt-3">
+        <header className="fixed top-0 left-0 right-0 z-50 pt-3 pointer-events-none">
           <div className="mx-auto w-fit px-4">
             <div className="flex items-center gap-2 px-2 py-1.5 bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm">
               <div className="w-6 h-6 rounded-full bg-muted animate-pulse" aria-hidden="true" />
@@ -160,8 +160,8 @@ const Layout = ({ children }: LayoutProps) => {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-50 pt-3">
-        <div className="mx-auto w-fit px-4">
+      <header className="fixed top-0 left-0 right-0 z-50 pt-3 pointer-events-none">
+        <div className="mx-auto w-fit px-4 pointer-events-auto">
           <div className="flex items-center gap-2 px-2 py-1.5 bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm">
             <Link 
               id="onboarding-logo"
