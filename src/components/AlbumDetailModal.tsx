@@ -92,7 +92,7 @@ const TrackList = ({ tracks, loading }: { tracks?: AlbumDetails["tracks"]; loadi
           <span className="text-muted-foreground text-xs w-4 shrink-0 flex items-center justify-center">
             {track.trackNumber}
           </span>
-          <span className="text-sm flex-1 min-w-0 block whitespace-normal break-words">
+          <span className="text-sm flex-1 min-w-0 truncate">
             {normalizeInlineText(track.name)}
           </span>
           <span className="text-muted-foreground text-xs shrink-0">
