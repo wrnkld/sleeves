@@ -75,18 +75,17 @@ const TrackList = ({ tracks, loading }: { tracks?: AlbumDetails["tracks"]; loadi
   }
 
   return (
-    <div className="space-y-0">
+    <div className="space-y-0 w-full overflow-hidden">
       {tracks.map((track) => (
         <div
           key={track.id}
-          className="relative flex items-center gap-3 py-2"
+          className="relative flex items-center gap-3 py-2 w-full overflow-hidden"
         >
           <div className="absolute bottom-0 left-0 right-0 h-px bg-border" />
           <span className="text-muted-foreground text-xs w-4 shrink-0 flex items-center justify-center">
             {track.trackNumber}
           </span>
-          {/* `truncate` needs a block-level element to ellipsize reliably */}
-          <span className="text-sm flex-1 min-w-0 truncate block">{track.name}</span>
+          <span className="text-sm flex-1 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{track.name}</span>
           <span className="text-muted-foreground text-xs shrink-0">
             {formatDuration(track.durationMs)}
           </span>
@@ -418,21 +417,21 @@ const AlbumDetailModal = ({ album, open, onOpenChange }: AlbumDetailModalProps) 
             {/* Right: Album details - scrollable */}
             <div className="w-full landscape:w-1/2 md:w-1/2 bg-background flex flex-col min-h-0 flex-1 landscape:max-h-[95vh] md:aspect-square overflow-hidden">
               <ScrollArea className="flex-1 h-full">
-                <div className="p-6 space-y-4 overflow-hidden">
+                <div className="p-6 space-y-4 w-full max-w-full overflow-hidden">
                   {/* Album info - centered, title wraps */}
-                  <div className="space-y-1 text-center">
+                  <div className="space-y-1 text-center w-full overflow-hidden">
                     <p
                       className="text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
                       onClick={handleArtistClick}
                     >
                       {album.artist_name}
                     </p>
-                    <h2 className="text-xl font-bold break-words whitespace-normal max-w-full px-2">{album.album_title}</h2>
+                    <h2 className="text-xl font-bold break-words hyphens-auto">{album.album_title}</h2>
                     <p className="text-sm text-muted-foreground">{album.year || "—"}</p>
                   </div>
 
                   {/* Track list - container clips long names */}
-                  <div className="mt-4 overflow-hidden">
+                  <div className="mt-4 w-full overflow-hidden">
                     <TrackList tracks={albumDetails?.tracks} loading={loadingDetails} />
                   </div>
                 </div>
