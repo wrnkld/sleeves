@@ -552,57 +552,35 @@ const Profile = () => {
   }
 
   return (
-    <div className="py-8">
-      <div className="mb-6 px-4 md:px-6">
-        {/* Mobile: stacked centered layout, Desktop: side-by-side */}
-        <div className="flex flex-col items-center text-center md:flex-row md:items-start md:text-left md:justify-between mb-4">
-          <div className="flex flex-col items-center md:flex-row md:items-start gap-4">
-            <Avatar className="w-24 h-24 md:w-20 md:h-20">
-              {profile.avatar_url && <AvatarImage src={profile.avatar_url} />}
-              <AvatarFallback className={`text-2xl text-white ${getAvatarColor(profile.id)}`}>
-                {profile.username[0].toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <h1 className="text-2xl font-bold mb-2">
-                {(() => {
-                  const realName = [profile.first_name, profile.last_name].filter(Boolean).join(" ");
-                  return realName ? (
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span className="cursor-default">{profile.username}</span>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>{realName}</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  ) : (
-                    profile.username
-                  );
-                })()}
-              </h1>
-              <div className="flex gap-4 text-sm text-muted-foreground justify-center md:justify-start">
-                <button
-                  onClick={() => { setFollowersModalType("followers"); setFollowersModalOpen(true); }}
-                  className="hover:text-foreground transition-colors"
-                >
-                  <strong className="font-semibold text-foreground">{followerCount}</strong> followers
-                </button>
-                <button 
-                  onClick={() => { setFollowersModalType("following"); setFollowersModalOpen(true); }}
-                  className="hover:text-foreground transition-colors"
-                >
-                  <strong className="font-semibold text-foreground">{followingCount}</strong> following
-                </button>
-              </div>
-              {profile.bio && <p className="mt-2">{profile.bio}</p>}
-            </div>
+    <div className="relative">
+      {/* Username + avatar - fixed center of viewport */}
+      <div className="pointer-events-none fixed inset-0 flex items-center justify-center z-10">
+        <div className="flex flex-col items-center gap-3">
+          <Avatar className="w-16 h-16 shadow-lg">
+            {profile.avatar_url && <AvatarImage src={profile.avatar_url} />}
+            <AvatarFallback className={`text-2xl text-white ${getAvatarColor(profile.id)}`}>
+              {profile.username[0].toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+          <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-lg">
+            {profile.username}
+          </h1>
+          <div className="pointer-events-auto flex gap-4 text-sm text-muted-foreground">
+            <button
+              onClick={() => { setFollowersModalType("followers"); setFollowersModalOpen(true); }}
+              className="hover:text-foreground transition-colors"
+            >
+              <strong className="font-semibold text-foreground">{followerCount}</strong> followers
+            </button>
+            <button 
+              onClick={() => { setFollowersModalType("following"); setFollowersModalOpen(true); }}
+              className="hover:text-foreground transition-colors"
+            >
+              <strong className="font-semibold text-foreground">{followingCount}</strong> following
+            </button>
           </div>
-          
-          {/* Action buttons - centered on mobile, right-aligned on desktop */}
-          <div className="mt-4 md:mt-0">
+          {/* Action buttons */}
+          <div className="pointer-events-auto mt-2">
             {currentUserId === profile.id ? (
               <TooltipProvider>
                 <div className="flex gap-2 justify-center">
