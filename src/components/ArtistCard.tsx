@@ -27,7 +27,7 @@ const ArtistCard = ({
     <a
       href={href || "#"}
       onClick={handleClick}
-      className="group relative cursor-pointer bg-muted hover:bg-foreground/10 transition-colors duration-300 ease-in-out block"
+      className="group relative cursor-pointer hover:bg-foreground/10 transition-colors duration-300 ease-in-out block"
     >
       {/* Force square aspect ratio */}
       <div className="w-full pb-[100%] relative">
