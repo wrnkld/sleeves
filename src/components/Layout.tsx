@@ -190,18 +190,18 @@ const LayoutInner = ({ user, username, avatarUrl, searchTerm, setSearchTerm, han
 
   return (
     <div className="min-h-screen bg-muted">
-      {/* Top nav bar */}
-      <header className="fixed top-0 left-0 right-0 z-50 h-12 bg-background border-b border-border flex items-center px-4">
+      {/* Top nav bar - transparent */}
+      <header className="fixed top-0 left-0 right-0 z-50 h-12 flex items-center px-4 pointer-events-none">
         <Link 
           id="onboarding-logo"
           to="/feed" 
-          className="hover:opacity-80 transition-opacity flex-shrink-0"
+          className="hover:opacity-80 transition-opacity flex-shrink-0 pointer-events-auto"
         >
           <Disc3 className="w-5 h-5" strokeWidth={1.5} />
         </Link>
         
-        {header.title && (
-          <div className="flex-1 flex justify-center">
+        {header.title ? (
+          <div className="flex-1 flex justify-center pointer-events-auto">
             {header.onClick ? (
               <button 
                 onClick={header.onClick}
@@ -213,12 +213,28 @@ const LayoutInner = ({ user, username, avatarUrl, searchTerm, setSearchTerm, han
               <span className="text-sm font-medium">{header.title}</span>
             )}
           </div>
+        ) : (
+          <div className="flex-1 flex justify-center pointer-events-auto">
+            <form onSubmit={handleSearch}>
+              <div id="onboarding-search" className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input 
+                  type="search" 
+                  placeholder="Search" 
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  enterKeyHint="search"
+                  className="bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm pl-9 pr-4 h-9 text-base md:text-sm w-48"
+                />
+              </div>
+            </form>
+          </div>
         )}
         
         <Link 
           id="onboarding-avatar"
           to={username ? `/u/${username}` : "/feed"}
-          className="hover:opacity-80 transition-opacity flex-shrink-0 ml-auto"
+          className="hover:opacity-80 transition-opacity flex-shrink-0 pointer-events-auto"
         >
           <Avatar className="w-6 h-6">
             {avatarUrl && <AvatarImage src={avatarUrl} />}
@@ -229,28 +245,9 @@ const LayoutInner = ({ user, username, avatarUrl, searchTerm, setSearchTerm, han
         </Link>
       </header>
 
-      {/* Bottom search bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 pb-3 pointer-events-none">
-        <div className="mx-auto w-fit px-4 pointer-events-auto">
-          <form onSubmit={handleSearch}>
-            <div id="onboarding-search" className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input 
-                type="search" 
-                placeholder="Search" 
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                enterKeyHint="search"
-                className="bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm pl-9 pr-4 h-9 text-base md:text-sm w-56"
-              />
-            </div>
-          </form>
-        </div>
-      </div>
-
       <OnboardingTour />
 
-      <main className="w-full pt-12 pb-16">{children ?? <Outlet />}</main>
+      <main className="w-full pt-12">{children ?? <Outlet />}</main>
     </div>
   );
 };
