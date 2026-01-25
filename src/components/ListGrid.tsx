@@ -25,7 +25,7 @@ const ListGrid = ({ lists, showOwner = false, onListClick, emptyMessage = "No li
   }
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
       {lists.map((list) => (
         <ListCard
           key={list.id}
