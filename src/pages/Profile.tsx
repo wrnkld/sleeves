@@ -7,7 +7,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import AlbumCard from "@/components/AlbumCard";
 import ListCard from "@/components/ListCard";
 import CreateListDialog from "@/components/CreateListDialog";
-import { ProfilePanel } from "@/components/ProfilePanel";
+import { ProfilePanelContent } from "@/components/ProfilePanelContent";
+import { RightPanelLayout } from "@/components/RightPanel";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -64,8 +65,8 @@ const Profile = () => {
   const [followingCount, setFollowingCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [createListOpen, setCreateListOpen] = useState(false);
-  const [profileModalOpen, setProfileModalOpen] = useState(false);
-  const [profileModalTab, setProfileModalTab] = useState<"edit" | "followers" | "following">("followers");
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [panelTab, setPanelTab] = useState<"edit" | "followers" | "following">("followers");
   const showLoader = useStableLoading(loading);
 
   // Set document title
@@ -298,9 +299,9 @@ const Profile = () => {
     navigate("/");
   };
 
-  const openModal = (tab: "edit" | "followers" | "following") => {
-    setProfileModalTab(tab);
-    setProfileModalOpen(true);
+  const openPanel = (tab: "edit" | "followers" | "following") => {
+    setPanelTab(tab);
+    setPanelOpen(true);
   };
 
   if (loading) {
@@ -313,110 +314,118 @@ const Profile = () => {
     );
   }
 
+  const panelTitle = panelTab === "edit" ? "Edit Profile" : profile.username;
+
   return (
-    <div className="relative">
-      {/* Username + avatar - scrollable on mobile, fixed center on desktop */}
-      <div className="flex items-center justify-center py-16 md:py-0 md:pointer-events-none md:fixed md:inset-0 z-10">
-        <button 
-          className="group flex items-center gap-4 md:pointer-events-auto cursor-pointer"
-          onClick={() => openModal(isOwnProfile ? "edit" : "followers")}
-        >
-          <Avatar className="w-16 h-16 shadow-lg">
-            {profile.avatar_url && <AvatarImage src={profile.avatar_url} />}
-            <AvatarFallback className={`text-2xl text-white ${getAvatarColor(profile.id)}`}>
-              {profile.username[0].toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-          <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)] group-hover:underline underline-offset-8 decoration-2">
-            {profile.username}
-          </h1>
-        </button>
-      </div>
-
-      {/* Unified grid of albums and lists */}
-      {gridItems.length === 0 ? (
-        <div className="text-center text-muted-foreground py-8">
-          No activity yet
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-          {gridItems.map((item) => {
-            if (item.type === "album") {
-              const status = item.data;
-              return (
-                <AlbumCard
-                  key={status.id}
-                  id={status.album.id}
-                  title={status.album.album_title}
-                  artistName={status.album.artist_name}
-                  year={status.album.year}
-                  coverUrl={status.album.artwork_url || undefined}
-                  onClick={() => openAlbum({
-                    id: status.album.id,
-                    album_title: status.album.album_title,
-                    artist_name: status.album.artist_name,
-                    year: status.album.year,
-                    artwork_url: status.album.artwork_url ?? undefined,
-                    apple_music_id: status.album.apple_music_id || status.album.id,
-                    slug: status.album.slug || status.album.id,
-                  })}
-                />
-              );
+    <RightPanelLayout
+      open={panelOpen}
+      onOpenChange={setPanelOpen}
+      title={panelTitle}
+      panel={
+        <ProfilePanelContent
+          profile={profile}
+          currentUserId={currentUserId}
+          isOwnProfile={isOwnProfile}
+          activeTab={panelTab}
+          onTabChange={setPanelTab}
+          onFollowChange={refetchFollowState}
+          onProfileUpdated={(updated) => {
+            setProfile({ ...profile, ...updated });
+            // Navigate to new username if changed
+            if (updated.username !== profile.username) {
+              navigate(`/u/${updated.username}`, { replace: true });
             }
-
-            if (item.type === "list") {
-              const list = item.data;
-              return (
-                <ListCard
-                  key={list.id}
-                  id={list.id}
-                  title={list.title}
-                  artworkUrl={list.artwork_url}
-                  artworkStack={list.artwork_stack}
-                  albumCount={list.album_count}
-                  href={`/list/${list.id}`}
-                  onClick={() => navigate(`/list/${list.id}`)}
-                />
-              );
-            }
-
-            return null;
-          })}
-        </div>
-      )}
-
-      {/* Create List Dialog */}
-      {isOwnProfile && (
-        <CreateListDialog 
-          userId={profile.id} 
-          onListCreated={() => {
-            reloadLists();
-            setCreateListOpen(false);
           }}
-          open={createListOpen}
-          onOpenChange={setCreateListOpen}
+          onSignOut={handleSignOut}
+          onClose={() => setPanelOpen(false)}
         />
-      )}
+      }
+    >
+      <div className="relative">
+        {/* Username + avatar - scrollable on mobile, fixed center on desktop */}
+        <div className="flex items-center justify-center py-16 md:py-0 md:pointer-events-none md:fixed md:inset-0 z-10">
+          <button 
+            className="group flex items-center gap-4 md:pointer-events-auto cursor-pointer"
+            onClick={() => openPanel(isOwnProfile ? "edit" : "followers")}
+          >
+            <Avatar className="w-16 h-16 shadow-lg">
+              {profile.avatar_url && <AvatarImage src={profile.avatar_url} />}
+              <AvatarFallback className={`text-2xl text-white ${getAvatarColor(profile.id)}`}>
+                {profile.username[0].toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)] group-hover:underline underline-offset-8 decoration-2">
+              {profile.username}
+            </h1>
+          </button>
+        </div>
 
-      {/* Profile Panel - slides in from right with Edit, Followers, Following tabs */}
-      <ProfilePanel
-        open={profileModalOpen}
-        onOpenChange={setProfileModalOpen}
-        profile={profile}
-        currentUserId={currentUserId}
-        isOwnProfile={isOwnProfile}
-        initialTab={profileModalTab}
-        onFollowChange={refetchFollowState}
-        onProfileUpdated={(updated) => {
-          setProfile({ ...profile, ...updated });
-          // Navigate to new username if changed
-          if (updated.username !== profile.username) {
-            navigate(`/u/${updated.username}`, { replace: true });
-          }
-        }}
-        onSignOut={handleSignOut}
-      />
-    </div>
+        {/* Unified grid of albums and lists */}
+        {gridItems.length === 0 ? (
+          <div className="text-center text-muted-foreground py-8">
+            No activity yet
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
+            {gridItems.map((item) => {
+              if (item.type === "album") {
+                const status = item.data;
+                return (
+                  <AlbumCard
+                    key={status.id}
+                    id={status.album.id}
+                    title={status.album.album_title}
+                    artistName={status.album.artist_name}
+                    year={status.album.year}
+                    coverUrl={status.album.artwork_url || undefined}
+                    onClick={() => openAlbum({
+                      id: status.album.id,
+                      album_title: status.album.album_title,
+                      artist_name: status.album.artist_name,
+                      year: status.album.year,
+                      artwork_url: status.album.artwork_url ?? undefined,
+                      apple_music_id: status.album.apple_music_id || status.album.id,
+                      slug: status.album.slug || status.album.id,
+                    })}
+                  />
+                );
+              }
+
+              if (item.type === "list") {
+                const list = item.data;
+                return (
+                  <ListCard
+                    key={list.id}
+                    id={list.id}
+                    title={list.title}
+                    artworkUrl={list.artwork_url}
+                    artworkStack={list.artwork_stack}
+                    albumCount={list.album_count}
+                    href={`/list/${list.id}`}
+                    onClick={() => navigate(`/list/${list.id}`)}
+                  />
+                );
+              }
+
+              return null;
+            })}
+          </div>
+        )}
+
+        {/* Create List Dialog */}
+        {isOwnProfile && (
+          <CreateListDialog 
+            userId={profile.id} 
+            onListCreated={() => {
+              reloadLists();
+              setCreateListOpen(false);
+            }}
+            open={createListOpen}
+            onOpenChange={setCreateListOpen}
+          />
+        )}
+      </div>
+    </RightPanelLayout>
   );
 };
 

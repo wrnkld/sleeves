@@ -4,11 +4,10 @@ import { supabase } from "@/integrations/supabase/client";
 import AlbumGrid from "@/components/AlbumGrid";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { X, GripVertical } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { RightPanelLayout } from "@/components/RightPanel";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -16,7 +15,6 @@ import { useProfileAlbumActions } from "@/hooks/useProfileAlbumActions";
 import { listTitleSchema, validateInput, isValidationError } from "@/lib/validation";
 import { getAvatarColor } from "@/lib/avatar-utils";
 import { useAlbumModal } from "@/contexts/AlbumModalContext";
-import { cn } from "@/lib/utils";
 
 interface List {
   id: string;
@@ -45,7 +43,7 @@ const List = () => {
   const [albums, setAlbums] = useState<Album[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [editedTitle, setEditedTitle] = useState("");
   const [editedAlbums, setEditedAlbums] = useState<Album[]>([]);
@@ -107,7 +105,7 @@ const List = () => {
       setEditedTitle(list.title);
       setEditedAlbums([...albums]);
       setShowDeleteConfirm(false);
-      setIsEditDialogOpen(true);
+      setIsPanelOpen(true);
     }
   };
 
@@ -282,15 +280,113 @@ const List = () => {
 
   const isOwner = currentUserId === list.user_id;
 
-  return (
-    <div className="relative flex">
-      {/* Main content - pushes left when panel open */}
-      <div 
-        className={cn(
-          "flex-1 transition-all duration-300 ease-in-out",
-          isEditDialogOpen && "mr-[75vw] sm:mr-[24rem]"
+  const panelContent = showDeleteConfirm ? (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">
+        Are you sure you want to delete this list? This action cannot be undone.
+      </p>
+      <div className="flex gap-2">
+        <Button size="sm" onClick={handleDeleteList}>
+          Delete
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => setShowDeleteConfirm(false)}>
+          Cancel
+        </Button>
+      </div>
+    </div>
+  ) : (
+    <div className="space-y-6">
+      <div>
+        <label className="text-sm font-medium block">Name</label>
+        <Input
+          value={editedTitle}
+          onChange={(e) => setEditedTitle(e.target.value)}
+          placeholder="List name"
+          className="mt-2"
+        />
+      </div>
+
+      <div>
+        <label className="text-sm font-medium block">Albums</label>
+        {editedAlbums.length === 0 ? (
+          <p className="text-sm text-muted-foreground mt-2">No albums yet</p>
+        ) : (
+          <>
+            <p className="text-sm text-muted-foreground mt-1">Drag to reorder. First album is the cover.</p>
+            <div ref={albumListRef} className="mt-2">
+            {editedAlbums.map((album, index) => (
+              <div 
+                key={album.id}
+                data-album-item
+                className={`flex items-center gap-1.5 sm:gap-2 py-2 touch-none
+                  ${draggedIndex === index ? 'opacity-60 bg-muted' : ''}
+                `}
+                draggable
+                onDragStart={() => handleDragStart(index)}
+                onDragOver={(e) => handleDragOver(e, index)}
+                onDragEnd={handleDragEnd}
+                onTouchStart={(e) => handleTouchStart(e, index)}
+                onTouchMove={handleTouchMove}
+                onTouchEnd={handleTouchEnd}
+              >
+                <GripVertical className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0 text-muted-foreground cursor-grab active:cursor-grabbing" />
+                {album.artwork_url && (
+                  <img src={album.artwork_url} alt={album.album_title} className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 object-cover rounded-sm" />
+                )}
+                <div className="flex-1 min-w-0 overflow-hidden">
+                  <p className="text-xs sm:text-sm font-medium truncate">{album.album_title}</p>
+                  <p className="text-[10px] sm:text-xs text-muted-foreground truncate">{album.artist_name}</p>
+                </div>
+                <button
+                  type="button"
+                  className="flex-shrink-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
+                  onClick={() => handleRemoveAlbum(album.id)}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            ))}
+            </div>
+          </>
         )}
-      >
+      </div>
+    </div>
+  );
+
+  const panelFooter = !showDeleteConfirm && (
+    <div className="flex justify-between w-full">
+      <div className="flex gap-2">
+        <Button
+          size="sm"
+          onClick={async () => {
+            const success = await handleTitleSave();
+            if (success) {
+              setIsPanelOpen(false);
+            }
+          }}
+          disabled={isSaving}
+        >
+          Save
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => setIsPanelOpen(false)}>
+          Cancel
+        </Button>
+      </div>
+      <Button size="sm" variant="outline" onClick={() => setShowDeleteConfirm(true)}>
+        Delete list
+      </Button>
+    </div>
+  );
+
+  return (
+    <RightPanelLayout
+      open={isPanelOpen}
+      onOpenChange={setIsPanelOpen}
+      title={showDeleteConfirm ? "Delete list" : "Edit list"}
+      panel={panelContent}
+      footer={panelFooter}
+    >
+      <div className="relative">
         {/* List title with avatar - fixed center of viewport */}
         <div className="pointer-events-none fixed inset-0 flex items-center justify-center z-10">
           <button 
@@ -331,116 +427,7 @@ const List = () => {
           emptyMessage="No albums yet"
         />
       </div>
-
-      {/* Edit Panel - no overlay, pushes content */}
-      <Sheet open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen} modal={false}>
-        <SheetContent side="right" hideOverlay className="w-[75vw] sm:max-w-md p-0 flex flex-col border-l">
-          <SheetHeader className="p-6 pb-0">
-            <SheetTitle>{showDeleteConfirm ? "Delete list" : "Edit list"}</SheetTitle>
-          </SheetHeader>
-          
-          {showDeleteConfirm ? (
-            <div className="p-6">
-              <p className="text-sm text-muted-foreground">
-                Are you sure you want to delete this list? This action cannot be undone.
-              </p>
-              <div className="flex gap-2 pt-6">
-                <Button size="sm" onClick={handleDeleteList}>
-                  Delete
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => setShowDeleteConfirm(false)}>
-                  Cancel
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <>
-              <ScrollArea className="flex-1 min-h-0">
-                <div className="p-6 space-y-6">
-                  <div>
-                    <label className="text-sm font-medium block">Name</label>
-                    <Input
-                      value={editedTitle}
-                      onChange={(e) => setEditedTitle(e.target.value)}
-                      placeholder="List name"
-                      className="mt-2"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-sm font-medium block">Albums</label>
-                    {editedAlbums.length === 0 ? (
-                      <p className="text-sm text-muted-foreground mt-2">No albums yet</p>
-                    ) : (
-                      <>
-                        <p className="text-sm text-muted-foreground mt-1">Drag to reorder. First album is the cover.</p>
-                        <div ref={albumListRef} className="mt-2">
-                        {editedAlbums.map((album, index) => (
-                          <div 
-                            key={album.id}
-                            data-album-item
-                            className={`flex items-center gap-1.5 sm:gap-2 py-2 touch-none
-                              ${draggedIndex === index ? 'opacity-60 bg-muted' : ''}
-                            `}
-                            draggable
-                            onDragStart={() => handleDragStart(index)}
-                            onDragOver={(e) => handleDragOver(e, index)}
-                            onDragEnd={handleDragEnd}
-                            onTouchStart={(e) => handleTouchStart(e, index)}
-                            onTouchMove={handleTouchMove}
-                            onTouchEnd={handleTouchEnd}
-                          >
-                            <GripVertical className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0 text-muted-foreground cursor-grab active:cursor-grabbing" />
-                            {album.artwork_url && (
-                              <img src={album.artwork_url} alt={album.album_title} className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 object-cover rounded-sm" />
-                            )}
-                            <div className="flex-1 min-w-0 overflow-hidden">
-                              <p className="text-xs sm:text-sm font-medium truncate">{album.album_title}</p>
-                              <p className="text-[10px] sm:text-xs text-muted-foreground truncate">{album.artist_name}</p>
-                            </div>
-                            <button
-                              type="button"
-                              className="flex-shrink-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
-                              onClick={() => handleRemoveAlbum(album.id)}
-                            >
-                              <X className="h-4 w-4" />
-                            </button>
-                          </div>
-                        ))}
-                        </div>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </ScrollArea>
-
-              <div className="flex justify-between w-full p-6 pt-4 border-t">
-                <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    onClick={async () => {
-                      const success = await handleTitleSave();
-                      if (success) {
-                        setIsEditDialogOpen(false);
-                      }
-                    }}
-                    disabled={isSaving}
-                  >
-                    Save
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
-                    Cancel
-                  </Button>
-                </div>
-                <Button size="sm" variant="outline" onClick={() => setShowDeleteConfirm(true)}>
-                  Delete list
-                </Button>
-              </div>
-            </>
-          )}
-        </SheetContent>
-      </Sheet>
-    </div>
+    </RightPanelLayout>
   );
 };
 
