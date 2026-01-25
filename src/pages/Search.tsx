@@ -7,7 +7,6 @@ import { fetchListDetails } from "@/lib/list-utils";
 import AlbumGrid from "@/components/AlbumGrid";
 import ArtistGrid from "@/components/ArtistGrid";
 import ListGrid from "@/components/ListGrid";
-import PeopleGrid from "@/components/PeopleGrid";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -24,14 +23,6 @@ interface ListResult {
   };
   artwork_url?: string | null;
   album_count?: number;
-}
-
-interface PersonResult {
-  id: string;
-  username: string;
-  first_name: string | null;
-  last_name: string | null;
-  avatar_url: string | null;
 }
 
 interface Album {
@@ -95,7 +86,6 @@ const Search = () => {
   const [albumResults, setAlbumResults] = useState<AlbumSearchResult[]>([]);
   const [artistResults, setArtistResults] = useState<ArtistSearchResult[]>([]);
   const [listResults, setListResults] = useState<ListResult[]>([]);
-  const [peopleResults, setPeopleResults] = useState<PersonResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const showSearchLoader = useStableLoading(loading);
@@ -194,34 +184,6 @@ const Search = () => {
         setListResults(listsWithDetails);
       }
 
-      const searchTerms = term.trim().split(/\s+/).filter(Boolean);
-      
-      // Only search people if there are valid search terms
-      if (searchTerms.length > 0) {
-        const escapedTerms = searchTerms.map(t => escapeLikePattern(t));
-        
-        const orConditions = escapedTerms.flatMap(t => [
-          `username.ilike.%${t}%`,
-          `first_name.ilike.%${t}%`,
-          `last_name.ilike.%${t}%`
-        ]).join(',');
-
-        const { data: peopleData } = await supabase
-          .from("profiles")
-          .select("id, username, first_name, last_name, avatar_url")
-          .or(orConditions)
-          .order("username", { ascending: true })
-          .limit(20);
-
-        // Guard against stale responses
-        if (currentRequestId !== requestIdRef.current) return;
-
-        if (peopleData) {
-          setPeopleResults(peopleData);
-        }
-      } else {
-        setPeopleResults([]);
-      }
     } catch (error) {
       // Only show error for latest request
       if (currentRequestId !== requestIdRef.current) return;
@@ -247,7 +209,6 @@ const Search = () => {
       setAlbumResults([]);
       setArtistResults([]);
       setListResults([]);
-      setPeopleResults([]);
     }
   }, [query, performSearch]);
 
@@ -316,8 +277,12 @@ const Search = () => {
 
   if (!query.trim()) {
     return (
-      <div className="p-8">
-        <h1 className="text-2xl font-bold mb-6">Search</h1>
+      <div className="relative">
+        <div className="pointer-events-none fixed inset-0 flex items-center justify-center z-10">
+          <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-lg">
+            Search
+          </h1>
+        </div>
         <div className="text-center text-muted-foreground py-8">
           Search for albums you love
         </div>
@@ -326,7 +291,14 @@ const Search = () => {
   }
 
   return (
-    <div className="p-8">
+    <div className="relative">
+      {/* Search query - fixed center of viewport */}
+      <div className="pointer-events-none fixed inset-0 flex items-center justify-center z-10">
+        <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-lg text-center px-4">
+          "{query}"
+        </h1>
+      </div>
+
       <Tabs value={currentTab} onValueChange={(value) => {
         setSearchParams(prev => {
           const next = new URLSearchParams(prev);
@@ -334,22 +306,16 @@ const Search = () => {
           return next;
         });
       }}>
-        <div className="mb-6 flex flex-col items-center gap-4 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
-          <h1 className="text-2xl font-bold text-center md:text-left">Results for "{query}"</h1>
-
-          <div className="md:justify-self-center">
-            <TabsList className="mb-0">
-              <TabsTrigger value="albums">Albums</TabsTrigger>
-              <TabsTrigger value="artists">Artists</TabsTrigger>
-              <TabsTrigger value="lists">Lists</TabsTrigger>
-              <TabsTrigger value="people">People</TabsTrigger>
-            </TabsList>
-          </div>
-
-          <div className="hidden md:block" aria-hidden="true" />
+        {/* Tabs fixed at top */}
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-20">
+          <TabsList>
+            <TabsTrigger value="albums">Albums</TabsTrigger>
+            <TabsTrigger value="artists">Artists</TabsTrigger>
+            <TabsTrigger value="lists">Lists</TabsTrigger>
+          </TabsList>
         </div>
 
-        <TabsContent value="albums" className="mt-6">
+        <TabsContent value="albums" className="mt-0">
           <SearchAlbumsTab
             loading={loading}
             showSearchLoader={showSearchLoader}
@@ -358,7 +324,7 @@ const Search = () => {
           />
         </TabsContent>
 
-        <TabsContent value="artists" className="mt-6">
+        <TabsContent value="artists" className="mt-0">
           {loading ? (
             showSearchLoader ? (
               <FullScreenLoader className="py-2" />
@@ -380,7 +346,7 @@ const Search = () => {
           )}
         </TabsContent>
 
-        <TabsContent value="lists" className="mt-6">
+        <TabsContent value="lists" className="mt-0">
           {loading ? (
             showSearchLoader ? (
               <FullScreenLoader className="py-2" />
@@ -393,22 +359,6 @@ const Search = () => {
               showOwner
               onListClick={(listId, e) => navigate(`/list/${listId}`)}
               emptyMessage="No lists found"
-            />
-          )}
-        </TabsContent>
-
-        <TabsContent value="people" className="mt-6">
-          {loading ? (
-            showSearchLoader ? (
-              <FullScreenLoader className="py-2" />
-            ) : (
-              <div className="py-4" aria-busy="true" />
-            )
-          ) : (
-            <PeopleGrid 
-              people={peopleResults} 
-              emptyMessage="No people found"
-              currentUserId={currentUserId}
             />
           )}
         </TabsContent>
