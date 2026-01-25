@@ -4,6 +4,7 @@ interface List {
   id: string;
   title: string;
   artwork_url?: string | null;
+  artwork_stack?: string[];
   album_count?: number;
   profiles?: { username: string };
 }
@@ -32,6 +33,7 @@ const ListGrid = ({ lists, showOwner = false, onListClick, emptyMessage = "No li
           id={list.id}
           title={list.title}
           artworkUrl={list.artwork_url}
+          artworkStack={list.artwork_stack}
           albumCount={list.album_count}
           ownerUsername={showOwner ? list.profiles?.username : undefined}
           href={`/list/${list.id}`}

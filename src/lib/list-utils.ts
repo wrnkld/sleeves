@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 interface ListWithDetails {
   id: string;
   artwork_url: string | null;
+  artwork_stack: string[]; // Top 3 artwork URLs for stacked display
   album_count: number;
 }
 
@@ -11,16 +12,15 @@ interface ListWithDetails {
  * instead of N+1 per-list queries.
  * 
  * @param listIds - Array of list IDs to fetch details for
- * @returns Map of list ID to { artwork_url, album_count }
+ * @returns Map of list ID to { artwork_url, artwork_stack, album_count }
  */
 export async function fetchListDetails(listIds: string[]): Promise<Map<string, ListWithDetails>> {
   if (listIds.length === 0) {
     return new Map();
   }
 
-  // Batch query: Get first item (by position) for each list along with album artwork
-  // We fetch all first-position items in one query
-  const { data: firstItems } = await supabase
+  // Batch query: Get first 3 items (by position) for each list along with album artwork
+  const { data: topItems } = await supabase
     .from("list_items")
     .select("list_id, position, albums(artwork_url)")
     .in("list_id", listIds)
@@ -32,26 +32,31 @@ export async function fetchListDetails(listIds: string[]): Promise<Map<string, L
     .select("list_id")
     .in("list_id", listIds);
 
-  // Process first items - get the one with lowest position per list
-  const artworkByListId = new Map<string, string | null>();
-  if (firstItems) {
-    // Group by list_id and take the first (lowest position) item
-    const lowestPositionByList = new Map<string, { position: number; artwork_url: string | null }>();
+  // Process items - get the top 3 (lowest position) items per list
+  const artworkStackByListId = new Map<string, string[]>();
+  if (topItems) {
+    // Group by list_id
+    const itemsByList = new Map<string, { position: number; artwork_url: string | null }[]>();
     
-    for (const item of firstItems) {
-      const existing = lowestPositionByList.get(item.list_id);
+    for (const item of topItems) {
       const artworkUrl = (item.albums as any)?.artwork_url || null;
-      
-      if (!existing || item.position < existing.position) {
-        lowestPositionByList.set(item.list_id, {
-          position: item.position,
-          artwork_url: artworkUrl,
-        });
+      if (!itemsByList.has(item.list_id)) {
+        itemsByList.set(item.list_id, []);
       }
+      itemsByList.get(item.list_id)!.push({
+        position: item.position,
+        artwork_url: artworkUrl,
+      });
     }
     
-    for (const [listId, data] of lowestPositionByList) {
-      artworkByListId.set(listId, data.artwork_url);
+    // Sort by position and take top 3 for each list
+    for (const [listId, items] of itemsByList) {
+      items.sort((a, b) => a.position - b.position);
+      const topArtworks = items
+        .slice(0, 3)
+        .map(item => item.artwork_url)
+        .filter((url): url is string => url !== null);
+      artworkStackByListId.set(listId, topArtworks);
     }
   }
 
@@ -66,9 +71,11 @@ export async function fetchListDetails(listIds: string[]): Promise<Map<string, L
   // Build result map
   const result = new Map<string, ListWithDetails>();
   for (const listId of listIds) {
+    const stack = artworkStackByListId.get(listId) || [];
     result.set(listId, {
       id: listId,
-      artwork_url: artworkByListId.get(listId) || null,
+      artwork_url: stack[0] || null,
+      artwork_stack: stack,
       album_count: countByListId.get(listId) || 0,
     });
   }
