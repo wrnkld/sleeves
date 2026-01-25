@@ -321,22 +321,19 @@ const Profile = () => {
           className="flex flex-col items-center gap-3 md:pointer-events-auto cursor-pointer hover:opacity-80 transition-opacity"
           onClick={() => openModal(isOwnProfile ? "edit" : "followers")}
         >
-          <Avatar className="w-16 h-16 shadow-lg">
-            {profile.avatar_url && <AvatarImage src={profile.avatar_url} />}
-            <AvatarFallback className={`text-2xl text-white ${getAvatarColor(profile.id)}`}>
-              {profile.username[0].toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-          <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-lg">
-            {profile.username}
-          </h1>
-          <div className="flex gap-4 text-sm text-muted-foreground">
-            <span>
-              <strong className="font-semibold text-foreground">{followerCount}</strong> followers
-            </span>
-            <span>
-              <strong className="font-semibold text-foreground">{followingCount}</strong> following
-            </span>
+          <div className="flex items-center gap-4">
+            <Avatar className="w-16 h-16 shadow-lg">
+              {profile.avatar_url && <AvatarImage src={profile.avatar_url} />}
+              <AvatarFallback className={`text-2xl text-white ${getAvatarColor(profile.id)}`}>
+                {profile.username[0].toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-lg">
+              {profile.username}
+            </h1>
+          </div>
+          <div className="text-sm text-muted-foreground">
+            <strong className="font-semibold text-foreground">{followerCount}</strong> followers
           </div>
         </button>
       </div>
