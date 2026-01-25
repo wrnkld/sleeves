@@ -148,7 +148,7 @@ const Layout = ({ children }: LayoutProps) => {
           </div>
         </header>
         {/* Empty main with same structure - no spinner, just placeholder space */}
-        <main className="max-w-7xl mx-auto px-4" aria-hidden="true" />
+        <main className="w-full" aria-hidden="true" />
       </div>
     );
   }
@@ -203,7 +203,7 @@ const Layout = ({ children }: LayoutProps) => {
 
       <OnboardingTour />
 
-      <main className="max-w-7xl mx-auto px-4">{children ?? <Outlet />}</main>
+      <main className="w-full">{children ?? <Outlet />}</main>
     </div>
   );
 };
