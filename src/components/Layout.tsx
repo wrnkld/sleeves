@@ -168,42 +168,19 @@ const Layout = ({ children }: LayoutProps) => {
       {/* Bottom search bar */}
       <div className="fixed bottom-0 left-0 right-0 z-50 pb-3 pointer-events-none">
         <div className="mx-auto w-fit px-4 pointer-events-auto">
-          <div className="flex items-center gap-2 px-2 py-1.5 bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm">
-            <Link 
-              id="onboarding-logo"
-              to="/feed" 
-              className="hover:opacity-80 transition-opacity flex-shrink-0"
-            >
-              <Disc3 className="w-6 h-6" strokeWidth={1.5} />
-            </Link>
-            
-            <form onSubmit={handleSearch} className="flex-shrink-0">
-              <div id="onboarding-search" className="relative">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-                <Input 
-                  type="search" 
-                  placeholder="Search" 
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  enterKeyHint="search"
-                  className="bg-transparent border-0 pl-8 pr-2 focus-visible:ring-0 focus-visible:ring-offset-0 h-7 text-base md:text-sm w-48"
-                />
-              </div>
-            </form>
-
-            <Link 
-              id="onboarding-avatar"
-              to={username ? `/u/${username}` : "/feed"}
-              className="hover:opacity-80 transition-opacity flex-shrink-0"
-            >
-              <Avatar className="w-6 h-6">
-                {avatarUrl && <AvatarImage src={avatarUrl} />}
-                <AvatarFallback className="text-xs">
-                  {username?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || "U"}
-                </AvatarFallback>
-              </Avatar>
-            </Link>
-          </div>
+          <form onSubmit={handleSearch}>
+            <div id="onboarding-search" className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input 
+                type="search" 
+                placeholder="Search" 
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                enterKeyHint="search"
+                className="bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm pl-9 pr-4 h-9 text-base md:text-sm w-56"
+              />
+            </div>
+          </form>
         </div>
       </div>
 
