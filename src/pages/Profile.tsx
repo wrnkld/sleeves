@@ -1,31 +1,16 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState, useCallback, useMemo } from "react";
-import { useTheme } from "next-themes";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchListDetails } from "@/lib/list-utils";
-import { usernameSchema, profileNameSchema, validateInput, isValidationError } from "@/lib/validation";
 import { getAvatarColor } from "@/lib/avatar-utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import AlbumCard from "@/components/AlbumCard";
 import ListCard from "@/components/ListCard";
-import FollowButton from "@/components/FollowButton";
 import CreateListDialog from "@/components/CreateListDialog";
-import { FollowersModal } from "@/components/FollowersModal";
+import { ProfileModal } from "@/components/ProfileModal";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { ListPlus, UserPen, LogOut, Moon, Check } from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { toast } from "sonner";
 import { useAlbumModal } from "@/contexts/AlbumModalContext";
 
@@ -67,49 +52,26 @@ type GridItem =
   | { type: "album"; created_at: string; data: StatusWithAlbum }
   | { type: "list"; created_at: string; data: List };
 
-/**
- * Profile page component displaying a user's profile information.
- * 
- * Features:
- * - Profile header with avatar, name, username, and stats
- * - Tabs for Favorites, Current, Lists, and Reviews
- * - Edit profile functionality (for own profile)
- * - Follow/unfollow functionality (for other users)
- * - Real-time follower/following counts
- * 
- * The username is displayed with a tooltip showing the real name (first + last)
- * if available. If no real name is set, just the username is shown.
- * 
- * @returns Profile page component
- */
 const Profile = () => {
   const { username } = useParams();
   const navigate = useNavigate();
-  const { theme, setTheme } = useTheme();
   const { openAlbum } = useAlbumModal();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [statuses, setStatuses] = useState<StatusWithAlbum[]>([]);
   const [lists, setLists] = useState<List[]>([]);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
-  const [isFollowing, setIsFollowing] = useState(false);
   const [followerCount, setFollowerCount] = useState(0);
   const [followingCount, setFollowingCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [createListOpen, setCreateListOpen] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [editSheetOpen, setEditSheetOpen] = useState(false);
-  const [editedUsername, setEditedUsername] = useState("");
-  const [editedFirstName, setEditedFirstName] = useState("");
-  const [editedLastName, setEditedLastName] = useState("");
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
-  const [followersModalOpen, setFollowersModalOpen] = useState(false);
-  const [followersModalType, setFollowersModalType] = useState<"followers" | "following">("followers");
-  const [showDeleteConfirmInEdit, setShowDeleteConfirmInEdit] = useState(false);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [profileModalTab, setProfileModalTab] = useState<"edit" | "followers" | "following">("followers");
   const showLoader = useStableLoading(loading);
 
   // Set document title
   useDocumentTitle(profile ? `@${profile.username}` : null);
+
+  const isOwnProfile = currentUserId === profile?.id;
 
   // Merge statuses and lists into a unified grid, sorted by created_at descending
   const gridItems = useMemo<GridItem[]>(() => {
@@ -128,9 +90,6 @@ const Profile = () => {
     );
   }, [statuses, lists]);
 
-  /**
-   * Loads the current authenticated user's ID.
-   */
   const loadCurrentUser = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (user) {
@@ -138,12 +97,8 @@ const Profile = () => {
     }
   }, []);
 
-  /**
-   * Loads all profile data including statuses (favorites/currents) and lists.
-   */
   const loadProfile = useCallback(async () => {
     try {
-      // Load profile
       const { data: profileData, error: profileError } = await supabase
         .from("profiles")
         .select("*")
@@ -194,19 +149,6 @@ const Profile = () => {
           };
         });
         setLists(listsWithDetails);
-      }
-
-      // Check if current user follows this profile
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user && user.id !== profileData.id) {
-        const { data: followData } = await supabase
-          .from("follows")
-          .select("*")
-          .eq("follower", user.id)
-          .eq("following", profileData.id)
-          .maybeSingle();
-
-        setIsFollowing(!!followData);
       }
 
       // Load follower/following counts
@@ -266,7 +208,7 @@ const Profile = () => {
     }
   }, [profile?.id]);
 
-  // Lightweight refetch for follow changes (just counts + isFollowing, not full profile)
+  // Lightweight refetch for follow changes
   const refetchFollowState = useCallback(async () => {
     if (!profile?.id) return;
 
@@ -283,19 +225,7 @@ const Profile = () => {
 
     setFollowerCount(followers || 0);
     setFollowingCount(following || 0);
-
-    // Update isFollowing for current user
-    if (currentUserId && currentUserId !== profile.id) {
-      const { data: followData } = await supabase
-        .from("follows")
-        .select("*")
-        .eq("follower", currentUserId)
-        .eq("following", profile.id)
-        .maybeSingle();
-
-      setIsFollowing(!!followData);
-    }
-  }, [profile?.id, currentUserId]);
+  }, [profile?.id]);
 
   // Real-time subscription for follower/following counts and lists
   useEffect(() => {
@@ -312,7 +242,6 @@ const Profile = () => {
           filter: `following=eq.${profile.id}`,
         },
         async () => {
-          // Refetch follower count when someone follows/unfollows this profile
           const { count } = await supabase
             .from("follows")
             .select("*", { count: "exact", head: true })
@@ -329,7 +258,6 @@ const Profile = () => {
           filter: `follower=eq.${profile.id}`,
         },
         async () => {
-          // Refetch following count when this profile follows/unfollows someone
           const { count } = await supabase
             .from("follows")
             .select("*", { count: "exact", head: true })
@@ -345,10 +273,7 @@ const Profile = () => {
           table: 'lists',
           filter: `user_id=eq.${profile.id}`,
         },
-        () => {
-          // Reload lists when a new list is created
-          reloadLists();
-        }
+        () => reloadLists()
       )
       .on(
         'postgres_changes',
@@ -358,10 +283,7 @@ const Profile = () => {
           table: 'lists',
           filter: `user_id=eq.${profile.id}`,
         },
-        () => {
-          // Reload lists when a list is deleted
-          reloadLists();
-        }
+        () => reloadLists()
       )
       .subscribe();
 
@@ -376,169 +298,9 @@ const Profile = () => {
     navigate("/");
   };
 
-  const handleDeleteAccount = async () => {
-    if (!currentUserId || currentUserId !== profile?.id) return;
-    
-    setIsDeleting(true);
-    try {
-      // Call edge function to delete user
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) throw new Error("No session");
-
-      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/delete-user`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`,
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || 'Failed to delete account');
-      }
-      
-      // Clear onboarding flag and sign out locally after successful deletion
-      localStorage.removeItem("sleeves-onboarding-complete");
-      await supabase.auth.signOut();
-      
-      toast.success("Account deleted");
-      navigate("/");
-    } catch (error) {
-      console.error("Error deleting account:", error);
-      toast.error(error instanceof Error ? error.message : "Failed to delete account");
-    } finally {
-      setIsDeleting(false);
-      setShowDeleteConfirmInEdit(false);
-      setEditSheetOpen(false);
-    }
-  };
-
-  const handleEditProfile = () => {
-    if (profile) {
-      setEditedUsername(profile.username);
-      setEditedFirstName(profile.first_name || "");
-      setEditedLastName(profile.last_name || "");
-      setAvatarFile(null);
-      setEditSheetOpen(true);
-    }
-  };
-
-  /**
-   * Saves profile changes including username, name, and avatar.
-   * 
-   * Security measures:
-   * - Validates file type (images only)
-   * - Validates file size (max 5MB)
-   * - Sanitizes file extension to prevent path traversal
-   * - Uses user ID in file path to ensure users can only upload to their own folder
-   * 
-   * @throws Error if validation fails or upload/update fails
-   */
-  const handleSaveProfile = async () => {
-    if (!currentUserId || !profile) return;
-
-    // Validate inputs
-    const usernameResult = validateInput(usernameSchema, editedUsername);
-    if (isValidationError(usernameResult)) {
-      toast.error(usernameResult.error);
-      return;
-    }
-
-    const firstNameResult = validateInput(profileNameSchema, editedFirstName);
-    if (isValidationError(firstNameResult)) {
-      toast.error(firstNameResult.error);
-      return;
-    }
-
-    const lastNameResult = validateInput(profileNameSchema, editedLastName);
-    if (isValidationError(lastNameResult)) {
-      toast.error(lastNameResult.error);
-      return;
-    }
-
-    setIsSaving(true);
-    try {
-      let avatarUrl = profile.avatar_url;
-
-      // Upload avatar if selected
-      if (avatarFile) {
-        // Validate file type (only images) - prevents malicious file uploads
-        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
-        if (!allowedTypes.includes(avatarFile.type)) {
-          toast.error("Please upload a valid image file (JPEG, PNG, GIF, or WebP)");
-          setIsSaving(false);
-          return;
-        }
-
-        // Validate file size (max 5MB) - prevents storage abuse
-        const maxSize = 5 * 1024 * 1024; // 5MB in bytes
-        if (avatarFile.size > maxSize) {
-          toast.error("Image size must be less than 5MB");
-          setIsSaving(false);
-          return;
-        }
-
-        // Safely extract file extension - handles files without extensions
-        const fileNameParts = avatarFile.name.split('.');
-        const fileExt = fileNameParts.length > 1 
-          ? fileNameParts[fileNameParts.length - 1].toLowerCase() 
-          : 'jpg'; // Default to jpg if no extension
-        
-        // Sanitize extension (only allow alphanumeric) - prevents path traversal attacks
-        const sanitizedExt = fileExt.replace(/[^a-z0-9]/g, '') || 'jpg';
-        
-        // Create safe filename with timestamp - ensures unique filenames
-        // Path structure: {userId}/{timestamp}.{ext} - RLS policies ensure users can only access their own folder
-        const timestamp = Date.now();
-        const fileName = `${currentUserId}/${timestamp}.${sanitizedExt}`;
-        
-        const { error: uploadError } = await supabase.storage
-          .from('avatars')
-          .upload(fileName, avatarFile, { upsert: true });
-
-        if (uploadError) throw uploadError;
-
-        const { data: { publicUrl } } = supabase.storage
-          .from('avatars')
-          .getPublicUrl(fileName);
-        
-        if (!publicUrl) {
-          throw new Error("Failed to get public URL for uploaded image");
-        }
-        
-        avatarUrl = publicUrl;
-      }
-
-      // Update profile with validated data
-      const { error } = await supabase
-        .from('profiles')
-        .update({
-          username: usernameResult.data,
-          first_name: firstNameResult.data,
-          last_name: lastNameResult.data,
-          avatar_url: avatarUrl,
-        })
-        .eq('id', currentUserId);
-
-      if (error) throw error;
-
-      setProfile({ 
-        ...profile, 
-        username: usernameResult.data, 
-        first_name: firstNameResult.data,
-        last_name: lastNameResult.data,
-        avatar_url: avatarUrl 
-      });
-      
-      toast.success("Profile updated");
-      setEditSheetOpen(false);
-    } catch (error) {
-      console.error("Error updating profile:", error);
-      toast.error("Failed to update profile");
-    } finally {
-      setIsSaving(false);
-    }
+  const openModal = (tab: "edit" | "followers" | "following") => {
+    setProfileModalTab(tab);
+    setProfileModalOpen(true);
   };
 
   if (loading) {
@@ -555,7 +317,10 @@ const Profile = () => {
     <div className="relative">
       {/* Username + avatar - scrollable on mobile, fixed center on desktop */}
       <div className="flex items-center justify-center py-16 md:py-0 md:pointer-events-none md:fixed md:inset-0 z-10">
-        <div className="flex flex-col items-center gap-3">
+        <button 
+          className="flex flex-col items-center gap-3 md:pointer-events-auto cursor-pointer hover:opacity-80 transition-opacity"
+          onClick={() => openModal(isOwnProfile ? "edit" : "followers")}
+        >
           <Avatar className="w-16 h-16 shadow-lg">
             {profile.avatar_url && <AvatarImage src={profile.avatar_url} />}
             <AvatarFallback className={`text-2xl text-white ${getAvatarColor(profile.id)}`}>
@@ -565,98 +330,15 @@ const Profile = () => {
           <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-lg">
             {profile.username}
           </h1>
-          <div className="md:pointer-events-auto flex gap-4 text-sm text-muted-foreground">
-            <button
-              onClick={() => { setFollowersModalType("followers"); setFollowersModalOpen(true); }}
-              className="hover:text-foreground transition-colors"
-            >
+          <div className="flex gap-4 text-sm text-muted-foreground">
+            <span>
               <strong className="font-semibold text-foreground">{followerCount}</strong> followers
-            </button>
-            <button 
-              onClick={() => { setFollowersModalType("following"); setFollowersModalOpen(true); }}
-              className="hover:text-foreground transition-colors"
-            >
+            </span>
+            <span>
               <strong className="font-semibold text-foreground">{followingCount}</strong> following
-            </button>
+            </span>
           </div>
-          {/* Action buttons */}
-          <div className="md:pointer-events-auto mt-2">
-            {currentUserId === profile.id ? (
-              <TooltipProvider>
-                <div className="flex gap-2 justify-center">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={handleEditProfile}
-                      >
-                        <UserPen className="w-4 h-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>Edit profile</p>
-                    </TooltipContent>
-                  </Tooltip>
-                  
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={() => setCreateListOpen(true)}
-                      >
-                        <ListPlus className="w-4 h-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>New list</p>
-                    </TooltipContent>
-                  </Tooltip>
-                  
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                        className={theme === "dark" ? "bg-accent w-auto px-2 gap-1" : ""}
-                      >
-                        <Moon className="w-4 h-4" />
-                        {theme === "dark" && <Check className="w-3 h-3" />}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>{theme === "dark" ? "Light mode" : "Dark mode"}</p>
-                    </TooltipContent>
-                  </Tooltip>
-                  
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={handleSignOut}
-                      >
-                        <LogOut className="w-4 h-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>Sign out</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </div>
-              </TooltipProvider>
-            ) : currentUserId && (
-              <FollowButton
-                profileUserId={profile.id}
-                currentUserId={currentUserId}
-                initialIsFollowing={isFollowing}
-                onFollowChange={refetchFollowState}
-              />
-            )}
-          </div>
-        </div>
+        </button>
       </div>
 
       {/* Unified grid of albums and lists */}
@@ -712,11 +394,11 @@ const Profile = () => {
       )}
 
       {/* Create List Dialog */}
-      {currentUserId === profile.id && (
+      {isOwnProfile && (
         <CreateListDialog 
           userId={profile.id} 
           onListCreated={() => {
-            loadProfile();
+            reloadLists();
             setCreateListOpen(false);
           }}
           open={createListOpen}
@@ -724,153 +406,23 @@ const Profile = () => {
         />
       )}
 
-      {/* Edit Profile Dialog */}
-      <Dialog open={editSheetOpen} onOpenChange={(open) => {
-        if (!open) {
-          setShowDeleteConfirmInEdit(false);
-        }
-        setEditSheetOpen(open);
-      }}>
-        <DialogContent className="sm:max-w-md overflow-y-auto max-h-[90vh]">
-          {showDeleteConfirmInEdit ? (
-            <>
-              <DialogHeader>
-                <DialogTitle>Delete account</DialogTitle>
-                <DialogDescription>
-                  This action cannot be undone. This will permanently delete your account and remove all of your data including reviews, lists, and favorites.
-                </DialogDescription>
-              </DialogHeader>
-              <DialogFooter className="flex-row justify-start">
-                <Button 
-                  size="sm"
-                  onClick={handleDeleteAccount}
-                  disabled={isDeleting}
-                >
-                  {isDeleting ? "Deleting..." : "Delete"}
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => setShowDeleteConfirmInEdit(false)}>
-                  Cancel
-                </Button>
-              </DialogFooter>
-            </>
-          ) : (
-            <>
-              <DialogHeader>
-                <DialogTitle>Edit profile</DialogTitle>
-              </DialogHeader>
-              
-              <div className="mt-6 space-y-6">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="first-name">First name</Label>
-                    <Input
-                      id="first-name"
-                      value={editedFirstName}
-                      onChange={(e) => setEditedFirstName(e.target.value)}
-                      placeholder="First name"
-                      className="mt-2"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="last-name">Last name</Label>
-                    <Input
-                      id="last-name"
-                      value={editedLastName}
-                      onChange={(e) => setEditedLastName(e.target.value)}
-                      placeholder="Last name"
-                      className="mt-2"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <Label htmlFor="username">Username</Label>
-                  <Input
-                    id="username"
-                    value={editedUsername}
-                    onChange={(e) => setEditedUsername(e.target.value)}
-                    placeholder="Username"
-                    className="mt-2"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="avatar">Avatar</Label>
-                  <Input
-                    id="avatar"
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}
-                    className="mt-2"
-                  />
-                </div>
-
-                {/* Plan Section - Hidden for now, ready for Stripe integration
-                <div>
-                  <Label>Plan</Label>
-                  <div className="grid grid-cols-2 gap-3 mt-2">
-                    <div className="border border-border rounded-md overflow-hidden">
-                      <div className="px-4 py-3 border-b border-border flex items-center justify-between">
-                        <h4 className="font-semibold text-sm">Free</h4>
-                        <Check className="w-4 h-4" />
-                      </div>
-                      <div className="divide-y divide-border text-xs text-muted-foreground border-b border-border">
-                        <p className="px-4 py-2">5 lists</p>
-                        <p className="px-4 py-2">Basic stats</p>
-                        <p className="px-4 py-2">Community access</p>
-                      </div>
-                    </div>
-                    <div className="border border-border rounded-md overflow-hidden">
-                      <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-                        <h4 className="font-semibold text-sm">Plus</h4>
-                        <span className="text-xs text-muted-foreground">$10/yr</span>
-                      </div>
-                      <div className="divide-y divide-border text-xs text-muted-foreground">
-                        <p className="px-4 py-2">Unlimited lists</p>
-                        <p className="px-4 py-2">Advanced stats</p>
-                        <p className="px-4 py-2">Priority support</p>
-                      </div>
-                      <div className="px-4 py-3 border-t border-border">
-                        <Button variant="outline" size="xs" className="w-full">
-                          Upgrade
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                */}
-
-                <div className="flex justify-between w-full">
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      onClick={handleSaveProfile}
-                      disabled={isSaving || !editedUsername.trim()}
-                    >
-                      {isSaving ? "Saving..." : "Save"}
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => setEditSheetOpen(false)}>
-                      Cancel
-                    </Button>
-                  </div>
-                  <Button size="sm" variant="outline" onClick={() => setShowDeleteConfirmInEdit(true)}>
-                    Delete account
-                  </Button>
-                </div>
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
-
-      {/* Followers/Following Modal */}
-      <FollowersModal
-        open={followersModalOpen}
-        onOpenChange={setFollowersModalOpen}
-        profileUserId={profile.id}
-        type={followersModalType}
+      {/* Profile Modal - contains Edit, Followers, Following tabs */}
+      <ProfileModal
+        open={profileModalOpen}
+        onOpenChange={setProfileModalOpen}
+        profile={profile}
         currentUserId={currentUserId}
+        isOwnProfile={isOwnProfile}
+        initialTab={profileModalTab}
         onFollowChange={refetchFollowState}
+        onProfileUpdated={(updated) => {
+          setProfile({ ...profile, ...updated });
+          // Navigate to new username if changed
+          if (updated.username !== profile.username) {
+            navigate(`/u/${updated.username}`, { replace: true });
+          }
+        }}
+        onSignOut={handleSignOut}
       />
     </div>
   );
