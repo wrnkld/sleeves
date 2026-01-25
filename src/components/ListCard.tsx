@@ -28,7 +28,7 @@ const ListCard = ({ id, title, artworkUrl, albumCount = 0, ownerUsername, href, 
           handleClick(e as unknown as React.MouseEvent);
         }
       }}
-      className="group relative cursor-pointer bg-muted hover:bg-foreground/10 transition-colors duration-300 ease-in-out"
+      className="group relative cursor-pointer hover:bg-foreground/10 transition-colors duration-300 ease-in-out"
     >
       {/* Force square aspect ratio */}
       <div className="w-full pb-[100%] relative">
