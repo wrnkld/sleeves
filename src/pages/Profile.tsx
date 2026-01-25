@@ -318,16 +318,16 @@ const Profile = () => {
       {/* Username + avatar - scrollable on mobile, fixed center on desktop */}
       <div className="flex items-center justify-center py-16 md:py-0 md:pointer-events-none md:fixed md:inset-0 z-10">
         <button 
-          className={`flex items-center gap-4 md:pointer-events-auto cursor-pointer hover:opacity-90 transition-opacity px-8 py-4 ${getAvatarColor(profile.id)}`}
+          className="flex items-center gap-4 md:pointer-events-auto cursor-pointer hover:opacity-80 transition-opacity"
           onClick={() => openModal(isOwnProfile ? "edit" : "followers")}
         >
-          <Avatar className="w-16 h-16 shadow-lg border-2 border-white/20">
+          <Avatar className="w-16 h-16 shadow-lg">
             {profile.avatar_url && <AvatarImage src={profile.avatar_url} />}
-            <AvatarFallback className="text-2xl text-white bg-black/20">
+            <AvatarFallback className={`text-2xl text-white ${getAvatarColor(profile.id)}`}>
               {profile.username[0].toUpperCase()}
             </AvatarFallback>
           </Avatar>
-          <h1 className="text-4xl md:text-6xl font-bold text-white drop-shadow-lg">
+          <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)]">
             {profile.username}
           </h1>
         </button>
