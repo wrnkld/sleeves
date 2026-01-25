@@ -31,6 +31,7 @@ interface Activity {
     artwork_url: string | null;
     slug: string;
     year?: number | null;
+    apple_music_id: string;
   } | null;
   lists?: {
     id: string;
@@ -85,7 +86,7 @@ const Feed = () => {
         .select(`
           *,
           profiles(id, username, avatar_url),
-          albums(id, album_title, artist_name, artwork_url, slug, year),
+          albums(id, album_title, artist_name, artwork_url, slug, year, apple_music_id),
           lists(id, title)
         `)
         .in("user_id", followingIds)
@@ -338,7 +339,7 @@ const Feed = () => {
                       artist_name: activity.albums.artist_name,
                       year: activity.albums.year ?? undefined,
                       artwork_url: activity.albums.artwork_url ?? undefined,
-                      apple_music_id: activity.albums.id,
+                      apple_music_id: activity.albums.apple_music_id,
                       slug: activity.albums.slug,
                     })}
                     footer={<span className="text-xs md:text-sm text-white/80 truncate">{activity.profiles.username}</span>}
@@ -380,7 +381,7 @@ const Feed = () => {
                       artist_name: activity.albums.artist_name,
                       year: activity.albums.year ?? undefined,
                       artwork_url: activity.albums.artwork_url ?? undefined,
-                      apple_music_id: activity.albums.id,
+                      apple_music_id: activity.albums.apple_music_id,
                       slug: activity.albums.slug,
                     })}
                     footer={<span className="text-xs md:text-sm text-white/80 truncate">{activity.profiles.username}</span>}
