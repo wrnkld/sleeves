@@ -311,7 +311,7 @@ export function ProfileModal({
       if (!open) setShowDeleteConfirm(false);
       onOpenChange(open);
     }}>
-      <DialogContent className="sm:max-w-md flex flex-col">
+      <DialogContent className="sm:max-w-md max-h-[70vh] flex flex-col">
         {showDeleteConfirm ? (
           <>
             <DialogHeader>
