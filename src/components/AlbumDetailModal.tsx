@@ -516,27 +516,25 @@ const AlbumDetailModal = ({ album, open, onOpenChange }: AlbumDetailModalProps) 
             <DialogTitle>{album.album_title} by {album.artist_name}</DialogTitle>
           </VisuallyHidden>
 
-          <div className="flex flex-col md:flex-row min-h-0">
+          <div className="flex flex-col md:flex-row">
             {/* Left: Album artwork - square aspect ratio */}
-            <div className="w-full md:w-1/2 flex-shrink-0 bg-muted">
-              <div className="w-full pb-[100%] relative">
-                {album.artwork_url ? (
-                  <img
-                    src={album.artwork_url.replace("600x600", "1200x1200")}
-                    alt={`${album.album_title} by ${album.artist_name}`}
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="absolute inset-0 w-full h-full flex items-center justify-center text-muted-foreground">
-                    No cover
-                  </div>
-                )}
-              </div>
+            <div className="w-full md:w-1/2 flex-shrink-0 aspect-square bg-muted">
+              {album.artwork_url ? (
+                <img
+                  src={album.artwork_url.replace("600x600", "1200x1200")}
+                  alt={`${album.album_title} by ${album.artist_name}`}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                  No cover
+                </div>
+              )}
             </div>
 
-            {/* Right: Album details on white/background */}
-            <div className="w-full md:w-1/2 bg-background flex flex-col min-h-0">
-              <ScrollArea className="flex-1 max-h-[50vh] md:max-h-[600px]">
+            {/* Right: Album details - height matches artwork on desktop */}
+            <div className="w-full md:w-1/2 bg-background flex flex-col md:aspect-square overflow-hidden">
+              <ScrollArea className="flex-1 h-full">
                 <div className="p-6 space-y-4">
                   {/* Album info */}
                   <div className="space-y-2">
