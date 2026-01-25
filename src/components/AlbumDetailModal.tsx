@@ -417,8 +417,8 @@ const AlbumDetailModal = ({ album, open, onOpenChange }: AlbumDetailModalProps) 
             {/* Right: Album details - scrollable */}
             <div className="w-full landscape:w-1/2 md:w-1/2 bg-background flex flex-col min-h-0 flex-1 landscape:max-h-[95vh] md:aspect-square overflow-hidden">
               <ScrollArea className="flex-1 h-full">
-                <div className="p-6 space-y-4">
-                  {/* Album info - centered */}
+                <div className="p-6 space-y-4 overflow-hidden">
+                  {/* Album info - centered, title wraps */}
                   <div className="space-y-1 text-center">
                     <p
                       className="text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
@@ -426,12 +426,12 @@ const AlbumDetailModal = ({ album, open, onOpenChange }: AlbumDetailModalProps) 
                     >
                       {album.artist_name}
                     </p>
-                    <h2 className="text-xl font-bold">{album.album_title}</h2>
+                    <h2 className="text-xl font-bold break-words">{album.album_title}</h2>
                     <p className="text-sm text-muted-foreground">{album.year || "—"}</p>
                   </div>
 
-                  {/* Track list */}
-                  <div className="mt-4">
+                  {/* Track list - container clips long names */}
+                  <div className="mt-4 overflow-hidden">
                     <TrackList tracks={albumDetails?.tracks} loading={loadingDetails} />
                   </div>
                 </div>
