@@ -177,8 +177,8 @@ const Artist = () => {
   );
 
   return (
-    <div className="p-8">
-      <div className="mb-6 flex items-center justify-between">
+    <div className="py-8">
+      <div className="mb-6 px-4 md:px-6 flex items-center justify-between">
         <h1 className="text-3xl font-bold">{artist.name}</h1>
         {sortButton}
       </div>

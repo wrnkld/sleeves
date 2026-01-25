@@ -639,8 +639,8 @@ const Profile = () => {
   }
 
   return (
-    <div className="p-4 md:p-8">
-      <div className="mb-8">
+    <div className="py-8">
+      <div className="mb-6 px-4 md:px-6">
         {/* Mobile: stacked centered layout, Desktop: side-by-side */}
         <div className="flex flex-col items-center text-center md:flex-row md:items-start md:text-left md:justify-between mb-4">
           <div className="flex flex-col items-center md:flex-row md:items-start gap-4">
@@ -773,7 +773,7 @@ const Profile = () => {
         next.set("tab", value);
         return next;
       })}>
-        <div className="flex justify-center">
+        <div className="flex justify-center px-4 md:px-6">
           <TabsList>
             <TabsTrigger value="currents">Currents</TabsTrigger>
             <TabsTrigger value="favorites">Favorites</TabsTrigger>
