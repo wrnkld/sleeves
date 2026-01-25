@@ -517,19 +517,21 @@ const AlbumDetailModal = ({ album, open, onOpenChange }: AlbumDetailModalProps) 
           </VisuallyHidden>
 
           <div className="flex flex-col md:flex-row">
-            {/* Left: Album artwork - full bleed */}
-            <div className="w-full md:w-1/2 aspect-square bg-muted flex-shrink-0">
-              {album.artwork_url ? (
-                <img
-                  src={album.artwork_url.replace("600x600", "1200x1200")}
-                  alt={`${album.album_title} by ${album.artist_name}`}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                  No cover
-                </div>
-              )}
+            {/* Left: Album artwork - square aspect ratio */}
+            <div className="w-full md:w-1/2 flex-shrink-0">
+              <div className="w-full pb-[100%] relative bg-muted">
+                {album.artwork_url ? (
+                  <img
+                    src={album.artwork_url.replace("600x600", "1200x1200")}
+                    alt={`${album.album_title} by ${album.artist_name}`}
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="absolute inset-0 w-full h-full flex items-center justify-center text-muted-foreground">
+                    No cover
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Right: Album details on white/background */}
