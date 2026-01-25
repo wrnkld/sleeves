@@ -303,7 +303,7 @@ const Feed = () => {
   const activeTab = currentTab || "currents";
 
   return (
-    <div className="p-8">
+    <div className="py-8">
       <Tabs value={activeTab} onValueChange={updateTab} className="w-full">
         <div className="flex justify-center mb-6">
           <TabsList>
