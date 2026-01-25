@@ -20,6 +20,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useProfileAlbumActions } from "@/hooks/useProfileAlbumActions";
 import { listTitleSchema, validateInput, isValidationError } from "@/lib/validation";
 import { getAvatarColor } from "@/lib/avatar-utils";
+import { useAlbumModal } from "@/contexts/AlbumModalContext";
 
 interface List {
   id: string;
@@ -43,6 +44,7 @@ interface Album {
 const List = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { openAlbum } = useAlbumModal();
   const [list, setList] = useState<List | null>(null);
   const [albums, setAlbums] = useState<Album[]>([]);
   const [loading, setLoading] = useState(true);
@@ -330,7 +332,17 @@ const List = () => {
 
       <AlbumGrid 
         albums={albums}
-        onAlbumClick={(slug, e) => navigate(`/album/${slug}`)}
+        onAlbumClick={(album) => {
+          openAlbum({
+            id: album.id,
+            album_title: album.album_title,
+            artist_name: album.artist_name,
+            year: album.year,
+            artwork_url: album.artwork_url,
+            apple_music_id: album.apple_music_id || album.id,
+            slug: album.slug || album.id,
+          });
+        }}
         emptyMessage="No albums yet"
       />
 
