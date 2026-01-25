@@ -1,30 +1,24 @@
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { useTheme } from "next-themes";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchListDetails } from "@/lib/list-utils";
 import { usernameSchema, profileNameSchema, validateInput, isValidationError } from "@/lib/validation";
 import { getAvatarColor } from "@/lib/avatar-utils";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import AlbumGrid from "@/components/AlbumGrid";
 import AlbumCard from "@/components/AlbumCard";
 import ListCard from "@/components/ListCard";
-import ReviewGrid from "@/components/ReviewGrid";
 import FollowButton from "@/components/FollowButton";
 import CreateListDialog from "@/components/CreateListDialog";
-import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import { FollowersModal } from "@/components/FollowersModal";
-import ReviewForm from "@/components/ReviewForm";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { useProfileAlbumActions } from "@/hooks/useProfileAlbumActions";
 import { ListPlus, UserPen, LogOut, Moon, Check } from "lucide-react";
 import {
   Tooltip,
@@ -44,14 +38,19 @@ interface Profile {
   last_name?: string | null;
 }
 
-interface Album {
+interface StatusWithAlbum {
   id: string;
-  album_title: string;
-  artist_name: string;
-  year?: number;
-  artwork_url?: string | null;
-  slug: string;
-  apple_music_id?: string;
+  type: "favorite" | "current";
+  created_at: string;
+  album: {
+    id: string;
+    album_title: string;
+    artist_name: string;
+    year?: number;
+    artwork_url?: string | null;
+    slug: string;
+    apple_music_id?: string;
+  };
 }
 
 interface List {
@@ -61,82 +60,12 @@ interface List {
   artwork_url?: string | null;
   artwork_stack?: string[];
   album_count?: number;
-  profiles?: { username: string };
 }
 
-interface Review {
-  id: string;
-  rating: number;
-  body: string | null;
-  created_at: string;
-  albums: {
-    id: string;
-    album_title: string;
-    artist_name: string;
-    artwork_url: string | null;
-    slug: string;
-  };
-}
-
-/**
- * ProfileAlbumsTab component with quick actions for favorites/current albums
- */
-const ProfileAlbumsTab = ({
-  albums,
-  emptyMessage,
-  tabType,
-  onFavoriteRemoved,
-  onCurrentRemoved,
-}: {
-  albums: Album[];
-  emptyMessage: string;
-  tabType: "favorites" | "current";
-  onFavoriteRemoved?: (albumId: string) => void;
-  onCurrentRemoved?: (albumId: string) => void;
-}) => {
-  const { openAlbum } = useAlbumModal();
-  const { statuses, toggleFavorite, toggleCurrent, userId } = useProfileAlbumActions(albums);
-
-  const handleToggleFavorite = async (albumId: string): Promise<boolean> => {
-    const status = statuses.find(s => s.albumId === albumId);
-    const wasOn = status?.isFavorite ?? false;
-    const success = await toggleFavorite(albumId);
-    if (success && wasOn) {
-      onFavoriteRemoved?.(albumId);
-    }
-    return success;
-  };
-
-  const handleToggleCurrent = async (albumId: string): Promise<boolean> => {
-    const status = statuses.find(s => s.albumId === albumId);
-    const wasOn = status?.isCurrent ?? false;
-    const success = await toggleCurrent(albumId);
-    if (success && wasOn) {
-      onCurrentRemoved?.(albumId);
-    }
-    return success;
-  };
-
-  const handleAlbumClick = (album: Album) => {
-    openAlbum({
-      id: album.id,
-      album_title: album.album_title,
-      artist_name: album.artist_name,
-      year: album.year,
-      artwork_url: album.artwork_url ?? undefined,
-      apple_music_id: album.apple_music_id || album.id,
-      slug: album.slug || album.id,
-    });
-  };
-
-  return (
-    <AlbumGrid
-      albums={albums}
-      onAlbumClick={(album, e) => handleAlbumClick(album as Album)}
-      emptyMessage={emptyMessage}
-    />
-  );
-};
+// Unified grid item type
+type GridItem = 
+  | { type: "album"; created_at: string; data: StatusWithAlbum }
+  | { type: "list"; created_at: string; data: List };
 
 /**
  * Profile page component displaying a user's profile information.
@@ -156,21 +85,17 @@ const ProfileAlbumsTab = ({
 const Profile = () => {
   const { username } = useParams();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
   const { theme, setTheme } = useTheme();
+  const { openAlbum } = useAlbumModal();
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [favorites, setFavorites] = useState<Album[]>([]);
-  const [current, setCurrent] = useState<Album[]>([]);
+  const [statuses, setStatuses] = useState<StatusWithAlbum[]>([]);
   const [lists, setLists] = useState<List[]>([]);
-  const [reviews, setReviews] = useState<Review[]>([]);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isFollowing, setIsFollowing] = useState(false);
   const [followerCount, setFollowerCount] = useState(0);
   const [followingCount, setFollowingCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [createListOpen, setCreateListOpen] = useState(false);
-  const [selectedReview, setSelectedReview] = useState<Review | null>(null);
-  const [reviewDetailOpen, setReviewDetailOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [editSheetOpen, setEditSheetOpen] = useState(false);
   const [editedUsername, setEditedUsername] = useState("");
@@ -180,19 +105,31 @@ const Profile = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [followersModalOpen, setFollowersModalOpen] = useState(false);
   const [followersModalType, setFollowersModalType] = useState<"followers" | "following">("followers");
-  const [editReviewOpen, setEditReviewOpen] = useState(false);
-  const [editingReview, setEditingReview] = useState<Review | null>(null);
-  const [showReviewDeleteConfirm, setShowReviewDeleteConfirm] = useState(false);
   const [showDeleteConfirmInEdit, setShowDeleteConfirmInEdit] = useState(false);
-  const [isDeletingReview, setIsDeletingReview] = useState(false);
   const showLoader = useStableLoading(loading);
 
   // Set document title
   useDocumentTitle(profile ? `@${profile.username}` : null);
 
+  // Merge statuses and lists into a unified grid, sorted by created_at descending
+  const gridItems = useMemo<GridItem[]>(() => {
+    const albumItems: GridItem[] = statuses.map((s) => ({
+      type: "album" as const,
+      created_at: s.created_at,
+      data: s,
+    }));
+    const listItems: GridItem[] = lists.map((l) => ({
+      type: "list" as const,
+      created_at: l.created_at,
+      data: l,
+    }));
+    return [...albumItems, ...listItems].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+  }, [statuses, lists]);
+
   /**
    * Loads the current authenticated user's ID.
-   * Used to determine if the profile being viewed belongs to the current user.
    */
   const loadCurrentUser = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -202,14 +139,7 @@ const Profile = () => {
   }, []);
 
   /**
-   * Loads all profile data including:
-   * - Profile information (username, bio, avatar, name)
-   * - Favorites and current albums
-   * - Lists with artwork and counts
-   * - Reviews
-   * - Follow status and counts
-   * 
-   * Uses multiple parallel queries for efficiency.
+   * Loads all profile data including statuses (favorites/currents) and lists.
    */
   const loadProfile = useCallback(async () => {
     try {
@@ -223,40 +153,34 @@ const Profile = () => {
       if (profileError) throw profileError;
       setProfile(profileData);
 
-      // Load favorites
-      const { data: favoritesData, error: favoritesError } = await supabase
+      // Load all statuses (favorites and currents) with created_at
+      const { data: statusesData } = await supabase
         .from("statuses")
-        .select("albums(*)")
+        .select("id, type, created_at, albums(*)")
         .eq("user_id", profileData.id)
-        .eq("type", "favorite")
+        .in("type", ["favorite", "current"])
         .order("created_at", { ascending: false });
 
-      if (!favoritesError && favoritesData) {
-        setFavorites(favoritesData.map((s: any) => s.albums).filter(Boolean));
+      if (statusesData) {
+        const mappedStatuses: StatusWithAlbum[] = statusesData
+          .filter((s: any) => s.albums)
+          .map((s: any) => ({
+            id: s.id,
+            type: s.type as "favorite" | "current",
+            created_at: s.created_at,
+            album: s.albums,
+          }));
+        setStatuses(mappedStatuses);
       }
 
-      // Load current
-      const { data: currentData, error: currentError } = await supabase
-        .from("statuses")
-        .select("albums(*)")
-        .eq("user_id", profileData.id)
-        .eq("type", "current")
-        .order("created_at", { ascending: false });
-
-      if (!currentError && currentData) {
-        setCurrent(currentData.map((s: any) => s.albums).filter(Boolean));
-      }
-
-      // Load lists with first album artwork and count
-      // The first album's artwork is used as the list cover image
+      // Load lists with artwork and counts
       const { data: listsData } = await supabase
         .from("lists")
-        .select("*, profiles(username)")
+        .select("id, title, created_at")
         .eq("user_id", profileData.id)
         .order("created_at", { ascending: false });
 
       if (listsData) {
-        // Batch fetch artwork and counts for all lists (avoids N+1 queries)
         const listIds = listsData.map((list) => list.id);
         const detailsMap = await fetchListDetails(listIds);
         
@@ -267,21 +191,9 @@ const Profile = () => {
             artwork_url: details?.artwork_url || null,
             artwork_stack: details?.artwork_stack || [],
             album_count: details?.album_count || 0,
-            profiles: list.profiles,
           };
         });
         setLists(listsWithDetails);
-      }
-
-      // Load reviews
-      const { data: reviewsData } = await supabase
-        .from("reviews")
-        .select("*, albums(id, album_title, artist_name, artwork_url, year, slug)")
-        .eq("user_id", profileData.id)
-        .order("created_at", { ascending: false });
-
-      if (reviewsData) {
-        setReviews(reviewsData as Review[]);
       }
 
       // Check if current user follows this profile
@@ -333,12 +245,11 @@ const Profile = () => {
     
     const { data: listsData } = await supabase
       .from("lists")
-      .select("*, profiles(username)")
+      .select("id, title, created_at")
       .eq("user_id", profile.id)
       .order("created_at", { ascending: false });
 
     if (listsData) {
-      // Batch fetch artwork and counts (avoids N+1 queries)
       const listIds = listsData.map((list) => list.id);
       const detailsMap = await fetchListDetails(listIds);
       
@@ -349,7 +260,6 @@ const Profile = () => {
           artwork_url: details?.artwork_url || null,
           artwork_stack: details?.artwork_stack || [],
           album_count: details?.album_count || 0,
-          profiles: list.profiles,
         };
       });
       setLists(listsWithDetails);
@@ -771,44 +681,40 @@ const Profile = () => {
         </div>
       </div>
 
-      <Tabs value={searchParams.get("tab") || "currents"} onValueChange={(value) => setSearchParams(prev => {
-        const next = new URLSearchParams(prev);
-        next.set("tab", value);
-        return next;
-      })}>
-        <div className="flex justify-center px-4 md:px-6">
-          <TabsList>
-            <TabsTrigger value="currents">Currents</TabsTrigger>
-            <TabsTrigger value="favorites">Favorites</TabsTrigger>
-            <TabsTrigger value="lists">Lists</TabsTrigger>
-          </TabsList>
+      {/* Unified grid of albums and lists */}
+      {gridItems.length === 0 ? (
+        <div className="text-center text-muted-foreground py-8">
+          No activity yet
         </div>
-        <TabsContent value="favorites" className="mt-0">
-          <ProfileAlbumsTab
-            albums={favorites}
-            emptyMessage="No favorites yet"
-            tabType="favorites"
-            onFavoriteRemoved={(id) => setFavorites(prev => prev.filter(a => a.id !== id))}
-            onCurrentRemoved={(id) => setCurrent(prev => prev.filter(a => a.id !== id))}
-          />
-        </TabsContent>
-        <TabsContent value="currents" className="mt-0">
-          <ProfileAlbumsTab
-            albums={current}
-            emptyMessage="No currents yet"
-            tabType="current"
-            onFavoriteRemoved={(id) => setFavorites(prev => prev.filter(a => a.id !== id))}
-            onCurrentRemoved={(id) => setCurrent(prev => prev.filter(a => a.id !== id))}
-          />
-        </TabsContent>
-        <TabsContent value="lists" className="mt-0">
-          {lists.length === 0 ? (
-            <div className="text-center text-muted-foreground py-8">
-              No lists yet
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-              {lists.map((list) => (
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
+          {gridItems.map((item) => {
+            if (item.type === "album") {
+              const status = item.data;
+              return (
+                <AlbumCard
+                  key={status.id}
+                  id={status.album.id}
+                  title={status.album.album_title}
+                  artistName={status.album.artist_name}
+                  year={status.album.year}
+                  coverUrl={status.album.artwork_url || undefined}
+                  onClick={() => openAlbum({
+                    id: status.album.id,
+                    album_title: status.album.album_title,
+                    artist_name: status.album.artist_name,
+                    year: status.album.year,
+                    artwork_url: status.album.artwork_url ?? undefined,
+                    apple_music_id: status.album.apple_music_id || status.album.id,
+                    slug: status.album.slug || status.album.id,
+                  })}
+                />
+              );
+            }
+
+            if (item.type === "list") {
+              const list = item.data;
+              return (
                 <ListCard
                   key={list.id}
                   id={list.id}
@@ -816,15 +722,16 @@ const Profile = () => {
                   artworkUrl={list.artwork_url}
                   artworkStack={list.artwork_stack}
                   albumCount={list.album_count}
-                  ownerUsername={list.profiles?.username}
                   href={`/list/${list.id}`}
-                  onClick={(e) => navigate(`/list/${list.id}`)}
+                  onClick={() => navigate(`/list/${list.id}`)}
                 />
-              ))}
-            </div>
-          )}
-        </TabsContent>
-      </Tabs>
+              );
+            }
+
+            return null;
+          })}
+        </div>
+      )}
 
       {/* Create List Dialog */}
       {currentUserId === profile.id && (
@@ -836,106 +743,6 @@ const Profile = () => {
           }}
           open={createListOpen}
           onOpenChange={setCreateListOpen}
-        />
-      )}
-
-      {/* Edit Review Dialog (own profile) */}
-      {editingReview && (
-        <Dialog open={editReviewOpen} onOpenChange={(open) => {
-          if (!open) {
-            setShowReviewDeleteConfirm(false);
-          }
-          setEditReviewOpen(open);
-        }}>
-          <DialogContent className="sm:max-w-md overflow-y-auto max-h-[90vh]">
-            {showReviewDeleteConfirm ? (
-              <>
-                <DialogHeader>
-                  <DialogTitle>Delete review</DialogTitle>
-                  <DialogDescription>
-                    This action cannot be undone. This will permanently delete your review.
-                  </DialogDescription>
-                </DialogHeader>
-                <DialogFooter className="flex-row justify-start">
-                  <Button 
-                    size="sm" 
-                    onClick={async () => {
-                      setIsDeletingReview(true);
-                      try {
-                        await supabase
-                          .from("reviews")
-                          .delete()
-                          .eq("id", editingReview.id);
-                        toast.success("Review deleted");
-                        loadProfile();
-                        setEditReviewOpen(false);
-                      } catch (error) {
-                        console.error("Error deleting review:", error);
-                        toast.error("Failed to delete review");
-                      } finally {
-                        setIsDeletingReview(false);
-                        setShowReviewDeleteConfirm(false);
-                      }
-                    }}
-                    disabled={isDeletingReview}
-                  >
-                    {isDeletingReview ? "Deleting..." : "Delete"}
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={() => setShowReviewDeleteConfirm(false)}
-                  >
-                    Cancel
-                  </Button>
-                </DialogFooter>
-              </>
-            ) : (
-              <>
-                <DialogHeader>
-                  <DialogTitle>Edit review</DialogTitle>
-                </DialogHeader>
-                <div className="mt-6">
-                  <ReviewForm
-                    initialRating={editingReview.rating}
-                    initialBody={editingReview.body || ""}
-                    onSubmit={async (rating, body) => {
-                      if (!currentUserId) return;
-                      try {
-                        await supabase
-                          .from("reviews")
-                          .update({ rating, body: body || null })
-                          .eq("id", editingReview.id);
-                        toast.success("Review saved");
-                        loadProfile();
-                        setEditReviewOpen(false);
-                      } catch (error) {
-                        console.error("Error updating review:", error);
-                        toast.error("Failed to save review");
-                      }
-                    }}
-                    onCancel={() => setEditReviewOpen(false)}
-                    onDelete={() => setShowReviewDeleteConfirm(true)}
-                  />
-                </div>
-              </>
-            )}
-          </DialogContent>
-        </Dialog>
-      )}
-
-      {/* Review Detail Sheet (other user's profile) */}
-      {selectedReview && (
-        <ReviewDetailSheet
-          open={reviewDetailOpen}
-          onOpenChange={setReviewDetailOpen}
-          review={selectedReview}
-          album={selectedReview.albums}
-          user={{ 
-            id: profile.id,
-            username: profile.username,
-            avatar_url: profile.avatar_url
-          }}
         />
       )}
 
