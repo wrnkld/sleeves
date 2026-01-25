@@ -287,50 +287,37 @@ const List = () => {
   const isOwner = currentUserId === list.user_id;
 
   return (
-    <div className="py-8">
-      <div className="mb-6 px-4 md:px-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-xl md:text-2xl font-bold">{list.title}</h1>
-          
-          {isOwner ? (
-            <TooltipProvider delayDuration={300}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={handleEditClick}
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Edit list</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          ) : (
-            <div 
-              className="flex items-center gap-2 cursor-pointer hover:text-foreground transition-colors"
-              onClick={() => navigate(`/u/${list.profiles.username}?tab=lists`)}
-            >
-              <Avatar className="w-6 h-6">
-                {list.profiles.avatar_url && (
-                  <AvatarImage src={list.profiles.avatar_url} alt={list.profiles.username} />
-                )}
-                <AvatarFallback
-                  className={`text-xs text-white ${getAvatarColor(list.user_id)}`}
-                >
-                  {list.profiles.username[0].toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <span className="text-sm text-muted-foreground hover:text-foreground transition-colors">{list.profiles.username}</span>
-            </div>
-          )}
-        </div>
+    <div className="relative">
+      {/* List title - fixed center of viewport */}
+      <div className="pointer-events-none fixed inset-0 flex items-center justify-center z-10">
+        <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-lg text-center px-4">
+          {list.title}
+        </h1>
       </div>
 
-      <AlbumGrid 
+      {/* Edit button - fixed top right */}
+      {isOwner && (
+        <div className="fixed top-20 right-4 z-20">
+          <TooltipProvider delayDuration={300}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={handleEditClick}
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Edit list</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
+      )}
+
+      <AlbumGrid
         albums={albums}
         onAlbumClick={(album) => {
           openAlbum({
