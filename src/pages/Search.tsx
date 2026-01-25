@@ -2,19 +2,18 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { searchAlbums, searchArtists, AlbumSearchResult, ArtistSearchResult } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
-import { ensureAlbumExists, generateClientAlbumSlug, generateClientArtistSlug } from "@/lib/album-utils";
+import { createOrNavigateToAlbum, generateClientAlbumSlug, generateClientArtistSlug } from "@/lib/album-utils";
 import { fetchListDetails } from "@/lib/list-utils";
 import AlbumGrid from "@/components/AlbumGrid";
 import ArtistGrid from "@/components/ArtistGrid";
 import ListGrid from "@/components/ListGrid";
+import PeopleGrid from "@/components/PeopleGrid";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useQuickAlbumActions } from "@/hooks/useQuickAlbumActions";
-import { useAlbumModal } from "@/contexts/AlbumModalContext";
-import { useHeader } from "@/contexts/HeaderContext";
 
 interface ListResult {
   id: string;
@@ -26,14 +25,12 @@ interface ListResult {
   album_count?: number;
 }
 
-interface Album {
+interface PersonResult {
   id: string;
-  album_title: string;
-  artist_name: string;
-  year?: number;
-  artwork_url?: string;
-  apple_music_id?: string;
-  slug?: string;
+  username: string;
+  first_name: string | null;
+  last_name: string | null;
+  avatar_url: string | null;
 }
 
 /**
@@ -48,7 +45,7 @@ const SearchAlbumsTab = ({
   loading: boolean;
   showSearchLoader: boolean;
   albumResults: AlbumSearchResult[];
-  onAlbumClick: (album: Album, e: React.MouseEvent) => void;
+  onAlbumClick: (albumId: string, e: React.MouseEvent) => void;
 }) => {
   const { statuses, toggleFavorite, toggleCurrent, userId, dbAlbumMap, getDbAlbumId } = useQuickAlbumActions(albumResults);
 
@@ -72,6 +69,13 @@ const SearchAlbumsTab = ({
         slug: generateClientAlbumSlug(album.artistName, album.albumTitle),
       }))}
       onAlbumClick={onAlbumClick}
+      showQuickActions={!!userId}
+      albumStatuses={statuses}
+      onToggleFavorite={toggleFavorite}
+      onToggleCurrent={toggleCurrent}
+      userId={userId || undefined}
+      dbAlbumIdMap={dbAlbumMap}
+      getDbAlbumId={getDbAlbumId}
     />
   );
 };
@@ -87,6 +91,7 @@ const Search = () => {
   const [albumResults, setAlbumResults] = useState<AlbumSearchResult[]>([]);
   const [artistResults, setArtistResults] = useState<ArtistSearchResult[]>([]);
   const [listResults, setListResults] = useState<ListResult[]>([]);
+  const [peopleResults, setPeopleResults] = useState<PersonResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const showSearchLoader = useStableLoading(loading);
@@ -178,7 +183,6 @@ const Search = () => {
           return {
             ...list,
             artwork_url: details?.artwork_url || null,
-            artwork_stack: details?.artwork_stack || [],
             album_count: details?.album_count || 0,
           };
         });
@@ -186,6 +190,34 @@ const Search = () => {
         setListResults(listsWithDetails);
       }
 
+      const searchTerms = term.trim().split(/\s+/).filter(Boolean);
+      
+      // Only search people if there are valid search terms
+      if (searchTerms.length > 0) {
+        const escapedTerms = searchTerms.map(t => escapeLikePattern(t));
+        
+        const orConditions = escapedTerms.flatMap(t => [
+          `username.ilike.%${t}%`,
+          `first_name.ilike.%${t}%`,
+          `last_name.ilike.%${t}%`
+        ]).join(',');
+
+        const { data: peopleData } = await supabase
+          .from("profiles")
+          .select("id, username, first_name, last_name, avatar_url")
+          .or(orConditions)
+          .order("username", { ascending: true })
+          .limit(20);
+
+        // Guard against stale responses
+        if (currentRequestId !== requestIdRef.current) return;
+
+        if (peopleData) {
+          setPeopleResults(peopleData);
+        }
+      } else {
+        setPeopleResults([]);
+      }
     } catch (error) {
       // Only show error for latest request
       if (currentRequestId !== requestIdRef.current) return;
@@ -211,25 +243,28 @@ const Search = () => {
       setAlbumResults([]);
       setArtistResults([]);
       setListResults([]);
+      setPeopleResults([]);
     }
   }, [query, performSearch]);
 
-  const { openAlbum } = useAlbumModal();
+  const handleAlbumClick = (albumIdOrSlug: string, e: React.MouseEvent) => {
+    // AlbumGrid may pass either the generated slug or the Apple Music ID.
+    const album =
+      albumResults.find((a) => a.appleId === albumIdOrSlug) ||
+      albumResults.find(
+        (a) =>
+          generateClientAlbumSlug(a.artistName, a.albumTitle) === albumIdOrSlug,
+      );
+    if (!album) return;
 
-  const handleAlbumClick = async (album: { id: string; album_title: string; artist_name: string; year?: number; artwork_url?: string; apple_music_id?: string; slug?: string }, e: React.MouseEvent) => {
-    const appleAlbum = albumResults.find((a) => a.appleId === album.id);
-    if (!appleAlbum) return;
-
-    try {
-      const dbAlbum = await ensureAlbumExists(appleAlbum);
-      openAlbum(dbAlbum);
-    } catch (error) {
+    // Fire and forget - navigation happens inside createOrNavigateToAlbum
+    createOrNavigateToAlbum(album, navigate, (error) => {
       toast({
         title: "Error",
         description: "Could not save album. Please try again.",
         variant: "destructive",
       });
-    }
+    });
   };
 
   const handleArtistClick = async (artistId: string, e: React.MouseEvent) => {
@@ -277,44 +312,42 @@ const Search = () => {
     }
   };
 
-  const { setHeader, clearHeader } = useHeader();
-
-  // Set header title when search query changes
-  useEffect(() => {
-    if (query.trim()) {
-      setHeader({ title: `"${query}"` });
-    } else {
-      setHeader({ title: "Search" });
-    }
-    return () => clearHeader();
-  }, [query, setHeader, clearHeader]);
-
   if (!query.trim()) {
     return (
-      <div className="text-center text-muted-foreground py-8">
-        Search for albums you love
+      <div className="p-8">
+        <h1 className="text-2xl font-bold mb-6">Search</h1>
+        <div className="text-center text-muted-foreground py-8">
+          Search for albums you love
+        </div>
       </div>
     );
   }
 
   return (
-    <Tabs value={currentTab} onValueChange={(value) => {
-      setSearchParams(prev => {
-        const next = new URLSearchParams(prev);
-        next.set("tab", value);
-        return next;
-      });
-    }}>
-      {/* Tabs fixed at top */}
-      <div className="fixed top-16 left-1/2 -translate-x-1/2 z-20">
-        <TabsList>
-          <TabsTrigger value="albums">Albums</TabsTrigger>
-          <TabsTrigger value="artists">Artists</TabsTrigger>
-          <TabsTrigger value="lists">Lists</TabsTrigger>
-        </TabsList>
-      </div>
+    <div className="p-8">
+      <Tabs value={currentTab} onValueChange={(value) => {
+        setSearchParams(prev => {
+          const next = new URLSearchParams(prev);
+          next.set("tab", value);
+          return next;
+        });
+      }}>
+        <div className="mb-6 flex flex-col items-center gap-4 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
+          <h1 className="text-2xl font-bold text-center md:text-left">Results for "{query}"</h1>
 
-        <TabsContent value="albums" className="mt-0">
+          <div className="md:justify-self-center">
+            <TabsList className="mb-0">
+              <TabsTrigger value="albums">Albums</TabsTrigger>
+              <TabsTrigger value="artists">Artists</TabsTrigger>
+              <TabsTrigger value="lists">Lists</TabsTrigger>
+              <TabsTrigger value="people">People</TabsTrigger>
+            </TabsList>
+          </div>
+
+          <div className="hidden md:block" aria-hidden="true" />
+        </div>
+
+        <TabsContent value="albums" className="mt-6">
           <SearchAlbumsTab
             loading={loading}
             showSearchLoader={showSearchLoader}
@@ -323,7 +356,7 @@ const Search = () => {
           />
         </TabsContent>
 
-        <TabsContent value="artists" className="mt-0">
+        <TabsContent value="artists" className="mt-6">
           {loading ? (
             showSearchLoader ? (
               <FullScreenLoader className="py-2" />
@@ -345,7 +378,7 @@ const Search = () => {
           )}
         </TabsContent>
 
-        <TabsContent value="lists" className="mt-0">
+        <TabsContent value="lists" className="mt-6">
           {loading ? (
             showSearchLoader ? (
               <FullScreenLoader className="py-2" />
@@ -361,7 +394,24 @@ const Search = () => {
             />
           )}
         </TabsContent>
+
+        <TabsContent value="people" className="mt-6">
+          {loading ? (
+            showSearchLoader ? (
+              <FullScreenLoader className="py-2" />
+            ) : (
+              <div className="py-4" aria-busy="true" />
+            )
+          ) : (
+            <PeopleGrid 
+              people={peopleResults} 
+              emptyMessage="No people found"
+              currentUserId={currentUserId}
+            />
+          )}
+        </TabsContent>
       </Tabs>
+    </div>
   );
 };
 

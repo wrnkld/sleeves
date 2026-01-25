@@ -4,7 +4,6 @@ interface List {
   id: string;
   title: string;
   artwork_url?: string | null;
-  artwork_stack?: string[];
   album_count?: number;
   profiles?: { username: string };
 }
@@ -26,14 +25,13 @@ const ListGrid = ({ lists, showOwner = false, onListClick, emptyMessage = "No li
   }
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0 -mt-[1px]">
       {lists.map((list) => (
         <ListCard
           key={list.id}
           id={list.id}
           title={list.title}
           artworkUrl={list.artwork_url}
-          artworkStack={list.artwork_stack}
           albumCount={list.album_count}
           ownerUsername={showOwner ? list.profiles?.username : undefined}
           href={`/list/${list.id}`}

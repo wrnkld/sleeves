@@ -1,36 +1,46 @@
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useState, useMemo } from "react";
 import { getArtistInfo, getArtistAlbums, AlbumSearchResult, ArtistInfo } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
-import { ensureAlbumExists, generateClientAlbumSlug } from "@/lib/album-utils";
+import { createOrNavigateToAlbum, generateClientAlbumSlug } from "@/lib/album-utils";
 import AlbumGrid from "@/components/AlbumGrid";
 import { useToast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { Button } from "@/components/ui/button";
+import { CalendarArrowDown, CalendarArrowUp } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useQuickAlbumActions } from "@/hooks/useQuickAlbumActions";
-import { useAlbumModal } from "@/contexts/AlbumModalContext";
-import { useHeader } from "@/contexts/HeaderContext";
 
 const Artist = () => {
   const { slug } = useParams();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { toast } = useToast();
   const [artist, setArtist] = useState<ArtistInfo | null>(null);
   const [albums, setAlbums] = useState<AlbumSearchResult[]>([]);
   const [loading, setLoading] = useState(true);
+  
+  // Read sort order from URL, default to newest first
+  const sortNewestFirst = searchParams.get("sort") !== "oldest";
   const showLoader = useStableLoading(loading);
 
   // Set document title
   useDocumentTitle(artist?.name || null);
 
-  // Sort albums newest first (fixed, no toggle)
   const sortedAlbums = useMemo(() => {
     return [...albums].sort((a, b) => {
       const yearA = a.year || 0;
       const yearB = b.year || 0;
-      return yearB - yearA;
+      return sortNewestFirst ? yearB - yearA : yearA - yearB;
     });
-  }, [albums]);
+  }, [albums, sortNewestFirst]);
 
   // Quick actions hook for favorite/current buttons — single source of truth
   const { userId, statuses, toggleFavorite, toggleCurrent, getDbAlbumId, dbAlbumMap } = useQuickAlbumActions(albums);
@@ -90,33 +100,21 @@ const Artist = () => {
     }
   };
 
-  const { openAlbum } = useAlbumModal();
+  const handleAlbumClick = async (albumIdOrSlug: string, e: React.MouseEvent) => {
+    // albumIdOrSlug could be the slug (from AlbumGrid) or the appleId
+    // We need to find by appleId since that's what albums array uses
+    const album = albums.find(a => a.appleId === albumIdOrSlug) || 
+                  albums.find(a => generateClientAlbumSlug(a.artistName, a.albumTitle) === albumIdOrSlug);
+    if (!album) return;
 
-  const handleAlbumClick = async (album: { id: string; album_title: string; artist_name: string; year?: number; artwork_url?: string; apple_music_id?: string; slug?: string }, e: React.MouseEvent) => {
-    const appleAlbum = albums.find(a => a.appleId === album.id);
-    if (!appleAlbum) return;
-
-    try {
-      const dbAlbum = await ensureAlbumExists(appleAlbum);
-      openAlbum(dbAlbum);
-    } catch (error) {
+    await createOrNavigateToAlbum(album, navigate, (error) => {
       toast({
         title: "Error",
         description: "Could not save album. Please try again.",
         variant: "destructive",
       });
-    }
+    });
   };
-
-  const { setHeader, clearHeader } = useHeader();
-
-  // Set header title when artist loads
-  useEffect(() => {
-    if (artist?.name) {
-      setHeader({ title: artist.name });
-    }
-    return () => clearHeader();
-  }, [artist?.name, setHeader, clearHeader]);
 
   if (loading) {
     return showLoader ? <FullScreenLoader /> : <div className="py-4" aria-busy="true" />;
@@ -128,7 +126,7 @@ const Artist = () => {
     );
   }
 
-  return (
+  const albumGrid = (
     <AlbumGrid
       albums={sortedAlbums.map(album => ({
         id: album.appleId,
@@ -140,7 +138,56 @@ const Artist = () => {
         slug: generateClientAlbumSlug(album.artistName, album.albumTitle),
       }))}
       onAlbumClick={handleAlbumClick}
+      showQuickActions={!!userId}
+      albumStatuses={statuses}
+      onToggleFavorite={toggleFavorite}
+      onToggleCurrent={toggleCurrent}
+      userId={userId || undefined}
+      dbAlbumIdMap={dbAlbumMap}
+      getDbAlbumId={getDbAlbumId}
     />
+  );
+
+  const sortButton = (
+    <TooltipProvider delayDuration={300}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setSearchParams(prev => {
+              const next = new URLSearchParams(prev);
+              if (sortNewestFirst) {
+                next.set("sort", "oldest");
+              } else {
+                next.delete("sort");
+              }
+              return next;
+            })}
+            className="h-8 w-8 rounded-lg"
+          >
+            {sortNewestFirst ? (
+              <CalendarArrowDown className="w-4 h-4" />
+            ) : (
+              <CalendarArrowUp className="w-4 h-4" />
+            )}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>
+          <p>{sortNewestFirst ? "Oldest first" : "Newest first"}</p>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+
+  return (
+    <div className="p-8">
+      <div className="mb-6 flex items-center justify-between">
+        <h1 className="text-3xl font-bold">{artist.name}</h1>
+        {sortButton}
+      </div>
+      {albumGrid}
+    </div>
   );
 };
 

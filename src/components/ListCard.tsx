@@ -4,89 +4,50 @@ interface ListCardProps {
   id: string;
   title: string;
   artworkUrl?: string | null;
-  artworkStack?: string[]; // Top 3 artwork URLs for stacked display
   albumCount?: number;
   ownerUsername?: string;
   href?: string;
   onClick?: (e: React.MouseEvent) => void;
 }
 
-const ListCard = ({ id, title, artworkUrl, artworkStack = [], albumCount = 0, ownerUsername, href, onClick }: ListCardProps) => {
-  const handleClick = (e: React.MouseEvent) => {
-    if ((e as any).metaKey || (e as any).ctrlKey) return;
+const ListCard = ({ id, title, artworkUrl, albumCount = 0, ownerUsername, href, onClick }: ListCardProps) => {
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey) return;
     e.preventDefault();
     onClick?.(e);
   };
 
-  // Use artworkStack if provided, otherwise fall back to single artworkUrl
-  const stack = artworkStack.length > 0 ? artworkStack : (artworkUrl ? [artworkUrl] : []);
-  const [first, second, third] = stack;
-
   return (
-    <div
-      role="button"
-      tabIndex={0}
+    <a
+      href={href || "#"}
       onClick={handleClick}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          handleClick(e as unknown as React.MouseEvent);
-        }
-      }}
-      className="group relative cursor-pointer hover:bg-foreground/10 transition-colors duration-300 ease-in-out"
+      className="block cursor-pointer hover:bg-hover-overlay transition-colors duration-500 ease-in-out px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 bg-background border border-border -mr-[1px] -mb-[1px] gradient-border-grid hover:z-10 focus-within:z-10"
     >
-      {/* Force square aspect ratio */}
-      <div className="w-full pb-[100%] relative">
-        {/* Absolutely positioned content to fill the square */}
-        <div className="absolute inset-0 flex items-center justify-center p-[16%]">
-          {/* Stacked artwork container */}
-          <div className="relative w-full h-full">
-            {/* Third album (bottom of stack) - offset right and down */}
-            {third && (
-              <img
-                src={third}
-                alt=""
-                className="absolute w-full h-full object-cover shadow-[0_4px_20px_rgba(0,0,0,0.2)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.4)]"
-                style={{ 
-                  transform: 'translateX(16%)',
-                  zIndex: 1,
-                }}
-              />
-            )}
-            
-            {/* Second album (middle of stack) - offset slightly */}
-            {second && (
-              <img
-                src={second}
-                alt=""
-                className="absolute w-full h-full object-cover shadow-[0_6px_25px_rgba(0,0,0,0.22)] dark:shadow-[0_6px_25px_rgba(0,0,0,0.45)]"
-                style={{ 
-                  transform: 'translateX(8%)',
-                  zIndex: 2,
-                }}
-              />
-            )}
-            
-            {/* First album (top of stack) - centered */}
-            {first ? (
-              <img
-                src={first}
-                alt={title}
-                className="absolute w-full h-full object-cover shadow-[0_8px_30px_rgba(0,0,0,0.25)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)]"
-                style={{ zIndex: 3 }}
-              />
-            ) : (
-              <div 
-                className="absolute w-full h-full flex items-center justify-center bg-background text-muted-foreground shadow-[0_8px_30px_rgba(0,0,0,0.25)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)]"
-                style={{ zIndex: 3 }}
-              >
-                <Disc size={48} />
-              </div>
-            )}
+      <div className="aspect-square bg-muted mx-auto mb-3 max-w-32 sm:max-w-36 md:max-w-40">
+        {artworkUrl ? (
+          <img
+            src={artworkUrl}
+            alt={title}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+            <Disc size={48} />
           </div>
-        </div>
+        )}
       </div>
-    </div>
+      <div className="space-y-1 text-center">
+        <p className="text-xs md:text-sm text-muted-foreground">
+          {albumCount} {albumCount === 1 ? 'album' : 'albums'}
+        </p>
+        <p className="text-sm md:text-base font-medium truncate">{title}</p>
+        {ownerUsername && (
+          <p className="text-xs md:text-sm text-muted-foreground truncate">
+            {ownerUsername}
+          </p>
+        )}
+      </div>
+    </a>
   );
 };
 

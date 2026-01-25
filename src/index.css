@@ -39,10 +39,6 @@ All colors MUST be HSL.
     --hover-overlay: 210 40% 98%;
 
     --radius: 0.375rem;
-    
-    --album-gradient-from: 210 40% 96%;
-    --album-gradient-via: 221 83% 96%;
-    --album-gradient-to: 239 84% 96%;
 
     --sidebar-background: 0 0% 98%;
 
@@ -91,11 +87,6 @@ All colors MUST be HSL.
     --ring: 213 27% 84%;
     
     --hover-overlay: 222 47% 8%;
-    
-    --album-gradient-from: 222 47% 12%;
-    --album-gradient-via: 224 50% 15%;
-    --album-gradient-to: 239 50% 18%;
-    
     --sidebar-background: 222 47% 8%;
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 217 91% 60%;

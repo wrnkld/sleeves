@@ -1,13 +1,23 @@
 import { useEffect, useState, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { toast } from "sonner";
 import AlbumCard from "@/components/AlbumCard";
 import ListCard from "@/components/ListCard";
+import PeopleGrid from "@/components/PeopleGrid";
 import { fetchListDetails } from "@/lib/list-utils";
-import { useAlbumModal } from "@/contexts/AlbumModalContext";
+
+interface NewUser {
+  id: string;
+  username: string;
+  first_name: string | null;
+  last_name: string | null;
+  avatar_url: string | null;
+}
 
 interface Activity {
   id: string;
@@ -28,7 +38,6 @@ interface Activity {
     artwork_url: string | null;
     slug: string;
     year?: number | null;
-    apple_music_id: string;
   } | null;
   lists?: {
     id: string;
@@ -36,16 +45,20 @@ interface Activity {
   } | null;
   listAlbumCount?: number;
   listArtworkUrl?: string | null;
-  listArtworkStack?: string[];
 }
 
 const Feed = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [albumStatuses, setAlbumStatuses] = useState<Map<string, { isFavorite: boolean; isCurrent: boolean }>>(new Map());
+  const [newUsers, setNewUsers] = useState<NewUser[]>([]);
   const [hasFollows, setHasFollows] = useState(false);
   const navigate = useNavigate();
-  const { openAlbum } = useAlbumModal();
   const showLoader = useStableLoading(loading);
+
+  const currentTab = searchParams.get("tab") || "";
 
   useDocumentTitle("Feed");
 
@@ -56,12 +69,24 @@ const Feed = () => {
         setLoading(false);
         return;
       }
+      setUserId(user.id);
 
       const { data: followsData } = await supabase
         .from("follows")
         .select("following")
         .eq("follower", user.id);
 
+      // Always fetch users for the People tab
+      const { data: usersData } = await supabase
+        .from("profiles")
+        .select("id, username, first_name, last_name, avatar_url")
+        .neq("id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(20);
+      
+      if (usersData) {
+        setNewUsers(usersData);
+      }
 
       if (!followsData || followsData.length === 0) {
         setHasFollows(false);
@@ -78,7 +103,7 @@ const Feed = () => {
         .select(`
           *,
           profiles(id, username, avatar_url),
-          albums(id, album_title, artist_name, artwork_url, slug, year, apple_music_id),
+          albums(id, album_title, artist_name, artwork_url, slug, year),
           lists(id, title)
         `)
         .in("user_id", followingIds)
@@ -128,12 +153,39 @@ const Feed = () => {
               const details = listDetails.get(activity.lists.id);
               activity.listAlbumCount = details?.album_count || 0;
               activity.listArtworkUrl = details?.artwork_url || null;
-              activity.listArtworkStack = details?.artwork_stack || [];
             }
           });
         }
 
         setActivities(deduplicatedActivities);
+
+        // Fetch current user's statuses for album activities
+        const albumIds = [...new Set(
+          deduplicatedActivities
+            .filter(a => a.albums?.id)
+            .map(a => a.albums!.id)
+        )];
+
+        if (albumIds.length > 0) {
+          const { data: statusData } = await supabase
+            .from("statuses")
+            .select("album_id, type")
+            .eq("user_id", user.id)
+            .in("album_id", albumIds);
+
+          const statusMap = new Map<string, { isFavorite: boolean; isCurrent: boolean }>();
+          albumIds.forEach(id => statusMap.set(id, { isFavorite: false, isCurrent: false }));
+          
+          statusData?.forEach(s => {
+            const existing = statusMap.get(s.album_id) || { isFavorite: false, isCurrent: false };
+            if (s.type === "favorite") existing.isFavorite = true;
+            if (s.type === "current") existing.isCurrent = true;
+            statusMap.set(s.album_id, existing);
+          });
+
+          setAlbumStatuses(statusMap);
+        }
+
       }
     } catch (error) {
       console.error("Error loading feed:", error);
@@ -146,80 +198,243 @@ const Feed = () => {
     loadFeed();
   }, [loadFeed]);
 
-  // Filter to only show activities with valid data
-  const validActivities = activities.filter(
-    (a) => (a.albums && (a.type === "current" || a.type === "favorite")) || 
-           (a.lists && (a.type === "list_add" || a.type === "list_create"))
+  const handleToggleFavorite = async (albumId: string): Promise<boolean> => {
+    if (!userId) {
+      toast.error("Please sign in to add favorites");
+      return false;
+    }
+
+    const status = albumStatuses.get(albumId) ?? { isFavorite: false, isCurrent: false };
+    const isFavorite = status.isFavorite;
+
+    try {
+      if (isFavorite) {
+        await supabase
+          .from("statuses")
+          .delete()
+          .eq("user_id", userId)
+          .eq("album_id", albumId)
+          .eq("type", "favorite");
+      } else {
+        await supabase
+          .from("statuses")
+          .insert({ user_id: userId, album_id: albumId, type: "favorite" });
+        await supabase
+          .from("activities")
+          .insert({ user_id: userId, album_id: albumId, type: "favorite" });
+      }
+      
+      setAlbumStatuses(prev => {
+        const newMap = new Map(prev);
+        newMap.set(albumId, { ...status, isFavorite: !isFavorite });
+        return newMap;
+      });
+      return true;
+    } catch (error) {
+      console.error("Error toggling favorite:", error);
+      toast.error("Failed to update favorite");
+      return false;
+    }
+  };
+
+  const handleToggleCurrent = async (albumId: string): Promise<boolean> => {
+    if (!userId) {
+      toast.error("Please sign in to add to currents");
+      return false;
+    }
+
+    const status = albumStatuses.get(albumId) ?? { isFavorite: false, isCurrent: false };
+    const isCurrent = status.isCurrent;
+
+    try {
+      if (isCurrent) {
+        await supabase
+          .from("statuses")
+          .delete()
+          .eq("user_id", userId)
+          .eq("album_id", albumId)
+          .eq("type", "current");
+      } else {
+        await supabase
+          .from("statuses")
+          .insert({ user_id: userId, album_id: albumId, type: "current" });
+        await supabase
+          .from("activities")
+          .insert({ user_id: userId, album_id: albumId, type: "current" });
+      }
+      
+      setAlbumStatuses(prev => {
+        const newMap = new Map(prev);
+        newMap.set(albumId, { ...status, isCurrent: !isCurrent });
+        return newMap;
+      });
+      return true;
+    } catch (error) {
+      console.error("Error toggling current:", error);
+      toast.error("Failed to update current");
+      return false;
+    }
+  };
+
+  // Filter activities by type (must be before early returns to avoid hook order issues)
+  const dedupeByAlbum = (items: Activity[]) => {
+    const seen = new Set<string>();
+    return items.filter((a) => {
+      const albumId = a.album_id ?? a.albums?.id;
+      if (!albumId) return true;
+      const key = `${a.type}:${a.user_id}:${albumId}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  };
+
+  const currentActivities = dedupeByAlbum(
+    activities.filter((a) => a.type === "current" && a.albums),
   );
+  const favoriteActivities = dedupeByAlbum(
+    activities.filter((a) => a.type === "favorite" && a.albums),
+  );
+  const listActivities = activities.filter(
+    (a) => (a.type === "list_add" || a.type === "list_create") && a.lists,
+  );
+
+  const updateTab = (newTab: string) => {
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev);
+      next.set("tab", newTab);
+      return next;
+    });
+  };
 
   if (loading) {
     return showLoader ? <FullScreenLoader /> : <div className="py-4" aria-busy="true" />;
   }
 
-  if (!hasFollows) {
-    return (
-      <div className="py-8 text-center text-muted-foreground">
-        Follow people to see their activity
-      </div>
-    );
-  }
+  const renderEmptyState = (message: string) => (
+    <div className="py-8 text-center text-muted-foreground">
+      {message}
+    </div>
+  );
 
-  if (validActivities.length === 0) {
-    return (
-      <div className="py-8 text-center text-muted-foreground">
-        No activity from people you follow yet.
-      </div>
-    );
-  }
+  // Default to "people" tab for new users, "currents" for those with follows
+  const defaultTab = hasFollows ? "currents" : "people";
+  const activeTab = currentTab || defaultTab;
 
   return (
-    <div>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-        {validActivities.map((activity) => {
-          // Render album cards for current/favorite activities
-          if (activity.albums && (activity.type === "current" || activity.type === "favorite")) {
-            return (
-              <AlbumCard
-                key={activity.id}
-                id={activity.albums.id}
-                title={activity.albums.album_title}
-                artistName={activity.albums.artist_name}
-                year={activity.albums.year ?? undefined}
-                coverUrl={activity.albums.artwork_url || undefined}
-                onClick={() => openAlbum({
-                  id: activity.albums!.id,
-                  album_title: activity.albums!.album_title,
-                  artist_name: activity.albums!.artist_name,
-                  year: activity.albums!.year ?? undefined,
-                  artwork_url: activity.albums!.artwork_url ?? undefined,
-                  apple_music_id: activity.albums!.apple_music_id,
-                  slug: activity.albums!.slug,
-                })}
-                footer={<span className="text-xs md:text-sm text-white/80 truncate">{activity.profiles.username}</span>}
-              />
-            );
-          }
+    <div className="p-8">
+      <Tabs value={activeTab} onValueChange={updateTab} className="w-full">
+        <div className="flex justify-center mb-6">
+          <TabsList>
+            <TabsTrigger value="currents">Currents</TabsTrigger>
+            <TabsTrigger value="favorites">Favorites</TabsTrigger>
+            <TabsTrigger value="lists">Lists</TabsTrigger>
+            <TabsTrigger value="people">People</TabsTrigger>
+          </TabsList>
+        </div>
 
-          // Render list cards for list activities
-          if (activity.lists && (activity.type === "list_add" || activity.type === "list_create")) {
-            return (
-              <ListCard
-                key={activity.id}
-                id={activity.lists.id}
-                title={activity.lists.title}
-                artworkUrl={activity.listArtworkUrl}
-                artworkStack={activity.listArtworkStack}
-                albumCount={activity.listAlbumCount}
-                ownerUsername={activity.profiles.username}
-                href={`/list/${activity.lists.id}`}
-                onClick={() => navigate(`/list/${activity.lists.id}`)}
-              />
-            );
-          }
+        <TabsContent value="currents">
+          {!hasFollows ? (
+            renderEmptyState("Follow people to see their currents")
+          ) : currentActivities.length === 0 ? (
+            renderEmptyState("No current albums from people you follow.")
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
+              {currentActivities.map((activity) => {
+                const albumId = activity.albums?.id;
+                const status = albumId ? albumStatuses.get(albumId) : null;
+                
+                return (
+                  <AlbumCard
+                    key={activity.id}
+                    id={albumId || ""}
+                    title={activity.albums?.album_title || ""}
+                    artistName={activity.albums?.artist_name || ""}
+                    year={activity.albums?.year ?? undefined}
+                    coverUrl={activity.albums?.artwork_url || undefined}
+                    href={activity.albums ? `/album/${activity.albums.slug}` : undefined}
+                    onClick={() => activity.albums && navigate(`/album/${activity.albums.slug}`)}
+                    footer={<span className="text-xs md:text-sm text-muted-foreground truncate">{activity.profiles.username}</span>}
+                    showQuickActions={!!userId}
+                    isFavorite={status?.isFavorite}
+                    isCurrent={status?.isCurrent}
+                    onToggleFavorite={handleToggleFavorite}
+                    onToggleCurrent={handleToggleCurrent}
+                    userId={userId || undefined}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </TabsContent>
 
-          return null;
-        })}
-      </div>
+        <TabsContent value="favorites">
+          {!hasFollows ? (
+            renderEmptyState("Follow people to see their favorites")
+          ) : favoriteActivities.length === 0 ? (
+            renderEmptyState("No favorite albums from people you follow.")
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
+              {favoriteActivities.map((activity) => {
+                const albumId = activity.albums?.id;
+                const status = albumId ? albumStatuses.get(albumId) : null;
+                
+                return (
+                  <AlbumCard
+                    key={activity.id}
+                    id={albumId || ""}
+                    title={activity.albums?.album_title || ""}
+                    artistName={activity.albums?.artist_name || ""}
+                    year={activity.albums?.year ?? undefined}
+                    coverUrl={activity.albums?.artwork_url || undefined}
+                    href={activity.albums ? `/album/${activity.albums.slug}` : undefined}
+                    onClick={() => activity.albums && navigate(`/album/${activity.albums.slug}`)}
+                    footer={<span className="text-xs md:text-sm text-muted-foreground truncate">{activity.profiles.username}</span>}
+                    showQuickActions={!!userId}
+                    isFavorite={status?.isFavorite}
+                    isCurrent={status?.isCurrent}
+                    onToggleFavorite={handleToggleFavorite}
+                    onToggleCurrent={handleToggleCurrent}
+                    userId={userId || undefined}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="lists">
+          {!hasFollows ? (
+            renderEmptyState("Follow people to see their lists")
+          ) : listActivities.length === 0 ? (
+            renderEmptyState("No lists from people you follow.")
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
+              {listActivities.map((activity) => (
+                <ListCard
+                  key={activity.id}
+                  id={activity.lists?.id || ""}
+                  title={activity.lists?.title || ""}
+                  artworkUrl={activity.listArtworkUrl}
+                  albumCount={activity.listAlbumCount}
+                  ownerUsername={activity.profiles.username}
+                  href={activity.lists ? `/list/${activity.lists.id}` : undefined}
+                  onClick={() => activity.lists && navigate(`/list/${activity.lists.id}`)}
+                />
+              ))}
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="people">
+          <PeopleGrid 
+            people={newUsers} 
+            emptyMessage="No users yet" 
+            currentUserId={userId}
+            onFollowChange={loadFeed}
+          />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };

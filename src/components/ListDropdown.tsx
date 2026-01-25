@@ -33,8 +33,6 @@ interface ListDropdownProps {
   onAlbumRemovedFromList?: (listId: string, albumId: string) => void;
   /** Optional callback to resolve Apple Music ID → database UUID. If provided, albumId is treated as an Apple Music ID. */
   getDbAlbumId?: (appleId: string) => Promise<string | null>;
-  /** Visual variant for the trigger button */
-  variant?: "default" | "light";
 }
 
 /**
@@ -42,7 +40,7 @@ interface ListDropdownProps {
  * Shows user's lists with checkmarks for lists that already contain the album.
  * Includes option to create a new list.
  */
-const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemovedFromList, getDbAlbumId, variant = "default" }: ListDropdownProps) => {
+const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemovedFromList, getDbAlbumId }: ListDropdownProps) => {
   const [lists, setLists] = useState<UserList[]>([]);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -205,9 +203,9 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemoved
           <TooltipTrigger asChild>
             <DropdownMenuTrigger asChild>
               <Button
-                variant={variant === "light" ? "secondary" : "outline"}
+                variant="outline"
                 size="icon"
-                className={className ?? (variant === "light" ? "h-7 w-7 bg-white/90 hover:bg-white text-foreground" : "")}
+                className={className ?? ""}
                 onPointerDown={(e) => {
                   e.stopPropagation();
                 }}
@@ -216,7 +214,7 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemoved
                   e.stopPropagation();
                 }}
               >
-                <ListPlus className={variant === "light" ? "w-3.5 h-3.5 flex-shrink-0" : "w-4 h-4 flex-shrink-0"} />
+                <ListPlus className="w-4 h-4 flex-shrink-0" />
               </Button>
             </DropdownMenuTrigger>
           </TooltipTrigger>

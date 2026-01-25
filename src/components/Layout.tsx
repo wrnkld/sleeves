@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, Outlet, useLocation } from "react-router-dom";
+import { Link, useNavigate, Outlet } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
+import { Search, Disc3 } from "lucide-react";
 import { OnboardingTour } from "@/components/OnboardingTour";
 import FullScreenLoader from "@/components/FullScreenLoader";
-import { HeaderProvider, useHeader } from "@/contexts/HeaderContext";
-import { cn } from "@/lib/utils";
+
 interface LayoutProps {
   children?: React.ReactNode;
 }
@@ -137,8 +137,8 @@ const Layout = ({ children }: LayoutProps) => {
   // Show loading state while checking auth - skeleton matches final layout exactly to prevent jump
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-muted">
-        <header className="fixed top-0 left-0 right-0 z-50 pt-3 pointer-events-none">
+      <div className="min-h-screen bg-background">
+        <header className="sticky top-0 z-50 pt-3">
           <div className="mx-auto w-fit px-4">
             <div className="flex items-center gap-2 px-2 py-1.5 bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm">
               <div className="w-6 h-6 rounded-full bg-muted animate-pulse" aria-hidden="true" />
@@ -148,7 +148,7 @@ const Layout = ({ children }: LayoutProps) => {
           </div>
         </header>
         {/* Empty main with same structure - no spinner, just placeholder space */}
-        <main className="w-full" aria-hidden="true" />
+        <main className="max-w-7xl mx-auto px-4" aria-hidden="true" />
       </div>
     );
   }
@@ -159,105 +159,51 @@ const Layout = ({ children }: LayoutProps) => {
   }
 
   return (
-    <HeaderProvider>
-      <LayoutInner 
-        user={user} 
-        username={username} 
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-        handleSearch={handleSearch}
-      >
-        {children}
-      </LayoutInner>
-    </HeaderProvider>
-  );
-};
-
-interface LayoutInnerProps {
-  user: User;
-  username: string;
-  searchTerm: string;
-  setSearchTerm: (term: string) => void;
-  handleSearch: (e: React.FormEvent) => void;
-  children?: React.ReactNode;
-}
-
-const LayoutInner = ({ user, username, searchTerm, setSearchTerm, handleSearch, children }: LayoutInnerProps) => {
-  const { header } = useHeader();
-  const location = useLocation();
-  
-  // Determine if we're on Feed or own Profile for tab highlighting
-  const isOnFeed = location.pathname === "/feed";
-  const isOnOwnProfile = username && location.pathname === `/u/${username}`;
-  
-  // Don't highlight tabs on search, artist pages, or other users' profiles
-  const showActiveTab = isOnFeed || isOnOwnProfile;
-
-  return (
-    <div className="min-h-screen bg-muted">
-      {/* Top nav bar - transparent */}
-      <header className="fixed top-0 left-0 right-0 z-50 h-12 flex items-center px-4 pointer-events-none">
-        {/* Left: Feed & Profile tabs */}
-        <nav className="flex gap-4 pointer-events-auto">
-          <Link 
-            to="/feed" 
-            className={cn(
-              "text-sm font-medium transition-colors",
-              showActiveTab && isOnFeed ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            Feed
-          </Link>
-          <Link 
-            to={username ? `/u/${username}` : "/feed"}
-            className={cn(
-              "text-sm font-medium transition-colors",
-              showActiveTab && isOnOwnProfile ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            Profile
-          </Link>
-        </nav>
-        
-        {/* Center: Title or Search */}
-        {header.title ? (
-          <div className="flex-1 flex justify-center pointer-events-auto">
-            {header.onClick ? (
-              <button 
-                onClick={header.onClick}
-                className="text-sm font-medium hover:underline underline-offset-4"
-              >
-                {header.title}
-              </button>
-            ) : (
-              <span className="text-sm font-medium">{header.title}</span>
-            )}
-          </div>
-        ) : (
-          <div className="flex-1 flex justify-center pointer-events-auto">
-            <form onSubmit={handleSearch}>
+    <div className="min-h-screen bg-background">
+      <header className="sticky top-0 z-50 pt-3">
+        <div className="mx-auto w-fit px-4">
+          <div className="flex items-center gap-2 px-2 py-1.5 bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm">
+            <Link 
+              id="onboarding-logo"
+              to="/feed" 
+              className="hover:opacity-80 transition-opacity flex-shrink-0"
+            >
+              <Disc3 className="w-6 h-6" strokeWidth={1.5} />
+            </Link>
+            
+            <form onSubmit={handleSearch} className="flex-shrink-0">
               <div id="onboarding-search" className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                 <Input 
                   type="search" 
                   placeholder="Search" 
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   enterKeyHint="search"
-                  className="bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm pl-9 pr-4 h-9 text-base md:text-sm w-48"
+                  className="bg-transparent border-0 pl-8 pr-2 focus-visible:ring-0 focus-visible:ring-offset-0 h-7 text-base md:text-sm w-48"
                 />
               </div>
             </form>
+
+            <Link 
+              id="onboarding-avatar"
+              to={username ? `/u/${username}` : "/feed"}
+              className="hover:opacity-80 transition-opacity flex-shrink-0"
+            >
+              <Avatar className="w-6 h-6">
+                {avatarUrl && <AvatarImage src={avatarUrl} />}
+                <AvatarFallback className="text-xs">
+                  {username?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || "U"}
+                </AvatarFallback>
+              </Avatar>
+            </Link>
           </div>
-        )}
-        
-        {/* Right: Empty spacer to balance layout */}
-        <div className="w-[72px]" />
+        </div>
       </header>
 
       <OnboardingTour />
 
-      <main className="w-full pt-12">{children ?? <Outlet />}</main>
+      <main className="max-w-7xl mx-auto px-4">{children ?? <Outlet />}</main>
     </div>
   );
 };
