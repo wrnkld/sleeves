@@ -82,20 +82,20 @@ const TrackList = ({ tracks, loading }: { tracks?: AlbumDetails["tracks"]; loadi
   }
 
   return (
-    <div className="space-y-0 w-full overflow-hidden">
+    <div className="w-full">
       {tracks.map((track) => (
         <div
           key={track.id}
-          className="relative flex items-center gap-3 py-2 w-full overflow-hidden min-w-0"
+          className="relative grid grid-cols-[1rem_1fr_auto] items-center gap-3 py-2"
         >
           <div className="absolute bottom-0 left-0 right-0 h-px bg-border" />
-          <span className="text-muted-foreground text-xs w-4 shrink-0 flex items-center justify-center">
+          <span className="text-muted-foreground text-xs text-center">
             {track.trackNumber}
           </span>
-          <span className="text-sm flex-1 min-w-0 truncate">
+          <span className="text-sm truncate">
             {normalizeInlineText(track.name)}
           </span>
-          <span className="text-muted-foreground text-xs shrink-0">
+          <span className="text-muted-foreground text-xs">
             {formatDuration(track.durationMs)}
           </span>
         </div>
