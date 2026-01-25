@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import { Music } from "lucide-react";
 
 interface AlbumCardProps {
@@ -20,8 +19,6 @@ const AlbumCard = ({
   coverUrl,
   onClick,
 }: AlbumCardProps) => {
-  const [isHovered, setIsHovered] = useState(false);
-
   const handleClick = (e: React.MouseEvent) => {
     if (e.metaKey || e.ctrlKey) return;
     e.preventDefault();
@@ -29,7 +26,6 @@ const AlbumCard = ({
       onClick(e);
     }
   };
-
 
   return (
     <div
@@ -42,9 +38,7 @@ const AlbumCard = ({
           handleClick(e as unknown as React.MouseEvent);
         }
       }}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className="group relative cursor-pointer bg-muted"
+      className="group relative cursor-pointer bg-muted hover:bg-accent transition-colors duration-300 ease-in-out"
     >
       {/* Force square aspect ratio */}
       <div className="w-full pb-[100%] relative">
@@ -63,21 +57,6 @@ const AlbumCard = ({
             </div>
           )}
         </div>
-
-        {/* Hover overlay with metadata */}
-        <div
-          className={`absolute inset-0 bg-black/65 flex flex-col items-center justify-center text-center transition-opacity duration-300 ease-in-out ${
-            isHovered ? "opacity-100" : "opacity-0 pointer-events-none"
-          }`}
-        >
-          <div className="px-4 space-y-1 max-w-full">
-            <p className="text-xs sm:text-sm text-white/80 truncate">{artistName}</p>
-            <p className="text-sm sm:text-base font-medium text-white truncate">{title}</p>
-            <p className="text-xs sm:text-sm text-white/60">{year || "—"}</p>
-            {footer && <div className="pt-1 text-white/80">{footer}</div>}
-          </div>
-        </div>
-
       </div>
     </div>
   );
