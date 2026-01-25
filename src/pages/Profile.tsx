@@ -59,6 +59,7 @@ interface List {
   title: string;
   created_at: string;
   artwork_url?: string | null;
+  artwork_stack?: string[];
   album_count?: number;
   profiles?: { username: string };
 }
@@ -813,6 +814,7 @@ const Profile = () => {
                   id={list.id}
                   title={list.title}
                   artworkUrl={list.artwork_url}
+                  artworkStack={list.artwork_stack}
                   albumCount={list.album_count}
                   ownerUsername={list.profiles?.username}
                   href={`/list/${list.id}`}
