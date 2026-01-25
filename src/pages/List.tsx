@@ -16,6 +16,7 @@ import { useProfileAlbumActions } from "@/hooks/useProfileAlbumActions";
 import { listTitleSchema, validateInput, isValidationError } from "@/lib/validation";
 import { getAvatarColor } from "@/lib/avatar-utils";
 import { useAlbumModal } from "@/contexts/AlbumModalContext";
+import { cn } from "@/lib/utils";
 
 interface List {
   id: string;
@@ -282,50 +283,58 @@ const List = () => {
   const isOwner = currentUserId === list.user_id;
 
   return (
-    <div className="relative">
-      {/* List title with avatar - fixed center of viewport */}
-      <div className="pointer-events-none fixed inset-0 flex items-center justify-center z-10">
-        <button 
-          className="group flex items-center gap-4 pointer-events-auto cursor-pointer"
-          onClick={() => {
-            if (isOwner) {
-              handleEditClick();
-            } else {
-              navigate(`/u/${list.profiles.username}`);
-            }
+    <div className="relative flex">
+      {/* Main content - pushes left when panel open */}
+      <div 
+        className={cn(
+          "flex-1 transition-all duration-300 ease-in-out",
+          isEditDialogOpen && "mr-[75vw] sm:mr-[24rem]"
+        )}
+      >
+        {/* List title with avatar - fixed center of viewport */}
+        <div className="pointer-events-none fixed inset-0 flex items-center justify-center z-10">
+          <button 
+            className="group flex items-center gap-4 pointer-events-auto cursor-pointer"
+            onClick={() => {
+              if (isOwner) {
+                handleEditClick();
+              } else {
+                navigate(`/u/${list.profiles.username}`);
+              }
+            }}
+          >
+            <Avatar className="w-16 h-16 shadow-lg">
+              {list.profiles.avatar_url && <AvatarImage src={list.profiles.avatar_url} />}
+              <AvatarFallback className={`text-2xl text-white ${getAvatarColor(list.user_id)}`}>
+                {list.profiles.username[0].toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)] group-hover:underline underline-offset-8 decoration-2 text-center">
+              {list.title}
+            </h1>
+          </button>
+        </div>
+
+        <AlbumGrid
+          albums={albums}
+          onAlbumClick={(album) => {
+            openAlbum({
+              id: album.id,
+              album_title: album.album_title,
+              artist_name: album.artist_name,
+              year: album.year,
+              artwork_url: album.artwork_url,
+              apple_music_id: album.apple_music_id || album.id,
+              slug: album.slug || album.id,
+            });
           }}
-        >
-          <Avatar className="w-16 h-16 shadow-lg">
-            {list.profiles.avatar_url && <AvatarImage src={list.profiles.avatar_url} />}
-            <AvatarFallback className={`text-2xl text-white ${getAvatarColor(list.user_id)}`}>
-              {list.profiles.username[0].toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-          <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)] group-hover:underline underline-offset-8 decoration-2 text-center">
-            {list.title}
-          </h1>
-        </button>
+          emptyMessage="No albums yet"
+        />
       </div>
 
-      <AlbumGrid
-        albums={albums}
-        onAlbumClick={(album) => {
-          openAlbum({
-            id: album.id,
-            album_title: album.album_title,
-            artist_name: album.artist_name,
-            year: album.year,
-            artwork_url: album.artwork_url,
-            apple_music_id: album.apple_music_id || album.id,
-            slug: album.slug || album.id,
-          });
-        }}
-        emptyMessage="No albums yet"
-      />
-
-      {/* Edit Panel */}
-      <Sheet open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <SheetContent side="right" className="w-full sm:max-w-md p-0 flex flex-col">
+      {/* Edit Panel - no overlay, pushes content */}
+      <Sheet open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen} modal={false}>
+        <SheetContent side="right" hideOverlay className="w-[75vw] sm:max-w-md p-0 flex flex-col border-l">
           <SheetHeader className="p-6 pb-0">
             <SheetTitle>{showDeleteConfirm ? "Delete list" : "Edit list"}</SheetTitle>
           </SheetHeader>
