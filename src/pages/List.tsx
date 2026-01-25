@@ -6,15 +6,14 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { X, GripVertical } from "lucide-react";
 import { toast } from "sonner";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RightPanelLayout } from "@/components/RightPanel";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useProfileAlbumActions } from "@/hooks/useProfileAlbumActions";
 import { listTitleSchema, validateInput, isValidationError } from "@/lib/validation";
-import { getAvatarColor } from "@/lib/avatar-utils";
 import { useAlbumModal } from "@/contexts/AlbumModalContext";
+import { useHeader } from "@/contexts/HeaderContext";
 
 interface List {
   id: string;
@@ -268,6 +267,20 @@ const List = () => {
     }
   };
 
+  const { setHeader, clearHeader } = useHeader();
+  const isOwner = currentUserId === list?.user_id;
+
+  // Set header title when list loads
+  useEffect(() => {
+    if (list?.title) {
+      setHeader({ 
+        title: list.title,
+        onClick: isOwner ? handleEditClick : () => navigate(`/u/${list.profiles.username}`)
+      });
+    }
+    return () => clearHeader();
+  }, [list?.title, isOwner, setHeader, clearHeader, navigate, list?.profiles?.username]);
+
   if (loading) {
     return showLoader ? <FullScreenLoader /> : <div className="py-4" aria-busy="true" />;
   }
@@ -277,8 +290,6 @@ const List = () => {
       <div className="py-8 text-center text-muted-foreground">List not found</div>
     );
   }
-
-  const isOwner = currentUserId === list.user_id;
 
   const panelContent = showDeleteConfirm ? (
     <div className="space-y-4">
@@ -378,6 +389,7 @@ const List = () => {
     </div>
   );
 
+
   return (
     <RightPanelLayout
       open={isPanelOpen}
@@ -386,47 +398,21 @@ const List = () => {
       panel={panelContent}
       footer={panelFooter}
     >
-      <div className="relative">
-        {/* List title with avatar - fixed center of viewport */}
-        <div className="pointer-events-none fixed inset-0 flex items-center justify-center z-10">
-          <button 
-            className="group flex items-center gap-4 pointer-events-auto cursor-pointer"
-            onClick={() => {
-              if (isOwner) {
-                handleEditClick();
-              } else {
-                navigate(`/u/${list.profiles.username}`);
-              }
-            }}
-          >
-            <Avatar className="w-16 h-16 shadow-lg">
-              {list.profiles.avatar_url && <AvatarImage src={list.profiles.avatar_url} />}
-              <AvatarFallback className={`text-2xl text-white ${getAvatarColor(list.user_id)}`}>
-                {list.profiles.username[0].toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)] group-hover:underline underline-offset-8 decoration-2 text-center">
-              {list.title}
-            </h1>
-          </button>
-        </div>
-
-        <AlbumGrid
-          albums={albums}
-          onAlbumClick={(album) => {
-            openAlbum({
-              id: album.id,
-              album_title: album.album_title,
-              artist_name: album.artist_name,
-              year: album.year,
-              artwork_url: album.artwork_url,
-              apple_music_id: album.apple_music_id || album.id,
-              slug: album.slug || album.id,
-            });
-          }}
-          emptyMessage="No albums yet"
-        />
-      </div>
+      <AlbumGrid
+        albums={albums}
+        onAlbumClick={(album) => {
+          openAlbum({
+            id: album.id,
+            album_title: album.album_title,
+            artist_name: album.artist_name,
+            year: album.year,
+            artwork_url: album.artwork_url,
+            apple_music_id: album.apple_music_id || album.id,
+            slug: album.slug || album.id,
+          });
+        }}
+        emptyMessage="No albums yet"
+      />
     </RightPanelLayout>
   );
 };

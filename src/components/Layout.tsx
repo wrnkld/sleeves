@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Search, Disc3 } from "lucide-react";
 import { OnboardingTour } from "@/components/OnboardingTour";
 import FullScreenLoader from "@/components/FullScreenLoader";
+import { HeaderProvider, useHeader } from "@/contexts/HeaderContext";
 
 interface LayoutProps {
   children?: React.ReactNode;
@@ -159,10 +160,73 @@ const Layout = ({ children }: LayoutProps) => {
   }
 
   return (
+    <HeaderProvider>
+      <LayoutInner 
+        user={user} 
+        username={username} 
+        avatarUrl={avatarUrl}
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        handleSearch={handleSearch}
+      >
+        {children}
+      </LayoutInner>
+    </HeaderProvider>
+  );
+};
+
+interface LayoutInnerProps {
+  user: User;
+  username: string;
+  avatarUrl: string;
+  searchTerm: string;
+  setSearchTerm: (term: string) => void;
+  handleSearch: (e: React.FormEvent) => void;
+  children?: React.ReactNode;
+}
+
+const LayoutInner = ({ user, username, avatarUrl, searchTerm, setSearchTerm, handleSearch, children }: LayoutInnerProps) => {
+  const { header } = useHeader();
+
+  return (
     <div className="min-h-screen bg-muted">
       {/* Top nav bar */}
       <header className="fixed top-0 left-0 right-0 z-50 h-12 bg-background border-b border-border flex items-center px-4">
-        <span className="text-sm">hello world</span>
+        <Link 
+          id="onboarding-logo"
+          to="/feed" 
+          className="hover:opacity-80 transition-opacity flex-shrink-0"
+        >
+          <Disc3 className="w-5 h-5" strokeWidth={1.5} />
+        </Link>
+        
+        {header.title && (
+          <div className="flex-1 flex justify-center">
+            {header.onClick ? (
+              <button 
+                onClick={header.onClick}
+                className="text-sm font-medium hover:underline underline-offset-4"
+              >
+                {header.title}
+              </button>
+            ) : (
+              <span className="text-sm font-medium">{header.title}</span>
+            )}
+          </div>
+        )}
+        
+        <Link 
+          id="onboarding-avatar"
+          to={username ? `/u/${username}` : "/feed"}
+          className="hover:opacity-80 transition-opacity flex-shrink-0 ml-auto"
+        >
+          <Avatar className="w-6 h-6">
+            {avatarUrl && <AvatarImage src={avatarUrl} />}
+            <AvatarFallback className="text-xs">
+              {username?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || "U"}
+            </AvatarFallback>
+          </Avatar>
+        </Link>
       </header>
 
       {/* Bottom search bar */}
