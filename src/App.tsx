@@ -38,6 +38,8 @@ const App = () => (
                 <Route path="/artist/:slug" element={<Artist />} />
                 <Route path="/u/:username" element={<Profile />} />
                 <Route path="/list/:id" element={<List />} />
+                {/* Album modal route - handled by AlbumModalProvider */}
+                <Route path="/album/:slug" element={<Feed />} />
               </Route>
 
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
