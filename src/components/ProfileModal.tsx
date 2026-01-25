@@ -311,7 +311,8 @@ export function ProfileModal({
       if (!open) setShowDeleteConfirm(false);
       onOpenChange(open);
     }}>
-      <DialogContent className="sm:max-w-md max-h-[70vh] flex flex-col">
+      {/* Fixed-height dialog to prevent size jumping when switching tabs/loading */}
+      <DialogContent className="sm:max-w-md h-[70vh] max-h-[70vh] flex flex-col overflow-hidden">
         {showDeleteConfirm ? (
           <>
             <DialogHeader>
@@ -346,7 +347,7 @@ export function ProfileModal({
               </TabsList>
 
               {isOwnProfile && (
-                <TabsContent value="edit" className="mt-4 space-y-4 flex-1 overflow-y-auto">
+                <TabsContent value="edit" className="mt-4 space-y-4 flex-1 min-h-0 overflow-y-auto">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="first-name">First name</Label>
@@ -421,11 +422,11 @@ export function ProfileModal({
                 </TabsContent>
               )}
 
-              <TabsContent value="followers" className="mt-4 flex-1 overflow-y-auto min-h-[300px]">
+              <TabsContent value="followers" className="mt-4 flex-1 min-h-0 overflow-y-auto">
                 {renderUserList("followers")}
               </TabsContent>
 
-              <TabsContent value="following" className="mt-4 flex-1 overflow-y-auto min-h-[300px]">
+              <TabsContent value="following" className="mt-4 flex-1 min-h-0 overflow-y-auto">
                 {renderUserList("following")}
               </TabsContent>
             </Tabs>
