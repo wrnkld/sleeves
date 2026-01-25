@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, Outlet } from "react-router-dom";
+import { Link, useNavigate, Outlet, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
-import { Search, Disc3 } from "lucide-react";
+import { Search } from "lucide-react";
 import { OnboardingTour } from "@/components/OnboardingTour";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { HeaderProvider, useHeader } from "@/contexts/HeaderContext";
-
+import { cn } from "@/lib/utils";
 interface LayoutProps {
   children?: React.ReactNode;
 }
@@ -164,7 +163,6 @@ const Layout = ({ children }: LayoutProps) => {
       <LayoutInner 
         user={user} 
         username={username} 
-        avatarUrl={avatarUrl}
         searchTerm={searchTerm}
         setSearchTerm={setSearchTerm}
         handleSearch={handleSearch}
@@ -178,28 +176,50 @@ const Layout = ({ children }: LayoutProps) => {
 interface LayoutInnerProps {
   user: User;
   username: string;
-  avatarUrl: string;
   searchTerm: string;
   setSearchTerm: (term: string) => void;
   handleSearch: (e: React.FormEvent) => void;
   children?: React.ReactNode;
 }
 
-const LayoutInner = ({ user, username, avatarUrl, searchTerm, setSearchTerm, handleSearch, children }: LayoutInnerProps) => {
+const LayoutInner = ({ user, username, searchTerm, setSearchTerm, handleSearch, children }: LayoutInnerProps) => {
   const { header } = useHeader();
+  const location = useLocation();
+  
+  // Determine if we're on Feed or own Profile for tab highlighting
+  const isOnFeed = location.pathname === "/feed";
+  const isOnOwnProfile = username && location.pathname === `/u/${username}`;
+  
+  // Don't highlight tabs on search, artist pages, or other users' profiles
+  const showActiveTab = isOnFeed || isOnOwnProfile;
 
   return (
     <div className="min-h-screen bg-muted">
       {/* Top nav bar - transparent */}
       <header className="fixed top-0 left-0 right-0 z-50 h-12 flex items-center px-4 pointer-events-none">
-        <Link 
-          id="onboarding-logo"
-          to="/feed" 
-          className="hover:opacity-80 transition-opacity flex-shrink-0 pointer-events-auto"
-        >
-          <Disc3 className="w-5 h-5" strokeWidth={1.5} />
-        </Link>
+        {/* Left: Feed & Profile tabs */}
+        <nav className="flex gap-4 pointer-events-auto">
+          <Link 
+            to="/feed" 
+            className={cn(
+              "text-sm font-medium transition-colors",
+              showActiveTab && isOnFeed ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            Feed
+          </Link>
+          <Link 
+            to={username ? `/u/${username}` : "/feed"}
+            className={cn(
+              "text-sm font-medium transition-colors",
+              showActiveTab && isOnOwnProfile ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            Profile
+          </Link>
+        </nav>
         
+        {/* Center: Title or Search */}
         {header.title ? (
           <div className="flex-1 flex justify-center pointer-events-auto">
             {header.onClick ? (
@@ -231,18 +251,8 @@ const LayoutInner = ({ user, username, avatarUrl, searchTerm, setSearchTerm, han
           </div>
         )}
         
-        <Link 
-          id="onboarding-avatar"
-          to={username ? `/u/${username}` : "/feed"}
-          className="hover:opacity-80 transition-opacity flex-shrink-0 pointer-events-auto"
-        >
-          <Avatar className="w-6 h-6">
-            {avatarUrl && <AvatarImage src={avatarUrl} />}
-            <AvatarFallback className="text-xs">
-              {username?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || "U"}
-            </AvatarFallback>
-          </Avatar>
-        </Link>
+        {/* Right: Empty spacer to balance layout */}
+        <div className="w-[72px]" />
       </header>
 
       <OnboardingTour />
