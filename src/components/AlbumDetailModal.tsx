@@ -85,7 +85,8 @@ const TrackList = ({ tracks, loading }: { tracks?: AlbumDetails["tracks"]; loadi
           <span className="text-muted-foreground text-xs w-4 shrink-0 flex items-center justify-center">
             {track.trackNumber}
           </span>
-          <span className="text-sm flex-1 min-w-0 truncate">{track.name}</span>
+          {/* `truncate` needs a block-level element to ellipsize reliably */}
+          <span className="text-sm flex-1 min-w-0 truncate block">{track.name}</span>
           <span className="text-muted-foreground text-xs shrink-0">
             {formatDuration(track.durationMs)}
           </span>
@@ -426,7 +427,7 @@ const AlbumDetailModal = ({ album, open, onOpenChange }: AlbumDetailModalProps) 
                     >
                       {album.artist_name}
                     </p>
-                    <h2 className="text-xl font-bold break-words">{album.album_title}</h2>
+                    <h2 className="text-xl font-bold break-words whitespace-normal max-w-full px-2">{album.album_title}</h2>
                     <p className="text-sm text-muted-foreground">{album.year || "—"}</p>
                   </div>
 
