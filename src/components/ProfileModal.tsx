@@ -268,7 +268,7 @@ export function ProfileModal({
         {users.map((user, index) => (
           <div 
             key={user.id}
-            className={`flex items-center gap-1.5 sm:gap-2 py-2 ${index < users.length - 1 ? 'border-b' : ''}`}
+            className="flex items-center gap-1.5 sm:gap-2 py-2"
           >
             <Avatar 
               className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
