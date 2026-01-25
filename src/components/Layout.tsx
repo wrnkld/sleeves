@@ -160,7 +160,13 @@ const Layout = ({ children }: LayoutProps) => {
 
   return (
     <div className="min-h-screen bg-muted">
-      <header className="fixed top-0 left-0 right-0 z-50 pt-3 pointer-events-none">
+      {/* Top nav bar */}
+      <header className="fixed top-0 left-0 right-0 z-50 h-12 bg-background border-b border-border flex items-center px-4">
+        <span className="text-sm">hello world</span>
+      </header>
+
+      {/* Bottom search bar */}
+      <div className="fixed bottom-0 left-0 right-0 z-50 pb-3 pointer-events-none">
         <div className="mx-auto w-fit px-4 pointer-events-auto">
           <div className="flex items-center gap-2 px-2 py-1.5 bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm">
             <Link 
@@ -199,11 +205,11 @@ const Layout = ({ children }: LayoutProps) => {
             </Link>
           </div>
         </div>
-      </header>
+      </div>
 
       <OnboardingTour />
 
-      <main className="w-full">{children ?? <Outlet />}</main>
+      <main className="w-full pt-12 pb-16">{children ?? <Outlet />}</main>
     </div>
   );
 };
