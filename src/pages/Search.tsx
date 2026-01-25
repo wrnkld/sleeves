@@ -14,6 +14,7 @@ import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useQuickAlbumActions } from "@/hooks/useQuickAlbumActions";
 import { useAlbumModal } from "@/contexts/AlbumModalContext";
+import { useHeader } from "@/contexts/HeaderContext";
 
 interface ListResult {
   id: string;
@@ -276,45 +277,42 @@ const Search = () => {
     }
   };
 
+  const { setHeader, clearHeader } = useHeader();
+
+  // Set header title when search query changes
+  useEffect(() => {
+    if (query.trim()) {
+      setHeader({ title: `"${query}"` });
+    } else {
+      setHeader({ title: "Search" });
+    }
+    return () => clearHeader();
+  }, [query, setHeader, clearHeader]);
+
   if (!query.trim()) {
     return (
-      <div className="relative">
-        <div className="pointer-events-none fixed inset-0 flex items-center justify-center z-10">
-          <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-lg">
-            Search
-          </h1>
-        </div>
-        <div className="text-center text-muted-foreground py-8">
-          Search for albums you love
-        </div>
+      <div className="text-center text-muted-foreground py-8">
+        Search for albums you love
       </div>
     );
   }
 
   return (
-    <div className="relative">
-      {/* Search query - fixed center of viewport */}
-      <div className="pointer-events-none fixed inset-0 flex items-center justify-center z-10">
-        <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-lg text-center px-4">
-          "{query}"
-        </h1>
+    <Tabs value={currentTab} onValueChange={(value) => {
+      setSearchParams(prev => {
+        const next = new URLSearchParams(prev);
+        next.set("tab", value);
+        return next;
+      });
+    }}>
+      {/* Tabs fixed at top */}
+      <div className="fixed top-16 left-1/2 -translate-x-1/2 z-20">
+        <TabsList>
+          <TabsTrigger value="albums">Albums</TabsTrigger>
+          <TabsTrigger value="artists">Artists</TabsTrigger>
+          <TabsTrigger value="lists">Lists</TabsTrigger>
+        </TabsList>
       </div>
-
-      <Tabs value={currentTab} onValueChange={(value) => {
-        setSearchParams(prev => {
-          const next = new URLSearchParams(prev);
-          next.set("tab", value);
-          return next;
-        });
-      }}>
-        {/* Tabs fixed at top */}
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-20">
-          <TabsList>
-            <TabsTrigger value="albums">Albums</TabsTrigger>
-            <TabsTrigger value="artists">Artists</TabsTrigger>
-            <TabsTrigger value="lists">Lists</TabsTrigger>
-          </TabsList>
-        </div>
 
         <TabsContent value="albums" className="mt-0">
           <SearchAlbumsTab
@@ -364,7 +362,6 @@ const Search = () => {
           )}
         </TabsContent>
       </Tabs>
-    </div>
   );
 };
 

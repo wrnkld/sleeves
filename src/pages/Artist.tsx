@@ -10,6 +10,7 @@ import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useQuickAlbumActions } from "@/hooks/useQuickAlbumActions";
 import { useAlbumModal } from "@/contexts/AlbumModalContext";
+import { useHeader } from "@/contexts/HeaderContext";
 
 const Artist = () => {
   const { slug } = useParams();
@@ -107,6 +108,16 @@ const Artist = () => {
     }
   };
 
+  const { setHeader, clearHeader } = useHeader();
+
+  // Set header title when artist loads
+  useEffect(() => {
+    if (artist?.name) {
+      setHeader({ title: artist.name });
+    }
+    return () => clearHeader();
+  }, [artist?.name, setHeader, clearHeader]);
+
   if (loading) {
     return showLoader ? <FullScreenLoader /> : <div className="py-4" aria-busy="true" />;
   }
@@ -118,27 +129,18 @@ const Artist = () => {
   }
 
   return (
-    <div className="relative">
-      {/* Artist name - fixed center of viewport */}
-      <div className="pointer-events-none fixed inset-0 flex items-center justify-center z-10">
-        <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-lg">
-          {artist.name}
-        </h1>
-      </div>
-      
-      <AlbumGrid
-        albums={sortedAlbums.map(album => ({
-          id: album.appleId,
-          album_title: album.albumTitle,
-          artist_name: album.artistName,
-          year: album.year,
-          artwork_url: album.artworkUrl,
-          apple_music_id: album.appleId,
-          slug: generateClientAlbumSlug(album.artistName, album.albumTitle),
-        }))}
-        onAlbumClick={handleAlbumClick}
-      />
-    </div>
+    <AlbumGrid
+      albums={sortedAlbums.map(album => ({
+        id: album.appleId,
+        album_title: album.albumTitle,
+        artist_name: album.artistName,
+        year: album.year,
+        artwork_url: album.artworkUrl,
+        apple_music_id: album.appleId,
+        slug: generateClientAlbumSlug(album.artistName, album.albumTitle),
+      }))}
+      onAlbumClick={handleAlbumClick}
+    />
   );
 };
 
