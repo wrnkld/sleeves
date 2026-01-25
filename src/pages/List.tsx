@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import AlbumGrid from "@/components/AlbumGrid";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { X, GripVertical } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -322,15 +323,15 @@ const List = () => {
         emptyMessage="No albums yet"
       />
 
-      {/* Edit Dialog */}
-      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="sm:max-w-md max-h-[70vh] flex flex-col">
-          <DialogHeader>
-            <DialogTitle>{showDeleteConfirm ? "Delete list" : "Edit list"}</DialogTitle>
-          </DialogHeader>
+      {/* Edit Panel */}
+      <Sheet open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <SheetContent side="right" className="w-full sm:max-w-md p-0 flex flex-col">
+          <SheetHeader className="p-6 pb-0">
+            <SheetTitle>{showDeleteConfirm ? "Delete list" : "Edit list"}</SheetTitle>
+          </SheetHeader>
           
           {showDeleteConfirm ? (
-            <>
+            <div className="p-6">
               <p className="text-sm text-muted-foreground">
                 Are you sure you want to delete this list? This action cannot be undone.
               </p>
@@ -342,11 +343,11 @@ const List = () => {
                   Cancel
                 </Button>
               </div>
-            </>
+            </div>
           ) : (
             <>
-              <div className="flex-1 overflow-y-auto -mx-6 px-6">
-                <div className="mt-6 space-y-6">
+              <ScrollArea className="flex-1 min-h-0">
+                <div className="p-6 space-y-6">
                   <div>
                     <label className="text-sm font-medium block">Name</label>
                     <Input
@@ -402,9 +403,9 @@ const List = () => {
                     )}
                   </div>
                 </div>
-              </div>
+              </ScrollArea>
 
-              <div className="flex justify-between w-full pt-6">
+              <div className="flex justify-between w-full p-6 pt-4 border-t">
                 <div className="flex gap-2">
                   <Button
                     size="sm"
@@ -428,8 +429,8 @@ const List = () => {
               </div>
             </>
           )}
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 };
