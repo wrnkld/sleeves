@@ -307,7 +307,7 @@ export function ProfileModal({
       if (!open) setShowDeleteConfirm(false);
       onOpenChange(open);
     }}>
-      <DialogContent className="sm:max-w-md max-h-[90vh] flex flex-col">
+      <DialogContent className="sm:max-w-md flex flex-col">
         {showDeleteConfirm ? (
           <>
             <DialogHeader>
@@ -331,9 +331,12 @@ export function ProfileModal({
           </>
         ) : (
           <>
+            <DialogHeader>
+              <DialogTitle>{profile.username}</DialogTitle>
+            </DialogHeader>
             <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)}>
               <TabsList className="w-full">
-                {isOwnProfile && <TabsTrigger value="edit" className="flex-1">Edit</TabsTrigger>}
+                {isOwnProfile && <TabsTrigger value="edit" className="flex-1">Profile</TabsTrigger>}
                 <TabsTrigger value="followers" className="flex-1">Followers</TabsTrigger>
                 <TabsTrigger value="following" className="flex-1">Following</TabsTrigger>
               </TabsList>
