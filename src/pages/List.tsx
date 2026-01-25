@@ -291,16 +291,16 @@ const List = () => {
       {/* List title with avatar - fixed center of viewport */}
       <div className="pointer-events-none fixed inset-0 flex items-center justify-center z-10">
         <button 
-          className="flex items-center gap-4 pointer-events-auto cursor-pointer hover:opacity-80 transition-opacity"
+          className={`flex items-center gap-4 pointer-events-auto cursor-pointer hover:opacity-90 transition-opacity px-8 py-4 ${getAvatarColor(list.user_id)}`}
           onClick={() => navigate(`/u/${list.profiles.username}`)}
         >
-          <Avatar className="w-16 h-16 shadow-lg">
+          <Avatar className="w-16 h-16 shadow-lg border-2 border-white/20">
             {list.profiles.avatar_url && <AvatarImage src={list.profiles.avatar_url} />}
-            <AvatarFallback className={`text-2xl text-white ${getAvatarColor(list.user_id)}`}>
+            <AvatarFallback className="text-2xl text-white bg-black/20">
               {list.profiles.username[0].toUpperCase()}
             </AvatarFallback>
           </Avatar>
-          <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-lg text-center">
+          <h1 className="text-4xl md:text-6xl font-bold text-white drop-shadow-lg text-center">
             {list.title}
           </h1>
         </button>
