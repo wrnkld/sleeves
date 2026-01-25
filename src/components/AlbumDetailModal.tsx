@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { getAlbumDetails } from "@/lib/apple-music";
-import { generateClientArtistSlug } from "@/lib/album-utils";
+import { ensureArtistExists } from "@/lib/album-utils";
 import { toast } from "sonner";
 import { Heart, ListPlus, Headphones, Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -343,11 +343,17 @@ const AlbumDetailModal = ({ album, open, onOpenChange }: AlbumDetailModalProps) 
     }
   };
 
-  const handleArtistClick = () => {
+  const handleArtistClick = async () => {
     if (!album?.artist_name) return;
-    const artistSlug = generateClientArtistSlug(album.artist_name);
-    onOpenChange(false);
-    navigate(`/artist/${artistSlug}`);
+    
+    try {
+      const artistSlug = await ensureArtistExists(album.artist_name);
+      onOpenChange(false);
+      navigate(`/artist/${artistSlug}`);
+    } catch (error) {
+      console.error("Error navigating to artist:", error);
+      toast.error("Could not load artist page");
+    }
   };
 
   const reloadUserLists = async () => {

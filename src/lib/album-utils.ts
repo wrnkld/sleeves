@@ -141,6 +141,72 @@ export async function ensureAlbumExistsByAppleId(appleId: string): Promise<strin
   return data.slug;
 }
 
+/**
+ * Ensures an artist exists in the database and returns the slug.
+ * Used when navigating to an artist page from album details.
+ */
+export async function ensureArtistExists(artistName: string, appleArtistId?: string): Promise<string> {
+  const slug = generateClientArtistSlug(artistName);
+  
+  // Check if artist already exists by slug
+  const { data: existing } = await supabase
+    .from("artists")
+    .select("slug")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  if (existing?.slug) return existing.slug;
+
+  // If no apple_music_id provided, search for the artist
+  let artistAppleId = appleArtistId;
+  if (!artistAppleId) {
+    const { searchArtists } = await import("@/lib/apple-music");
+    const results = await searchArtists(artistName);
+    // Find exact or close match
+    const match = results.find(a => 
+      a.name.toLowerCase() === artistName.toLowerCase()
+    ) || results[0];
+    
+    if (match) {
+      artistAppleId = match.artistId;
+    }
+  }
+
+  if (!artistAppleId) {
+    throw new Error("Could not find artist on Apple Music");
+  }
+
+  // Generate slug via RPC
+  const { data: generatedSlug } = await supabase.rpc("generate_artist_slug", {
+    artist_name: artistName,
+  });
+
+  // Insert new artist
+  const { data, error } = await supabase
+    .from("artists")
+    .insert({
+      apple_music_id: artistAppleId,
+      name: artistName,
+      slug: generatedSlug || slug,
+    })
+    .select("slug")
+    .single();
+
+  if (error) {
+    // Race condition - try fetching again
+    const { data: raced } = await supabase
+      .from("artists")
+      .select("slug")
+      .eq("slug", slug)
+      .maybeSingle();
+
+    if (raced?.slug) return raced.slug;
+    throw error;
+  }
+
+  return data?.slug || slug;
+}
+
 // Legacy function for backwards compatibility
 export async function createOrNavigateToAlbum(
   album: AlbumSearchResult | { appleId: string; artistName: string; albumTitle: string; year?: number; artworkUrl?: string },
