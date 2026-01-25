@@ -516,10 +516,10 @@ const AlbumDetailModal = ({ album, open, onOpenChange }: AlbumDetailModalProps) 
             <DialogTitle>{album.album_title} by {album.artist_name}</DialogTitle>
           </VisuallyHidden>
 
-          <div className="flex flex-col md:flex-row">
+          <div className="flex flex-col md:flex-row min-h-0">
             {/* Left: Album artwork - square aspect ratio */}
-            <div className="w-full md:w-1/2 flex-shrink-0">
-              <div className="w-full pb-[100%] relative bg-muted">
+            <div className="w-full md:w-1/2 flex-shrink-0 bg-muted">
+              <div className="w-full pb-[100%] relative">
                 {album.artwork_url ? (
                   <img
                     src={album.artwork_url.replace("600x600", "1200x1200")}
@@ -535,7 +535,7 @@ const AlbumDetailModal = ({ album, open, onOpenChange }: AlbumDetailModalProps) 
             </div>
 
             {/* Right: Album details on white/background */}
-            <div className="w-full md:w-1/2 bg-background flex flex-col">
+            <div className="w-full md:w-1/2 bg-background flex flex-col min-h-0">
               <ScrollArea className="flex-1 max-h-[50vh] md:max-h-[600px]">
                 <div className="p-6 space-y-4">
                   {/* Album info */}
