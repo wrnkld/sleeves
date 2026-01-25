@@ -119,8 +119,8 @@ const Artist = () => {
 
   return (
     <div className="relative">
-      {/* Artist name - centered overlay on top of grid */}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
+      {/* Artist name - fixed center of viewport */}
+      <div className="pointer-events-none fixed inset-0 flex items-center justify-center z-10">
         <h1 className="text-4xl md:text-6xl font-bold text-foreground/80 drop-shadow-lg">
           {artist.name}
         </h1>
