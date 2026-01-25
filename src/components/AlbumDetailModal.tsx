@@ -86,13 +86,13 @@ const TrackList = ({ tracks, loading }: { tracks?: AlbumDetails["tracks"]; loadi
       {tracks.map((track) => (
         <div
           key={track.id}
-          className="relative flex items-center gap-3 py-2 w-full overflow-hidden"
+          className="relative flex items-center gap-3 py-2 w-full overflow-hidden min-w-0"
         >
           <div className="absolute bottom-0 left-0 right-0 h-px bg-border" />
           <span className="text-muted-foreground text-xs w-4 shrink-0 flex items-center justify-center">
             {track.trackNumber}
           </span>
-          <span className="text-sm flex-1 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">
+          <span className="text-sm flex-1 min-w-0 block whitespace-normal break-words">
             {normalizeInlineText(track.name)}
           </span>
           <span className="text-muted-foreground text-xs shrink-0">
@@ -405,9 +405,9 @@ const AlbumDetailModal = ({ album, open, onOpenChange }: AlbumDetailModalProps) 
           </VisuallyHidden>
 
           {/* Use side-by-side in landscape (any device) or md+ screens */}
-          <div className="flex flex-col landscape:flex-row md:flex-row h-full max-h-[90vh] landscape:max-h-[95vh] md:max-h-none">
+          <div className="flex flex-col landscape:flex-row md:flex-row h-full max-h-[90vh] landscape:max-h-[95vh] md:max-h-none min-w-0">
             {/* Left: Album artwork - square aspect ratio */}
-            <div className="w-full landscape:w-1/2 md:w-1/2 flex-shrink-0 bg-muted landscape:max-h-[95vh]">
+            <div className="w-full landscape:w-1/2 md:w-1/2 flex-shrink-0 bg-muted landscape:max-h-[95vh] min-w-0">
               <div className="aspect-square w-full landscape:h-full landscape:aspect-auto md:aspect-square">
                 {album.artwork_url ? (
                   <img
@@ -424,8 +424,8 @@ const AlbumDetailModal = ({ album, open, onOpenChange }: AlbumDetailModalProps) 
             </div>
 
             {/* Right: Album details - scrollable */}
-            <div className="w-full landscape:w-1/2 md:w-1/2 bg-background flex flex-col min-h-0 flex-1 landscape:max-h-[95vh] md:aspect-square overflow-hidden">
-              <ScrollArea className="flex-1 h-full">
+            <div className="w-full landscape:w-1/2 md:w-1/2 bg-background flex flex-col min-h-0 flex-1 landscape:max-h-[95vh] md:aspect-square overflow-hidden min-w-0">
+              <ScrollArea className="flex-1 h-full w-full min-w-0">
                 <div className="p-6 space-y-4 w-full max-w-full overflow-hidden">
                   {/* Album info - centered, title wraps */}
                   <div className="space-y-1 text-center w-full overflow-hidden">
