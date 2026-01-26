@@ -355,9 +355,9 @@ const AlbumContent = ({ slug, appleId }: AlbumContentProps) => {
 
   // Desktop: 50/50 layout with square artwork
   return (
-    <div className="flex max-h-[80vh]">
-      {/* Left: Artwork - perfect square */}
-      <div className="w-1/2 aspect-square bg-muted flex-shrink-0">
+    <div className="h-full flex">
+      {/* Left: Artwork - perfect square (height matches container, width = height) */}
+      <div className="h-full aspect-square bg-muted flex-shrink-0">
         {album.artwork_url ? (
           <img
             src={album.artwork_url}
