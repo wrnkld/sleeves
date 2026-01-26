@@ -64,8 +64,8 @@ const NavHeader = ({ username }: NavHeaderProps) => {
   const activeTabs = isFeedPage ? feedTabs : isProfilePage ? profileTabs : [];
 
   return (
-    <header className="sticky top-0 z-50 pt-3 px-4 pointer-events-none">
-      <div className="w-full pointer-events-auto">
+    <header className="sticky top-0 z-50 pt-3 pointer-events-none">
+      <div className="max-w-7xl mx-auto px-4 pointer-events-auto">
         <div className="relative flex items-center justify-between">
           {/* Left: Feed/Profile nav tabs */}
           <Tabs value={activeNav} onValueChange={handleNavChange}>
