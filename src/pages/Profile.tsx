@@ -5,17 +5,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { fetchListDetails } from "@/lib/list-utils";
 import { usernameSchema, profileNameSchema, validateInput, isValidationError } from "@/lib/validation";
 import { getAvatarColor } from "@/lib/avatar-utils";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import AlbumGrid from "@/components/AlbumGrid";
-import AlbumCard from "@/components/AlbumCard";
-import ListCard from "@/components/ListCard";
-import ReviewGrid from "@/components/ReviewGrid";
+import AlbumArtworkCard from "@/components/AlbumArtworkCard";
 import FollowButton from "@/components/FollowButton";
 import CreateListDialog from "@/components/CreateListDialog";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
@@ -24,8 +20,7 @@ import ReviewForm from "@/components/ReviewForm";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { useProfileAlbumActions } from "@/hooks/useProfileAlbumActions";
-import { ListPlus, UserPen, LogOut, Moon, Check } from "lucide-react";
+import { UserPen, LogOut, Moon, Check } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -75,61 +70,6 @@ interface Review {
   };
 }
 
-/**
- * ProfileAlbumsTab component with quick actions for favorites/current albums
- */
-const ProfileAlbumsTab = ({
-  albums,
-  onAlbumClick,
-  emptyMessage,
-  tabType,
-  onFavoriteRemoved,
-  onCurrentRemoved,
-}: {
-  albums: Album[];
-  onAlbumClick: (slug: string) => void;
-  emptyMessage: string;
-  tabType: "favorites" | "current";
-  onFavoriteRemoved?: (albumId: string) => void;
-  onCurrentRemoved?: (albumId: string) => void;
-}) => {
-  const { statuses, toggleFavorite, toggleCurrent, userId } = useProfileAlbumActions(albums);
-
-  const handleToggleFavorite = async (albumId: string): Promise<boolean> => {
-    const status = statuses.find(s => s.albumId === albumId);
-    const wasOn = status?.isFavorite ?? false;
-    const success = await toggleFavorite(albumId);
-    if (success && wasOn) {
-      // Was favorite, now removed - notify parent
-      onFavoriteRemoved?.(albumId);
-    }
-    return success;
-  };
-
-  const handleToggleCurrent = async (albumId: string): Promise<boolean> => {
-    const status = statuses.find(s => s.albumId === albumId);
-    const wasOn = status?.isCurrent ?? false;
-    const success = await toggleCurrent(albumId);
-    if (success && wasOn) {
-      // Was current, now removed - notify parent
-      onCurrentRemoved?.(albumId);
-    }
-    return success;
-  };
-
-  return (
-    <AlbumGrid
-      albums={albums}
-      onAlbumClick={(slug, e) => onAlbumClick(slug)}
-      emptyMessage={emptyMessage}
-      showQuickActions={!!userId}
-      albumStatuses={statuses}
-      onToggleFavorite={handleToggleFavorite}
-      onToggleCurrent={handleToggleCurrent}
-      userId={userId || undefined}
-    />
-  );
-};
 
 /**
  * Profile page component displaying a user's profile information.
@@ -633,202 +573,165 @@ const Profile = () => {
   }
 
   return (
-    <div className="p-4 md:p-8">
-      <div className="mb-8">
-        {/* Mobile: stacked centered layout, Desktop: side-by-side */}
-        <div className="flex flex-col items-center text-center md:flex-row md:items-start md:text-left md:justify-between mb-4">
-          <div className="flex flex-col items-center md:flex-row md:items-start gap-4">
-            <Avatar className="w-24 h-24 md:w-20 md:h-20">
-              {profile.avatar_url && <AvatarImage src={profile.avatar_url} />}
-              <AvatarFallback className={`text-2xl text-white ${getAvatarColor(profile.id)}`}>
-                {profile.username[0].toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <h1 className="text-2xl font-bold mb-2">
-                {(() => {
-                  const realName = [profile.first_name, profile.last_name].filter(Boolean).join(" ");
-                  return realName ? (
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span className="cursor-default">{profile.username}</span>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>{realName}</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  ) : (
-                    profile.username
-                  );
-                })()}
-              </h1>
-              <div className="flex gap-4 text-sm text-muted-foreground justify-center md:justify-start">
-                <button
-                  onClick={() => { setFollowersModalType("followers"); setFollowersModalOpen(true); }}
-                  className="hover:text-foreground transition-colors"
-                >
-                  <strong className="font-semibold text-foreground">{followerCount}</strong> followers
-                </button>
-                <button 
-                  onClick={() => { setFollowersModalType("following"); setFollowersModalOpen(true); }}
-                  className="hover:text-foreground transition-colors"
-                >
-                  <strong className="font-semibold text-foreground">{followingCount}</strong> following
-                </button>
-              </div>
-              {profile.bio && <p className="mt-2">{profile.bio}</p>}
-            </div>
-          </div>
-          
-          {/* Action buttons - centered on mobile, right-aligned on desktop */}
-          <div className="mt-4 md:mt-0">
-            {currentUserId === profile.id ? (
-              <TooltipProvider>
-                <div className="flex gap-2 justify-center">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={handleEditProfile}
-                      >
-                        <UserPen className="w-4 h-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>Edit profile</p>
-                    </TooltipContent>
-                  </Tooltip>
-                  
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                        className={theme === "dark" ? "bg-accent w-auto px-2 gap-1" : ""}
-                      >
-                        <Moon className="w-4 h-4" />
-                        {theme === "dark" && <Check className="w-3 h-3" />}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>{theme === "dark" ? "Light mode" : "Dark mode"}</p>
-                    </TooltipContent>
-                  </Tooltip>
-                  
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={handleSignOut}
-                      >
-                        <LogOut className="w-4 h-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>Sign out</p>
-                    </TooltipContent>
-                  </Tooltip>
+    <div>
+      {/* Profile header with padding */}
+      <div className="p-4 md:p-8">
+        <div className="mb-4">
+          {/* Mobile: stacked centered layout, Desktop: side-by-side */}
+          <div className="flex flex-col items-center text-center md:flex-row md:items-start md:text-left md:justify-between mb-4">
+            <div className="flex flex-col items-center md:flex-row md:items-start gap-4">
+              <Avatar className="w-24 h-24 md:w-20 md:h-20">
+                {profile.avatar_url && <AvatarImage src={profile.avatar_url} />}
+                <AvatarFallback className={`text-2xl text-white ${getAvatarColor(profile.id)}`}>
+                  {profile.username[0].toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <h1 className="text-2xl font-bold mb-2">
+                  {(() => {
+                    const realName = [profile.first_name, profile.last_name].filter(Boolean).join(" ");
+                    return realName ? (
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="cursor-default">{profile.username}</span>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>{realName}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    ) : (
+                      profile.username
+                    );
+                  })()}
+                </h1>
+                <div className="flex gap-4 text-sm text-muted-foreground justify-center md:justify-start">
+                  <button
+                    onClick={() => { setFollowersModalType("followers"); setFollowersModalOpen(true); }}
+                    className="hover:text-foreground transition-colors"
+                  >
+                    <strong className="font-semibold text-foreground">{followerCount}</strong> followers
+                  </button>
+                  <button 
+                    onClick={() => { setFollowersModalType("following"); setFollowersModalOpen(true); }}
+                    className="hover:text-foreground transition-colors"
+                  >
+                    <strong className="font-semibold text-foreground">{followingCount}</strong> following
+                  </button>
                 </div>
-              </TooltipProvider>
-            ) : currentUserId && (
-              <FollowButton
-                profileUserId={profile.id}
-                currentUserId={currentUserId}
-                initialIsFollowing={isFollowing}
-                onFollowChange={refetchFollowState}
-              />
-            )}
+                {profile.bio && <p className="mt-2">{profile.bio}</p>}
+              </div>
+            </div>
+            
+            {/* Action buttons - centered on mobile, right-aligned on desktop */}
+            <div className="mt-4 md:mt-0">
+              {currentUserId === profile.id ? (
+                <TooltipProvider>
+                  <div className="flex gap-2 justify-center">
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={handleEditProfile}
+                        >
+                          <UserPen className="w-4 h-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Edit profile</p>
+                      </TooltipContent>
+                    </Tooltip>
+                    
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                          className={theme === "dark" ? "bg-accent w-auto px-2 gap-1" : ""}
+                        >
+                          <Moon className="w-4 h-4" />
+                          {theme === "dark" && <Check className="w-3 h-3" />}
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>{theme === "dark" ? "Light mode" : "Dark mode"}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                    
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={handleSignOut}
+                        >
+                          <LogOut className="w-4 h-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Sign out</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </div>
+                </TooltipProvider>
+              ) : currentUserId && (
+                <FollowButton
+                  profileUserId={profile.id}
+                  currentUserId={currentUserId}
+                  initialIsFollowing={isFollowing}
+                  onFollowChange={refetchFollowState}
+                />
+              )}
+            </div>
           </div>
         </div>
       </div>
 
-      <Tabs value={searchParams.get("tab") || "currents"} onValueChange={(value) => setSearchParams(prev => {
-        const next = new URLSearchParams(prev);
-        next.set("tab", value);
-        return next;
-      })}>
-        <div className="flex justify-center">
-          <TabsList>
-            <TabsTrigger value="currents">Currents</TabsTrigger>
-            <TabsTrigger value="favorites">Favorites</TabsTrigger>
-            <TabsTrigger value="lists">Lists</TabsTrigger>
-          </TabsList>
+      {/* Wall of art - all albums together, edge-to-edge */}
+      {current.length === 0 && favorites.length === 0 && lists.length === 0 ? (
+        <div className="text-center py-8 text-muted-foreground">No albums yet</div>
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-0">
+          {/* Currents first */}
+          {current.map((album) => (
+            <AlbumArtworkCard
+              key={`current-${album.id}`}
+              title={album.album_title}
+              artistName={album.artist_name}
+              coverUrl={album.artwork_url}
+              href={`/album/${album.slug}`}
+              onClick={() => navigate(`/album/${album.slug}`)}
+            />
+          ))}
+          {/* Then favorites (excluding duplicates from currents) */}
+          {favorites
+            .filter(fav => !current.some(c => c.id === fav.id))
+            .map((album) => (
+              <AlbumArtworkCard
+                key={`fav-${album.id}`}
+                title={album.album_title}
+                artistName={album.artist_name}
+                coverUrl={album.artwork_url}
+                href={`/album/${album.slug}`}
+                onClick={() => navigate(`/album/${album.slug}`)}
+              />
+            ))}
+          {/* Then lists as artwork cards */}
+          {lists.map((list) => (
+            <AlbumArtworkCard
+              key={`list-${list.id}`}
+              title={list.title}
+              artistName={`${list.album_count || 0} albums`}
+              coverUrl={list.artwork_url || undefined}
+              href={`/list/${list.id}`}
+              onClick={() => navigate(`/list/${list.id}`)}
+            />
+          ))}
         </div>
-        <TabsContent value="favorites" className="mt-6">
-          <ProfileAlbumsTab
-            albums={favorites}
-            onAlbumClick={(slug) => navigate(`/album/${slug}`)}
-            emptyMessage="No favorites yet"
-            tabType="favorites"
-            onFavoriteRemoved={(id) => setFavorites(prev => prev.filter(a => a.id !== id))}
-            onCurrentRemoved={(id) => setCurrent(prev => prev.filter(a => a.id !== id))}
-          />
-        </TabsContent>
-        <TabsContent value="currents" className="mt-6">
-          <ProfileAlbumsTab
-            albums={current}
-            onAlbumClick={(slug) => navigate(`/album/${slug}`)}
-            emptyMessage="No currents yet"
-            tabType="current"
-            onFavoriteRemoved={(id) => setFavorites(prev => prev.filter(a => a.id !== id))}
-            onCurrentRemoved={(id) => setCurrent(prev => prev.filter(a => a.id !== id))}
-          />
-        </TabsContent>
-        <TabsContent value="lists" className="mt-6">
-          {lists.length === 0 ? (
-            <div className="text-center py-8">
-              <p className="text-muted-foreground">No lists yet</p>
-              {currentUserId === profile.id && (
-                <Button
-                  variant="outline"
-                  size="xs"
-                  onClick={() => setCreateListOpen(true)}
-                  className="mt-3"
-                >
-                  New
-                </Button>
-              )}
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0 -mt-[1px]">
-              {/* Add List card - only for own profile */}
-              {currentUserId === profile.id && (
-                <button
-                  type="button"
-                  onClick={() => setCreateListOpen(true)}
-                  className="block cursor-pointer hover:bg-hover-overlay transition-colors duration-500 ease-in-out px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 bg-background text-left border border-border -mr-[1px] -mb-[1px] gradient-border-grid hover:z-10 focus-within:z-10"
-                >
-                  <div className="aspect-square bg-muted mx-auto mb-3 max-w-32 sm:max-w-36 md:max-w-40 flex items-center justify-center text-foreground">
-                    <ListPlus className="w-5 h-5" />
-                  </div>
-                  <div className="space-y-1 text-center">
-                    <p className="text-xs md:text-sm text-muted-foreground">&nbsp;</p>
-                    <p className="text-sm md:text-base font-medium truncate">New list</p>
-                    <p className="text-xs md:text-sm text-muted-foreground">&nbsp;</p>
-                  </div>
-                </button>
-              )}
-              {lists.map((list) => (
-                <ListCard
-                  key={list.id}
-                  id={list.id}
-                  title={list.title}
-                  artworkUrl={list.artwork_url}
-                  albumCount={list.album_count}
-                  ownerUsername={list.profiles?.username}
-                  href={`/list/${list.id}`}
-                  onClick={(e) => navigate(`/list/${list.id}`)}
-                />
-              ))}
-            </div>
-          )}
-        </TabsContent>
-      </Tabs>
+      )}
 
       {/* Create List Dialog */}
       {currentUserId === profile.id && (
