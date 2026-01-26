@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import AlbumArtworkCard from "@/components/AlbumArtworkCard";
+import AlbumGrid from "@/components/AlbumGrid";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -17,6 +17,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { useProfileAlbumActions } from "@/hooks/useProfileAlbumActions";
 import { listTitleSchema, validateInput, isValidationError } from "@/lib/validation";
 import { getAvatarColor } from "@/lib/avatar-utils";
 
@@ -57,6 +58,7 @@ const List = () => {
   const dragTargetIndex = useRef<number | null>(null);
   const isDragging = useRef<boolean>(false);
   const showLoader = useStableLoading(loading);
+  const { userId, statuses, toggleFavorite, toggleCurrent } = useProfileAlbumActions(albums);
 
   // Set document title
   useDocumentTitle(list?.title || null);
@@ -283,9 +285,8 @@ const List = () => {
   const isOwner = currentUserId === list.user_id;
 
   return (
-    <div>
-      {/* Header with padding */}
-      <div className="p-4 md:p-8">
+    <div className="p-8">
+      <div className="mb-8">
         <div className="flex items-center justify-between">
           <h1 className="text-xl md:text-2xl font-bold">{list.title}</h1>
           
@@ -309,7 +310,7 @@ const List = () => {
           ) : (
             <div 
               className="flex items-center gap-2 cursor-pointer hover:text-foreground transition-colors"
-              onClick={() => navigate(`/u/${list.profiles.username}`)}
+              onClick={() => navigate(`/u/${list.profiles.username}?tab=lists`)}
             >
               <Avatar className="w-6 h-6">
                 {list.profiles.avatar_url && (
@@ -327,23 +328,22 @@ const List = () => {
         </div>
       </div>
 
-      {/* Wall of art - edge-to-edge */}
-      {albums.length === 0 ? (
-        <div className="text-center py-8 text-muted-foreground">No albums yet</div>
-      ) : (
-        <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-0">
-          {albums.map((album) => (
-            <AlbumArtworkCard
-              key={album.id}
-              title={album.album_title}
-              artistName={album.artist_name}
-              coverUrl={album.artwork_url}
-              href={`/album/${album.slug}`}
-              onClick={() => navigate(`/album/${album.slug || album.id}`)}
-            />
-          ))}
-        </div>
-      )}
+      <AlbumGrid 
+        albums={albums}
+        onAlbumClick={(slug, e) => navigate(`/album/${slug}`)}
+        emptyMessage="No albums yet"
+        showQuickActions={!!userId}
+        albumStatuses={statuses}
+        onToggleFavorite={toggleFavorite}
+        onToggleCurrent={toggleCurrent}
+        userId={userId || undefined}
+        onAlbumRemovedFromList={(listId, albumId) => {
+          // If the album was removed from THIS list, remove it from local state immediately
+          if (listId === id) {
+            setAlbums(prev => prev.filter(a => a.id !== albumId));
+          }
+        }}
+      />
 
       {/* Edit Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
