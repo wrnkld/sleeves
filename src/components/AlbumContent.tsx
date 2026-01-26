@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import ListGrid from "@/components/ListGrid";
-import PeopleGrid from "@/components/PeopleGrid";
 import CreateListDialog from "@/components/CreateListDialog";
 import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
@@ -23,7 +21,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import EditorialNotes from "@/components/EditorialNotes";
 
 interface AlbumDetails {
@@ -85,7 +82,6 @@ interface AlbumContentProps {
 const AlbumContent = ({ slug, appleId }: AlbumContentProps) => {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
-  const [localTab, setLocalTab] = useState("details");
 
   const albumExistsRef = useRef(false);
   const [albumReloadToken, setAlbumReloadToken] = useState(0);
@@ -174,7 +170,7 @@ const AlbumContent = ({ slug, appleId }: AlbumContentProps) => {
 
   const [createListDialogOpen, setCreateListDialogOpen] = useState(false);
 
-  const isLoading = isResolvingAid || isNavigating || loading || (localTab === "details" && loadingDetails);
+  const isLoading = isResolvingAid || isNavigating || loading || loadingDetails;
 
   if (isLoading && !album) {
     return (
@@ -300,40 +296,47 @@ const AlbumContent = ({ slug, appleId }: AlbumContentProps) => {
             )}
           </div>
 
-          {/* Tabs */}
-          <Tabs value={localTab} onValueChange={setLocalTab}>
-            <div className="flex justify-center mb-4">
-              <TabsList>
-                <TabsTrigger value="details">Details</TabsTrigger>
-                <TabsTrigger value="currents">Currents</TabsTrigger>
-                <TabsTrigger value="favorites">Favorites</TabsTrigger>
-                <TabsTrigger value="lists">Lists</TabsTrigger>
-              </TabsList>
+          {/* Details */}
+          {loadingDetails ? (
+            <div className="flex justify-center py-8">
+              <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
             </div>
-            <TabsContent value="details">
-              {loadingDetails ? (
-                <div className="flex justify-center py-8">
-                  <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-                </div>
-              ) : albumDetails?.editorialNotes ? (
-                <div className="space-y-6">
-                  <EditorialNotes content={albumDetails.editorialNotes} />
-                  <TrackList tracks={albumDetails?.tracks} />
-                </div>
-              ) : (
-                <TrackList tracks={albumDetails?.tracks} />
+          ) : (
+            <div className="space-y-6">
+              {albumDetails?.editorialNotes && (
+                <EditorialNotes content={albumDetails.editorialNotes} />
               )}
-            </TabsContent>
-            <TabsContent value="favorites">
-              <PeopleGrid people={favoriteUsers} emptyMessage="No favorites yet" currentUserId={userId} />
-            </TabsContent>
-            <TabsContent value="currents">
-              <PeopleGrid people={currentUsers} emptyMessage="No currents yet" currentUserId={userId} />
-            </TabsContent>
-            <TabsContent value="lists">
-              <ListGrid lists={lists} showOwner onListClick={(listId) => navigate(`/list/${listId}`)} emptyMessage="No lists yet" />
-            </TabsContent>
-          </Tabs>
+              <TrackList tracks={albumDetails?.tracks} />
+            </div>
+          )}
+
+          {/* Activity Feed */}
+          {(currentUsers.length > 0 || favoriteUsers.length > 0) && (
+            <div className="mt-6 pt-6 border-t space-y-2">
+              {currentUsers.map((user) => (
+                <p key={`current-${user.id}`} className="text-sm text-muted-foreground">
+                  <span 
+                    className="text-foreground cursor-pointer hover:underline"
+                    onClick={() => navigate(`/u/${user.username}`)}
+                  >
+                    {user.username}
+                  </span>
+                  {" "}added to currents
+                </p>
+              ))}
+              {favoriteUsers.map((user) => (
+                <p key={`favorite-${user.id}`} className="text-sm text-muted-foreground">
+                  <span 
+                    className="text-foreground cursor-pointer hover:underline"
+                    onClick={() => navigate(`/u/${user.username}`)}
+                  >
+                    {user.username}
+                  </span>
+                  {" "}added to favorites
+                </p>
+              ))}
+            </div>
+          )}
         </div>
 
         {userId && album && (
@@ -461,40 +464,47 @@ const AlbumContent = ({ slug, appleId }: AlbumContentProps) => {
             )}
           </div>
 
-          {/* Tabs */}
-          <Tabs value={localTab} onValueChange={setLocalTab}>
-            <div className="flex justify-center mb-6">
-              <TabsList>
-                <TabsTrigger value="details">Details</TabsTrigger>
-                <TabsTrigger value="currents">Currents</TabsTrigger>
-                <TabsTrigger value="favorites">Favorites</TabsTrigger>
-                <TabsTrigger value="lists">Lists</TabsTrigger>
-              </TabsList>
+          {/* Details */}
+          {loadingDetails ? (
+            <div className="flex justify-center py-8">
+              <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
             </div>
-            <TabsContent value="details">
-              {loadingDetails ? (
-                <div className="flex justify-center py-8">
-                  <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-                </div>
-              ) : albumDetails?.editorialNotes ? (
-                <div className="space-y-6">
-                  <EditorialNotes content={albumDetails.editorialNotes} />
-                  <TrackList tracks={albumDetails?.tracks} />
-                </div>
-              ) : (
-                <TrackList tracks={albumDetails?.tracks} />
+          ) : (
+            <div className="space-y-6">
+              {albumDetails?.editorialNotes && (
+                <EditorialNotes content={albumDetails.editorialNotes} />
               )}
-            </TabsContent>
-            <TabsContent value="favorites">
-              <PeopleGrid people={favoriteUsers} emptyMessage="No favorites yet" currentUserId={userId} />
-            </TabsContent>
-            <TabsContent value="currents">
-              <PeopleGrid people={currentUsers} emptyMessage="No currents yet" currentUserId={userId} />
-            </TabsContent>
-            <TabsContent value="lists">
-              <ListGrid lists={lists} showOwner onListClick={(listId) => navigate(`/list/${listId}`)} emptyMessage="No lists yet" />
-            </TabsContent>
-          </Tabs>
+              <TrackList tracks={albumDetails?.tracks} />
+            </div>
+          )}
+
+          {/* Activity Feed */}
+          {(currentUsers.length > 0 || favoriteUsers.length > 0) && (
+            <div className="mt-6 pt-6 border-t space-y-2">
+              {currentUsers.map((user) => (
+                <p key={`current-${user.id}`} className="text-sm text-muted-foreground">
+                  <span 
+                    className="text-foreground cursor-pointer hover:underline"
+                    onClick={() => navigate(`/u/${user.username}`)}
+                  >
+                    {user.username}
+                  </span>
+                  {" "}added to currents
+                </p>
+              ))}
+              {favoriteUsers.map((user) => (
+                <p key={`favorite-${user.id}`} className="text-sm text-muted-foreground">
+                  <span 
+                    className="text-foreground cursor-pointer hover:underline"
+                    onClick={() => navigate(`/u/${user.username}`)}
+                  >
+                    {user.username}
+                  </span>
+                  {" "}added to favorites
+                </p>
+              ))}
+            </div>
+          )}
         </div>
       </ScrollArea>
 
