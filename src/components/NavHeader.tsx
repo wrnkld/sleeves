@@ -1,9 +1,8 @@
-import { Link, useNavigate, useLocation, useSearchParams } from "react-router-dom";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { Input } from "@/components/ui/input";
-import { Search, Disc3 } from "lucide-react";
+import { Search } from "lucide-react";
 import { useState } from "react";
-import { cn } from "@/lib/utils";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface NavHeaderProps {
   username: string;
@@ -15,11 +14,11 @@ interface NavHeaderProps {
  * Unified single-line navigation header.
  * 
  * Layout:
- * - Left: Logo, Avatar, Feed/Profile tabs
+ * - Left: Feed/Profile tabs
  * - Center: Search input
  * - Right: Context-aware content tabs (Feed: Currents/Favorites/Lists/People, Profile: Currents/Favorites/Lists)
  */
-const NavHeader = ({ username, avatarUrl, userEmail }: NavHeaderProps) => {
+const NavHeader = ({ username }: NavHeaderProps) => {
   const [searchTerm, setSearchTerm] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
@@ -30,7 +29,7 @@ const NavHeader = ({ username, avatarUrl, userEmail }: NavHeaderProps) => {
   const isOwnProfile = isProfilePage && location.pathname === `/u/${username}`;
 
   // Get current tab from URL
-  const currentTab = searchParams.get("tab") || (isFeedPage ? "currents" : isProfilePage ? "currents" : "");
+  const currentTab = searchParams.get("tab") || "currents";
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,81 +45,35 @@ const NavHeader = ({ username, avatarUrl, userEmail }: NavHeaderProps) => {
     setSearchParams(newParams);
   };
 
-  const handleNavClick = (path: string) => {
-    // Navigate and reset tab to default
-    navigate(path);
+  const handleNavChange = (value: string) => {
+    if (value === "feed") {
+      navigate("/feed");
+    } else if (value === "profile") {
+      navigate(`/u/${username}`);
+    }
   };
 
-  // Feed tabs
-  const feedTabs = [
-    { value: "currents", label: "Currents" },
-    { value: "favorites", label: "Favorites" },
-    { value: "lists", label: "Lists" },
-    { value: "people", label: "People" },
-  ];
+  // Determine active nav value
+  const activeNav = isFeedPage ? "feed" : isOwnProfile ? "profile" : "";
 
-  // Profile tabs
-  const profileTabs = [
-    { value: "currents", label: "Currents" },
-    { value: "favorites", label: "Favorites" },
-    { value: "lists", label: "Lists" },
-  ];
+  // Feed tabs
+  const feedTabs = ["currents", "favorites", "lists", "people"];
+  // Profile tabs  
+  const profileTabs = ["currents", "favorites", "lists"];
 
   const activeTabs = isFeedPage ? feedTabs : isProfilePage ? profileTabs : [];
 
   return (
     <header className="sticky top-0 z-50 pt-3 pointer-events-none">
       <div className="mx-auto w-fit px-4 pointer-events-auto">
-        <div className="flex items-center gap-2 px-2 py-1.5 bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm">
-          {/* Left section: Logo, Avatar, Feed/Profile tabs */}
-          <div className="flex items-center gap-2">
-            <Link
-              id="onboarding-logo"
-              to="/feed"
-              className="hover:opacity-80 transition-opacity flex-shrink-0"
-            >
-              <Disc3 className="w-6 h-6" strokeWidth={1.5} />
-            </Link>
-
-            <Link
-              id="onboarding-avatar"
-              to={username ? `/u/${username}` : "/feed"}
-              className="hover:opacity-80 transition-opacity flex-shrink-0"
-            >
-              <Avatar className="w-6 h-6">
-                {avatarUrl && <AvatarImage src={avatarUrl} />}
-                <AvatarFallback className="text-xs">
-                  {username?.[0]?.toUpperCase() || userEmail?.[0]?.toUpperCase() || "U"}
-                </AvatarFallback>
-              </Avatar>
-            </Link>
-
-            {/* Feed/Profile nav tabs */}
-            <div className="flex items-center gap-0.5 ml-1">
-              <button
-                onClick={() => handleNavClick("/feed")}
-                className={cn(
-                  "px-2 py-1 text-xs font-medium rounded-full transition-colors",
-                  isFeedPage
-                    ? "bg-foreground text-background"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                Feed
-              </button>
-              <button
-                onClick={() => handleNavClick(`/u/${username}`)}
-                className={cn(
-                  "px-2 py-1 text-xs font-medium rounded-full transition-colors",
-                  isOwnProfile
-                    ? "bg-foreground text-background"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                Profile
-              </button>
-            </div>
-          </div>
+        <div className="flex items-center gap-3 px-2 py-1.5 bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm">
+          {/* Left: Feed/Profile nav tabs */}
+          <Tabs value={activeNav} onValueChange={handleNavChange}>
+            <TabsList className="h-7">
+              <TabsTrigger value="feed" className="text-xs h-5 px-2">Feed</TabsTrigger>
+              <TabsTrigger value="profile" className="text-xs h-5 px-2">Profile</TabsTrigger>
+            </TabsList>
+          </Tabs>
 
           {/* Center: Search */}
           <form onSubmit={handleSearch} className="flex-shrink-0">
@@ -137,24 +90,17 @@ const NavHeader = ({ username, avatarUrl, userEmail }: NavHeaderProps) => {
             </div>
           </form>
 
-          {/* Right section: Content tabs (context-aware) */}
+          {/* Right: Content tabs (context-aware) */}
           {activeTabs.length > 0 && (
-            <div className="flex items-center gap-0.5">
-              {activeTabs.map((tab) => (
-                <button
-                  key={tab.value}
-                  onClick={() => handleTabChange(tab.value)}
-                  className={cn(
-                    "px-2 py-1 text-xs font-medium rounded-full transition-colors",
-                    currentTab === tab.value
-                      ? "bg-foreground text-background"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+            <Tabs value={currentTab} onValueChange={handleTabChange}>
+              <TabsList className="h-7">
+                {activeTabs.map((tab) => (
+                  <TabsTrigger key={tab} value={tab} className="text-xs h-5 px-2 capitalize">
+                    {tab}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
           )}
         </div>
       </div>
