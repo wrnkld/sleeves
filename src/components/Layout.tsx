@@ -132,21 +132,19 @@ const Layout = ({ children }: LayoutProps) => {
     }
   };
 
-  // Show loading state while checking auth - skeleton matches final layout exactly to prevent jump
+  // Show loading state while checking auth
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
-        <header className="sticky top-0 z-50 pt-3">
-          <div className="mx-auto w-fit px-4">
-            <div className="flex items-center gap-2 px-2 py-1.5 bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm">
-              <div className="w-6 h-6 rounded-full bg-muted animate-pulse" aria-hidden="true" />
-              <div className="h-7 w-48 rounded-full bg-muted animate-pulse" aria-hidden="true" />
-              <div className="w-6 h-6 rounded-full bg-muted animate-pulse" aria-hidden="true" />
+        <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border">
+          <div className="mx-auto max-w-2xl px-4">
+            <div className="flex items-center h-12 gap-4">
+              <div className="h-7 w-24 rounded-md bg-muted animate-pulse" aria-hidden="true" />
+              <div className="h-8 w-48 rounded-md bg-muted animate-pulse" aria-hidden="true" />
             </div>
           </div>
         </header>
-        {/* Empty main with same structure - no spinner, just placeholder space */}
-        <main className="max-w-7xl mx-auto px-4" aria-hidden="true" />
+        <main className="py-4" aria-hidden="true" />
       </div>
     );
   }
@@ -160,8 +158,6 @@ const Layout = ({ children }: LayoutProps) => {
     <HeaderProvider>
       <LayoutInner
         username={username}
-        avatarUrl={avatarUrl}
-        userInitial={username?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || "U"}
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         onSearchSubmit={handleSearch}
@@ -175,39 +171,33 @@ const Layout = ({ children }: LayoutProps) => {
 /** Inner component that can access HeaderContext */
 const LayoutInner = ({
   username,
-  avatarUrl,
-  userInitial,
   searchTerm,
   onSearchChange,
   onSearchSubmit,
   children,
 }: {
   username: string;
-  avatarUrl: string;
-  userInitial: string;
   searchTerm: string;
   onSearchChange: (value: string) => void;
   onSearchSubmit: (e: React.FormEvent) => void;
   children?: React.ReactNode;
 }) => {
-  const { pageTitle, actions } = useHeader();
+  const { actions } = useHeader();
 
   return (
     <div className="min-h-screen bg-background">
       <NavHeader
         username={username}
-        avatarUrl={avatarUrl}
-        userInitial={userInitial}
         searchTerm={searchTerm}
         onSearchChange={onSearchChange}
         onSearchSubmit={onSearchSubmit}
-        pageTitle={pageTitle}
         actions={actions}
       />
 
       <OnboardingTour />
 
-      <main className="max-w-7xl mx-auto px-4">{children ?? <Outlet />}</main>
+      {/* Main content - no max-width here, pages control their own width */}
+      <main>{children ?? <Outlet />}</main>
     </div>
   );
 };
