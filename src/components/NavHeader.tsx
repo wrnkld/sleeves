@@ -69,9 +69,9 @@ const NavHeader = ({ username }: NavHeaderProps) => {
         <div className="relative flex items-center justify-between">
           {/* Left: Feed/Profile nav tabs */}
           <Tabs value={activeNav} onValueChange={handleNavChange}>
-            <TabsList className="h-8 bg-background/80 backdrop-blur-2xl border border-border shadow-sm">
-              <TabsTrigger value="feed" className="text-xs px-3">Feed</TabsTrigger>
-              <TabsTrigger value="profile" className="text-xs px-3">Profile</TabsTrigger>
+            <TabsList className="h-8">
+              <TabsTrigger value="feed" className="text-xs">Feed</TabsTrigger>
+              <TabsTrigger value="profile" className="text-xs">Profile</TabsTrigger>
             </TabsList>
           </Tabs>
 
@@ -85,7 +85,7 @@ const NavHeader = ({ username }: NavHeaderProps) => {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 enterKeyHint="search"
-                className="bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm pl-8 pr-4 focus-visible:ring-0 focus-visible:ring-offset-0 h-8 text-base md:text-sm w-40"
+                className="bg-muted rounded-full pl-8 pr-4 focus-visible:ring-0 focus-visible:ring-offset-0 h-8 text-base md:text-sm w-40"
               />
             </div>
           </form>
@@ -93,9 +93,9 @@ const NavHeader = ({ username }: NavHeaderProps) => {
           {/* Right: Content tabs */}
           {activeTabs.length > 0 ? (
             <Tabs value={currentTab} onValueChange={handleTabChange}>
-              <TabsList className="h-8 bg-background/80 backdrop-blur-2xl border border-border shadow-sm">
+              <TabsList className="h-8">
                 {activeTabs.map((tab) => (
-                  <TabsTrigger key={tab} value={tab} className="text-xs px-3 capitalize">
+                  <TabsTrigger key={tab} value={tab} className="text-xs capitalize">
                     {tab}
                   </TabsTrigger>
                 ))}
