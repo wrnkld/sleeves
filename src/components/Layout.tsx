@@ -6,9 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import { OnboardingTour } from "@/components/OnboardingTour";
 import { cn } from "@/lib/utils";
-import { useAlbumPanel } from "@/contexts/AlbumPanelContext";
 import AlbumPanel from "@/components/AlbumPanel";
-import { useIsMobile } from "@/hooks/use-mobile";
 
 interface LayoutProps {
   children?: React.ReactNode;
@@ -26,8 +24,6 @@ const Layout = ({ children }: LayoutProps) => {
   const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
-  const { isOpen: isPanelOpen } = useAlbumPanel();
-  const isMobile = useIsMobile();
 
   useEffect(() => {
     let mounted = true;
@@ -137,19 +133,10 @@ const Layout = ({ children }: LayoutProps) => {
     return null;
   }
 
-  // Panel width for pushing content (desktop only)
-  const panelWidth = 480;
-  const shouldPushContent = isPanelOpen && !isMobile;
-
   return (
-    <div className="min-h-screen bg-background" data-panel-open={shouldPushContent ? "true" : undefined}>
+    <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 pt-3">
-        <div 
-          className="max-w-7xl mx-auto px-8 relative flex items-center justify-start transition-all duration-300"
-          style={{ 
-            paddingRight: shouldPushContent ? panelWidth + 32 : undefined,
-          }}
-        >
+        <div className="max-w-7xl mx-auto px-8 relative flex items-center justify-start">
           {/* Left: Navigation tabs */}
           <div className="flex items-center rounded-full bg-muted p-1">
             <Link
@@ -195,16 +182,9 @@ const Layout = ({ children }: LayoutProps) => {
 
       <OnboardingTour />
 
-      <main 
-        className="transition-all duration-300"
-        style={{ 
-          paddingRight: shouldPushContent ? panelWidth : undefined,
-        }}
-      >
-        {children ?? <Outlet />}
-      </main>
+      <main>{children ?? <Outlet />}</main>
 
-      {/* Album Panel */}
+      {/* Album Modal */}
       <AlbumPanel />
     </div>
   );

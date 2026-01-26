@@ -2,11 +2,8 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { useAlbumPanel } from "@/contexts/AlbumPanelContext";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
-
-// Import the album content component
 import AlbumContent from "@/components/AlbumContent";
 
 const AlbumPanel = () => {
@@ -34,34 +31,51 @@ const AlbumPanel = () => {
     }
   }, [isOpen]);
 
+  // Prevent body scroll when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
+
   if (!isOpen || !albumSlug) return null;
 
   return (
-    <div
-      className={cn(
-        "fixed inset-y-0 right-0 z-40 bg-background border-l border-border flex flex-col transition-transform duration-300 ease-out",
-        isMobile ? "w-full" : "w-[480px]",
-        mounted ? "translate-x-0" : "translate-x-full"
-      )}
-    >
-      {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-border">
-        <span className="text-sm font-medium text-muted-foreground">Album</span>
+    <>
+      {/* Backdrop */}
+      <div
+        className={cn(
+          "fixed inset-0 z-40 bg-black/50 transition-opacity duration-300",
+          mounted ? "opacity-100" : "opacity-0"
+        )}
+        onClick={closeAlbum}
+      />
+
+      {/* Modal */}
+      <div
+        className={cn(
+          "fixed inset-4 md:inset-8 lg:inset-12 z-50 bg-background rounded-lg overflow-hidden shadow-2xl transition-all duration-300",
+          mounted ? "opacity-100 scale-100" : "opacity-0 scale-95"
+        )}
+      >
+        {/* Close button */}
         <Button
           variant="ghost"
           size="icon"
           onClick={closeAlbum}
-          className="h-8 w-8"
+          className="absolute top-4 right-4 z-10 h-8 w-8 bg-background/80 backdrop-blur-sm hover:bg-background"
         >
           <X className="h-4 w-4" />
         </Button>
-      </div>
 
-      {/* Content */}
-      <ScrollArea className="flex-1">
         <AlbumContent slug={albumSlug} />
-      </ScrollArea>
-    </div>
+      </div>
+    </>
   );
 };
 
