@@ -56,8 +56,8 @@ const NavHeader = ({ username }: NavHeaderProps) => {
   // Determine active nav value
   const activeNav = isFeedPage ? "feed" : isOwnProfile ? "profile" : "";
 
-  // Feed tabs
-  const feedTabs = ["currents", "favorites", "lists", "people"];
+  // Feed tabs (no people)
+  const feedTabs = ["currents", "favorites", "lists"];
   // Profile tabs  
   const profileTabs = ["currents", "favorites", "lists"];
 
@@ -65,9 +65,9 @@ const NavHeader = ({ username }: NavHeaderProps) => {
 
   return (
     <header className="sticky top-0 z-50 pt-3 pointer-events-none">
-      <div className="max-w-4xl mx-auto px-4 pointer-events-auto">
-        <div className="flex items-center justify-between">
-          {/* Left: Feed/Profile nav tabs - separate pill */}
+      <div className="w-full px-4 pointer-events-auto">
+        <div className="relative flex items-center justify-between">
+          {/* Left: Feed/Profile nav tabs */}
           <Tabs value={activeNav} onValueChange={handleNavChange}>
             <TabsList className="h-8 bg-background/80 backdrop-blur-2xl border border-border shadow-sm">
               <TabsTrigger value="feed" className="text-xs px-3">Feed</TabsTrigger>
@@ -75,34 +75,34 @@ const NavHeader = ({ username }: NavHeaderProps) => {
             </TabsList>
           </Tabs>
 
-          {/* Center: Search - separate pill */}
-          <form onSubmit={handleSearch} className="flex-shrink-0">
-            <div id="onboarding-search" className="relative px-3 py-1.5 bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+          {/* Center: Search - absolutely positioned for true centering */}
+          <form onSubmit={handleSearch} className="absolute left-1/2 -translate-x-1/2">
+            <div id="onboarding-search" className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <Input
                 type="search"
                 placeholder="Search"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 enterKeyHint="search"
-                className="bg-transparent border-0 pl-6 pr-2 focus-visible:ring-0 focus-visible:ring-offset-0 h-5 text-base md:text-sm w-28 md:w-36"
+                className="bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm pl-8 pr-4 focus-visible:ring-0 focus-visible:ring-offset-0 h-8 text-base md:text-sm w-40"
               />
             </div>
           </form>
 
-          {/* Right: Content tabs - separate pill */}
+          {/* Right: Content tabs */}
           {activeTabs.length > 0 ? (
             <Tabs value={currentTab} onValueChange={handleTabChange}>
               <TabsList className="h-8 bg-background/80 backdrop-blur-2xl border border-border shadow-sm">
                 {activeTabs.map((tab) => (
-                  <TabsTrigger key={tab} value={tab} className="text-xs px-2 capitalize">
+                  <TabsTrigger key={tab} value={tab} className="text-xs px-3 capitalize">
                     {tab}
                   </TabsTrigger>
                 ))}
               </TabsList>
             </Tabs>
           ) : (
-            <div className="w-[140px]" /> 
+            <div className="w-[180px]" /> 
           )}
         </div>
       </div>
