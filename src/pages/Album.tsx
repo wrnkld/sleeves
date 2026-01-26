@@ -2,6 +2,7 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { useAlbumColor } from "@/hooks/useAlbumColor";
 import DOMPurify from "dompurify";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -53,7 +54,15 @@ const formatDuration = (ms: number): string => {
   return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 };
 
-const TrackList = ({ tracks, loading }: { tracks?: AlbumDetails["tracks"]; loading?: boolean }) => {
+const TrackList = ({ 
+  tracks, 
+  loading, 
+  hoverColor 
+}: { 
+  tracks?: AlbumDetails["tracks"]; 
+  loading?: boolean;
+  hoverColor?: string;
+}) => {
   if (loading) {
     return (
       <div className="flex justify-center py-8">
@@ -71,7 +80,12 @@ const TrackList = ({ tracks, loading }: { tracks?: AlbumDetails["tracks"]; loadi
       {tracks.map((track) => (
         <div
           key={track.id}
-          className="relative flex items-center gap-3 py-2 px-3"
+          className="relative flex items-center gap-3 py-2 px-3 transition-colors duration-200"
+          style={{ 
+            ['--track-hover' as string]: hoverColor || 'hsl(var(--muted))' 
+          }}
+          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = hoverColor || 'hsl(var(--muted))'}
+          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = ''}
         >
           <div className="absolute bottom-0 left-0 right-0 h-px bg-border" />
           <span className="text-muted-foreground text-sm w-5 shrink-0 flex items-center justify-center">
@@ -212,6 +226,9 @@ const Album = () => {
   const isLoading = isResolvingAid || isNavigating || loading || (activeTab === "details" && loadingDetails);
   const showLoader = useStableLoading(isLoading);
 
+  // Extract colors from album art
+  const albumColors = useAlbumColor(album?.artwork_url);
+
   // Set document title
   useDocumentTitle(album ? `${album.album_title} by ${album.artist_name}` : null);
 
@@ -230,7 +247,7 @@ const Album = () => {
 
 
   return (
-    <div className={`transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
+    <div className={`pt-8 transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
       {/* Album header: 2 squares wide, centered */}
       <div className="flex justify-center">
         <div className="grid grid-cols-2 w-full max-w-[33.33%] min-w-[320px]">
@@ -249,10 +266,18 @@ const Album = () => {
             )}
           </div>
 
-          {/* Square 2: Title, Year, Artist - centered */}
-          <div className="aspect-square flex flex-col items-center justify-center text-center p-4 gap-1">
+          {/* Square 2: Title, Year, Artist - centered with album color background */}
+          <div 
+            className="aspect-square flex flex-col items-center justify-center text-center p-4 gap-1 transition-colors duration-300"
+            style={{ backgroundColor: albumColors?.bgTint || 'hsl(var(--muted))' }}
+          >
             <p 
-              className="text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+              className="text-sm text-muted-foreground cursor-pointer transition-colors"
+              style={{ 
+                '--hover-color': albumColors?.hoverTint 
+              } as React.CSSProperties}
+              onMouseEnter={(e) => albumColors && (e.currentTarget.style.color = 'hsl(var(--foreground))')}
+              onMouseLeave={(e) => albumColors && (e.currentTarget.style.color = '')}
               onClick={handleArtistClick}
             >
               {album.artist_name}
@@ -345,24 +370,24 @@ const Album = () => {
         </div>
       )}
 
-      {/* Details section - editorial notes and tracks */}
-      <div className="mt-6 px-4 md:px-8">
-        {loadingDetails ? (
-          <div className="flex justify-center py-8">
-            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-          </div>
-        ) : albumDetails?.editorialNotes ? (
-          <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-start max-w-4xl mx-auto">
-            <div>
-              <EditorialNotes content={albumDetails.editorialNotes} />
+      {/* Tracks section - full width of 2 columns, centered */}
+      <div className="flex justify-center mt-6">
+        <div className="w-full max-w-[33.33%] min-w-[320px]">
+          {loadingDetails ? (
+            <div className="flex justify-center py-8">
+              <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
             </div>
-            <TrackList tracks={albumDetails?.tracks} />
-          </div>
-        ) : (
-          <div className="max-w-lg mx-auto">
-            <TrackList tracks={albumDetails?.tracks} />
-          </div>
-        )}
+          ) : (
+            <>
+              {albumDetails?.editorialNotes && (
+                <div className="mb-6">
+                  <EditorialNotes content={albumDetails.editorialNotes} />
+                </div>
+              )}
+              <TrackList tracks={albumDetails?.tracks} hoverColor={albumColors?.hoverTint} />
+            </>
+          )}
+        </div>
       </div>
 
       {/* Hidden data containers - keeping data available for relocation */}
