@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, Outlet } from "react-router-dom";
+import { Link, useNavigate, Outlet, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
-import { Search, Disc3 } from "lucide-react";
+import { Search } from "lucide-react";
 import { OnboardingTour } from "@/components/OnboardingTour";
-import FullScreenLoader from "@/components/FullScreenLoader";
+import { cn } from "@/lib/utils";
 
 interface LayoutProps {
   children?: React.ReactNode;
@@ -34,6 +33,7 @@ const Layout = ({ children }: LayoutProps) => {
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     let mounted = true;
@@ -162,19 +162,48 @@ const Layout = ({ children }: LayoutProps) => {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 pt-3">
         <div className="mx-auto w-fit px-4">
-          <form onSubmit={handleSearch} className="px-2 py-1.5 bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm">
-            <div id="onboarding-search" className="relative">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-              <Input 
-                type="search" 
-                placeholder="Search" 
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                enterKeyHint="search"
-                className="bg-transparent border-0 pl-8 pr-2 focus-visible:ring-0 focus-visible:ring-offset-0 h-7 text-base md:text-sm w-48"
-              />
+          <div className="flex items-center gap-2">
+            {/* Navigation tabs styled like Currents/Favorites */}
+            <div className="flex items-center rounded-full bg-muted p-1">
+              <Link
+                to="/feed"
+                className={cn(
+                  "inline-flex items-center justify-center whitespace-nowrap rounded-full px-2 md:px-3 py-1.5 text-xs md:text-sm font-medium transition-all",
+                  location.pathname === "/feed"
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                Feed
+              </Link>
+              <Link
+                to={username ? `/u/${username}` : "/feed"}
+                className={cn(
+                  "inline-flex items-center justify-center whitespace-nowrap rounded-full px-2 md:px-3 py-1.5 text-xs md:text-sm font-medium transition-all",
+                  location.pathname.startsWith("/u/")
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                Profile
+              </Link>
             </div>
-          </form>
+
+            {/* Search input */}
+            <form onSubmit={handleSearch} className="px-2 py-1.5 bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm">
+              <div id="onboarding-search" className="relative">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+                <Input 
+                  type="search" 
+                  placeholder="Search" 
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  enterKeyHint="search"
+                  className="bg-transparent border-0 pl-8 pr-2 focus-visible:ring-0 focus-visible:ring-offset-0 h-7 text-base md:text-sm w-48"
+                />
+              </div>
+            </form>
+          </div>
         </div>
       </header>
 
