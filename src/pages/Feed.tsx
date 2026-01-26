@@ -329,7 +329,6 @@ const Feed = () => {
             <TabsTrigger value="currents">Currents</TabsTrigger>
             <TabsTrigger value="favorites">Favorites</TabsTrigger>
             <TabsTrigger value="lists">Lists</TabsTrigger>
-            <TabsTrigger value="people">People</TabsTrigger>
           </TabsList>
         </div>
 
@@ -426,14 +425,6 @@ const Feed = () => {
           )}
         </TabsContent>
 
-        <TabsContent value="people">
-          <PeopleGrid 
-            people={newUsers} 
-            emptyMessage="No users yet" 
-            currentUserId={userId}
-            onFollowChange={loadFeed}
-          />
-        </TabsContent>
       </Tabs>
     </div>
   );
