@@ -51,91 +51,80 @@ const NavHeader = ({ username, avatarUrl }: NavHeaderProps) => {
     { id: "lists", icon: List, label: "Lists" },
   ];
 
-  const NavButton = ({ 
-    onClick, 
-    isActive, 
-    children, 
-    title 
-  }: { 
-    onClick: () => void; 
-    isActive: boolean; 
-    children: React.ReactNode; 
-    title: string;
-  }) => (
-    <button
-      onClick={onClick}
-      className={cn(
-        "inline-flex items-center justify-center rounded-full w-8 h-8 transition-all duration-300 ease-in-out",
-        isActive 
-          ? "bg-background text-foreground shadow-sm" 
-          : "text-muted-foreground hover:text-foreground"
-      )}
-      title={title}
-    >
-      {children}
-    </button>
-  );
-
-  const AvatarButton = ({ isActive }: { isActive: boolean }) => (
-    <button
-      onClick={() => handleNavChange("profile")}
-      className={cn(
-        "inline-flex items-center justify-center rounded-full w-8 h-8 transition-all duration-300 ease-in-out",
-        isActive 
-          ? "bg-background shadow-sm" 
-          : "opacity-80 hover:opacity-100"
-      )}
-      title="Profile"
-    >
-      <Avatar className="h-6 w-6">
-        <AvatarImage src={avatarUrl} alt={username} />
-        <AvatarFallback className="text-xs">
-          {username?.charAt(0)?.toUpperCase() || "?"}
-        </AvatarFallback>
-      </Avatar>
-    </button>
-  );
+  // Animation: Avatar slides from position 4 (end) to position 1 (after Feed)
+  // When on profile: avatar at position 1 (translateX: 0), icons shift right by 32px
+  // When on feed: avatar at position 4 (translateX: 96px), icons stay in place
+  const avatarTranslateX = isOwnProfile ? 0 : 96; // 3 icons × 32px
+  const iconsTranslateX = isOwnProfile ? 32 : 0; // shift right when avatar is in front
 
   return (
     <header className="sticky top-0 z-50 pt-3 pointer-events-none">
       <div className="max-w-7xl mx-auto px-4 pointer-events-auto">
-        <div className="relative flex items-center">
+        <div className="flex items-center justify-between">
           {/* Left: Navigation tray */}
-          <div className="inline-flex h-10 items-center rounded-full bg-muted p-1 gap-0">
-            {/* Feed icon - always first */}
-            <NavButton 
-              onClick={() => handleNavChange("feed")} 
-              isActive={isFeedPage}
+          <div className="inline-flex h-10 items-center rounded-full bg-muted p-1 relative">
+            {/* Feed icon - always first, position 0 */}
+            <button
+              onClick={() => handleNavChange("feed")}
+              className={cn(
+                "inline-flex items-center justify-center rounded-full w-8 h-8 transition-all duration-300 ease-in-out z-10",
+                isFeedPage 
+                  ? "bg-background text-foreground shadow-sm" 
+                  : "text-muted-foreground hover:text-foreground"
+              )}
               title="Feed"
             >
               <Disc3 className="h-4 w-4" />
-            </NavButton>
+            </button>
 
-            {/* AVATAR selected layout: Feed / Avatar / Icons */}
-            {isOwnProfile && <AvatarButton isActive={true} />}
+            {/* Avatar - slides between position 1 and position 4 */}
+            <button
+              onClick={() => handleNavChange("profile")}
+              className={cn(
+                "inline-flex items-center justify-center rounded-full w-8 h-8 transition-all duration-500 ease-in-out z-20 absolute left-9",
+                isOwnProfile 
+                  ? "bg-background shadow-sm" 
+                  : "opacity-80 hover:opacity-100"
+              )}
+              style={{ transform: `translateX(${avatarTranslateX}px)` }}
+              title="Profile"
+            >
+              <Avatar className="h-6 w-6">
+                <AvatarImage src={avatarUrl} alt={username} />
+                <AvatarFallback className="text-xs">
+                  {username?.charAt(0)?.toUpperCase() || "?"}
+                </AvatarFallback>
+              </Avatar>
+            </button>
 
-            {/* Content tabs - always in same order */}
+            {/* Content tabs - shift right when avatar is in position 1 */}
             {contentTabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = currentTab === tab.id;
               return (
-                <NavButton
+                <button
                   key={tab.id}
                   onClick={() => handleTabChange(tab.id)}
-                  isActive={isActive}
+                  className={cn(
+                    "inline-flex items-center justify-center rounded-full w-8 h-8 transition-all duration-500 ease-in-out z-10",
+                    isActive 
+                      ? "bg-background text-foreground shadow-sm" 
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                  style={{ transform: `translateX(${iconsTranslateX}px)` }}
                   title={tab.label}
                 >
                   <Icon className="h-4 w-4" />
-                </NavButton>
+                </button>
               );
             })}
 
-            {/* FEED selected layout: Feed / Icons / Avatar */}
-            {!isOwnProfile && <AvatarButton isActive={false} />}
+            {/* Spacer to maintain tray width for avatar's end position */}
+            <div className="w-8 h-8" aria-hidden="true" />
           </div>
 
-          {/* Center: Search */}
-          <form onSubmit={handleSearch} className="absolute left-1/2 -translate-x-1/2">
+          {/* Right: Search */}
+          <form onSubmit={handleSearch}>
             <div id="onboarding-search" className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
