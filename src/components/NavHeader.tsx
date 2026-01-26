@@ -69,23 +69,23 @@ const NavHeader = ({ username }: NavHeaderProps) => {
         <div className="relative flex items-center justify-between">
           {/* Left: Feed/Profile nav tabs */}
           <Tabs value={activeNav} onValueChange={handleNavChange}>
-            <TabsList className="h-8">
-              <TabsTrigger value="feed" className="text-xs">Feed</TabsTrigger>
-              <TabsTrigger value="profile" className="text-xs">Profile</TabsTrigger>
+            <TabsList>
+              <TabsTrigger value="feed">Feed</TabsTrigger>
+              <TabsTrigger value="profile">Profile</TabsTrigger>
             </TabsList>
           </Tabs>
 
           {/* Center: Search - absolutely positioned for true centering */}
           <form onSubmit={handleSearch} className="absolute left-1/2 -translate-x-1/2">
             <div id="onboarding-search" className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 type="search"
                 placeholder="Search"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 enterKeyHint="search"
-                className="bg-muted rounded-full pl-8 pr-4 focus-visible:ring-0 focus-visible:ring-offset-0 h-8 text-base md:text-sm w-40"
+                className="bg-muted rounded-full pl-9 pr-4 focus-visible:ring-0 focus-visible:ring-offset-0 h-10 text-sm w-44"
               />
             </div>
           </form>
@@ -93,16 +93,16 @@ const NavHeader = ({ username }: NavHeaderProps) => {
           {/* Right: Content tabs */}
           {activeTabs.length > 0 ? (
             <Tabs value={currentTab} onValueChange={handleTabChange}>
-              <TabsList className="h-8">
+              <TabsList>
                 {activeTabs.map((tab) => (
-                  <TabsTrigger key={tab} value={tab} className="text-xs capitalize">
+                  <TabsTrigger key={tab} value={tab} className="capitalize">
                     {tab}
                   </TabsTrigger>
                 ))}
               </TabsList>
             </Tabs>
           ) : (
-            <div className="w-[180px]" /> 
+            <div className="w-[200px]" /> 
           )}
         </div>
       </div>
