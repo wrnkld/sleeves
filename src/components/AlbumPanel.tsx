@@ -59,7 +59,7 @@ const AlbumPanel = () => {
       {/* Modal - aspect-[2/1] ensures height = half width for square artwork */}
       <div
         className={cn(
-          "fixed left-4 right-4 top-1/2 -translate-y-1/2 md:left-1/2 md:-translate-x-1/2 md:right-auto md:w-[min(90vw,1200px)] md:aspect-[2/1] z-50 bg-background overflow-hidden shadow-2xl transition-all duration-300",
+          "fixed left-4 right-4 top-1/2 -translate-y-1/2 max-h-[80vh] overflow-y-auto md:overflow-hidden md:max-h-none md:left-1/2 md:-translate-x-1/2 md:right-auto md:w-[min(90vw,1200px)] md:aspect-[2/1] z-50 bg-background shadow-2xl transition-all duration-300",
           mounted ? "opacity-100 scale-100" : "opacity-0 scale-95"
         )}
       >
