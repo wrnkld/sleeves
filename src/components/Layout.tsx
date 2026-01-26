@@ -142,12 +142,12 @@ const Layout = ({ children }: LayoutProps) => {
   const shouldPushContent = isPanelOpen && !isMobile;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background" data-panel-open={shouldPushContent ? "true" : undefined}>
       <header className="sticky top-0 z-50 pt-3">
         <div 
           className="max-w-7xl mx-auto px-8 relative flex items-center justify-start transition-all duration-300"
           style={{ 
-            marginRight: shouldPushContent ? panelWidth : undefined,
+            paddingRight: shouldPushContent ? panelWidth + 32 : undefined,
           }}
         >
           {/* Left: Navigation tabs */}
@@ -196,9 +196,9 @@ const Layout = ({ children }: LayoutProps) => {
       <OnboardingTour />
 
       <main 
-        className="max-w-7xl mx-auto transition-all duration-300"
+        className="transition-all duration-300"
         style={{ 
-          marginRight: shouldPushContent ? panelWidth : undefined,
+          paddingRight: shouldPushContent ? panelWidth : undefined,
         }}
       >
         {children ?? <Outlet />}
