@@ -330,7 +330,7 @@ const Feed = () => {
           ) : currentActivities.length === 0 ? (
             renderEmptyState("No current albums from people you follow.")
           ) : (
-            <div className="grid grid-cols-2 min-[480px]:grid-cols-4 lg:grid-cols-6 gap-0">
+            <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-0">
               {currentActivities.map((activity) => (
                 <AlbumArtworkCard
                   key={activity.id}
@@ -351,7 +351,7 @@ const Feed = () => {
           ) : favoriteActivities.length === 0 ? (
             renderEmptyState("No favorite albums from people you follow.")
           ) : (
-            <div className="grid grid-cols-2 min-[480px]:grid-cols-4 lg:grid-cols-6 gap-0">
+            <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-0">
               {favoriteActivities.map((activity) => (
                 <AlbumArtworkCard
                   key={activity.id}
@@ -372,7 +372,7 @@ const Feed = () => {
           ) : listActivities.length === 0 ? (
             renderEmptyState("No lists from people you follow.")
           ) : (
-            <div className="grid grid-cols-2 min-[480px]:grid-cols-4 lg:grid-cols-6 gap-0">
+            <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-0">
               {listActivities.map((activity) => (
                 <ListCard
                   key={activity.id}
