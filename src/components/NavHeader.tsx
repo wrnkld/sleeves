@@ -42,7 +42,7 @@ const NavHeader = ({
 
   return (
     <header className="sticky top-0 z-50 pt-3">
-      <div className="mx-auto max-w-7xl px-4">
+      <div className="mx-auto max-w-7xl px-4 relative">
         <div className="flex items-center justify-between h-10">
           {/* LEFT: Nav controls in a pill */}
           <div className="flex items-center gap-2 px-2 py-1.5 bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm">
@@ -127,18 +127,18 @@ const NavHeader = ({
             </form>
           </div>
 
-          {/* CENTER: Page title (absolutely positioned for true center) */}
-          {pageTitle && (
-            <h1 className="absolute left-1/2 -translate-x-1/2 text-sm font-medium truncate max-w-[40%] text-center">
-              {pageTitle}
-            </h1>
-          )}
-
           {/* RIGHT: Actions */}
           <div className="flex items-center gap-2">
             {actions}
           </div>
         </div>
+
+        {/* CENTER: Page title (positioned relative to the container, truly centered) */}
+        {pageTitle && (
+          <h1 className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-medium truncate max-w-[40%] text-center pointer-events-none">
+            {pageTitle}
+          </h1>
+        )}
       </div>
     </header>
   );
