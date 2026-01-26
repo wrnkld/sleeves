@@ -17,7 +17,6 @@ import {
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useQuickAlbumActions } from "@/hooks/useQuickAlbumActions";
-import { useHeaderConfig } from "@/hooks/useHeaderConfig";
 
 const Artist = () => {
   const { slug } = useParams();
@@ -34,41 +33,6 @@ const Artist = () => {
 
   // Set document title
   useDocumentTitle(artist?.name || null);
-
-  // Header sort action
-  const headerActions = useMemo(() => (
-    <TooltipProvider delayDuration={300}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => setSearchParams(prev => {
-              const next = new URLSearchParams(prev);
-              if (sortNewestFirst) {
-                next.set("sort", "oldest");
-              } else {
-                next.delete("sort");
-              }
-              return next;
-            })}
-            className="h-8 w-8 rounded-lg"
-          >
-            {sortNewestFirst ? (
-              <CalendarArrowDown className="w-4 h-4" />
-            ) : (
-              <CalendarArrowUp className="w-4 h-4" />
-            )}
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent>
-          <p>{sortNewestFirst ? "Oldest first" : "Newest first"}</p>
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
-  ), [sortNewestFirst, setSearchParams]);
-
-  useHeaderConfig(artist?.name || "", headerActions);
 
   const sortedAlbums = useMemo(() => {
     return [...albums].sort((a, b) => {
@@ -162,27 +126,67 @@ const Artist = () => {
     );
   }
 
+  const albumGrid = (
+    <AlbumGrid
+      albums={sortedAlbums.map(album => ({
+        id: album.appleId,
+        album_title: album.albumTitle,
+        artist_name: album.artistName,
+        year: album.year,
+        artwork_url: album.artworkUrl,
+        apple_music_id: album.appleId,
+        slug: generateClientAlbumSlug(album.artistName, album.albumTitle),
+      }))}
+      onAlbumClick={handleAlbumClick}
+      showQuickActions={!!userId}
+      albumStatuses={statuses}
+      onToggleFavorite={toggleFavorite}
+      onToggleCurrent={toggleCurrent}
+      userId={userId || undefined}
+      dbAlbumIdMap={dbAlbumMap}
+      getDbAlbumId={getDbAlbumId}
+    />
+  );
+
+  const sortButton = (
+    <TooltipProvider delayDuration={300}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setSearchParams(prev => {
+              const next = new URLSearchParams(prev);
+              if (sortNewestFirst) {
+                next.set("sort", "oldest");
+              } else {
+                next.delete("sort");
+              }
+              return next;
+            })}
+            className="h-8 w-8 rounded-lg"
+          >
+            {sortNewestFirst ? (
+              <CalendarArrowDown className="w-4 h-4" />
+            ) : (
+              <CalendarArrowUp className="w-4 h-4" />
+            )}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>
+          <p>{sortNewestFirst ? "Oldest first" : "Newest first"}</p>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+
   return (
     <div className="p-8">
-      <AlbumGrid
-        albums={sortedAlbums.map(album => ({
-          id: album.appleId,
-          album_title: album.albumTitle,
-          artist_name: album.artistName,
-          year: album.year,
-          artwork_url: album.artworkUrl,
-          apple_music_id: album.appleId,
-          slug: generateClientAlbumSlug(album.artistName, album.albumTitle),
-        }))}
-        onAlbumClick={handleAlbumClick}
-        showQuickActions={!!userId}
-        albumStatuses={statuses}
-        onToggleFavorite={toggleFavorite}
-        onToggleCurrent={toggleCurrent}
-        userId={userId || undefined}
-        dbAlbumIdMap={dbAlbumMap}
-        getDbAlbumId={getDbAlbumId}
-      />
+      <div className="mb-6 flex items-center justify-between">
+        <h1 className="text-3xl font-bold">{artist.name}</h1>
+        {sortButton}
+      </div>
+      {albumGrid}
     </div>
   );
 };

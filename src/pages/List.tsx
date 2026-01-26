@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useEffect, useState, useRef, useMemo } from "react";
+import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import AlbumGrid from "@/components/AlbumGrid";
 import { Input } from "@/components/ui/input";
@@ -20,7 +20,6 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useProfileAlbumActions } from "@/hooks/useProfileAlbumActions";
 import { listTitleSchema, validateInput, isValidationError } from "@/lib/validation";
 import { getAvatarColor } from "@/lib/avatar-utils";
-import { useHeaderConfig } from "@/hooks/useHeaderConfig";
 
 interface List {
   id: string;
@@ -63,34 +62,6 @@ const List = () => {
 
   // Set document title
   useDocumentTitle(list?.title || null);
-
-  const isOwner = currentUserId === list?.user_id;
-
-  // Header actions for owner
-  const headerActions = useMemo(() => {
-    if (!isOwner) return null;
-    return (
-      <TooltipProvider delayDuration={300}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-8 w-8 rounded-lg"
-              onClick={handleEditClick}
-            >
-              <Pencil className="h-4 w-4" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>Edit list</p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-    );
-  }, [isOwner]);
-
-  useHeaderConfig(list?.title || "", headerActions);
 
   useEffect(() => {
     loadList();
@@ -311,29 +282,51 @@ const List = () => {
     );
   }
 
+  const isOwner = currentUserId === list.user_id;
+
   return (
     <div className="p-8">
-      {/* Show owner attribution for non-owners */}
-      {!isOwner && (
-        <div className="mb-6 flex justify-end">
-          <div 
-            className="flex items-center gap-2 cursor-pointer hover:text-foreground transition-colors"
-            onClick={() => navigate(`/u/${list.profiles.username}?tab=lists`)}
-          >
-            <Avatar className="w-6 h-6">
-              {list.profiles.avatar_url && (
-                <AvatarImage src={list.profiles.avatar_url} alt={list.profiles.username} />
-              )}
-              <AvatarFallback
-                className={`text-xs text-white ${getAvatarColor(list.user_id)}`}
-              >
-                {list.profiles.username[0].toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <span className="text-sm text-muted-foreground hover:text-foreground transition-colors">{list.profiles.username}</span>
-          </div>
+      <div className="mb-8">
+        <div className="flex items-center justify-between">
+          <h1 className="text-xl md:text-2xl font-bold">{list.title}</h1>
+          
+          {isOwner ? (
+            <TooltipProvider delayDuration={300}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={handleEditClick}
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Edit list</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          ) : (
+            <div 
+              className="flex items-center gap-2 cursor-pointer hover:text-foreground transition-colors"
+              onClick={() => navigate(`/u/${list.profiles.username}?tab=lists`)}
+            >
+              <Avatar className="w-6 h-6">
+                {list.profiles.avatar_url && (
+                  <AvatarImage src={list.profiles.avatar_url} alt={list.profiles.username} />
+                )}
+                <AvatarFallback
+                  className={`text-xs text-white ${getAvatarColor(list.user_id)}`}
+                >
+                  {list.profiles.username[0].toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <span className="text-sm text-muted-foreground hover:text-foreground transition-colors">{list.profiles.username}</span>
+            </div>
+          )}
         </div>
-      )}
+      </div>
 
       <AlbumGrid 
         albums={albums}

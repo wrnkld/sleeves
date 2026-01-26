@@ -14,7 +14,6 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useQuickAlbumActions } from "@/hooks/useQuickAlbumActions";
-import { useHeaderConfig } from "@/hooks/useHeaderConfig";
 
 interface ListResult {
   id: string;
@@ -110,9 +109,6 @@ const Search = () => {
 
   // Set document title
   useDocumentTitle(query ? `Search: ${query}` : "Search");
-
-  // Set header title
-  useHeaderConfig(query ? `Results for "${query}"` : "");
 
   const performSearch = useCallback(async (term: string) => {
     const currentRequestId = ++requestIdRef.current;
@@ -336,13 +332,19 @@ const Search = () => {
           return next;
         });
       }}>
-        <div className="mb-6 flex justify-center">
-          <TabsList>
-            <TabsTrigger value="albums">Albums</TabsTrigger>
-            <TabsTrigger value="artists">Artists</TabsTrigger>
-            <TabsTrigger value="lists">Lists</TabsTrigger>
-            <TabsTrigger value="people">People</TabsTrigger>
-          </TabsList>
+        <div className="mb-6 flex flex-col items-center gap-4 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
+          <h1 className="text-2xl font-bold text-center md:text-left">Results for "{query}"</h1>
+
+          <div className="md:justify-self-center">
+            <TabsList className="mb-0">
+              <TabsTrigger value="albums">Albums</TabsTrigger>
+              <TabsTrigger value="artists">Artists</TabsTrigger>
+              <TabsTrigger value="lists">Lists</TabsTrigger>
+              <TabsTrigger value="people">People</TabsTrigger>
+            </TabsList>
+          </div>
+
+          <div className="hidden md:block" aria-hidden="true" />
         </div>
 
         <TabsContent value="albums" className="mt-6">
