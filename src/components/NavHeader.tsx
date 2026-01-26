@@ -12,11 +12,12 @@ interface NavHeaderProps {
 }
 
 /**
- * Streamlined navigation header.
+ * Streamlined navigation header with sliding avatar.
  * 
- * Single tray on left: Logo → [Icons slide in] → Avatar
- * When Feed selected: Logo active, icons visible, avatar on right
- * When Profile selected: Avatar active, icons visible, logo on left
+ * - Feed mode: [Logo*] [Avatar] - compact
+ * - Profile mode: [Logo] [Headphones] [Heart] [List] [Avatar*] - avatar slides right
+ * 
+ * Icons always occupy the last 3 positions before avatar.
  */
 const NavHeader = ({ username, avatarUrl }: NavHeaderProps) => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -29,7 +30,7 @@ const NavHeader = ({ username, avatarUrl }: NavHeaderProps) => {
   const isOwnProfile = isProfilePage && location.pathname === `/u/${username}`;
 
   const currentTab = searchParams.get("tab") || "currents";
-  const showContentTabs = isFeedPage || isOwnProfile;
+  const isExpanded = isFeedPage || isOwnProfile;
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,13 +64,13 @@ const NavHeader = ({ username, avatarUrl }: NavHeaderProps) => {
     <header className="sticky top-0 z-50 pt-3 pointer-events-none">
       <div className="max-w-7xl mx-auto px-4 pointer-events-auto">
         <div className="relative flex items-center">
-          {/* Left: Unified navigation tray */}
+          {/* Left: Unified navigation tray with sliding avatar */}
           <div className="inline-flex h-10 items-center rounded-full bg-muted p-1">
             {/* Logo - Feed */}
             <button
               onClick={() => handleNavChange("feed")}
               className={cn(
-                "inline-flex items-center justify-center rounded-full w-8 h-8 transition-all",
+                "inline-flex items-center justify-center rounded-full w-8 h-8 transition-all duration-300 ease-in-out",
                 isFeedPage 
                   ? "bg-background text-foreground shadow-sm" 
                   : "text-muted-foreground hover:text-foreground"
@@ -79,43 +80,38 @@ const NavHeader = ({ username, avatarUrl }: NavHeaderProps) => {
               <Disc3 className="h-4 w-4" />
             </button>
 
-            {/* Content tabs - slide in when on Feed/Profile */}
-            <div 
-              className={cn(
-                "flex items-center overflow-hidden transition-all duration-300 ease-out",
-                showContentTabs 
-                  ? "max-w-[120px] opacity-100" 
-                  : "max-w-0 opacity-0"
-              )}
-            >
-              {contentTabs.map((tab) => {
-                const Icon = tab.icon;
-                const isActive = currentTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => handleTabChange(tab.id)}
-                    className={cn(
-                      "inline-flex items-center justify-center rounded-full w-8 h-8 transition-all flex-shrink-0",
-                      isActive 
-                        ? "bg-background text-foreground shadow-sm" 
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                    title={tab.label}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </button>
-                );
-              })}
-            </div>
+            {/* Content tabs - slide in, pushing avatar right */}
+            {contentTabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = currentTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => handleTabChange(tab.id)}
+                  className={cn(
+                    "inline-flex items-center justify-center rounded-full h-8 transition-all duration-300 ease-in-out flex-shrink-0 overflow-hidden",
+                    isExpanded 
+                      ? "w-8 opacity-100" 
+                      : "w-0 opacity-0",
+                    isActive 
+                      ? "bg-background text-foreground shadow-sm" 
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                  title={tab.label}
+                  tabIndex={isExpanded ? 0 : -1}
+                >
+                  <Icon className="h-4 w-4 flex-shrink-0" />
+                </button>
+              );
+            })}
 
-            {/* Avatar - Profile */}
+            {/* Avatar - Profile (slides based on expanded state) */}
             <button
               onClick={() => handleNavChange("profile")}
               className={cn(
-                "inline-flex items-center justify-center rounded-full w-8 h-8 transition-all",
+                "inline-flex items-center justify-center rounded-full w-8 h-8 transition-all duration-300 ease-in-out",
                 isOwnProfile 
-                  ? "bg-background shadow-sm ring-2 ring-background" 
+                  ? "bg-background shadow-sm" 
                   : "opacity-70 hover:opacity-100"
               )}
               title="Profile"
