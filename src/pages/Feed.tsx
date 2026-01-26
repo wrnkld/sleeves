@@ -322,7 +322,7 @@ const Feed = () => {
   const activeTab = currentTab || defaultTab;
 
   return (
-    <div className="p-8">
+    <div className="max-w-7xl mx-auto px-8 py-8">
       <Tabs value={activeTab} onValueChange={updateTab} className="w-full">
         <div className="flex justify-center mb-6">
           <TabsList>
