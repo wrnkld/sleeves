@@ -59,7 +59,7 @@ const AlbumPanel = () => {
       {/* Modal */}
       <div
         className={cn(
-          "fixed inset-4 md:inset-8 lg:inset-12 z-50 bg-background rounded-lg overflow-hidden shadow-2xl transition-all duration-300",
+          "fixed left-4 right-4 top-1/2 -translate-y-1/2 md:left-1/2 md:-translate-x-1/2 md:right-auto md:w-[min(90vw,1200px)] z-50 bg-background rounded-lg overflow-hidden shadow-2xl transition-all duration-300",
           mounted ? "opacity-100 scale-100" : "opacity-0 scale-95"
         )}
       >
