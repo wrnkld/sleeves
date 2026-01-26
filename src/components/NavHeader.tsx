@@ -57,23 +57,21 @@ const NavHeader = ({
               <Link
                 to="/feed"
                 className={cn(
-                  "flex items-center justify-center w-6 h-6 rounded-full transition-colors",
-                  isOnFeed
-                    ? "bg-foreground text-background"
-                    : "hover:bg-accent"
+                  "hover:opacity-80 transition-opacity flex-shrink-0",
+                  isOnFeed && "opacity-100",
+                  !isOnFeed && "opacity-50"
                 )}
               >
-                <Disc3 className="w-4 h-4" strokeWidth={1.5} />
+                <Disc3 className="w-6 h-6" strokeWidth={1.5} />
               </Link>
 
               {/* Profile "tab" - Avatar */}
               <Link
                 to={username ? `/u/${username}` : "/feed"}
                 className={cn(
-                  "flex items-center justify-center rounded-full transition-all",
-                  isOnOwnProfile
-                    ? "ring-2 ring-foreground ring-offset-1 ring-offset-background"
-                    : "hover:opacity-80"
+                  "hover:opacity-80 transition-opacity flex-shrink-0",
+                  isOnOwnProfile && "opacity-100",
+                  !isOnOwnProfile && "opacity-50"
                 )}
               >
                 <Avatar className="w-6 h-6">
