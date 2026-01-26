@@ -128,26 +128,3 @@ All colors MUST be HSL.
     border-color: hsl(var(--foreground) / 0.3);
   }
 }
-
-/* Album panel open - reduce grid columns to keep cards large */
-[data-panel-open="true"] .grid-cols-2 {
-  grid-template-columns: repeat(1, minmax(0, 1fr));
-}
-
-@media (min-width: 768px) {
-  [data-panel-open="true"] .md\:grid-cols-3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  [data-panel-open="true"] .lg\:grid-cols-4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1280px) {
-  [data-panel-open="true"] .xl\:grid-cols-5 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
