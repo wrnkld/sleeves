@@ -65,8 +65,8 @@ const NavHeader = ({ username }: NavHeaderProps) => {
 
   return (
     <header className="sticky top-0 z-50 pt-3 pointer-events-none">
-      <div className="mx-auto w-fit px-4 pointer-events-auto">
-        <div className="flex items-center gap-3 px-2 py-1.5 bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm">
+      <div className="max-w-4xl mx-auto px-4 pointer-events-auto">
+        <div className="flex items-center justify-between px-2 py-1.5 bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm">
           {/* Left: Feed/Profile nav tabs */}
           <Tabs value={activeNav} onValueChange={handleNavChange}>
             <TabsList className="h-7">
@@ -91,7 +91,7 @@ const NavHeader = ({ username }: NavHeaderProps) => {
           </form>
 
           {/* Right: Content tabs (context-aware) */}
-          {activeTabs.length > 0 && (
+          {activeTabs.length > 0 ? (
             <Tabs value={currentTab} onValueChange={handleTabChange}>
               <TabsList className="h-7">
                 {activeTabs.map((tab) => (
@@ -101,6 +101,8 @@ const NavHeader = ({ username }: NavHeaderProps) => {
                 ))}
               </TabsList>
             </Tabs>
+          ) : (
+            <div className="w-[140px]" /> 
           )}
         </div>
       </div>
