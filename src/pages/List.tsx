@@ -20,6 +20,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useProfileAlbumActions } from "@/hooks/useProfileAlbumActions";
 import { listTitleSchema, validateInput, isValidationError } from "@/lib/validation";
 import { getAvatarColor } from "@/lib/avatar-utils";
+import { useNavHeader } from "@/contexts/NavHeaderContext";
 
 interface List {
   id: string;
@@ -59,9 +60,23 @@ const List = () => {
   const isDragging = useRef<boolean>(false);
   const showLoader = useStableLoading(loading);
   const { userId, statuses, toggleFavorite, toggleCurrent } = useProfileAlbumActions(albums);
+  const { setPageTitle, setIsOwnContent, reset } = useNavHeader();
 
   // Set document title
   useDocumentTitle(list?.title || null);
+
+  // Set nav header context when list loads
+  useEffect(() => {
+    if (list && currentUserId) {
+      const isOwner = currentUserId === list.user_id;
+      const title = isOwner 
+        ? list.title 
+        : `${list.title} by ${list.profiles.username}`;
+      setPageTitle(title);
+      setIsOwnContent(isOwner);
+    }
+    return () => reset();
+  }, [list, currentUserId, setPageTitle, setIsOwnContent, reset]);
 
   useEffect(() => {
     loadList();

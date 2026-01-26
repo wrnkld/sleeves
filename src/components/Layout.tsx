@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
 import { OnboardingTour } from "@/components/OnboardingTour";
 import NavHeader from "@/components/NavHeader";
+import { NavHeaderProvider } from "@/contexts/NavHeaderContext";
 
 interface LayoutProps {
   children?: React.ReactNode;
@@ -138,17 +139,20 @@ const Layout = ({ children }: LayoutProps) => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <NavHeader 
-        username={username} 
-        avatarUrl={avatarUrl} 
-        userEmail={user?.email}
-      />
+    <NavHeaderProvider>
+      <div className="min-h-screen bg-background">
+        <NavHeader 
+          username={username} 
+          avatarUrl={avatarUrl} 
+          userEmail={user?.email}
+          currentUserId={user?.id}
+        />
 
-      <OnboardingTour />
+        <OnboardingTour />
 
-      <main className="max-w-7xl mx-auto px-4">{children ?? <Outlet />}</main>
-    </div>
+        <main className="max-w-7xl mx-auto px-4">{children ?? <Outlet />}</main>
+      </div>
+    </NavHeaderProvider>
   );
 };
 

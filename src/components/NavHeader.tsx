@@ -4,21 +4,23 @@ import { Search, Headphones, Heart, List, Disc3, X } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
+import { useNavHeader } from "@/contexts/NavHeaderContext";
 
 interface NavHeaderProps {
   username: string;
   avatarUrl: string;
   userEmail?: string;
-  pageTitle?: string; // For list names, album titles, etc.
+  currentUserId?: string;
 }
 
-const NavHeader = ({ username, avatarUrl, pageTitle }: NavHeaderProps) => {
+const NavHeader = ({ username, avatarUrl, currentUserId }: NavHeaderProps) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { pageTitle, isOwnContent } = useNavHeader();
 
   const isFeedPage = location.pathname === "/feed";
   const isProfilePage = location.pathname.startsWith("/u/");
@@ -27,6 +29,9 @@ const NavHeader = ({ username, avatarUrl, pageTitle }: NavHeaderProps) => {
   const searchQuery = searchParams.get("q") || "";
 
   const currentTab = searchParams.get("tab") || "currents";
+
+  // Determine if avatar should be in "own content" position
+  const isInOwnContentMode = isOwnProfile || isOwnContent;
 
   // Focus input when search opens
   useEffect(() => {
@@ -65,7 +70,7 @@ const NavHeader = ({ username, avatarUrl, pageTitle }: NavHeaderProps) => {
     { id: "lists", icon: List, label: "Lists" },
   ];
 
-  // Dynamic centered title
+  // Dynamic centered title - context pageTitle takes priority
   const getCenteredTitle = () => {
     if (pageTitle) return pageTitle;
     if (isSearchPage && searchQuery) return `results for "${searchQuery}"`;
@@ -92,8 +97,8 @@ const NavHeader = ({ username, avatarUrl, pageTitle }: NavHeaderProps) => {
   const centeredTitle = getCenteredTitle();
 
   // Avatar slides from position 4 (end) to position 1 (after Feed)
-  const avatarTranslateX = isOwnProfile ? 0 : 96;
-  const iconsTranslateX = isOwnProfile ? 32 : 0;
+  const avatarTranslateX = isInOwnContentMode ? 0 : 96;
+  const iconsTranslateX = isInOwnContentMode ? 32 : 0;
 
   return (
     <header className="sticky top-0 z-50 pt-3 pointer-events-none">
@@ -122,7 +127,7 @@ const NavHeader = ({ username, avatarUrl, pageTitle }: NavHeaderProps) => {
                 onClick={() => handleNavChange("profile")}
                 className={cn(
                   "inline-flex items-center justify-center rounded-full w-8 h-8 transition-all duration-500 ease-in-out z-20 absolute left-9",
-                  isOwnProfile 
+                  isInOwnContentMode 
                     ? "bg-background shadow-sm" 
                     : "opacity-80 hover:opacity-100"
                 )}
