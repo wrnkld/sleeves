@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { Analytics } from "@vercel/analytics/react";
+import { AlbumPanelProvider } from "@/contexts/AlbumPanelContext";
 import Landing from "./pages/Landing";
 import ResetPassword from "./pages/ResetPassword";
 
@@ -26,23 +27,25 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Landing />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
+          <AlbumPanelProvider>
+            <Routes>
+              <Route path="/" element={<Landing />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
 
-            {/* Authenticated routes share a single persistent Layout (prevents flash on navigation) */}
-            <Route element={<Layout />}>
-              <Route path="/feed" element={<Feed />} />
-              <Route path="/search" element={<Search />} />
-              <Route path="/album/:id" element={<Album />} />
-              <Route path="/artist/:slug" element={<Artist />} />
-              <Route path="/u/:username" element={<Profile />} />
-              <Route path="/list/:id" element={<List />} />
-            </Route>
+              {/* Authenticated routes share a single persistent Layout (prevents flash on navigation) */}
+              <Route element={<Layout />}>
+                <Route path="/feed" element={<Feed />} />
+                <Route path="/search" element={<Search />} />
+                <Route path="/album/:id" element={<Album />} />
+                <Route path="/artist/:slug" element={<Artist />} />
+                <Route path="/u/:username" element={<Profile />} />
+                <Route path="/list/:id" element={<List />} />
+              </Route>
 
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </AlbumPanelProvider>
         </BrowserRouter>
         <Analytics />
       </TooltipProvider>
