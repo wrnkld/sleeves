@@ -66,36 +66,36 @@ const NavHeader = ({ username }: NavHeaderProps) => {
   return (
     <header className="sticky top-0 z-50 pt-3 pointer-events-none">
       <div className="max-w-4xl mx-auto px-4 pointer-events-auto">
-        <div className="flex items-center justify-between px-2 py-1.5 bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm">
-          {/* Left: Feed/Profile nav tabs */}
+        <div className="flex items-center justify-between">
+          {/* Left: Feed/Profile nav tabs - separate pill */}
           <Tabs value={activeNav} onValueChange={handleNavChange}>
-            <TabsList className="h-7">
-              <TabsTrigger value="feed" className="text-xs h-5 px-2">Feed</TabsTrigger>
-              <TabsTrigger value="profile" className="text-xs h-5 px-2">Profile</TabsTrigger>
+            <TabsList className="h-8 bg-background/80 backdrop-blur-2xl border border-border shadow-sm">
+              <TabsTrigger value="feed" className="text-xs px-3">Feed</TabsTrigger>
+              <TabsTrigger value="profile" className="text-xs px-3">Profile</TabsTrigger>
             </TabsList>
           </Tabs>
 
-          {/* Center: Search */}
+          {/* Center: Search - separate pill */}
           <form onSubmit={handleSearch} className="flex-shrink-0">
-            <div id="onboarding-search" className="relative">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+            <div id="onboarding-search" className="relative px-3 py-1.5 bg-background/80 backdrop-blur-2xl border border-border rounded-full shadow-sm">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <Input
                 type="search"
                 placeholder="Search"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 enterKeyHint="search"
-                className="bg-transparent border-0 pl-8 pr-2 focus-visible:ring-0 focus-visible:ring-offset-0 h-7 text-base md:text-sm w-32 md:w-40"
+                className="bg-transparent border-0 pl-6 pr-2 focus-visible:ring-0 focus-visible:ring-offset-0 h-5 text-base md:text-sm w-28 md:w-36"
               />
             </div>
           </form>
 
-          {/* Right: Content tabs (context-aware) */}
+          {/* Right: Content tabs - separate pill */}
           {activeTabs.length > 0 ? (
             <Tabs value={currentTab} onValueChange={handleTabChange}>
-              <TabsList className="h-7">
+              <TabsList className="h-8 bg-background/80 backdrop-blur-2xl border border-border shadow-sm">
                 {activeTabs.map((tab) => (
-                  <TabsTrigger key={tab} value={tab} className="text-xs h-5 px-2 capitalize">
+                  <TabsTrigger key={tab} value={tab} className="text-xs px-2 capitalize">
                     {tab}
                   </TabsTrigger>
                 ))}
