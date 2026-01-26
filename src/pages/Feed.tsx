@@ -6,7 +6,7 @@ import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import AlbumCard from "@/components/AlbumCard";
+import AlbumArtworkCard from "@/components/AlbumArtworkCard";
 import ListCard from "@/components/ListCard";
 import PeopleGrid from "@/components/PeopleGrid";
 import { fetchListDetails } from "@/lib/list-utils";
@@ -322,7 +322,7 @@ const Feed = () => {
   const activeTab = currentTab || defaultTab;
 
   return (
-    <div className="p-8">
+    <div>
       <Tabs value={activeTab} onValueChange={updateTab} className="w-full">
         <div className="flex justify-center mb-6">
           <TabsList>
@@ -340,30 +340,16 @@ const Feed = () => {
             renderEmptyState("No current albums from people you follow.")
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-              {currentActivities.map((activity) => {
-                const albumId = activity.albums?.id;
-                const status = albumId ? albumStatuses.get(albumId) : null;
-                
-                return (
-                  <AlbumCard
-                    key={activity.id}
-                    id={albumId || ""}
-                    title={activity.albums?.album_title || ""}
-                    artistName={activity.albums?.artist_name || ""}
-                    year={activity.albums?.year ?? undefined}
-                    coverUrl={activity.albums?.artwork_url || undefined}
-                    href={activity.albums ? `/album/${activity.albums.slug}` : undefined}
-                    onClick={() => activity.albums && navigate(`/album/${activity.albums.slug}`)}
-                    footer={<span className="text-xs md:text-sm text-muted-foreground truncate">{activity.profiles.username}</span>}
-                    showQuickActions={!!userId}
-                    isFavorite={status?.isFavorite}
-                    isCurrent={status?.isCurrent}
-                    onToggleFavorite={handleToggleFavorite}
-                    onToggleCurrent={handleToggleCurrent}
-                    userId={userId || undefined}
-                  />
-                );
-              })}
+              {currentActivities.map((activity) => (
+                <AlbumArtworkCard
+                  key={activity.id}
+                  title={activity.albums?.album_title || ""}
+                  artistName={activity.albums?.artist_name || ""}
+                  coverUrl={activity.albums?.artwork_url || undefined}
+                  href={activity.albums ? `/album/${activity.albums.slug}` : undefined}
+                  onClick={() => activity.albums && navigate(`/album/${activity.albums.slug}`)}
+                />
+              ))}
             </div>
           )}
         </TabsContent>
@@ -375,30 +361,16 @@ const Feed = () => {
             renderEmptyState("No favorite albums from people you follow.")
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-              {favoriteActivities.map((activity) => {
-                const albumId = activity.albums?.id;
-                const status = albumId ? albumStatuses.get(albumId) : null;
-                
-                return (
-                  <AlbumCard
-                    key={activity.id}
-                    id={albumId || ""}
-                    title={activity.albums?.album_title || ""}
-                    artistName={activity.albums?.artist_name || ""}
-                    year={activity.albums?.year ?? undefined}
-                    coverUrl={activity.albums?.artwork_url || undefined}
-                    href={activity.albums ? `/album/${activity.albums.slug}` : undefined}
-                    onClick={() => activity.albums && navigate(`/album/${activity.albums.slug}`)}
-                    footer={<span className="text-xs md:text-sm text-muted-foreground truncate">{activity.profiles.username}</span>}
-                    showQuickActions={!!userId}
-                    isFavorite={status?.isFavorite}
-                    isCurrent={status?.isCurrent}
-                    onToggleFavorite={handleToggleFavorite}
-                    onToggleCurrent={handleToggleCurrent}
-                    userId={userId || undefined}
-                  />
-                );
-              })}
+              {favoriteActivities.map((activity) => (
+                <AlbumArtworkCard
+                  key={activity.id}
+                  title={activity.albums?.album_title || ""}
+                  artistName={activity.albums?.artist_name || ""}
+                  coverUrl={activity.albums?.artwork_url || undefined}
+                  href={activity.albums ? `/album/${activity.albums.slug}` : undefined}
+                  onClick={() => activity.albums && navigate(`/album/${activity.albums.slug}`)}
+                />
+              ))}
             </div>
           )}
         </TabsContent>
