@@ -1,8 +1,9 @@
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
+import { Search, Headphones, Heart, List, Disc3 } from "lucide-react";
 import { useState } from "react";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
 
 interface NavHeaderProps {
   username: string;
@@ -11,14 +12,14 @@ interface NavHeaderProps {
 }
 
 /**
- * Unified single-line navigation header.
+ * Streamlined navigation header.
  * 
  * Layout:
- * - Left: Feed/Profile tabs
+ * - Left: Logo (Feed) + Avatar (Profile) - clicking reveals content tabs
  * - Center: Search input
- * - Right: Context-aware content tabs (Feed: Currents/Favorites/Lists/People, Profile: Currents/Favorites/Lists)
+ * - Right: Icon-based content tabs that slide in
  */
-const NavHeader = ({ username }: NavHeaderProps) => {
+const NavHeader = ({ username, avatarUrl }: NavHeaderProps) => {
   const [searchTerm, setSearchTerm] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
@@ -45,37 +46,64 @@ const NavHeader = ({ username }: NavHeaderProps) => {
     setSearchParams(newParams);
   };
 
-  const handleNavChange = (value: string) => {
-    if (value === "feed") {
+  const handleNavChange = (destination: "feed" | "profile") => {
+    if (destination === "feed") {
       navigate("/feed");
-    } else if (value === "profile") {
+    } else if (destination === "profile") {
       navigate(`/u/${username}`);
     }
   };
 
-  // Determine active nav value
-  const activeNav = isFeedPage ? "feed" : isOwnProfile ? "profile" : "";
+  // Content tabs with icons
+  const contentTabs = [
+    { id: "currents", icon: Headphones, label: "Currents" },
+    { id: "favorites", icon: Heart, label: "Favorites" },
+    { id: "lists", icon: List, label: "Lists" },
+  ];
 
-  // Feed tabs (no people)
-  const feedTabs = ["currents", "favorites", "lists"];
-  // Profile tabs  
-  const profileTabs = ["currents", "favorites", "lists"];
-
-  const activeTabs = isFeedPage ? feedTabs : isProfilePage ? profileTabs : [];
+  const showContentTabs = isFeedPage || isOwnProfile;
 
   return (
     <header className="sticky top-0 z-50 pt-3 pointer-events-none">
       <div className="max-w-7xl mx-auto px-4 pointer-events-auto">
         <div className="relative flex items-center justify-between">
-          {/* Left: Feed/Profile nav tabs */}
-          <Tabs value={activeNav} onValueChange={handleNavChange}>
-            <TabsList>
-              <TabsTrigger value="feed">Feed</TabsTrigger>
-              <TabsTrigger value="profile">Profile</TabsTrigger>
-            </TabsList>
-          </Tabs>
+          {/* Left: Logo + Avatar navigation */}
+          <div className="inline-flex h-10 items-center rounded-full bg-muted p-1">
+            {/* Feed - Logo */}
+            <button
+              onClick={() => handleNavChange("feed")}
+              className={cn(
+                "inline-flex items-center justify-center rounded-full w-8 h-8 transition-all",
+                isFeedPage 
+                  ? "bg-background text-foreground shadow-sm" 
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+              title="Feed"
+            >
+              <Disc3 className="h-4 w-4" />
+            </button>
 
-          {/* Center: Search - absolutely positioned for true centering */}
+            {/* Profile - Avatar */}
+            <button
+              onClick={() => handleNavChange("profile")}
+              className={cn(
+                "inline-flex items-center justify-center rounded-full w-8 h-8 transition-all",
+                isOwnProfile 
+                  ? "bg-background shadow-sm ring-2 ring-background" 
+                  : "opacity-70 hover:opacity-100"
+              )}
+              title="Profile"
+            >
+              <Avatar className="h-6 w-6">
+                <AvatarImage src={avatarUrl} alt={username} />
+                <AvatarFallback className="text-xs">
+                  {username?.charAt(0)?.toUpperCase() || "?"}
+                </AvatarFallback>
+              </Avatar>
+            </button>
+          </div>
+
+          {/* Center: Search */}
           <form onSubmit={handleSearch} className="absolute left-1/2 -translate-x-1/2">
             <div id="onboarding-search" className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -90,20 +118,37 @@ const NavHeader = ({ username }: NavHeaderProps) => {
             </div>
           </form>
 
-          {/* Right: Content tabs */}
-          {activeTabs.length > 0 ? (
-            <Tabs value={currentTab} onValueChange={handleTabChange}>
-              <TabsList>
-                {activeTabs.map((tab) => (
-                  <TabsTrigger key={tab} value={tab} className="capitalize">
-                    {tab}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-          ) : (
-            <div className="w-[200px]" /> 
-          )}
+          {/* Right: Content tabs with icons - slides in when on Feed/Profile */}
+          <div 
+            className={cn(
+              "transition-all duration-300 ease-out",
+              showContentTabs 
+                ? "opacity-100 translate-x-0" 
+                : "opacity-0 translate-x-4 pointer-events-none"
+            )}
+          >
+            <div className="inline-flex h-10 items-center rounded-full bg-muted p-1">
+              {contentTabs.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = currentTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => handleTabChange(tab.id)}
+                    className={cn(
+                      "inline-flex items-center justify-center rounded-full w-8 h-8 transition-all",
+                      isActive 
+                        ? "bg-background text-foreground shadow-sm" 
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                    title={tab.label}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </header>
