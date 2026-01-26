@@ -322,8 +322,16 @@ const Feed = () => {
   const activeTab = currentTab || defaultTab;
 
   return (
-    <div className="py-4">
+    <div className="p-8">
       <Tabs value={activeTab} onValueChange={updateTab} className="w-full">
+        <div className="flex justify-center mb-6">
+          <TabsList>
+            <TabsTrigger value="currents">Currents</TabsTrigger>
+            <TabsTrigger value="favorites">Favorites</TabsTrigger>
+            <TabsTrigger value="lists">Lists</TabsTrigger>
+            <TabsTrigger value="people">People</TabsTrigger>
+          </TabsList>
+        </div>
 
         <TabsContent value="currents">
           {!hasFollows ? (

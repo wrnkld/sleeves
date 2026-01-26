@@ -752,6 +752,13 @@ const Profile = () => {
         next.set("tab", value);
         return next;
       })}>
+        <div className="flex justify-center">
+          <TabsList>
+            <TabsTrigger value="currents">Currents</TabsTrigger>
+            <TabsTrigger value="favorites">Favorites</TabsTrigger>
+            <TabsTrigger value="lists">Lists</TabsTrigger>
+          </TabsList>
+        </div>
         <TabsContent value="favorites" className="mt-6">
           <ProfileAlbumsTab
             albums={favorites}
