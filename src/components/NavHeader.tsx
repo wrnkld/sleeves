@@ -14,10 +14,9 @@ interface NavHeaderProps {
 /**
  * Streamlined navigation header.
  * 
- * Layout:
- * - Left: Logo (Feed) + Avatar (Profile) - clicking reveals content tabs
- * - Center: Search input
- * - Right: Icon-based content tabs that slide in
+ * Single tray on left: Logo → [Icons slide in] → Avatar
+ * When Feed selected: Logo active, icons visible, avatar on right
+ * When Profile selected: Avatar active, icons visible, logo on left
  */
 const NavHeader = ({ username, avatarUrl }: NavHeaderProps) => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -29,8 +28,8 @@ const NavHeader = ({ username, avatarUrl }: NavHeaderProps) => {
   const isProfilePage = location.pathname.startsWith("/u/");
   const isOwnProfile = isProfilePage && location.pathname === `/u/${username}`;
 
-  // Get current tab from URL
   const currentTab = searchParams.get("tab") || "currents";
+  const showContentTabs = isFeedPage || isOwnProfile;
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,22 +53,19 @@ const NavHeader = ({ username, avatarUrl }: NavHeaderProps) => {
     }
   };
 
-  // Content tabs with icons
   const contentTabs = [
     { id: "currents", icon: Headphones, label: "Currents" },
     { id: "favorites", icon: Heart, label: "Favorites" },
     { id: "lists", icon: List, label: "Lists" },
   ];
 
-  const showContentTabs = isFeedPage || isOwnProfile;
-
   return (
     <header className="sticky top-0 z-50 pt-3 pointer-events-none">
       <div className="max-w-7xl mx-auto px-4 pointer-events-auto">
-        <div className="relative flex items-center justify-between">
-          {/* Left: Logo + Avatar navigation */}
+        <div className="relative flex items-center">
+          {/* Left: Unified navigation tray */}
           <div className="inline-flex h-10 items-center rounded-full bg-muted p-1">
-            {/* Feed - Logo */}
+            {/* Logo - Feed */}
             <button
               onClick={() => handleNavChange("feed")}
               className={cn(
@@ -83,7 +79,37 @@ const NavHeader = ({ username, avatarUrl }: NavHeaderProps) => {
               <Disc3 className="h-4 w-4" />
             </button>
 
-            {/* Profile - Avatar */}
+            {/* Content tabs - slide in when on Feed/Profile */}
+            <div 
+              className={cn(
+                "flex items-center overflow-hidden transition-all duration-300 ease-out",
+                showContentTabs 
+                  ? "max-w-[120px] opacity-100" 
+                  : "max-w-0 opacity-0"
+              )}
+            >
+              {contentTabs.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = currentTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => handleTabChange(tab.id)}
+                    className={cn(
+                      "inline-flex items-center justify-center rounded-full w-8 h-8 transition-all flex-shrink-0",
+                      isActive 
+                        ? "bg-background text-foreground shadow-sm" 
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                    title={tab.label}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Avatar - Profile */}
             <button
               onClick={() => handleNavChange("profile")}
               className={cn(
@@ -117,38 +143,6 @@ const NavHeader = ({ username, avatarUrl }: NavHeaderProps) => {
               />
             </div>
           </form>
-
-          {/* Right: Content tabs with icons - slides in when on Feed/Profile */}
-          <div 
-            className={cn(
-              "transition-all duration-300 ease-out",
-              showContentTabs 
-                ? "opacity-100 translate-x-0" 
-                : "opacity-0 translate-x-4 pointer-events-none"
-            )}
-          >
-            <div className="inline-flex h-10 items-center rounded-full bg-muted p-1">
-              {contentTabs.map((tab) => {
-                const Icon = tab.icon;
-                const isActive = currentTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => handleTabChange(tab.id)}
-                    className={cn(
-                      "inline-flex items-center justify-center rounded-full w-8 h-8 transition-all",
-                      isActive 
-                        ? "bg-background text-foreground shadow-sm" 
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                    title={tab.label}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </button>
-                );
-              })}
-            </div>
-          </div>
         </div>
       </div>
     </header>
