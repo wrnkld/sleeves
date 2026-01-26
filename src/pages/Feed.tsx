@@ -8,16 +8,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import AlbumCard from "@/components/AlbumCard";
 import ListCard from "@/components/ListCard";
-import PeopleGrid from "@/components/PeopleGrid";
 import { fetchListDetails } from "@/lib/list-utils";
 
-interface NewUser {
-  id: string;
-  username: string;
-  first_name: string | null;
-  last_name: string | null;
-  avatar_url: string | null;
-}
 
 interface Activity {
   id: string;
@@ -53,7 +45,6 @@ const Feed = () => {
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
   const [albumStatuses, setAlbumStatuses] = useState<Map<string, { isFavorite: boolean; isCurrent: boolean }>>(new Map());
-  const [newUsers, setNewUsers] = useState<NewUser[]>([]);
   const [hasFollows, setHasFollows] = useState(false);
   const navigate = useNavigate();
   const showLoader = useStableLoading(loading);
@@ -76,17 +67,6 @@ const Feed = () => {
         .select("following")
         .eq("follower", user.id);
 
-      // Always fetch users for the People tab
-      const { data: usersData } = await supabase
-        .from("profiles")
-        .select("id, username, first_name, last_name, avatar_url")
-        .neq("id", user.id)
-        .order("created_at", { ascending: false })
-        .limit(20);
-      
-      if (usersData) {
-        setNewUsers(usersData);
-      }
 
       if (!followsData || followsData.length === 0) {
         setHasFollows(false);
@@ -317,8 +297,7 @@ const Feed = () => {
     </div>
   );
 
-  // Default to "people" tab for new users, "currents" for those with follows
-  const defaultTab = hasFollows ? "currents" : "people";
+  const defaultTab = "currents";
   const activeTab = currentTab || defaultTab;
 
   return (
@@ -329,7 +308,6 @@ const Feed = () => {
             <TabsTrigger value="currents">Currents</TabsTrigger>
             <TabsTrigger value="favorites">Favorites</TabsTrigger>
             <TabsTrigger value="lists">Lists</TabsTrigger>
-            <TabsTrigger value="people">People</TabsTrigger>
           </TabsList>
         </div>
 
@@ -426,14 +404,6 @@ const Feed = () => {
           )}
         </TabsContent>
 
-        <TabsContent value="people">
-          <PeopleGrid 
-            people={newUsers} 
-            emptyMessage="No users yet" 
-            currentUserId={userId}
-            onFollowChange={loadFeed}
-          />
-        </TabsContent>
       </Tabs>
     </div>
   );
