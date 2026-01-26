@@ -10,8 +10,6 @@ import AlbumArtworkCard from "@/components/AlbumArtworkCard";
 import ListCard from "@/components/ListCard";
 import PeopleGrid from "@/components/PeopleGrid";
 import { fetchListDetails } from "@/lib/list-utils";
-import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
 
 interface NewUser {
   id: string;
@@ -57,21 +55,12 @@ const Feed = () => {
   const [albumStatuses, setAlbumStatuses] = useState<Map<string, { isFavorite: boolean; isCurrent: boolean }>>(new Map());
   const [newUsers, setNewUsers] = useState<NewUser[]>([]);
   const [hasFollows, setHasFollows] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
   const navigate = useNavigate();
   const showLoader = useStableLoading(loading);
 
   const currentTab = searchParams.get("tab") || "";
 
   useDocumentTitle("Feed");
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = searchTerm.trim();
-    if (trimmed) {
-      navigate(`/search?q=${encodeURIComponent(trimmed)}`);
-    }
-  };
 
   const loadFeed = useCallback(async () => {
     try {
@@ -335,31 +324,12 @@ const Feed = () => {
   return (
     <div>
       <Tabs value={activeTab} onValueChange={updateTab} className="w-full">
-        {/* Navigation bar: 4-column grid aligned with content */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-0 border-b border-border">
-          {/* Left 2 columns: Tabs */}
-          <div className="col-span-1 md:col-span-2 flex items-center justify-center p-4 border-r border-border">
-            <TabsList>
-              <TabsTrigger value="currents">Feed</TabsTrigger>
-              <TabsTrigger value="profile">Profile</TabsTrigger>
-            </TabsList>
-          </div>
-          {/* Right 2 columns: Search */}
-          <div className="col-span-1 md:col-span-2 flex items-center p-4">
-            <form onSubmit={handleSearch} className="w-full">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  type="search"
-                  placeholder="Search albums, artists..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  enterKeyHint="search"
-                  className="w-full bg-transparent border-0 pl-10 pr-4 focus-visible:ring-0 focus-visible:ring-offset-0 h-10 text-base"
-                />
-              </div>
-            </form>
-          </div>
+        {/* Navigation bar: Feed/Profile tabs */}
+        <div className="flex justify-center py-4">
+          <TabsList>
+            <TabsTrigger value="currents">Feed</TabsTrigger>
+            <TabsTrigger value="profile">Profile</TabsTrigger>
+          </TabsList>
         </div>
 
         <TabsContent value="currents">
@@ -368,7 +338,7 @@ const Feed = () => {
           ) : currentActivities.length === 0 ? (
             renderEmptyState("No current albums from people you follow.")
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-0">
+            <div className="grid grid-cols-2 md:grid-cols-6 gap-0">
               {currentActivities.map((activity) => (
                 <AlbumArtworkCard
                   key={activity.id}
@@ -389,7 +359,7 @@ const Feed = () => {
           ) : favoriteActivities.length === 0 ? (
             renderEmptyState("No favorite albums from people you follow.")
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-0">
+            <div className="grid grid-cols-2 md:grid-cols-6 gap-0">
               {favoriteActivities.map((activity) => (
                 <AlbumArtworkCard
                   key={activity.id}
@@ -410,7 +380,7 @@ const Feed = () => {
           ) : listActivities.length === 0 ? (
             renderEmptyState("No lists from people you follow.")
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-0">
+            <div className="grid grid-cols-2 md:grid-cols-6 gap-0">
               {listActivities.map((activity) => (
                 <ListCard
                   key={activity.id}
