@@ -161,7 +161,7 @@ const Layout = ({ children }: LayoutProps) => {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 pt-3">
-        <div className="max-w-7xl mx-auto px-4 relative flex items-center justify-start">
+        <div className="max-w-7xl mx-auto px-8 relative flex items-center justify-start">
           {/* Left: Navigation tabs - aligned with content grid */}
           <div className="flex items-center rounded-full bg-muted p-1">
             <Link
@@ -207,7 +207,7 @@ const Layout = ({ children }: LayoutProps) => {
 
       <OnboardingTour />
 
-      <main className="max-w-7xl mx-auto px-4">{children ?? <Outlet />}</main>
+      <main className="max-w-7xl mx-auto">{children ?? <Outlet />}</main>
     </div>
   );
 };
