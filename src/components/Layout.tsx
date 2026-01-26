@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
 import { OnboardingTour } from "@/components/OnboardingTour";
 import NavHeader from "@/components/NavHeader";
+import { HeaderProvider, useHeader } from "@/contexts/HeaderContext";
 
 interface LayoutProps {
   children?: React.ReactNode;
@@ -156,14 +157,52 @@ const Layout = ({ children }: LayoutProps) => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <NavHeader
+    <HeaderProvider>
+      <LayoutInner
         username={username}
         avatarUrl={avatarUrl}
         userInitial={username?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || "U"}
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         onSearchSubmit={handleSearch}
+      >
+        {children}
+      </LayoutInner>
+    </HeaderProvider>
+  );
+};
+
+/** Inner component that can access HeaderContext */
+const LayoutInner = ({
+  username,
+  avatarUrl,
+  userInitial,
+  searchTerm,
+  onSearchChange,
+  onSearchSubmit,
+  children,
+}: {
+  username: string;
+  avatarUrl: string;
+  userInitial: string;
+  searchTerm: string;
+  onSearchChange: (value: string) => void;
+  onSearchSubmit: (e: React.FormEvent) => void;
+  children?: React.ReactNode;
+}) => {
+  const { pageTitle, actions } = useHeader();
+
+  return (
+    <div className="min-h-screen bg-background">
+      <NavHeader
+        username={username}
+        avatarUrl={avatarUrl}
+        userInitial={userInitial}
+        searchTerm={searchTerm}
+        onSearchChange={onSearchChange}
+        onSearchSubmit={onSearchSubmit}
+        pageTitle={pageTitle}
+        actions={actions}
       />
 
       <OnboardingTour />
