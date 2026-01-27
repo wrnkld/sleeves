@@ -1,23 +1,15 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Outlet, useLocation } from "react-router-dom";
-import { useTheme } from "next-themes";
 import { supabase } from "@/integrations/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Search, Moon, Check } from "lucide-react";
+import { Search } from "lucide-react";
 import { OnboardingTour } from "@/components/OnboardingTour";
 import { cn } from "@/lib/utils";
 import AlbumPanel from "@/components/AlbumPanel";
 import FollowButton from "@/components/FollowButton";
 import { useProfileActions } from "@/contexts/ProfileActionsContext";
 import { NavDropdown } from "@/components/NavDropdown";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 
 interface LayoutProps {
   children?: React.ReactNode;
@@ -144,7 +136,6 @@ const Layout = ({ children }: LayoutProps) => {
     return null;
   }
 
-  const { theme, setTheme } = useTheme();
   const profileActions = useProfileActions();
 
   return (
@@ -171,28 +162,8 @@ const Layout = ({ children }: LayoutProps) => {
             </div>
           </form>
 
-          {/* Right: Dark mode toggle + Follow button */}
+          {/* Right: Follow button for other profiles */}
           <div className="flex items-center gap-2">
-            <TooltipProvider delayDuration={300}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className={cn("h-8", theme === "dark" ? "w-auto px-2 gap-1" : "w-8")}
-                    onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                  >
-                    <Moon className="w-4 h-4" />
-                    {theme === "dark" && <Check className="w-3 h-3" />}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>{theme === "dark" ? "Light mode" : "Dark mode"}</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-
-            {/* Follow button for other profiles */}
             {!profileActions.isOwnProfile && profileActions.profileUserId && profileActions.currentUserId && (
               <FollowButton
                 profileUserId={profileActions.profileUserId}
