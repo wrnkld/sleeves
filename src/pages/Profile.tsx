@@ -682,8 +682,8 @@ const Profile = () => {
             </div>
           </div>
           
-          {/* Action buttons - centered on mobile, right-aligned on desktop */}
-          <div className="mt-4 md:mt-0">
+          {/* Action buttons and tabs - centered on mobile, right-aligned on desktop */}
+          <div className="mt-4 md:mt-0 flex flex-col items-center md:items-end gap-4">
             {currentUserId === profile.id ? (
               <TooltipProvider>
                 <div className="flex gap-2 justify-center">
@@ -743,6 +743,15 @@ const Profile = () => {
                 onFollowChange={refetchFollowState}
               />
             )}
+            
+            {/* Tabs in header on desktop only */}
+            <div className="hidden md:block">
+              <TabsList>
+                <TabsTrigger value="currents">Currents</TabsTrigger>
+                <TabsTrigger value="favorites">Favorites</TabsTrigger>
+                <TabsTrigger value="lists">Lists</TabsTrigger>
+              </TabsList>
+            </div>
           </div>
         </div>
       </div>
@@ -752,7 +761,8 @@ const Profile = () => {
         next.set("tab", value);
         return next;
       })}>
-        <div className="flex justify-center mb-6">
+        {/* Mobile tabs only */}
+        <div className="flex justify-center mb-6 md:hidden">
           <TabsList>
             <TabsTrigger value="currents">Currents</TabsTrigger>
             <TabsTrigger value="favorites">Favorites</TabsTrigger>
