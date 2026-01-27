@@ -752,7 +752,7 @@ const Profile = () => {
         next.set("tab", value);
         return next;
       })}>
-        <div className="flex justify-center">
+        <div className="flex justify-center mb-6">
           <TabsList>
             <TabsTrigger value="currents">Currents</TabsTrigger>
             <TabsTrigger value="favorites">Favorites</TabsTrigger>
