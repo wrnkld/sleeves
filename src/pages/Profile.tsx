@@ -633,134 +633,134 @@ const Profile = () => {
   }
 
   return (
-    <div className="p-4 md:p-8">
-      <div className="mb-8">
-        {/* Mobile: stacked centered layout, Desktop: side-by-side */}
-        <div className="flex flex-col items-center text-center md:flex-row md:items-start md:text-left md:justify-between mb-4">
-          <div className="flex flex-col items-center md:flex-row md:items-start gap-4">
-            <Avatar className="w-24 h-24 md:w-20 md:h-20">
-              {profile.avatar_url && <AvatarImage src={profile.avatar_url} />}
-              <AvatarFallback className={`text-2xl text-white ${getAvatarColor(profile.id)}`}>
-                {profile.username[0].toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <h1 className="text-2xl font-bold mb-2">
-                {(() => {
-                  const realName = [profile.first_name, profile.last_name].filter(Boolean).join(" ");
-                  return realName ? (
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span className="cursor-default">{profile.username}</span>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>{realName}</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  ) : (
-                    profile.username
-                  );
-                })()}
-              </h1>
-              <div className="flex gap-4 text-sm text-muted-foreground justify-center md:justify-start">
-                <button
-                  onClick={() => { setFollowersModalType("followers"); setFollowersModalOpen(true); }}
-                  className="hover:text-foreground transition-colors"
-                >
-                  <strong className="font-semibold text-foreground">{followerCount}</strong> followers
-                </button>
-                <button 
-                  onClick={() => { setFollowersModalType("following"); setFollowersModalOpen(true); }}
-                  className="hover:text-foreground transition-colors"
-                >
-                  <strong className="font-semibold text-foreground">{followingCount}</strong> following
-                </button>
-              </div>
-              {profile.bio && <p className="mt-2">{profile.bio}</p>}
-            </div>
-          </div>
-          
-          {/* Action buttons and tabs - centered on mobile, right-aligned on desktop */}
-          <div className="mt-4 md:mt-0 flex flex-col items-center md:items-end gap-4">
-            {currentUserId === profile.id ? (
-              <TooltipProvider>
-                <div className="flex gap-2 justify-center">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={handleEditProfile}
-                      >
-                        <UserPen className="w-4 h-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>Edit profile</p>
-                    </TooltipContent>
-                  </Tooltip>
-                  
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                        className={theme === "dark" ? "bg-accent w-auto px-2 gap-1" : ""}
-                      >
-                        <Moon className="w-4 h-4" />
-                        {theme === "dark" && <Check className="w-3 h-3" />}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>{theme === "dark" ? "Light mode" : "Dark mode"}</p>
-                    </TooltipContent>
-                  </Tooltip>
-                  
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={handleSignOut}
-                      >
-                        <LogOut className="w-4 h-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>Sign out</p>
-                    </TooltipContent>
-                  </Tooltip>
+    <Tabs value={searchParams.get("tab") || "currents"} onValueChange={(value) => setSearchParams(prev => {
+      const next = new URLSearchParams(prev);
+      next.set("tab", value);
+      return next;
+    })}>
+      <div className="p-4 md:p-8">
+        <div className="mb-8">
+          {/* Mobile: stacked centered layout, Desktop: side-by-side */}
+          <div className="flex flex-col items-center text-center md:flex-row md:items-start md:text-left md:justify-between mb-4">
+            <div className="flex flex-col items-center md:flex-row md:items-start gap-4">
+              <Avatar className="w-24 h-24 md:w-20 md:h-20">
+                {profile.avatar_url && <AvatarImage src={profile.avatar_url} />}
+                <AvatarFallback className={`text-2xl text-white ${getAvatarColor(profile.id)}`}>
+                  {profile.username[0].toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <h1 className="text-2xl font-bold mb-2">
+                  {(() => {
+                    const realName = [profile.first_name, profile.last_name].filter(Boolean).join(" ");
+                    return realName ? (
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="cursor-default">{profile.username}</span>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>{realName}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    ) : (
+                      profile.username
+                    );
+                  })()}
+                </h1>
+                <div className="flex gap-4 text-sm text-muted-foreground justify-center md:justify-start">
+                  <button
+                    onClick={() => { setFollowersModalType("followers"); setFollowersModalOpen(true); }}
+                    className="hover:text-foreground transition-colors"
+                  >
+                    <strong className="font-semibold text-foreground">{followerCount}</strong> followers
+                  </button>
+                  <button 
+                    onClick={() => { setFollowersModalType("following"); setFollowersModalOpen(true); }}
+                    className="hover:text-foreground transition-colors"
+                  >
+                    <strong className="font-semibold text-foreground">{followingCount}</strong> following
+                  </button>
                 </div>
-              </TooltipProvider>
-            ) : currentUserId && (
-              <FollowButton
-                profileUserId={profile.id}
-                currentUserId={currentUserId}
-                initialIsFollowing={isFollowing}
-                onFollowChange={refetchFollowState}
-              />
-            )}
+                {profile.bio && <p className="mt-2">{profile.bio}</p>}
+              </div>
+            </div>
             
-            {/* Tabs in header on desktop only */}
-            <div className="hidden md:block">
-              <TabsList>
-                <TabsTrigger value="currents">Currents</TabsTrigger>
-                <TabsTrigger value="favorites">Favorites</TabsTrigger>
-                <TabsTrigger value="lists">Lists</TabsTrigger>
-              </TabsList>
+            {/* Action buttons and tabs - centered on mobile, right-aligned on desktop */}
+            <div className="mt-4 md:mt-0 flex flex-col items-center md:items-end gap-4">
+              {currentUserId === profile.id ? (
+                <TooltipProvider>
+                  <div className="flex gap-2 justify-center">
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={handleEditProfile}
+                        >
+                          <UserPen className="w-4 h-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Edit profile</p>
+                      </TooltipContent>
+                    </Tooltip>
+                    
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                          className={theme === "dark" ? "bg-accent w-auto px-2 gap-1" : ""}
+                        >
+                          <Moon className="w-4 h-4" />
+                          {theme === "dark" && <Check className="w-3 h-3" />}
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>{theme === "dark" ? "Light mode" : "Dark mode"}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                    
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={handleSignOut}
+                        >
+                          <LogOut className="w-4 h-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Sign out</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </div>
+                </TooltipProvider>
+              ) : currentUserId && (
+                <FollowButton
+                  profileUserId={profile.id}
+                  currentUserId={currentUserId}
+                  initialIsFollowing={isFollowing}
+                  onFollowChange={refetchFollowState}
+                />
+              )}
+              
+              {/* Tabs in header on desktop only */}
+              <div className="hidden md:block">
+                <TabsList>
+                  <TabsTrigger value="currents">Currents</TabsTrigger>
+                  <TabsTrigger value="favorites">Favorites</TabsTrigger>
+                  <TabsTrigger value="lists">Lists</TabsTrigger>
+                </TabsList>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <Tabs value={searchParams.get("tab") || "currents"} onValueChange={(value) => setSearchParams(prev => {
-        const next = new URLSearchParams(prev);
-        next.set("tab", value);
-        return next;
-      })}>
         {/* Mobile tabs only */}
         <div className="flex justify-center mb-6 md:hidden">
           <TabsList>
@@ -838,7 +838,6 @@ const Profile = () => {
             </div>
           )}
         </TabsContent>
-      </Tabs>
 
       {/* Create List Dialog */}
       {currentUserId === profile.id && (
@@ -1101,7 +1100,8 @@ const Profile = () => {
         currentUserId={currentUserId}
         onFollowChange={refetchFollowState}
       />
-    </div>
+      </div>
+    </Tabs>
   );
 };
 
