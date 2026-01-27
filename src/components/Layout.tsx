@@ -151,10 +151,9 @@ const Layout = ({ children }: LayoutProps) => {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 pt-3">
         <div className="max-w-7xl mx-auto px-8 relative flex items-center justify-between">
-          {/* Left: Navigation dropdowns */}
+          {/* Left: Unified navigation menu */}
           <div className="flex items-center rounded-full bg-muted p-1">
-            <NavDropdown type="feed" />
-            <NavDropdown type="profile" username={username} />
+            <NavDropdown username={username} />
           </div>
 
           {/* Center: Search input */}
