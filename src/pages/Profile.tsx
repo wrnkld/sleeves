@@ -5,7 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { fetchListDetails } from "@/lib/list-utils";
 import { usernameSchema, profileNameSchema, validateInput, isValidationError } from "@/lib/validation";
 import { getAvatarColor } from "@/lib/avatar-utils";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import ProfileTabsList from "@/components/ProfileTabsList";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -640,9 +641,9 @@ const Profile = () => {
     })}>
       <div className="p-4 md:p-8">
         <div className="mb-8">
-          {/* Mobile: stacked centered layout, Desktop: side-by-side */}
-          <div className="flex flex-col items-center text-center md:flex-row md:items-start md:text-left md:justify-between mb-4">
-            <div className="flex flex-col items-center md:flex-row md:items-start gap-4">
+          {/* Mobile: stacked centered layout, Desktop: avatar/info | tabs | actions on one row */}
+          <div className="flex flex-col items-center text-center md:grid md:grid-cols-[1fr_auto_1fr] md:items-start md:text-left md:gap-6 mb-4">
+            <div className="flex flex-col items-center md:flex-row md:items-start gap-4 md:justify-self-start">
               <Avatar className="w-24 h-24 md:w-20 md:h-20">
                 {profile.avatar_url && <AvatarImage src={profile.avatar_url} />}
                 <AvatarFallback className={`text-2xl text-white ${getAvatarColor(profile.id)}`}>
@@ -686,9 +687,14 @@ const Profile = () => {
                 {profile.bio && <p className="mt-2">{profile.bio}</p>}
               </div>
             </div>
+
+            {/* Desktop tabs: centered in the header row */}
+            <div className="hidden md:flex md:justify-self-center md:self-start">
+              <ProfileTabsList />
+            </div>
             
-            {/* Action buttons and tabs - centered on mobile, right-aligned on desktop */}
-            <div className="mt-4 md:mt-0 flex flex-col items-center md:items-end gap-4">
+            {/* Action buttons (right side on desktop) */}
+            <div className="mt-4 md:mt-0 flex flex-col items-center md:items-end gap-4 md:justify-self-end">
               {currentUserId === profile.id ? (
                 <TooltipProvider>
                   <div className="flex gap-2 justify-center">
@@ -753,13 +759,9 @@ const Profile = () => {
           </div>
         </div>
 
-        {/* Tabs - centered like Feed page */}
-        <div className="flex justify-center mb-6">
-          <TabsList>
-            <TabsTrigger value="currents">Currents</TabsTrigger>
-            <TabsTrigger value="favorites">Favorites</TabsTrigger>
-            <TabsTrigger value="lists">Lists</TabsTrigger>
-          </TabsList>
+        {/* Mobile tabs: below header (mobile layout unchanged) */}
+        <div className="flex justify-center mb-6 md:hidden">
+          <ProfileTabsList />
         </div>
         <TabsContent value="favorites" className="mt-6">
           <ProfileAlbumsTab
