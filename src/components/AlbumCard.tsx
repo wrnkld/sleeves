@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/tooltip";
 import { useIsMobile } from "@/hooks/use-mobile";
 import ListDropdown from "./ListDropdown";
-import { useAlbumPanel } from "@/contexts/AlbumPanelContext";
 
 interface AlbumCardProps {
   id: string;
@@ -20,8 +19,8 @@ interface AlbumCardProps {
   /** Optional extra content rendered below the year line (e.g., star rating) */
   footer?: React.ReactNode;
   coverUrl?: string;
-  /** Album slug for panel navigation */
-  slug?: string;
+  href?: string;
+  onClick?: (e: React.MouseEvent) => void;
   /** Enable quick action buttons on hover */
   showQuickActions?: boolean;
   /** Favorite state */
@@ -50,7 +49,8 @@ const AlbumCard = ({
   year,
   footer,
   coverUrl,
-  slug,
+  href,
+  onClick,
   showQuickActions = false,
   isFavorite: propFavorite = false,
   isCurrent: propCurrent = false,
@@ -65,7 +65,6 @@ const AlbumCard = ({
   const [isHovered, setIsHovered] = useState(false);
   const [isListMenuOpen, setIsListMenuOpen] = useState(false);
   const isMobile = useIsMobile();
-  const { openAlbum } = useAlbumPanel();
 
   // Sync local state with props when they change (after async fetch)
   useEffect(() => {
@@ -79,9 +78,10 @@ const AlbumCard = ({
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     // Allow Ctrl+click / Cmd+click to open in new tab naturally
     if (e.metaKey || e.ctrlKey) return;
+    // Always prevent default first to stop anchor navigation
     e.preventDefault();
-    if (slug) {
-      openAlbum(slug);
+    if (onClick) {
+      onClick(e);
     }
   };
 
@@ -121,7 +121,7 @@ const AlbumCard = ({
 
   return (
     <a 
-      href={slug ? `/album/${slug}` : "#"}
+      href={href || "#"}
       onClick={handleClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}

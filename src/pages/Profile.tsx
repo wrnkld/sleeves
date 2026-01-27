@@ -1,5 +1,6 @@
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useState, useCallback, useMemo } from "react";
+import { useTheme } from "next-themes";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchListDetails } from "@/lib/list-utils";
 import { usernameSchema, profileNameSchema, validateInput, isValidationError } from "@/lib/validation";
@@ -15,6 +16,7 @@ import AlbumGrid from "@/components/AlbumGrid";
 import AlbumCard from "@/components/AlbumCard";
 import ListCard from "@/components/ListCard";
 import ReviewGrid from "@/components/ReviewGrid";
+import FollowButton from "@/components/FollowButton";
 import CreateListDialog from "@/components/CreateListDialog";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import { FollowersModal } from "@/components/FollowersModal";
@@ -23,8 +25,7 @@ import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useProfileAlbumActions } from "@/hooks/useProfileAlbumActions";
-import { useProfileActions } from "@/contexts/ProfileActionsContext";
-import { ListPlus } from "lucide-react";
+import { ListPlus, UserPen, LogOut, Moon, Check } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -149,7 +150,7 @@ const Profile = () => {
   const { username } = useParams();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { setProfileActions } = useProfileActions();
+  const { theme, setTheme } = useTheme();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [favorites, setFavorites] = useState<Album[]>([]);
   const [current, setCurrent] = useState<Album[]>([]);
@@ -504,30 +505,6 @@ const Profile = () => {
     }
   };
 
-  // Set profile actions for the navbar
-  useEffect(() => {
-    if (!profile) {
-      setProfileActions(null);
-      return;
-    }
-
-    const isOwnProfile = currentUserId === profile.id;
-    
-    setProfileActions({
-      isOwnProfile,
-      profileUserId: profile.id,
-      currentUserId,
-      isFollowing,
-      onEditProfile: isOwnProfile ? handleEditProfile : undefined,
-      onSignOut: isOwnProfile ? handleSignOut : undefined,
-      onFollowChange: !isOwnProfile ? refetchFollowState : undefined,
-    });
-
-    return () => {
-      setProfileActions(null);
-    };
-  }, [profile, currentUserId, isFollowing, setProfileActions, refetchFollowState]);
-
   /**
    * Saves profile changes including username, name, and avatar.
    * 
@@ -656,7 +633,7 @@ const Profile = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-8 py-8">
+    <div className="p-4 md:p-8">
       <div className="mb-8">
         {/* Mobile: stacked centered layout, Desktop: side-by-side */}
         <div className="flex flex-col items-center text-center md:flex-row md:items-start md:text-left md:justify-between mb-4">
@@ -703,6 +680,69 @@ const Profile = () => {
               </div>
               {profile.bio && <p className="mt-2">{profile.bio}</p>}
             </div>
+          </div>
+          
+          {/* Action buttons - centered on mobile, right-aligned on desktop */}
+          <div className="mt-4 md:mt-0">
+            {currentUserId === profile.id ? (
+              <TooltipProvider>
+                <div className="flex gap-2 justify-center">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={handleEditProfile}
+                      >
+                        <UserPen className="w-4 h-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Edit profile</p>
+                    </TooltipContent>
+                  </Tooltip>
+                  
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                        className={theme === "dark" ? "bg-accent w-auto px-2 gap-1" : ""}
+                      >
+                        <Moon className="w-4 h-4" />
+                        {theme === "dark" && <Check className="w-3 h-3" />}
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>{theme === "dark" ? "Light mode" : "Dark mode"}</p>
+                    </TooltipContent>
+                  </Tooltip>
+                  
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={handleSignOut}
+                      >
+                        <LogOut className="w-4 h-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Sign out</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </div>
+              </TooltipProvider>
+            ) : currentUserId && (
+              <FollowButton
+                profileUserId={profile.id}
+                currentUserId={currentUserId}
+                initialIsFollowing={isFollowing}
+                onFollowChange={refetchFollowState}
+              />
+            )}
           </div>
         </div>
       </div>

@@ -127,27 +127,5 @@ All colors MUST be HSL.
   .gradient-border-grid:hover {
     border-color: hsl(var(--foreground) / 0.3);
   }
-}
 
-/* Fancy dropdown animations */
-@keyframes slideInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
 }
