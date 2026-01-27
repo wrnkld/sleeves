@@ -749,20 +749,12 @@ const Profile = () => {
                 />
               )}
               
-              {/* Tabs in header on desktop only */}
-              <div className="hidden md:block">
-                <TabsList>
-                  <TabsTrigger value="currents">Currents</TabsTrigger>
-                  <TabsTrigger value="favorites">Favorites</TabsTrigger>
-                  <TabsTrigger value="lists">Lists</TabsTrigger>
-                </TabsList>
-              </div>
             </div>
           </div>
         </div>
 
-        {/* Mobile tabs only */}
-        <div className="flex justify-center mb-6 md:hidden">
+        {/* Tabs - centered like Feed page */}
+        <div className="flex justify-center mb-6">
           <TabsList>
             <TabsTrigger value="currents">Currents</TabsTrigger>
             <TabsTrigger value="favorites">Favorites</TabsTrigger>
