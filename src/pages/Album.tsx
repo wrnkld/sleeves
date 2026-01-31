@@ -210,11 +210,11 @@ const Album = () => {
   }
 
   return (
-    <div className={`transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
-      {/* Header section with album info and actions */}
-      <div className="flex flex-col md:flex-row gap-6 md:gap-8 mb-8">
-        {/* Album artwork */}
-        <div className="w-48 h-48 md:w-56 md:h-56 bg-muted flex-shrink-0 mx-auto md:mx-0">
+    <div className={`max-w-4xl mx-auto transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
+      {/* Header section: large artwork + centered metadata */}
+      <div className="grid md:grid-cols-2 gap-8 md:gap-12 mb-12">
+        {/* Album artwork - much larger */}
+        <div className="aspect-square bg-muted w-full max-w-sm mx-auto md:mx-0">
           {album.artwork_url ? (
             <img
               src={album.artwork_url}
@@ -228,24 +228,24 @@ const Album = () => {
           )}
         </div>
 
-        {/* Album info and actions */}
-        <div className="flex-1 flex flex-col text-center md:text-left">
-          <div className="space-y-1">
+        {/* Album info - centered vertically and horizontally */}
+        <div className="flex flex-col items-center justify-center text-center">
+          <div className="space-y-2">
             <p 
               className="text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
               onClick={handleArtistClick}
             >
               {album.artist_name}
             </p>
-            <h1 className="text-2xl md:text-3xl font-bold">{album.album_title}</h1>
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight">{album.album_title}</h1>
             <p className="text-sm text-muted-foreground">{album.year || "—"}</p>
           </div>
 
           {/* Action buttons */}
           {userId && (
-            <div className="mt-6">
+            <div className="mt-8">
               <TooltipProvider>
-                <div className="flex gap-2 justify-center md:justify-start">
+                <div className="flex gap-2 justify-center">
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Button
@@ -293,7 +293,7 @@ const Album = () => {
                         <p>Add to list</p>
                       </TooltipContent>
                     </Tooltip>
-                    <DropdownMenuContent align="start" className="w-56">
+                    <DropdownMenuContent align="center" className="w-56">
                       {userLists.map((list) => (
                         <DropdownMenuItem
                           key={list.id}
@@ -308,42 +308,24 @@ const Album = () => {
                       ))}
                       {userLists.length > 0 && <DropdownMenuSeparator />}
                       <div className="px-2 py-1.5">
-                        <form
-                          onSubmit={(e) => {
-                            e.preventDefault();
-                            const form = e.target as HTMLFormElement;
-                            const input = form.elements.namedItem("newListTitle") as HTMLInputElement;
-                            const title = input.value.trim();
-                            if (title) {
-                              handleCreateList(title);
-                              input.value = "";
+                        <input
+                          type="text"
+                          placeholder="New list..."
+                          className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+                          onClick={(e) => e.stopPropagation()}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              const input = e.currentTarget;
+                              const title = input.value.trim();
+                              if (title) {
+                                handleCreateList(title);
+                                input.value = "";
+                              }
                             }
                           }}
-                          className="flex gap-1.5"
-                        >
-                          <Input
-                            name="newListTitle"
-                            placeholder="New list name..."
-                            className="h-8 text-sm"
-                            onClick={(e) => e.stopPropagation()}
-                          />
-                          <Button type="submit" size="sm" className="h-8 px-2">
-                            Add
-                          </Button>
-                        </form>
+                        />
                       </div>
-                      {userLists.map((list) => (
-                        <DropdownMenuItem
-                          key={list.id}
-                          onClick={() => handleAddToList(list.id, list.containsAlbum)}
-                          className="flex items-center justify-between"
-                        >
-                          <span>{list.title}</span>
-                          {list.containsAlbum && (
-                            <Check className="w-4 h-4 text-muted-foreground" />
-                          )}
-                        </DropdownMenuItem>
-                      ))}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
@@ -353,7 +335,7 @@ const Album = () => {
         </div>
       </div>
 
-      {/* Two-column layout: Details (tracks/editorial) + Activity feed */}
+      {/* Two-column layout: Tracks + Activity feed */}
       <div className="grid md:grid-cols-2 gap-8 md:gap-12">
         {/* Left column: Editorial notes + Tracks */}
         <div className="space-y-6">
