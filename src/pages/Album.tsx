@@ -24,6 +24,7 @@ import {
 import FullScreenLoader from "@/components/FullScreenLoader";
 import EditorialNotes from "@/components/EditorialNotes";
 import AlbumActivityFeed from "@/components/AlbumActivityFeed";
+import ReviewGrid from "@/components/ReviewGrid";
 
 interface AlbumDetails {
   editorialNotes?: string;
@@ -104,6 +105,8 @@ const Album = () => {
     isFavorite,
     isCurrent,
     userId,
+    reviews,
+    userReview,
     lists,
     userLists,
     albumDetails,
@@ -112,7 +115,9 @@ const Album = () => {
     favoriteUsers,
     setIsFavorite,
     setIsCurrent,
+    setUserReview,
     setUserLists,
+    reloadReviews,
     reloadLists,
     reloadUserLists,
     reloadStatusUsers,
@@ -172,9 +177,9 @@ const Album = () => {
     isCurrent,
     setIsFavorite,
     setIsCurrent,
-    () => null, // setUserReview - not used anymore
+    setUserReview,
     setUserLists,
-    async () => {}, // reloadReviews - not used anymore
+    reloadReviews,
     reloadLists,
     reloadUserLists
   );
@@ -367,6 +372,14 @@ const Album = () => {
           />
         </div>
       </div>
+
+      {/* Reviews section - spans both columns */}
+      {reviews.length > 0 && (
+        <div className="mt-12">
+          <h2 className="text-sm font-medium text-muted-foreground mb-4">Reviews</h2>
+          <ReviewGrid reviews={reviews} variant="album" />
+        </div>
+      )}
     </div>
   );
 };
