@@ -44,7 +44,7 @@ const FeedAlbumTile = ({
       className="block group"
     >
       {/* Grey square container with generous padding */}
-      <div className="aspect-square bg-tile-surface p-6 sm:p-8 md:p-10 transition-colors duration-300 group-hover:bg-tile-surface/80">
+      <div className="aspect-square bg-tile-surface p-8 sm:p-10 md:p-12 lg:p-14 transition-colors duration-300 group-hover:bg-tile-surface/80">
         {/* Album artwork with shadow */}
         <div className="aspect-square w-full shadow-lg shadow-foreground/10">
           {artworkUrl ? (
