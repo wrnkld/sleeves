@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Check, ListPlus, Loader2 } from "lucide-react";
+import { ListPlus } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -10,8 +10,6 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -20,40 +18,16 @@ interface HeaderListMenuProps {
   className?: string;
 }
 
-type UserList = { id: string; title: string };
-
 /**
  * Global header list menu.
- * Replaces the old CreateListDialog modal with an inline dropdown menu.
+ * Simple dropdown with just a new list input.
  */
 const HeaderListMenu = ({ userId, className }: HeaderListMenuProps) => {
   const navigate = useNavigate();
 
   const [open, setOpen] = useState(false);
-  const [lists, setLists] = useState<UserList[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
   const [newListTitle, setNewListTitle] = useState("");
   const [isCreating, setIsCreating] = useState(false);
-
-  const loadLists = async () => {
-    setIsLoading(true);
-    try {
-      const { data, error } = await supabase
-        .from("lists")
-        .select("id, title")
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-      setLists(data ?? []);
-    } catch (e) {
-      console.error("Error loading lists:", e);
-      toast.error("Failed to load lists");
-      setLists([]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const handleCreate = async () => {
     const titleResult = validateInput(listTitleSchema, newListTitle);
@@ -90,13 +64,7 @@ const HeaderListMenu = ({ userId, className }: HeaderListMenuProps) => {
   };
 
   return (
-    <DropdownMenu
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next);
-        if (next) loadLists();
-      }}
-    >
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className={className ?? "h-8 w-8"}>
           <ListPlus className="w-4 h-4" />
@@ -106,30 +74,6 @@ const HeaderListMenu = ({ userId, className }: HeaderListMenuProps) => {
         align="end"
         className="w-56 z-50 bg-popover text-popover-foreground border border-border shadow-md"
       >
-        {isLoading ? (
-          <DropdownMenuItem disabled className="flex items-center justify-center">
-            <Loader2 className="w-4 h-4 animate-spin" />
-          </DropdownMenuItem>
-        ) : lists.length === 0 ? (
-          <DropdownMenuItem disabled>No lists yet</DropdownMenuItem>
-        ) : (
-          lists.map((l) => (
-            <DropdownMenuItem
-              key={l.id}
-              onClick={(e) => {
-                e.stopPropagation();
-                setOpen(false);
-                navigate(`/list/${l.id}`);
-              }}
-              className="flex items-center justify-between"
-            >
-              <span>{l.title}</span>
-              <Check className="w-4 h-4 text-muted-foreground opacity-0" />
-            </DropdownMenuItem>
-          ))
-        )}
-
-        <DropdownMenuSeparator />
         <div className="px-2 py-1.5">
           <input
             type="text"
@@ -146,6 +90,7 @@ const HeaderListMenu = ({ userId, className }: HeaderListMenuProps) => {
               }
             }}
             disabled={isCreating}
+            autoFocus
           />
         </div>
       </DropdownMenuContent>
