@@ -948,7 +948,37 @@ const Profile = () => {
                     accept="image/*"
                     onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}
                     className="mt-2"
-                  />
+                />
+                </div>
+
+                <div>
+                  <Label>Appearance</Label>
+                  <div className="flex gap-2 mt-2">
+                    <Button
+                      type="button"
+                      variant={theme === "light" ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setTheme("light")}
+                    >
+                      Light
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={theme === "dark" ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setTheme("dark")}
+                    >
+                      Dark
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={theme === "system" ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setTheme("system")}
+                    >
+                      System
+                    </Button>
+                  </div>
                 </div>
 
                 {/* Plan Section - Hidden for now, ready for Stripe integration
