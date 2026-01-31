@@ -1,23 +1,13 @@
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Headphones, Heart, ListPlus, Disc, Check } from "lucide-react";
+import { Disc } from "lucide-react";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { toast } from "sonner";
-import { useIsMobile } from "@/hooks/use-mobile";
-import ListDropdown from "@/components/ListDropdown";
 import { fetchListDetails } from "@/lib/list-utils";
-
+import FeedAlbumTile from "@/components/FeedAlbumTile";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 interface Activity {
   id: string;
@@ -48,20 +38,13 @@ interface Activity {
 }
 
 const Feed = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
-  const [albumStatuses, setAlbumStatuses] = useState<Map<string, { isFavorite: boolean; isCurrent: boolean }>>(new Map());
-  const [hoveredAlbumId, setHoveredAlbumId] = useState<string | null>(null);
-  const [openListMenuActivityId, setOpenListMenuActivityId] = useState<string | null>(null);
-  
   const [hasFollows, setHasFollows] = useState(false);
   const navigate = useNavigate();
   const showLoader = useStableLoading(loading);
-  const isMobile = useIsMobile();
-
-  const currentTab = searchParams.get("tab") || "";
 
   useDocumentTitle("Feed");
 
@@ -78,7 +61,6 @@ const Feed = () => {
         .from("follows")
         .select("following")
         .eq("follower", user.id);
-
 
       if (!followsData || followsData.length === 0) {
         setHasFollows(false);
@@ -103,21 +85,16 @@ const Feed = () => {
         .limit(100);
 
       if (activitiesData) {
-        // Deduplicate (feed is ordered newest → oldest):
-        // - Keep only the most recent list activity per list
-        // - Keep only the most recent current/favorite activity per (user, album, type)
         const seenListIds = new Set<string>();
         const seenAlbumActivityKeys = new Set<string>();
 
         const deduplicatedActivities = (activitiesData as Activity[]).filter((activity) => {
-          // Lists: one tile per list
           if ((activity.type === "list_add" || activity.type === "list_create") && activity.lists?.id) {
             if (seenListIds.has(activity.lists.id)) return false;
             seenListIds.add(activity.lists.id);
             return true;
           }
 
-          // Albums: avoid duplicates when someone toggles on/off/on
           if ((activity.type === "current" || activity.type === "favorite")) {
             const albumId = activity.album_id ?? activity.albums?.id;
             if (albumId) {
@@ -130,7 +107,6 @@ const Feed = () => {
           return true;
         });
 
-        // Fetch album counts and artwork for list activities using batch utility
         const listIds = [...new Set(
           deduplicatedActivities
             .filter((a) => a.lists?.id)
@@ -150,34 +126,6 @@ const Feed = () => {
         }
 
         setActivities(deduplicatedActivities);
-
-        // Fetch current user's statuses for album activities
-        const albumIds = [...new Set(
-          deduplicatedActivities
-            .filter(a => a.albums?.id)
-            .map(a => a.albums!.id)
-        )];
-
-        if (albumIds.length > 0) {
-          const { data: statusData } = await supabase
-            .from("statuses")
-            .select("album_id, type")
-            .eq("user_id", user.id)
-            .in("album_id", albumIds);
-
-          const statusMap = new Map<string, { isFavorite: boolean; isCurrent: boolean }>();
-          albumIds.forEach(id => statusMap.set(id, { isFavorite: false, isCurrent: false }));
-          
-          statusData?.forEach(s => {
-            const existing = statusMap.get(s.album_id) || { isFavorite: false, isCurrent: false };
-            if (s.type === "favorite") existing.isFavorite = true;
-            if (s.type === "current") existing.isCurrent = true;
-            statusMap.set(s.album_id, existing);
-          });
-
-          setAlbumStatuses(statusMap);
-        }
-
       }
     } catch (error) {
       console.error("Error loading feed:", error);
@@ -190,337 +138,107 @@ const Feed = () => {
     loadFeed();
   }, [loadFeed]);
 
-  const handleToggleFavorite = async (albumId: string) => {
-    if (!userId) {
-      toast.error("Please sign in to add favorites");
-      return;
-    }
-
-    const status = albumStatuses.get(albumId) ?? { isFavorite: false, isCurrent: false };
-    const isFavorite = status.isFavorite;
-
-    setAlbumStatuses(prev => {
-      const newMap = new Map(prev);
-      newMap.set(albumId, { ...status, isFavorite: !isFavorite });
-      return newMap;
-    });
-
-    try {
-      if (isFavorite) {
-        await supabase
-          .from("statuses")
-          .delete()
-          .eq("user_id", userId)
-          .eq("album_id", albumId)
-          .eq("type", "favorite");
-        toast.success("Removed from favorites");
-      } else {
-        await supabase
-          .from("statuses")
-          .insert({ user_id: userId, album_id: albumId, type: "favorite" });
-        await supabase
-          .from("activities")
-          .insert({ user_id: userId, album_id: albumId, type: "favorite" });
-        toast.success("Added to favorites");
-      }
-    } catch (error) {
-      setAlbumStatuses(prev => {
-        const newMap = new Map(prev);
-        newMap.set(albumId, { ...status, isFavorite });
-        return newMap;
-      });
-      toast.error("Failed to update favorite");
-    }
-  };
-
-  const handleToggleCurrent = async (albumId: string) => {
-    if (!userId) {
-      toast.error("Please sign in to add to currents");
-      return;
-    }
-
-    const status = albumStatuses.get(albumId) ?? { isFavorite: false, isCurrent: false };
-    const isCurrent = status.isCurrent;
-
-    setAlbumStatuses(prev => {
-      const newMap = new Map(prev);
-      newMap.set(albumId, { ...status, isCurrent: !isCurrent });
-      return newMap;
-    });
-
-    try {
-      if (isCurrent) {
-        await supabase
-          .from("statuses")
-          .delete()
-          .eq("user_id", userId)
-          .eq("album_id", albumId)
-          .eq("type", "current");
-        toast.success("Removed from current");
-      } else {
-        await supabase
-          .from("statuses")
-          .insert({ user_id: userId, album_id: albumId, type: "current" });
-        await supabase
-          .from("activities")
-          .insert({ user_id: userId, album_id: albumId, type: "current" });
-        toast.success("Added to currents");
-      }
-    } catch (error) {
-      setAlbumStatuses(prev => {
-        const newMap = new Map(prev);
-        newMap.set(albumId, { ...status, isCurrent });
-        return newMap;
-      });
-      toast.error("Failed to update current");
-    }
-  };
-
-  // Filter activities by type (must be before early returns to avoid hook order issues)
-  const dedupeByAlbum = (items: Activity[]) => {
-    const seen = new Set<string>();
-    return items.filter((a) => {
-      const albumId = a.album_id ?? a.albums?.id;
-      if (!albumId) return true;
-      const key = `${a.type}:${a.user_id}:${albumId}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  };
-
-  const currentActivities = dedupeByAlbum(
-    activities.filter((a) => a.type === "current" && a.albums),
+  // Get album activities (currents + favorites combined)
+  const albumActivities = activities.filter(
+    (a) => (a.type === "current" || a.type === "favorite") && a.albums
   );
-  const favoriteActivities = dedupeByAlbum(
-    activities.filter((a) => a.type === "favorite" && a.albums),
-  );
+
   const listActivities = activities.filter(
-    (a) => (a.type === "list_add" || a.type === "list_create") && a.lists,
+    (a) => (a.type === "list_add" || a.type === "list_create") && a.lists
   );
-
-  const updateTab = (newTab: string) => {
-    setSearchParams(prev => {
-      const next = new URLSearchParams(prev);
-      next.set("tab", newTab);
-      return next;
-    });
-  };
 
   if (loading) {
     return showLoader ? <FullScreenLoader /> : <div className="py-4" aria-busy="true" />;
   }
 
-  const renderAlbumTile = (activity: Activity) => {
-    const albumId = activity.albums?.id;
-    const status = albumId ? albumStatuses.get(albumId) : null;
-    const isHovered = hoveredAlbumId === activity.id;
-    const showQuickActions = isHovered || openListMenuActivityId === activity.id;
-
-    const handleActivityClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-      if (e.metaKey || e.ctrlKey) return;
-      e.preventDefault();
-      if (activity.albums) {
-        navigate(`/album/${activity.albums.slug}`);
-      }
-    };
-
-    return (
-      <a
-        key={activity.id}
-        href={activity.albums ? `/album/${activity.albums.slug}` : "#"}
-        onClick={handleActivityClick}
-        onMouseEnter={() => setHoveredAlbumId(activity.id)}
-        onMouseLeave={() => setHoveredAlbumId(null)}
-        className="group relative block cursor-pointer hover:bg-hover-overlay transition-colors duration-500 ease-in-out rounded-none border border-border -mr-[1px] -mb-[1px] px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 shadow-none gradient-border-grid hover:z-10 focus-within:z-10"
-      >
-        <div className="max-w-32 sm:max-w-36 md:max-w-40 mx-auto">
-          <div className="aspect-square bg-muted mb-3 overflow-hidden">
-            {activity.albums?.artwork_url ? (
-              <img
-                src={activity.albums.artwork_url}
-                alt={activity.albums.album_title}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="w-full h-full bg-muted" />
-            )}
-          </div>
-          <div className="space-y-1 text-center">
-            <p className="text-xs md:text-sm text-muted-foreground truncate">
-              {activity.albums?.artist_name}
-            </p>
-            <p className="text-sm md:text-base font-medium truncate">
-              {activity.albums?.album_title}
-            </p>
-            <p className="text-xs md:text-sm text-muted-foreground truncate">
-              {activity.profiles.username}
-            </p>
-          </div>
-        </div>
-
-        {showQuickActions && albumId && userId && !isMobile && (
-          <div className="absolute bottom-1 md:bottom-5 left-0 right-0 z-20 flex justify-center animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-4 duration-300">
-            <TooltipProvider delayDuration={300}>
-              <div className="flex gap-2 justify-center">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        handleToggleCurrent(albumId);
-                      }}
-                      className={`h-8 rounded-md transition-colors duration-200 ${status?.isCurrent ? "bg-accent text-primary w-auto px-2 gap-1" : "w-8"}`}
-                    >
-                      <Headphones className="w-4 h-4 flex-shrink-0" />
-                      {status?.isCurrent && <Check className="w-3 h-3 flex-shrink-0" />}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>{status?.isCurrent ? "Remove from currents" : "Add to currents"}</p>
-                  </TooltipContent>
-                </Tooltip>
-
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        handleToggleFavorite(albumId);
-                      }}
-                      className={`h-8 rounded-md transition-colors duration-200 ${status?.isFavorite ? "bg-accent text-primary w-auto px-2 gap-1" : "w-8"}`}
-                    >
-                      <Heart className="w-4 h-4 flex-shrink-0" />
-                      {status?.isFavorite && <Check className="w-3 h-3 flex-shrink-0" />}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>{status?.isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
-                  </TooltipContent>
-                </Tooltip>
-
-                <ListDropdown
-                  albumId={albumId}
-                  userId={userId}
-                  onOpenChange={(open) => {
-                    setOpenListMenuActivityId((prev) =>
-                      open ? activity.id : prev === activity.id ? null : prev,
-                    );
-                  }}
-                />
-              </div>
-            </TooltipProvider>
-          </div>
-        )}
-      </a>
-    );
-  };
-
-  const renderListTile = (activity: Activity) => {
-    const handleActivityClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-      if (e.metaKey || e.ctrlKey) return;
-      e.preventDefault();
-      if (activity.lists) {
-        navigate(`/list/${activity.lists.id}`);
-      }
-    };
-
-    return (
-      <a
-        key={activity.id}
-        href={activity.lists ? `/list/${activity.lists.id}` : "#"}
-        onClick={handleActivityClick}
-        className="block cursor-pointer hover:bg-hover-overlay transition-colors duration-500 ease-in-out rounded-none border border-border -mr-[1px] -mb-[1px] px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 shadow-none gradient-border-grid hover:z-10 focus-within:z-10"
-      >
-        <div className="max-w-32 sm:max-w-36 md:max-w-40 mx-auto">
-          <div className="aspect-square bg-muted mb-3 overflow-hidden">
-            {activity.listArtworkUrl ? (
-              <img
-                src={activity.listArtworkUrl}
-                alt={activity.lists?.title || "List"}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                <Disc size={48} />
-              </div>
-            )}
-          </div>
-          <div className="space-y-1 text-center">
-            <p className="text-xs md:text-sm text-muted-foreground">
-              {activity.listAlbumCount} {activity.listAlbumCount === 1 ? 'album' : 'albums'}
-            </p>
-            <p className="text-sm md:text-base font-medium truncate">{activity.lists?.title}</p>
-            <p className="text-xs md:text-sm text-muted-foreground truncate">
-              {activity.profiles.username}
-            </p>
-          </div>
-        </div>
-      </a>
-    );
-  };
-
   const renderEmptyState = (message: string) => (
-    <div className="py-8 text-center text-muted-foreground">
+    <div className="py-16 text-center text-muted-foreground">
       {message}
     </div>
   );
 
-  const activeTab = currentTab || "currents";
+  const handleListClick = (listId: string) => (e: React.MouseEvent) => {
+    if ((e as React.MouseEvent).metaKey || (e as React.MouseEvent).ctrlKey) return;
+    e.preventDefault();
+    navigate(`/list/${listId}`);
+  };
 
+  const handleAvatarClick = (username: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    navigate(`/u/${username}`);
+  };
 
   return (
-    <div className="p-8">
-      <Tabs value={activeTab} onValueChange={updateTab} className="w-full">
-        <div className="flex justify-center mb-6">
-          <TabsList>
-            <TabsTrigger value="currents">Currents</TabsTrigger>
-            <TabsTrigger value="favorites">Favorites</TabsTrigger>
-            <TabsTrigger value="lists">Lists</TabsTrigger>
-          </TabsList>
+    <div>
+      {!hasFollows ? (
+        renderEmptyState("Follow people to see activity in your feed")
+      ) : albumActivities.length === 0 && listActivities.length === 0 ? (
+        renderEmptyState("No activity from people you follow yet")
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {/* Album tiles */}
+          {albumActivities.map((activity) => (
+            <FeedAlbumTile
+              key={activity.id}
+              albumId={activity.albums!.id}
+              albumTitle={activity.albums!.album_title}
+              artistName={activity.albums!.artist_name}
+              year={activity.albums!.year}
+              artworkUrl={activity.albums!.artwork_url}
+              slug={activity.albums!.slug}
+              username={activity.profiles.username}
+              userAvatarUrl={activity.profiles.avatar_url}
+              userId={activity.profiles.id}
+            />
+          ))}
+
+          {/* List tiles */}
+          {listActivities.map((activity) => (
+            <a
+              key={activity.id}
+              href={`/list/${activity.lists!.id}`}
+              onClick={handleListClick(activity.lists!.id)}
+              className="block group"
+            >
+              <div className="aspect-square bg-tile-surface p-6 sm:p-8 md:p-10 transition-colors duration-300 group-hover:bg-tile-surface/80">
+                <div className="aspect-square w-full shadow-lg shadow-foreground/10">
+                  {activity.listArtworkUrl ? (
+                    <img
+                      src={activity.listArtworkUrl}
+                      alt={activity.lists?.title || "List"}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-background flex items-center justify-center text-muted-foreground">
+                      <Disc className="w-12 h-12" />
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div className="flex items-start justify-between gap-2 pt-3 px-1">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium truncate">{activity.lists?.title}</p>
+                  <p className="text-sm text-muted-foreground truncate">
+                    {activity.listAlbumCount} {activity.listAlbumCount === 1 ? 'album' : 'albums'}
+                  </p>
+                </div>
+                <button
+                  onClick={handleAvatarClick(activity.profiles.username)}
+                  className="flex-shrink-0 hover:opacity-80 transition-opacity"
+                >
+                  <Avatar className="w-6 h-6">
+                    {activity.profiles.avatar_url && <AvatarImage src={activity.profiles.avatar_url} />}
+                    <AvatarFallback className="text-[10px]">
+                      {activity.profiles.username?.[0]?.toUpperCase() || "U"}
+                    </AvatarFallback>
+                  </Avatar>
+                </button>
+              </div>
+            </a>
+          ))}
         </div>
-
-        <TabsContent value="currents">
-          {!hasFollows ? (
-            renderEmptyState("Follow people to see their currents")
-          ) : currentActivities.length === 0 ? (
-            renderEmptyState("No current albums from people you follow.")
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-              {currentActivities.map(renderAlbumTile)}
-            </div>
-          )}
-        </TabsContent>
-
-        <TabsContent value="favorites">
-          {!hasFollows ? (
-            renderEmptyState("Follow people to see their favorites")
-          ) : favoriteActivities.length === 0 ? (
-            renderEmptyState("No favorite albums from people you follow.")
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-              {favoriteActivities.map(renderAlbumTile)}
-            </div>
-          )}
-        </TabsContent>
-
-        <TabsContent value="lists">
-          {!hasFollows ? (
-            renderEmptyState("Follow people to see their lists")
-          ) : listActivities.length === 0 ? (
-            renderEmptyState("No lists from people you follow.")
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0">
-              {listActivities.map(renderListTile)}
-            </div>
-          )}
-        </TabsContent>
-
-      </Tabs>
+      )}
     </div>
   );
 };

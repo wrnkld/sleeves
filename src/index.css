@@ -37,6 +37,7 @@ All colors MUST be HSL.
     --ring: 222.2 84% 4.9%;
     
     --hover-overlay: 210 40% 98%;
+    --tile-surface: 210 20% 96%;
 
     --radius: 0.375rem;
 
@@ -87,6 +88,7 @@ All colors MUST be HSL.
     --ring: 213 27% 84%;
     
     --hover-overlay: 222 47% 8%;
+    --tile-surface: 217 33% 14%;
     --sidebar-background: 222 47% 8%;
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 217 91% 60%;
