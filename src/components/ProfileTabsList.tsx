@@ -1,12 +1,24 @@
-import { TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PillTabsList, PillTabsTrigger } from "@/components/ui/pill-tabs";
 import { cn } from "@/lib/utils";
 
-export default function ProfileTabsList({ className }: { className?: string }) {
+interface ProfileTabsListProps {
+  className?: string;
+  value: string;
+  onValueChange: (value: string) => void;
+}
+
+export default function ProfileTabsList({ className, value, onValueChange }: ProfileTabsListProps) {
   return (
-    <TabsList className={cn(className)}>
-      <TabsTrigger value="currents">Currents</TabsTrigger>
-      <TabsTrigger value="favorites">Favorites</TabsTrigger>
-      <TabsTrigger value="lists">Lists</TabsTrigger>
-    </TabsList>
+    <PillTabsList className={cn(className)}>
+      <PillTabsTrigger value="currents" isActive={value === "currents"} onClick={() => onValueChange("currents")}>
+        Currents
+      </PillTabsTrigger>
+      <PillTabsTrigger value="favorites" isActive={value === "favorites"} onClick={() => onValueChange("favorites")}>
+        Favorites
+      </PillTabsTrigger>
+      <PillTabsTrigger value="lists" isActive={value === "lists"} onClick={() => onValueChange("lists")}>
+        Lists
+      </PillTabsTrigger>
+    </PillTabsList>
   );
 }

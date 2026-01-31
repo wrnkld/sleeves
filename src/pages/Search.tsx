@@ -8,7 +8,7 @@ import ProfileAlbumGrid from "@/components/ProfileAlbumGrid";
 import ArtistGrid from "@/components/ArtistGrid";
 import ListGrid from "@/components/ListGrid";
 import PeopleGrid from "@/components/PeopleGrid";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PillTabs, PillTabsList, PillTabsTrigger, PillTabsContent } from "@/components/ui/pill-tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import FullScreenLoader from "@/components/FullScreenLoader";
@@ -313,7 +313,7 @@ const Search = () => {
 
   return (
     <div className="p-8">
-      <Tabs value={currentTab} onValueChange={(value) => {
+      <PillTabs value={currentTab} onValueChange={(value) => {
         setSearchParams(prev => {
           const next = new URLSearchParams(prev);
           next.set("tab", value);
@@ -324,26 +324,26 @@ const Search = () => {
           <h1 className="text-2xl font-bold text-center md:text-left">Results for "{query}"</h1>
 
           <div className="md:justify-self-center">
-            <TabsList className="mb-0">
-              <TabsTrigger value="albums">Albums</TabsTrigger>
-              <TabsTrigger value="artists">Artists</TabsTrigger>
-              <TabsTrigger value="lists">Lists</TabsTrigger>
-              <TabsTrigger value="people">People</TabsTrigger>
-            </TabsList>
+            <PillTabsList>
+              <PillTabsTrigger value="albums">Albums</PillTabsTrigger>
+              <PillTabsTrigger value="artists">Artists</PillTabsTrigger>
+              <PillTabsTrigger value="lists">Lists</PillTabsTrigger>
+              <PillTabsTrigger value="people">People</PillTabsTrigger>
+            </PillTabsList>
           </div>
 
           <div className="hidden md:block" aria-hidden="true" />
         </div>
 
-        <TabsContent value="albums" className="mt-6">
+        <PillTabsContent value="albums">
           <SearchAlbumsTab
             loading={loading}
             showSearchLoader={showSearchLoader}
             albumResults={albumResults}
           />
-        </TabsContent>
+        </PillTabsContent>
 
-        <TabsContent value="artists" className="mt-6">
+        <PillTabsContent value="artists">
           {loading ? (
             showSearchLoader ? (
               <FullScreenLoader className="py-2" />
@@ -363,9 +363,9 @@ const Search = () => {
               onArtistClick={handleArtistClick}
             />
           )}
-        </TabsContent>
+        </PillTabsContent>
 
-        <TabsContent value="lists" className="mt-6">
+        <PillTabsContent value="lists">
           {loading ? (
             showSearchLoader ? (
               <FullScreenLoader className="py-2" />
@@ -380,9 +380,9 @@ const Search = () => {
               emptyMessage="No lists found"
             />
           )}
-        </TabsContent>
+        </PillTabsContent>
 
-        <TabsContent value="people" className="mt-6">
+        <PillTabsContent value="people">
           {loading ? (
             showSearchLoader ? (
               <FullScreenLoader className="py-2" />
@@ -396,8 +396,8 @@ const Search = () => {
               currentUserId={currentUserId}
             />
           )}
-        </TabsContent>
-      </Tabs>
+        </PillTabsContent>
+      </PillTabs>
     </div>
   );
 };
