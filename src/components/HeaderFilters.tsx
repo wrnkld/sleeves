@@ -1,9 +1,9 @@
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { Rss, Star } from "lucide-react";
+import { Activity, Star } from "lucide-react";
 
 const filters = [
-  { label: "Feed", href: "/feed", icon: Rss },
+  { label: "Feed", href: "/feed", icon: Activity },
   { label: "Featured", href: "/feed?tab=featured", icon: Star },
 ];
 
