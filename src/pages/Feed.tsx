@@ -213,7 +213,7 @@ const Feed = () => {
               className="block group"
             >
               <div className="aspect-square bg-tile-surface p-8 sm:p-10 md:p-12 lg:p-14 transition-colors duration-300 group-hover:bg-tile-surface/80">
-                <div className="aspect-square w-full shadow-lg shadow-foreground/10">
+                <div className="aspect-square w-full">
                   {activity.listArtworkUrl ? (
                     <img
                       src={activity.listArtworkUrl}

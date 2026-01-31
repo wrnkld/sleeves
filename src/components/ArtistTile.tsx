@@ -33,8 +33,8 @@ const ArtistTile = ({
     >
       {/* Grey square container with generous padding */}
       <div className="aspect-square bg-tile-surface p-8 sm:p-10 md:p-12 lg:p-14 transition-colors duration-300 group-hover:bg-tile-surface/80">
-        {/* Artist artwork with shadow */}
-        <div className="aspect-square w-full shadow-lg shadow-foreground/10">
+        {/* Artist artwork */}
+        <div className="aspect-square w-full">
           {artworkUrl ? (
             <img
               src={artworkUrl}
