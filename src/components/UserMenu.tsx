@@ -6,11 +6,10 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Moon, Sun } from "lucide-react";
+import { User, Settings, Moon, Sun, LogOut } from "lucide-react";
 import { toast } from "sonner";
 
 interface UserMenuProps {
@@ -46,59 +45,35 @@ const UserMenu = ({ username, avatarUrl, email }: UserMenuProps) => {
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">
-          Profile
-        </DropdownMenuLabel>
         <DropdownMenuItem asChild>
-          <Link to={`/u/${username}?tab=currents`} className="cursor-pointer">
-            Currents
+          <Link to={`/u/${username}`} className="flex items-center gap-2 cursor-pointer">
+            <User className="w-4 h-4" />
+            View profile
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link to={`/u/${username}?tab=favorites`} className="cursor-pointer">
-            Favorites
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link to={`/u/${username}?tab=lists`} className="cursor-pointer">
-            Lists
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link to={`/u/${username}?tab=followers`} className="cursor-pointer">
-            Followers
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link to={`/u/${username}?tab=following`} className="cursor-pointer">
-            Following
-          </Link>
-        </DropdownMenuItem>
-        
-        <DropdownMenuSeparator />
-        
-        <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">
-          Settings
-        </DropdownMenuLabel>
-        <DropdownMenuItem asChild>
-          <Link to={`/u/${username}?edit=true`} className="cursor-pointer">
+          <Link to={`/u/${username}?edit=true`} className="flex items-center gap-2 cursor-pointer">
+            <Settings className="w-4 h-4" />
             Edit profile
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={toggleTheme} className="cursor-pointer">
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={toggleTheme} className="flex items-center gap-2 cursor-pointer">
           {theme === "dark" ? (
             <>
-              <Sun className="w-4 h-4 mr-2" />
+              <Sun className="w-4 h-4" />
               Light mode
             </>
           ) : (
             <>
-              <Moon className="w-4 h-4 mr-2" />
+              <Moon className="w-4 h-4" />
               Dark mode
             </>
           )}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer">
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={handleSignOut} className="flex items-center gap-2 cursor-pointer text-destructive">
+          <LogOut className="w-4 h-4" />
           Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>
