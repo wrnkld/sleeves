@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import AlbumGrid from "@/components/AlbumGrid";
+import ProfileAlbumGrid from "@/components/ProfileAlbumGrid";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -17,7 +17,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { useProfileAlbumActions } from "@/hooks/useProfileAlbumActions";
+
 import { listTitleSchema, validateInput, isValidationError } from "@/lib/validation";
 import { getAvatarColor } from "@/lib/avatar-utils";
 
@@ -58,7 +58,6 @@ const List = () => {
   const dragTargetIndex = useRef<number | null>(null);
   const isDragging = useRef<boolean>(false);
   const showLoader = useStableLoading(loading);
-  const { userId, statuses, toggleFavorite, toggleCurrent } = useProfileAlbumActions(albums);
 
   // Set document title
   useDocumentTitle(list?.title || null);
@@ -328,21 +327,9 @@ const List = () => {
         </div>
       </div>
 
-      <AlbumGrid 
+      <ProfileAlbumGrid 
         albums={albums}
-        onAlbumClick={(slug, e) => navigate(`/album/${slug}`)}
         emptyMessage="No albums yet"
-        showQuickActions={!!userId}
-        albumStatuses={statuses}
-        onToggleFavorite={toggleFavorite}
-        onToggleCurrent={toggleCurrent}
-        userId={userId || undefined}
-        onAlbumRemovedFromList={(listId, albumId) => {
-          // If the album was removed from THIS list, remove it from local state immediately
-          if (listId === id) {
-            setAlbums(prev => prev.filter(a => a.id !== albumId));
-          }
-        }}
       />
 
       {/* Edit Dialog */}
