@@ -20,7 +20,7 @@ const HeaderFilters = () => {
   };
 
   return (
-    <nav className="inline-flex h-10 items-center justify-center rounded-full bg-muted p-1">
+    <nav className="inline-flex h-10 items-center justify-center rounded-md bg-muted p-1">
       {filters.map((filter) => {
         const isActive = getIsActive(filter);
         
@@ -29,7 +29,7 @@ const HeaderFilters = () => {
             key={filter.label}
             to={filter.href}
             className={cn(
-              "inline-flex items-center justify-center whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-all",
+              "inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium transition-all",
               isActive 
                 ? "bg-background text-foreground shadow-sm" 
                 : "text-muted-foreground hover:text-foreground"
