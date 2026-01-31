@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { fetchListDetails } from "@/lib/list-utils";
 import { usernameSchema, profileNameSchema, validateInput, isValidationError } from "@/lib/validation";
 import { getAvatarColor } from "@/lib/avatar-utils";
+import { cn } from "@/lib/utils";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import ProfileTabsList from "@/components/ProfileTabsList";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -25,7 +26,7 @@ import ReviewForm from "@/components/ReviewForm";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-
+import { Sun, Moon, Monitor } from "lucide-react";
 
 import {
   Tooltip,
@@ -652,14 +653,7 @@ const Profile = () => {
 
             {/* Desktop tabs: centered in the header row */}
             <div className="hidden md:flex md:justify-self-center md:self-start">
-              <ProfileTabsList 
-                value={searchParams.get("tab") || "currents"} 
-                onValueChange={(value) => setSearchParams(prev => {
-                  const next = new URLSearchParams(prev);
-                  next.set("tab", value);
-                  return next;
-                })}
-              />
+              <ProfileTabsList />
             </div>
             
             {/* Action buttons (right side on desktop) */}
@@ -687,14 +681,7 @@ const Profile = () => {
 
         {/* Mobile tabs: below header (mobile layout unchanged) */}
         <div className="flex justify-center mb-6 md:hidden">
-          <ProfileTabsList 
-            value={searchParams.get("tab") || "currents"} 
-            onValueChange={(value) => setSearchParams(prev => {
-              const next = new URLSearchParams(prev);
-              next.set("tab", value);
-              return next;
-            })}
-          />
+          <ProfileTabsList />
         </div>
         <TabsContent value="favorites" className="mt-6">
           <ProfileAlbumsTab
@@ -924,31 +911,43 @@ const Profile = () => {
 
                 <div>
                   <Label>Appearance</Label>
-                  <div className="flex gap-2 mt-2">
-                    <Button
+                  <div className="inline-flex h-10 items-center justify-center rounded-full bg-muted p-1 mt-2">
+                    <button
                       type="button"
-                      variant={theme === "light" ? "default" : "outline"}
-                      size="sm"
                       onClick={() => setTheme("light")}
+                      className={cn(
+                        "inline-flex items-center justify-center rounded-full p-2 transition-all",
+                        theme === "light" 
+                          ? "bg-background text-foreground shadow-sm" 
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
                     >
-                      Light
-                    </Button>
-                    <Button
+                      <Sun className="h-4 w-4" />
+                    </button>
+                    <button
                       type="button"
-                      variant={theme === "dark" ? "default" : "outline"}
-                      size="sm"
                       onClick={() => setTheme("dark")}
+                      className={cn(
+                        "inline-flex items-center justify-center rounded-full p-2 transition-all",
+                        theme === "dark" 
+                          ? "bg-background text-foreground shadow-sm" 
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
                     >
-                      Dark
-                    </Button>
-                    <Button
+                      <Moon className="h-4 w-4" />
+                    </button>
+                    <button
                       type="button"
-                      variant={theme === "system" ? "default" : "outline"}
-                      size="sm"
                       onClick={() => setTheme("system")}
+                      className={cn(
+                        "inline-flex items-center justify-center rounded-full p-2 transition-all",
+                        theme === "system" 
+                          ? "bg-background text-foreground shadow-sm" 
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
                     >
-                      System
-                    </Button>
+                      <Monitor className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
 
