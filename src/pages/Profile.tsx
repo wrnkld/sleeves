@@ -13,8 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import AlbumGrid from "@/components/AlbumGrid";
-import AlbumCard from "@/components/AlbumCard";
+import ProfileAlbumGrid from "@/components/ProfileAlbumGrid";
 import ListCard from "@/components/ListCard";
 import ReviewGrid from "@/components/ReviewGrid";
 import FollowButton from "@/components/FollowButton";
@@ -25,7 +24,7 @@ import ReviewForm from "@/components/ReviewForm";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { useProfileAlbumActions } from "@/hooks/useProfileAlbumActions";
+
 import { ListPlus, UserPen, LogOut, Moon, Check } from "lucide-react";
 import {
   Tooltip,
@@ -81,53 +80,15 @@ interface Review {
  */
 const ProfileAlbumsTab = ({
   albums,
-  onAlbumClick,
   emptyMessage,
-  tabType,
-  onFavoriteRemoved,
-  onCurrentRemoved,
 }: {
   albums: Album[];
-  onAlbumClick: (slug: string) => void;
   emptyMessage: string;
-  tabType: "favorites" | "current";
-  onFavoriteRemoved?: (albumId: string) => void;
-  onCurrentRemoved?: (albumId: string) => void;
 }) => {
-  const { statuses, toggleFavorite, toggleCurrent, userId } = useProfileAlbumActions(albums);
-
-  const handleToggleFavorite = async (albumId: string): Promise<boolean> => {
-    const status = statuses.find(s => s.albumId === albumId);
-    const wasOn = status?.isFavorite ?? false;
-    const success = await toggleFavorite(albumId);
-    if (success && wasOn) {
-      // Was favorite, now removed - notify parent
-      onFavoriteRemoved?.(albumId);
-    }
-    return success;
-  };
-
-  const handleToggleCurrent = async (albumId: string): Promise<boolean> => {
-    const status = statuses.find(s => s.albumId === albumId);
-    const wasOn = status?.isCurrent ?? false;
-    const success = await toggleCurrent(albumId);
-    if (success && wasOn) {
-      // Was current, now removed - notify parent
-      onCurrentRemoved?.(albumId);
-    }
-    return success;
-  };
-
   return (
-    <AlbumGrid
+    <ProfileAlbumGrid
       albums={albums}
-      onAlbumClick={(slug, e) => onAlbumClick(slug)}
       emptyMessage={emptyMessage}
-      showQuickActions={!!userId}
-      albumStatuses={statuses}
-      onToggleFavorite={handleToggleFavorite}
-      onToggleCurrent={handleToggleCurrent}
-      userId={userId || undefined}
     />
   );
 };
@@ -766,21 +727,13 @@ const Profile = () => {
         <TabsContent value="favorites" className="mt-6">
           <ProfileAlbumsTab
             albums={favorites}
-            onAlbumClick={(slug) => navigate(`/album/${slug}`)}
             emptyMessage="No favorites yet"
-            tabType="favorites"
-            onFavoriteRemoved={(id) => setFavorites(prev => prev.filter(a => a.id !== id))}
-            onCurrentRemoved={(id) => setCurrent(prev => prev.filter(a => a.id !== id))}
           />
         </TabsContent>
         <TabsContent value="currents" className="mt-6">
           <ProfileAlbumsTab
             albums={current}
-            onAlbumClick={(slug) => navigate(`/album/${slug}`)}
             emptyMessage="No currents yet"
-            tabType="current"
-            onFavoriteRemoved={(id) => setFavorites(prev => prev.filter(a => a.id !== id))}
-            onCurrentRemoved={(id) => setCurrent(prev => prev.filter(a => a.id !== id))}
           />
         </TabsContent>
         <TabsContent value="lists" className="mt-6">
