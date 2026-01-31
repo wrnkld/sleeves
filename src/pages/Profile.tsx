@@ -26,7 +26,7 @@ import ReviewForm from "@/components/ReviewForm";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { Sun, Moon, Monitor } from "lucide-react";
+import { Sun, Moon, Monitor, LogOut } from "lucide-react";
 
 import {
   Tooltip,
@@ -659,13 +659,23 @@ const Profile = () => {
             {/* Action buttons (right side on desktop) */}
             <div className="mt-4 md:mt-0 flex flex-col items-center md:items-end gap-4 md:justify-self-end">
               {currentUserId === profile.id ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleEditProfile}
-                >
-                  Edit profile
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleEditProfile}
+                  >
+                    Edit profile
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={handleSignOut}
+                    className="h-9 w-9"
+                  >
+                    <LogOut className="h-4 w-4" />
+                  </Button>
+                </div>
               ) : currentUserId && (
                 <FollowButton
                   profileUserId={profile.id}
@@ -911,43 +921,45 @@ const Profile = () => {
 
                 <div>
                   <Label>Appearance</Label>
-                  <div className="inline-flex h-10 items-center justify-center rounded-full bg-muted p-1 mt-2">
-                    <button
-                      type="button"
-                      onClick={() => setTheme("light")}
-                      className={cn(
-                        "inline-flex items-center justify-center rounded-full p-2 transition-all",
-                        theme === "light" 
-                          ? "bg-background text-foreground shadow-sm" 
-                          : "text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      <Sun className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setTheme("dark")}
-                      className={cn(
-                        "inline-flex items-center justify-center rounded-full p-2 transition-all",
-                        theme === "dark" 
-                          ? "bg-background text-foreground shadow-sm" 
-                          : "text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      <Moon className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setTheme("system")}
-                      className={cn(
-                        "inline-flex items-center justify-center rounded-full p-2 transition-all",
-                        theme === "system" 
-                          ? "bg-background text-foreground shadow-sm" 
-                          : "text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      <Monitor className="h-4 w-4" />
-                    </button>
+                  <div className="mt-2">
+                    <div className="inline-flex h-10 items-center justify-center rounded-full bg-muted p-1">
+                      <button
+                        type="button"
+                        onClick={() => setTheme("light")}
+                        className={cn(
+                          "inline-flex items-center justify-center rounded-full p-2 transition-all",
+                          theme === "light" 
+                            ? "bg-background text-foreground shadow-sm" 
+                            : "text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        <Sun className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTheme("dark")}
+                        className={cn(
+                          "inline-flex items-center justify-center rounded-full p-2 transition-all",
+                          theme === "dark" 
+                            ? "bg-background text-foreground shadow-sm" 
+                            : "text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        <Moon className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTheme("system")}
+                        className={cn(
+                          "inline-flex items-center justify-center rounded-full p-2 transition-all",
+                          theme === "system" 
+                            ? "bg-background text-foreground shadow-sm" 
+                            : "text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        <Monitor className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
                 </div>
 
