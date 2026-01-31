@@ -214,38 +214,40 @@ const Album = () => {
   return (
     <div className={`transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
       {/* Header section with album info and actions */}
-      <div className="flex flex-col md:flex-row gap-6 md:gap-8 mb-8">
-        {/* Album artwork */}
-        <div className="w-48 h-48 md:w-56 md:h-56 bg-muted flex-shrink-0 mx-auto md:mx-0">
-          {album.artwork_url ? (
-            <img
-              src={album.artwork_url}
-              alt={`${album.album_title} by ${album.artist_name}`}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-              No cover
-            </div>
-          )}
+      <div className="flex flex-col md:flex-row gap-8 md:gap-12 mb-12">
+        {/* Album artwork - larger with shadow */}
+        <div className="w-64 h-64 md:w-72 md:h-72 flex-shrink-0 mx-auto md:mx-0">
+          <div className="w-full h-full shadow-xl shadow-black/15 dark:shadow-black/40">
+            {album.artwork_url ? (
+              <img
+                src={album.artwork_url}
+                alt={`${album.album_title} by ${album.artist_name}`}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full bg-muted flex items-center justify-center text-muted-foreground">
+                No cover
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Album info and actions */}
-        <div className="flex-1 flex flex-col text-center md:text-left">
-          <div className="space-y-1">
+        <div className="flex-1 flex flex-col text-center md:text-left justify-center">
+          <div className="space-y-2">
             <p 
               className="text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
               onClick={handleArtistClick}
             >
               {album.artist_name}
             </p>
-            <h1 className="text-2xl md:text-3xl font-bold">{album.album_title}</h1>
+            <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{album.album_title}</h1>
             <p className="text-sm text-muted-foreground">{album.year || "—"}</p>
           </div>
 
           {/* Action buttons */}
           {userId && (
-            <div className="mt-6">
+            <div className="mt-8">
               <TooltipProvider>
                 <div className="flex gap-2 justify-center md:justify-start">
                   <Tooltip>
@@ -254,10 +256,10 @@ const Album = () => {
                         variant="outline"
                         onClick={toggleCurrent}
                         disabled={isCurrentPending || isNavigating}
-                        className={`h-9 transition-colors ${isCurrent ? "bg-accent text-primary px-3 gap-1.5" : "w-9 bg-transparent"}`}
+                        className={`h-10 transition-colors ${isCurrent ? "bg-accent text-primary px-4 gap-2" : "w-10 bg-transparent"}`}
                       >
                         <Headphones className="w-4 h-4 flex-shrink-0" />
-                        {isCurrent && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
+                        {isCurrent && <Check className="w-4 h-4 flex-shrink-0" />}
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -271,10 +273,10 @@ const Album = () => {
                         variant="outline"
                         onClick={toggleFavorite}
                         disabled={isFavoritePending || isNavigating}
-                        className={`h-9 transition-colors ${isFavorite ? "bg-accent text-primary px-3 gap-1.5" : "w-9 bg-transparent"}`}
+                        className={`h-10 transition-colors ${isFavorite ? "bg-accent text-primary px-4 gap-2" : "w-10 bg-transparent"}`}
                       >
                         <Heart className="w-4 h-4 flex-shrink-0" />
-                        {isFavorite && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
+                        {isFavorite && <Check className="w-4 h-4 flex-shrink-0" />}
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -286,7 +288,7 @@ const Album = () => {
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="outline" size="icon" className="h-9 w-9" disabled={isNavigating}>
+                          <Button variant="outline" size="icon" className="h-10 w-10" disabled={isNavigating}>
                             <ListPlus className="w-4 h-4" />
                           </Button>
                         </DropdownMenuTrigger>
