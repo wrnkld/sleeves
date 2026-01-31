@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
 import { ensureAlbumExistsByAppleId } from "@/lib/album-utils";
@@ -15,12 +14,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import EditorialNotes from "@/components/EditorialNotes";
 import AlbumActivityFeed from "@/components/AlbumActivityFeed";
@@ -246,95 +239,79 @@ const Album = () => {
             <p className="text-sm text-muted-foreground">{album.year || "—"}</p>
           </div>
 
-          {/* Action buttons */}
+          {/* Single action menu */}
           {userId && (
             <div className="mt-8">
-              <TooltipProvider>
-                <div className="flex gap-2 justify-center">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        onClick={toggleCurrent}
-                        disabled={isCurrentPending || isNavigating}
-                        className={`h-9 transition-colors ${isCurrent ? "bg-accent text-primary px-3 gap-1.5" : "w-9 bg-transparent"}`}
-                      >
-                        <Headphones className="w-4 h-4 flex-shrink-0" />
-                        {isCurrent && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>{isCurrent ? "Remove from currents" : "Add to currents"}</p>
-                    </TooltipContent>
-                  </Tooltip>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="icon" className="h-9 w-9" disabled={isNavigating}>
+                    <ListPlus className="w-4 h-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="center" className="w-56">
+                  {/* Currents */}
+                  <DropdownMenuItem
+                    onClick={toggleCurrent}
+                    disabled={isCurrentPending}
+                    className="flex items-center justify-between"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Headphones className="w-4 h-4" />
+                      Currents
+                    </span>
+                    {isCurrent && <Check className="w-4 h-4 text-muted-foreground" />}
+                  </DropdownMenuItem>
 
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        onClick={toggleFavorite}
-                        disabled={isFavoritePending || isNavigating}
-                        className={`h-9 transition-colors ${isFavorite ? "bg-accent text-primary px-3 gap-1.5" : "w-9 bg-transparent"}`}
-                      >
-                        <Heart className="w-4 h-4 flex-shrink-0" />
-                        {isFavorite && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>{isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
-                    </TooltipContent>
-                  </Tooltip>
+                  {/* Favorites */}
+                  <DropdownMenuItem
+                    onClick={toggleFavorite}
+                    disabled={isFavoritePending}
+                    className="flex items-center justify-between"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Heart className="w-4 h-4" />
+                      Favorites
+                    </span>
+                    {isFavorite && <Check className="w-4 h-4 text-muted-foreground" />}
+                  </DropdownMenuItem>
 
-                  <DropdownMenu>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="outline" size="icon" className="h-9 w-9" disabled={isNavigating}>
-                            <ListPlus className="w-4 h-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Add to list</p>
-                      </TooltipContent>
-                    </Tooltip>
-                    <DropdownMenuContent align="center" className="w-56">
-                      <div className="px-2 py-1.5">
-                        <input
-                          type="text"
-                          placeholder="New list..."
-                          className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-                          onClick={(e) => e.stopPropagation()}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              e.preventDefault();
-                              const input = e.currentTarget;
-                              const title = input.value.trim();
-                              if (title) {
-                                handleCreateList(title);
-                                input.value = "";
-                              }
-                            }
-                          }}
-                        />
-                      </div>
-                      {userLists.length > 0 && <DropdownMenuSeparator />}
-                      {userLists.map((list) => (
-                        <DropdownMenuItem
-                          key={list.id}
-                          onClick={() => handleAddToList(list.id, list.containsAlbum)}
-                          className="flex items-center justify-between"
-                        >
-                          <span>{list.title}</span>
-                          {list.containsAlbum && (
-                            <Check className="w-4 h-4 text-muted-foreground" />
-                          )}
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-              </TooltipProvider>
+                  <DropdownMenuSeparator />
+
+                  {/* New list input */}
+                  <div className="px-2 py-1.5">
+                    <input
+                      type="text"
+                      placeholder="New list..."
+                      className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+                      onClick={(e) => e.stopPropagation()}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          const input = e.currentTarget;
+                          const title = input.value.trim();
+                          if (title) {
+                            handleCreateList(title);
+                            input.value = "";
+                          }
+                        }
+                      }}
+                    />
+                  </div>
+
+                  {/* Existing lists */}
+                  {userLists.length > 0 && <DropdownMenuSeparator />}
+                  {userLists.map((list) => (
+                    <DropdownMenuItem
+                      key={list.id}
+                      onClick={() => handleAddToList(list.id, list.containsAlbum)}
+                      className="flex items-center justify-between"
+                    >
+                      <span>{list.title}</span>
+                      {list.containsAlbum && <Check className="w-4 h-4 text-muted-foreground" />}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           )}
         </div>
