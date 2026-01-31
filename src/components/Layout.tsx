@@ -140,8 +140,8 @@ const Layout = ({ children }: LayoutProps) => {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur">
-        <div className="flex items-center justify-between h-14 px-6 lg:px-12">
+      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border">
+        <div className="flex items-center justify-between h-16 px-6 lg:px-12">
           {/* Left: Logo + Filters */}
           <div className="flex items-center gap-6">
             <Link 

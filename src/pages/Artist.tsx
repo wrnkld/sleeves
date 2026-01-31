@@ -7,13 +7,6 @@ import AlbumGrid from "@/components/AlbumGrid";
 import { useToast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { Button } from "@/components/ui/button";
-import { CalendarArrowDown, CalendarArrowUp } from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useQuickAlbumActions } from "@/hooks/useQuickAlbumActions";
@@ -149,35 +142,21 @@ const Artist = () => {
   );
 
   const sortButton = (
-    <TooltipProvider delayDuration={300}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => setSearchParams(prev => {
-              const next = new URLSearchParams(prev);
-              if (sortNewestFirst) {
-                next.set("sort", "oldest");
-              } else {
-                next.delete("sort");
-              }
-              return next;
-            })}
-            className="h-8 w-8 rounded-lg"
-          >
-            {sortNewestFirst ? (
-              <CalendarArrowDown className="w-4 h-4" />
-            ) : (
-              <CalendarArrowUp className="w-4 h-4" />
-            )}
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent>
-          <p>{sortNewestFirst ? "Oldest first" : "Newest first"}</p>
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={() => setSearchParams(prev => {
+        const next = new URLSearchParams(prev);
+        if (sortNewestFirst) {
+          next.set("sort", "oldest");
+        } else {
+          next.delete("sort");
+        }
+        return next;
+      })}
+    >
+      {sortNewestFirst ? "Oldest first" : "Newest first"}
+    </Button>
   );
 
   return (
