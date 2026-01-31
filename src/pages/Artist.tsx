@@ -9,7 +9,6 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { Button } from "@/components/ui/button";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
-import { useQuickAlbumActions } from "@/hooks/useQuickAlbumActions";
 
 const Artist = () => {
   const { slug } = useParams();
@@ -35,8 +34,6 @@ const Artist = () => {
     });
   }, [albums, sortNewestFirst]);
 
-  // Quick actions hook for favorite/current buttons — single source of truth
-  const { userId, statuses, toggleFavorite, toggleCurrent, getDbAlbumId, dbAlbumMap } = useQuickAlbumActions(albums);
   
   useEffect(() => {
     if (slug) {
@@ -131,13 +128,6 @@ const Artist = () => {
         slug: generateClientAlbumSlug(album.artistName, album.albumTitle),
       }))}
       onAlbumClick={handleAlbumClick}
-      showQuickActions={!!userId}
-      albumStatuses={statuses}
-      onToggleFavorite={toggleFavorite}
-      onToggleCurrent={toggleCurrent}
-      userId={userId || undefined}
-      dbAlbumIdMap={dbAlbumMap}
-      getDbAlbumId={getDbAlbumId}
     />
   );
 
