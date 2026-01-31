@@ -1,17 +1,13 @@
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useState, useCallback, useMemo } from "react";
-import { useTheme } from "next-themes";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchListDetails } from "@/lib/list-utils";
 import { usernameSchema, profileNameSchema, validateInput, isValidationError } from "@/lib/validation";
-import { getAvatarColor } from "@/lib/avatar-utils";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import ProfileTabsList from "@/components/ProfileTabsList";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import AlbumGrid from "@/components/AlbumGrid";
 import AlbumCard from "@/components/AlbumCard";
@@ -20,19 +16,13 @@ import ReviewGrid from "@/components/ReviewGrid";
 import FollowButton from "@/components/FollowButton";
 import CreateListDialog from "@/components/CreateListDialog";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
-import { FollowersModal } from "@/components/FollowersModal";
+import FollowersTab from "@/components/FollowersTab";
 import ReviewForm from "@/components/ReviewForm";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useProfileAlbumActions } from "@/hooks/useProfileAlbumActions";
-import { ListPlus, UserPen, LogOut, Moon, Check } from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { ListPlus } from "lucide-react";
 import { toast } from "sonner";
 
 interface Profile {
@@ -151,7 +141,7 @@ const Profile = () => {
   const { username } = useParams();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { theme, setTheme } = useTheme();
+  
   const [profile, setProfile] = useState<Profile | null>(null);
   const [favorites, setFavorites] = useState<Album[]>([]);
   const [current, setCurrent] = useState<Album[]>([]);
@@ -172,8 +162,6 @@ const Profile = () => {
   const [editedLastName, setEditedLastName] = useState("");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [followersModalOpen, setFollowersModalOpen] = useState(false);
-  const [followersModalType, setFollowersModalType] = useState<"followers" | "following">("followers");
   const [editReviewOpen, setEditReviewOpen] = useState(false);
   const [editingReview, setEditingReview] = useState<Review | null>(null);
   const [showReviewDeleteConfirm, setShowReviewDeleteConfirm] = useState(false);
@@ -639,129 +627,18 @@ const Profile = () => {
       next.set("tab", value);
       return next;
     })}>
-      <div className="p-4 md:p-8">
-        <div className="mb-8">
-          {/* Mobile: stacked centered layout, Desktop: avatar/info | tabs | actions on one row */}
-          <div className="flex flex-col items-center text-center md:grid md:grid-cols-[1fr_auto_1fr] md:items-start md:text-left md:gap-6 mb-4">
-            <div className="flex flex-col items-center md:flex-row md:items-start gap-4 md:justify-self-start">
-              <Avatar className="w-24 h-24 md:w-20 md:h-20">
-                {profile.avatar_url && <AvatarImage src={profile.avatar_url} />}
-                <AvatarFallback className={`text-2xl text-white ${getAvatarColor(profile.id)}`}>
-                  {profile.username[0].toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <div>
-                <h1 className="text-2xl font-bold mb-2">
-                  {(() => {
-                    const realName = [profile.first_name, profile.last_name].filter(Boolean).join(" ");
-                    return realName ? (
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <span className="cursor-default">{profile.username}</span>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>{realName}</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    ) : (
-                      profile.username
-                    );
-                  })()}
-                </h1>
-                <div className="flex gap-4 text-sm text-muted-foreground justify-center md:justify-start">
-                  <button
-                    onClick={() => { setFollowersModalType("followers"); setFollowersModalOpen(true); }}
-                    className="hover:text-foreground transition-colors"
-                  >
-                    <strong className="font-semibold text-foreground">{followerCount}</strong> followers
-                  </button>
-                  <button 
-                    onClick={() => { setFollowersModalType("following"); setFollowersModalOpen(true); }}
-                    className="hover:text-foreground transition-colors"
-                  >
-                    <strong className="font-semibold text-foreground">{followingCount}</strong> following
-                  </button>
-                </div>
-                {profile.bio && <p className="mt-2">{profile.bio}</p>}
-              </div>
-            </div>
-
-            {/* Desktop tabs: centered in the header row */}
-            <div className="hidden md:flex md:justify-self-center md:self-start">
-              <ProfileTabsList />
-            </div>
-            
-            {/* Action buttons (right side on desktop) */}
-            <div className="mt-4 md:mt-0 flex flex-col items-center md:items-end gap-4 md:justify-self-end">
-              {currentUserId === profile.id ? (
-                <TooltipProvider>
-                  <div className="flex gap-2 justify-center">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          onClick={handleEditProfile}
-                        >
-                          <UserPen className="w-4 h-4" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Edit profile</p>
-                      </TooltipContent>
-                    </Tooltip>
-                    
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                          className={theme === "dark" ? "bg-accent w-auto px-2 gap-1" : ""}
-                        >
-                          <Moon className="w-4 h-4" />
-                          {theme === "dark" && <Check className="w-3 h-3" />}
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>{theme === "dark" ? "Light mode" : "Dark mode"}</p>
-                      </TooltipContent>
-                    </Tooltip>
-                    
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          onClick={handleSignOut}
-                        >
-                          <LogOut className="w-4 h-4" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Sign out</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </div>
-                </TooltipProvider>
-              ) : currentUserId && (
-                <FollowButton
-                  profileUserId={profile.id}
-                  currentUserId={currentUserId}
-                  initialIsFollowing={isFollowing}
-                  onFollowChange={refetchFollowState}
-                />
-              )}
-              
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile tabs: below header (mobile layout unchanged) */}
-        <div className="flex justify-center mb-6 md:hidden">
-          <ProfileTabsList />
+      <div>
+        {/* Simple header: username left, follow button right (for other profiles) */}
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-lg font-medium">{profile.username}</h1>
+          {currentUserId && currentUserId !== profile.id && (
+            <FollowButton
+              profileUserId={profile.id}
+              currentUserId={currentUserId}
+              initialIsFollowing={isFollowing}
+              onFollowChange={refetchFollowState}
+            />
+          )}
         </div>
         <TabsContent value="favorites" className="mt-6">
           <ProfileAlbumsTab
@@ -831,6 +708,24 @@ const Profile = () => {
               ))}
             </div>
           )}
+        </TabsContent>
+        
+        <TabsContent value="followers" className="mt-6">
+          <FollowersTab
+            profileUserId={profile.id}
+            type="followers"
+            currentUserId={currentUserId}
+            onFollowChange={refetchFollowState}
+          />
+        </TabsContent>
+        
+        <TabsContent value="following" className="mt-6">
+          <FollowersTab
+            profileUserId={profile.id}
+            type="following"
+            currentUserId={currentUserId}
+            onFollowChange={refetchFollowState}
+          />
         </TabsContent>
 
       {/* Create List Dialog */}
@@ -1085,15 +980,6 @@ const Profile = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Followers/Following Modal */}
-      <FollowersModal
-        open={followersModalOpen}
-        onOpenChange={setFollowersModalOpen}
-        profileUserId={profile.id}
-        type={followersModalType}
-        currentUserId={currentUserId}
-        onFollowChange={refetchFollowState}
-      />
       </div>
     </Tabs>
   );
