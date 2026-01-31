@@ -1,4 +1,4 @@
-import ListCard from "./ListCard";
+import ListTile from "./ListTile";
 
 interface List {
   id: string;
@@ -25,17 +25,15 @@ const ListGrid = ({ lists, showOwner = false, onListClick, emptyMessage = "No li
   }
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0 -mt-[1px]">
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
       {lists.map((list) => (
-        <ListCard
+        <ListTile
           key={list.id}
           id={list.id}
           title={list.title}
           artworkUrl={list.artwork_url}
           albumCount={list.album_count}
           ownerUsername={showOwner ? list.profiles?.username : undefined}
-          href={`/list/${list.id}`}
-          onClick={(e) => onListClick?.(list.id, e)}
         />
       ))}
     </div>

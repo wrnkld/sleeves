@@ -4,7 +4,7 @@ import { searchAlbums, searchArtists, AlbumSearchResult, ArtistSearchResult } fr
 import { supabase } from "@/integrations/supabase/client";
 import { createOrNavigateToAlbum, generateClientAlbumSlug, generateClientArtistSlug } from "@/lib/album-utils";
 import { fetchListDetails } from "@/lib/list-utils";
-import AlbumGrid from "@/components/AlbumGrid";
+import ProfileAlbumGrid from "@/components/ProfileAlbumGrid";
 import ArtistGrid from "@/components/ArtistGrid";
 import ListGrid from "@/components/ListGrid";
 import PeopleGrid from "@/components/PeopleGrid";
@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
-import { useQuickAlbumActions } from "@/hooks/useQuickAlbumActions";
+
 
 interface ListResult {
   id: string;
@@ -34,21 +34,17 @@ interface PersonResult {
 }
 
 /**
- * SearchAlbumsTab component with quick actions
+ * SearchAlbumsTab component with new tile style
  */
 const SearchAlbumsTab = ({
   loading,
   showSearchLoader,
   albumResults,
-  onAlbumClick,
 }: {
   loading: boolean;
   showSearchLoader: boolean;
   albumResults: AlbumSearchResult[];
-  onAlbumClick: (albumId: string, e: React.MouseEvent) => void;
 }) => {
-  const { statuses, toggleFavorite, toggleCurrent, userId, dbAlbumMap, getDbAlbumId } = useQuickAlbumActions(albumResults);
-
   if (loading) {
     return showSearchLoader ? (
       <FullScreenLoader className="py-2" />
@@ -58,24 +54,16 @@ const SearchAlbumsTab = ({
   }
 
   return (
-    <AlbumGrid
+    <ProfileAlbumGrid
       albums={albumResults.map((album) => ({
         id: album.appleId,
         album_title: album.albumTitle,
         artist_name: album.artistName,
         year: album.year,
         artwork_url: album.artworkUrl,
-        apple_music_id: album.appleId,
         slug: generateClientAlbumSlug(album.artistName, album.albumTitle),
       }))}
-      onAlbumClick={onAlbumClick}
-      showQuickActions={!!userId}
-      albumStatuses={statuses}
-      onToggleFavorite={toggleFavorite}
-      onToggleCurrent={toggleCurrent}
-      userId={userId || undefined}
-      dbAlbumIdMap={dbAlbumMap}
-      getDbAlbumId={getDbAlbumId}
+      emptyMessage="No albums found"
     />
   );
 };
@@ -352,7 +340,6 @@ const Search = () => {
             loading={loading}
             showSearchLoader={showSearchLoader}
             albumResults={albumResults}
-            onAlbumClick={handleAlbumClick}
           />
         </TabsContent>
 

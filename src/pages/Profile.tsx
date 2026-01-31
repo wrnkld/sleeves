@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import ProfileAlbumGrid from "@/components/ProfileAlbumGrid";
+import ListTile from "@/components/ListTile";
 import ListCard from "@/components/ListCard";
 import ReviewGrid from "@/components/ReviewGrid";
 import FollowButton from "@/components/FollowButton";
@@ -737,49 +738,37 @@ const Profile = () => {
           />
         </TabsContent>
         <TabsContent value="lists" className="mt-6">
-          {lists.length === 0 ? (
+          {lists.length === 0 && currentUserId !== profile.id ? (
             <div className="text-center py-8">
               <p className="text-muted-foreground">No lists yet</p>
-              {currentUserId === profile.id && (
-                <Button
-                  variant="outline"
-                  size="xs"
-                  onClick={() => setCreateListOpen(true)}
-                  className="mt-3"
-                >
-                  New
-                </Button>
-              )}
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0 -mt-[1px]">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
               {/* Add List card - only for own profile */}
               {currentUserId === profile.id && (
                 <button
                   type="button"
                   onClick={() => setCreateListOpen(true)}
-                  className="block cursor-pointer hover:bg-hover-overlay transition-colors duration-500 ease-in-out px-4 py-8 sm:px-6 sm:py-10 md:py-16 md:px-10 bg-background text-left border border-border -mr-[1px] -mb-[1px] gradient-border-grid hover:z-10 focus-within:z-10"
+                  className="block group text-left"
                 >
-                  <div className="aspect-square bg-muted mx-auto mb-3 max-w-32 sm:max-w-36 md:max-w-40 flex items-center justify-center text-foreground">
-                    <ListPlus className="w-5 h-5" />
+                  <div className="aspect-square bg-tile-surface p-8 sm:p-10 md:p-12 lg:p-14 transition-colors duration-300 group-hover:bg-tile-surface/80">
+                    <div className="aspect-square w-full bg-background shadow-lg shadow-foreground/10 flex items-center justify-center text-muted-foreground">
+                      <ListPlus className="w-12 h-12" />
+                    </div>
                   </div>
-                  <div className="space-y-1 text-center">
-                    <p className="text-xs md:text-sm text-muted-foreground">&nbsp;</p>
-                    <p className="text-sm md:text-base font-medium truncate">New list</p>
-                    <p className="text-xs md:text-sm text-muted-foreground">&nbsp;</p>
+                  <div className="pt-3 px-1">
+                    <p className="text-sm font-medium truncate">New list</p>
+                    <p className="text-sm text-muted-foreground truncate">&nbsp;</p>
                   </div>
                 </button>
               )}
               {lists.map((list) => (
-                <ListCard
+                <ListTile
                   key={list.id}
                   id={list.id}
                   title={list.title}
                   artworkUrl={list.artwork_url}
                   albumCount={list.album_count}
-                  ownerUsername={list.profiles?.username}
-                  href={`/list/${list.id}`}
-                  onClick={(e) => navigate(`/list/${list.id}`)}
                 />
               ))}
             </div>
