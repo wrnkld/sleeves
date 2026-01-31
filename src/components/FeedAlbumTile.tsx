@@ -1,0 +1,91 @@
+import { useNavigate } from "react-router-dom";
+import { Music } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
+interface FeedAlbumTileProps {
+  albumId: string;
+  albumTitle: string;
+  artistName: string;
+  year?: number | null;
+  artworkUrl?: string | null;
+  slug: string;
+  username: string;
+  userAvatarUrl?: string | null;
+  userId: string;
+}
+
+const FeedAlbumTile = ({
+  albumTitle,
+  artistName,
+  year,
+  artworkUrl,
+  slug,
+  username,
+  userAvatarUrl,
+}: FeedAlbumTileProps) => {
+  const navigate = useNavigate();
+
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey) return;
+    e.preventDefault();
+    navigate(`/album/${slug}`);
+  };
+
+  const handleAvatarClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    navigate(`/u/${username}`);
+  };
+
+  return (
+    <a
+      href={`/album/${slug}`}
+      onClick={handleClick}
+      className="block group"
+    >
+      {/* Grey square container with generous padding */}
+      <div className="aspect-square bg-tile-surface p-6 sm:p-8 md:p-10 transition-colors duration-300 group-hover:bg-tile-surface/80">
+        {/* Album artwork with shadow */}
+        <div className="aspect-square w-full shadow-lg shadow-foreground/10">
+          {artworkUrl ? (
+            <img
+              src={artworkUrl}
+              alt={`${albumTitle} by ${artistName}`}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full bg-background flex items-center justify-center text-muted-foreground">
+              <Music className="w-12 h-12" />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Metadata row below the tile */}
+      <div className="flex items-start justify-between gap-2 pt-3 px-1">
+        {/* Left: artist, album, year on two lines */}
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium truncate">{artistName}</p>
+          <p className="text-sm text-muted-foreground truncate">
+            {albumTitle} {year ? `· ${year}` : ""}
+          </p>
+        </div>
+
+        {/* Right: user avatar */}
+        <button
+          onClick={handleAvatarClick}
+          className="flex-shrink-0 hover:opacity-80 transition-opacity"
+        >
+          <Avatar className="w-6 h-6">
+            {userAvatarUrl && <AvatarImage src={userAvatarUrl} />}
+            <AvatarFallback className="text-[10px]">
+              {username?.[0]?.toUpperCase() || "U"}
+            </AvatarFallback>
+          </Avatar>
+        </button>
+      </div>
+    </a>
+  );
+};
+
+export default FeedAlbumTile;
