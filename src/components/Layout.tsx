@@ -3,12 +3,11 @@ import { Link, useNavigate, Outlet } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Search, Disc3, ListPlus } from "lucide-react";
+import { Search, Disc3 } from "lucide-react";
 import { OnboardingTour } from "@/components/OnboardingTour";
 import UserMenu from "@/components/UserMenu";
 import HeaderFilters from "@/components/HeaderFilters";
-import CreateListDialog from "@/components/CreateListDialog";
+import HeaderListMenu from "@/components/HeaderListMenu";
 
 
 interface LayoutProps {
@@ -22,7 +21,6 @@ const Layout = ({ children }: LayoutProps) => {
   const [avatarUrl, setAvatarUrl] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
-  const [createListOpen, setCreateListOpen] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -171,14 +169,7 @@ const Layout = ({ children }: LayoutProps) => {
 
           {/* Right: Actions + User Menu */}
           <div id="onboarding-avatar" className="flex items-center gap-3">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setCreateListOpen(true)}
-              className="h-8 w-8"
-            >
-              <ListPlus className="w-4 h-4" />
-            </Button>
+            <HeaderListMenu userId={user.id} className="h-8 w-8" />
             <UserMenu 
               username={username} 
               avatarUrl={avatarUrl} 
@@ -187,18 +178,6 @@ const Layout = ({ children }: LayoutProps) => {
           </div>
         </div>
       </header>
-
-      <CreateListDialog
-        userId={user.id}
-        open={createListOpen}
-        onOpenChange={setCreateListOpen}
-        onListCreated={(listId) => {
-          setCreateListOpen(false);
-          navigate(`/list/${listId}`);
-        }}
-      />
-
-      
 
       <OnboardingTour />
 
