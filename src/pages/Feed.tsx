@@ -169,6 +169,17 @@ const Feed = () => {
     navigate(`/u/${username}`);
   };
 
+  const currentTab = searchParams.get("tab");
+
+  // Featured tab placeholder
+  if (currentTab === "featured") {
+    return (
+      <div className="py-16 text-center text-muted-foreground">
+        Nada nada enchilada
+      </div>
+    );
+  }
+
   return (
     <div>
       {!hasFollows ? (
