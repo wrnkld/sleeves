@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { Button } from "@/components/ui/button";
-import CreateListDialog from "@/components/CreateListDialog";
+import { Input } from "@/components/ui/input";
 import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
 import { ensureAlbumExistsByAppleId } from "@/lib/album-utils";
@@ -161,6 +161,7 @@ const Album = () => {
     toggleFavorite: baseToggleFavorite,
     toggleCurrent: baseToggleCurrent,
     handleAddToList,
+    handleCreateList,
     handleArtistClick,
     isFavoritePending,
     isCurrentPending,
@@ -189,9 +190,6 @@ const Album = () => {
     await reloadStatusUsers();
   };
 
-  // UI state (dialogs)
-  const [createListDialogOpen, setCreateListDialogOpen] = useState(false);
-
   const isLoading = isResolvingAid || isNavigating || loading;
   const showLoader = useStableLoading(isLoading);
 
@@ -214,40 +212,38 @@ const Album = () => {
   return (
     <div className={`transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
       {/* Header section with album info and actions */}
-      <div className="flex flex-col md:flex-row gap-8 md:gap-12 mb-12">
-        {/* Album artwork - larger with shadow */}
-        <div className="w-64 h-64 md:w-72 md:h-72 flex-shrink-0 mx-auto md:mx-0">
-          <div className="w-full h-full shadow-xl shadow-black/15 dark:shadow-black/40">
-            {album.artwork_url ? (
-              <img
-                src={album.artwork_url}
-                alt={`${album.album_title} by ${album.artist_name}`}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="w-full h-full bg-muted flex items-center justify-center text-muted-foreground">
-                No cover
-              </div>
-            )}
-          </div>
+      <div className="flex flex-col md:flex-row gap-6 md:gap-8 mb-8">
+        {/* Album artwork */}
+        <div className="w-48 h-48 md:w-56 md:h-56 bg-muted flex-shrink-0 mx-auto md:mx-0">
+          {album.artwork_url ? (
+            <img
+              src={album.artwork_url}
+              alt={`${album.album_title} by ${album.artist_name}`}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+              No cover
+            </div>
+          )}
         </div>
 
         {/* Album info and actions */}
-        <div className="flex-1 flex flex-col text-center md:text-left justify-center">
-          <div className="space-y-2">
+        <div className="flex-1 flex flex-col text-center md:text-left">
+          <div className="space-y-1">
             <p 
               className="text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
               onClick={handleArtistClick}
             >
               {album.artist_name}
             </p>
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{album.album_title}</h1>
+            <h1 className="text-2xl md:text-3xl font-bold">{album.album_title}</h1>
             <p className="text-sm text-muted-foreground">{album.year || "—"}</p>
           </div>
 
           {/* Action buttons */}
           {userId && (
-            <div className="mt-8">
+            <div className="mt-6">
               <TooltipProvider>
                 <div className="flex gap-2 justify-center md:justify-start">
                   <Tooltip>
@@ -256,10 +252,10 @@ const Album = () => {
                         variant="outline"
                         onClick={toggleCurrent}
                         disabled={isCurrentPending || isNavigating}
-                        className={`h-10 transition-colors ${isCurrent ? "bg-accent text-primary px-4 gap-2" : "w-10 bg-transparent"}`}
+                        className={`h-9 transition-colors ${isCurrent ? "bg-accent text-primary px-3 gap-1.5" : "w-9 bg-transparent"}`}
                       >
                         <Headphones className="w-4 h-4 flex-shrink-0" />
-                        {isCurrent && <Check className="w-4 h-4 flex-shrink-0" />}
+                        {isCurrent && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -273,10 +269,10 @@ const Album = () => {
                         variant="outline"
                         onClick={toggleFavorite}
                         disabled={isFavoritePending || isNavigating}
-                        className={`h-10 transition-colors ${isFavorite ? "bg-accent text-primary px-4 gap-2" : "w-10 bg-transparent"}`}
+                        className={`h-9 transition-colors ${isFavorite ? "bg-accent text-primary px-3 gap-1.5" : "w-9 bg-transparent"}`}
                       >
                         <Heart className="w-4 h-4 flex-shrink-0" />
-                        {isFavorite && <Check className="w-4 h-4 flex-shrink-0" />}
+                        {isFavorite && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -288,7 +284,7 @@ const Album = () => {
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="outline" size="icon" className="h-10 w-10" disabled={isNavigating}>
+                          <Button variant="outline" size="icon" className="h-9 w-9" disabled={isNavigating}>
                             <ListPlus className="w-4 h-4" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -298,28 +294,45 @@ const Album = () => {
                       </TooltipContent>
                     </Tooltip>
                     <DropdownMenuContent align="start" className="w-56">
-                      <DropdownMenuItem onClick={() => setCreateListDialogOpen(true)}>
-                        New list
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      {userLists.length === 0 ? (
-                        <DropdownMenuItem disabled>
-                          No lists yet
+                      {/* Inline new list input */}
+                      <div className="px-2 py-1.5">
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            const form = e.target as HTMLFormElement;
+                            const input = form.elements.namedItem("newListTitle") as HTMLInputElement;
+                            const title = input.value.trim();
+                            if (title) {
+                              handleCreateList(title);
+                              input.value = "";
+                            }
+                          }}
+                          className="flex gap-1.5"
+                        >
+                          <Input
+                            name="newListTitle"
+                            placeholder="New list name..."
+                            className="h-8 text-sm"
+                            onClick={(e) => e.stopPropagation()}
+                          />
+                          <Button type="submit" size="sm" className="h-8 px-2">
+                            Add
+                          </Button>
+                        </form>
+                      </div>
+                      {userLists.length > 0 && <DropdownMenuSeparator />}
+                      {userLists.map((list) => (
+                        <DropdownMenuItem
+                          key={list.id}
+                          onClick={() => handleAddToList(list.id, list.containsAlbum)}
+                          className="flex items-center justify-between"
+                        >
+                          <span>{list.title}</span>
+                          {list.containsAlbum && (
+                            <Check className="w-4 h-4 text-muted-foreground" />
+                          )}
                         </DropdownMenuItem>
-                      ) : (
-                        userLists.map((list) => (
-                          <DropdownMenuItem
-                            key={list.id}
-                            onClick={() => handleAddToList(list.id, list.containsAlbum)}
-                            className="flex items-center justify-between"
-                          >
-                            <span>{list.title}</span>
-                            {list.containsAlbum && (
-                              <Check className="w-4 h-4 text-muted-foreground" />
-                            )}
-                          </DropdownMenuItem>
-                        ))
-                      )}
+                      ))}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
@@ -361,21 +374,6 @@ const Album = () => {
           />
         </div>
       </div>
-
-      {/* Create List Dialog */}
-      {userId && album && (
-        <CreateListDialog
-          userId={userId}
-          albumId={album.id}
-          open={createListDialogOpen}
-          onOpenChange={setCreateListDialogOpen}
-          navigateAfterCreate={false}
-          onListCreated={async () => {
-            await reloadUserLists();
-            await reloadLists();
-          }}
-        />
-      )}
     </div>
   );
 };
