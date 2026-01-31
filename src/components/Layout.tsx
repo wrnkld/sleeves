@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, Disc3, ListPlus } from "lucide-react";
+import { Search, Disc3 } from "lucide-react";
 import { OnboardingTour } from "@/components/OnboardingTour";
 import UserMenu from "@/components/UserMenu";
 import HeaderFilters from "@/components/HeaderFilters";
@@ -170,14 +170,14 @@ const Layout = ({ children }: LayoutProps) => {
           </form>
 
           {/* Right: Actions + User Menu */}
-          <div id="onboarding-avatar" className="flex items-center gap-1">
+          <div id="onboarding-avatar" className="flex items-center gap-3">
             <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setCreateListOpen(true)}
-              className="h-8 w-8"
+              variant="outline"
+              size="sm"
+              onClick={() => navigate(`/u/${username}?edit=true`)}
+              className="h-8"
             >
-              <ListPlus className="w-4 h-4" />
+              Edit profile
             </Button>
             <UserMenu 
               username={username} 
