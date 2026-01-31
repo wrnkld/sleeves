@@ -26,7 +26,7 @@ import ReviewForm from "@/components/ReviewForm";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { Sun, Moon, Monitor, LogOut, Pencil } from "lucide-react";
+import { Sun, Moon, Monitor, LogOut, SlidersHorizontal } from "lucide-react";
 
 import {
   Tooltip,
@@ -662,12 +662,12 @@ const Profile = () => {
                 <div className="flex gap-2">
                   <Button
                     variant="outline"
-                    size="sm"
+                    size="icon"
                     onClick={handleEditProfile}
-                    className="gap-2"
+                    className="h-9 w-9 md:w-auto md:px-3"
                   >
-                    <Pencil className="w-4 h-4 md:hidden" />
-                    <span className="hidden md:inline">Edit profile</span>
+                    <SlidersHorizontal className="w-4 h-4" />
+                    <span className="hidden md:inline ml-2">Edit profile</span>
                   </Button>
                   <TooltipProvider>
                     <Tooltip>
