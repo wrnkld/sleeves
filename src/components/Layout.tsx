@@ -169,16 +169,8 @@ const Layout = ({ children }: LayoutProps) => {
             </div>
           </form>
 
-          {/* Right: Actions + User Menu */}
-          <div id="onboarding-avatar" className="flex items-center gap-3">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => navigate(`/u/${username}?edit=true`)}
-              className="h-8"
-            >
-              Edit profile
-            </Button>
+          {/* Right: User Menu */}
+          <div id="onboarding-avatar">
             <UserMenu 
               username={username} 
               avatarUrl={avatarUrl} 

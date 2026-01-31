@@ -26,7 +26,7 @@ import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
-import { ListPlus, UserPen, LogOut, Moon, Check } from "lucide-react";
+
 import {
   Tooltip,
   TooltipContent,
@@ -652,62 +652,26 @@ const Profile = () => {
 
             {/* Desktop tabs: centered in the header row */}
             <div className="hidden md:flex md:justify-self-center md:self-start">
-              <ProfileTabsList />
+              <ProfileTabsList 
+                value={searchParams.get("tab") || "currents"} 
+                onValueChange={(value) => setSearchParams(prev => {
+                  const next = new URLSearchParams(prev);
+                  next.set("tab", value);
+                  return next;
+                })}
+              />
             </div>
             
             {/* Action buttons (right side on desktop) */}
             <div className="mt-4 md:mt-0 flex flex-col items-center md:items-end gap-4 md:justify-self-end">
               {currentUserId === profile.id ? (
-                <TooltipProvider>
-                  <div className="flex gap-2 justify-center">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          onClick={handleEditProfile}
-                        >
-                          <UserPen className="w-4 h-4" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Edit profile</p>
-                      </TooltipContent>
-                    </Tooltip>
-                    
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                          className={theme === "dark" ? "bg-accent w-auto px-2 gap-1" : ""}
-                        >
-                          <Moon className="w-4 h-4" />
-                          {theme === "dark" && <Check className="w-3 h-3" />}
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>{theme === "dark" ? "Light mode" : "Dark mode"}</p>
-                      </TooltipContent>
-                    </Tooltip>
-                    
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          onClick={handleSignOut}
-                        >
-                          <LogOut className="w-4 h-4" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Sign out</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </div>
-                </TooltipProvider>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleEditProfile}
+                >
+                  Edit profile
+                </Button>
               ) : currentUserId && (
                 <FollowButton
                   profileUserId={profile.id}
@@ -723,7 +687,14 @@ const Profile = () => {
 
         {/* Mobile tabs: below header (mobile layout unchanged) */}
         <div className="flex justify-center mb-6 md:hidden">
-          <ProfileTabsList />
+          <ProfileTabsList 
+            value={searchParams.get("tab") || "currents"} 
+            onValueChange={(value) => setSearchParams(prev => {
+              const next = new URLSearchParams(prev);
+              next.set("tab", value);
+              return next;
+            })}
+          />
         </div>
         <TabsContent value="favorites" className="mt-6">
           <ProfileAlbumsTab
