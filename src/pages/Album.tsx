@@ -299,19 +299,6 @@ const Album = () => {
                       </TooltipContent>
                     </Tooltip>
                     <DropdownMenuContent align="center" className="w-56">
-                      {userLists.map((list) => (
-                        <DropdownMenuItem
-                          key={list.id}
-                          onClick={() => handleAddToList(list.id, list.containsAlbum)}
-                          className="flex items-center justify-between"
-                        >
-                          <span>{list.title}</span>
-                          {list.containsAlbum && (
-                            <Check className="w-4 h-4 text-muted-foreground" />
-                          )}
-                        </DropdownMenuItem>
-                      ))}
-                      {userLists.length > 0 && <DropdownMenuSeparator />}
                       <div className="px-2 py-1.5">
                         <input
                           type="text"
@@ -331,6 +318,19 @@ const Album = () => {
                           }}
                         />
                       </div>
+                      {userLists.length > 0 && <DropdownMenuSeparator />}
+                      {userLists.map((list) => (
+                        <DropdownMenuItem
+                          key={list.id}
+                          onClick={() => handleAddToList(list.id, list.containsAlbum)}
+                          className="flex items-center justify-between"
+                        >
+                          <span>{list.title}</span>
+                          {list.containsAlbum && (
+                            <Check className="w-4 h-4 text-muted-foreground" />
+                          )}
+                        </DropdownMenuItem>
+                      ))}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
