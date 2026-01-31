@@ -164,7 +164,7 @@ const Layout = ({ children }: LayoutProps) => {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 enterKeyHint="search"
-                className="bg-muted/50 border-0 pl-9 pr-4 focus-visible:ring-1 focus-visible:ring-ring h-8 text-sm w-48 md:w-64 rounded-full"
+                className="bg-muted border-0 pl-9 pr-4 focus-visible:ring-1 focus-visible:ring-ring h-9 text-sm w-56 md:w-72 rounded-lg"
               />
             </div>
           </form>
