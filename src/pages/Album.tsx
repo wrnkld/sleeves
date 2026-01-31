@@ -294,33 +294,38 @@ const Album = () => {
                       </TooltipContent>
                     </Tooltip>
                     <DropdownMenuContent align="start" className="w-56">
-                      {/* Inline new list input */}
+                      {userLists.map((list) => (
+                        <DropdownMenuItem
+                          key={list.id}
+                          onClick={() => handleAddToList(list.id, list.containsAlbum)}
+                          className="flex items-center justify-between"
+                        >
+                          <span>{list.title}</span>
+                          {list.containsAlbum && (
+                            <Check className="w-4 h-4 text-muted-foreground" />
+                          )}
+                        </DropdownMenuItem>
+                      ))}
+                      {userLists.length > 0 && <DropdownMenuSeparator />}
                       <div className="px-2 py-1.5">
-                        <form
-                          onSubmit={(e) => {
-                            e.preventDefault();
-                            const form = e.target as HTMLFormElement;
-                            const input = form.elements.namedItem("newListTitle") as HTMLInputElement;
-                            const title = input.value.trim();
-                            if (title) {
-                              handleCreateList(title);
-                              input.value = "";
+                        <input
+                          type="text"
+                          placeholder="New list..."
+                          className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+                          onClick={(e) => e.stopPropagation()}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              const input = e.currentTarget;
+                              const title = input.value.trim();
+                              if (title) {
+                                handleCreateList(title);
+                                input.value = "";
+                              }
                             }
                           }}
-                          className="flex gap-1.5"
-                        >
-                          <Input
-                            name="newListTitle"
-                            placeholder="New list name..."
-                            className="h-8 text-sm"
-                            onClick={(e) => e.stopPropagation()}
-                          />
-                          <Button type="submit" size="sm" className="h-8 px-2">
-                            Add
-                          </Button>
-                        </form>
+                        />
                       </div>
-                      {userLists.length > 0 && <DropdownMenuSeparator />}
                       {userLists.map((list) => (
                         <DropdownMenuItem
                           key={list.id}
