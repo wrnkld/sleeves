@@ -164,13 +164,13 @@ const Layout = ({ children }: LayoutProps) => {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 enterKeyHint="search"
-                className="bg-muted border-0 pl-9 pr-4 focus-visible:ring-1 focus-visible:ring-ring h-9 text-sm w-56 md:w-72 rounded-lg"
+                className="pl-9 pr-4 h-9 text-sm w-56 md:w-72"
               />
             </div>
           </form>
 
           {/* Right: Actions + User Menu */}
-          <div id="onboarding-avatar" className="flex items-center gap-1">
+          <div id="onboarding-avatar" className="flex items-center gap-3">
             <Button
               variant="ghost"
               size="icon"

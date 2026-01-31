@@ -667,14 +667,23 @@ const Profile = () => {
                   >
                     Edit profile
                   </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={handleSignOut}
-                    className="h-9 w-9"
-                  >
-                    <LogOut className="h-4 w-4" />
-                  </Button>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={handleSignOut}
+                          className="h-9 w-9"
+                        >
+                          <LogOut className="h-4 w-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Sign out</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
                 </div>
               ) : currentUserId && (
                 <FollowButton

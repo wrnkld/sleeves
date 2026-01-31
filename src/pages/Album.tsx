@@ -2,16 +2,11 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import DOMPurify from "dompurify";
 import { Button } from "@/components/ui/button";
-import ListGrid from "@/components/ListGrid";
-import PeopleGrid from "@/components/PeopleGrid";
 import CreateListDialog from "@/components/CreateListDialog";
-import { toast } from "sonner";
 import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
 import { ensureAlbumExistsByAppleId } from "@/lib/album-utils";
-import { supabase } from "@/integrations/supabase/client";
 import { Heart, ListPlus, Headphones, Check, Loader2 } from "lucide-react";
 import {
   DropdownMenu,
@@ -26,18 +21,9 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import EditorialNotes from "@/components/EditorialNotes";
-
-interface Album {
-  id: string;
-  album_title: string;
-  artist_name: string;
-  year?: number;
-  artwork_url?: string;
-  apple_music_id: string;
-}
+import AlbumActivityFeed from "@/components/AlbumActivityFeed";
 
 interface AlbumDetails {
   editorialNotes?: string;
@@ -96,15 +82,12 @@ const TrackList = ({ tracks, loading }: { tracks?: AlbumDetails["tracks"]; loadi
  * Features:
  * - Album information and artwork
  * - User actions (favorite, current, add to list)
- * - Quick rating with short comments
- * - Currents and Favorites tabs showing users
- * - Lists containing this album
- * - Album details from Apple Music (editorial notes, tracks)
+ * - Two-column layout: tracks + editorial on left, activity feed on right
  */
 const Album = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const appleId = searchParams.get("aid");
 
   // When opening an album in a new tab from Apple Music results, we may need to
@@ -121,7 +104,6 @@ const Album = () => {
     isFavorite,
     isCurrent,
     userId,
-    reviews,
     lists,
     userLists,
     albumDetails,
@@ -179,7 +161,6 @@ const Album = () => {
     toggleFavorite: baseToggleFavorite,
     toggleCurrent: baseToggleCurrent,
     handleAddToList,
-    handleCreateList: createList,
     handleArtistClick,
     isFavoritePending,
     isCurrentPending,
@@ -211,8 +192,7 @@ const Album = () => {
   // UI state (dialogs)
   const [createListDialogOpen, setCreateListDialogOpen] = useState(false);
 
-  const activeTab = searchParams.get("tab") || "details";
-  const isLoading = isResolvingAid || isNavigating || loading || (activeTab === "details" && loadingDetails);
+  const isLoading = isResolvingAid || isNavigating || loading;
   const showLoader = useStableLoading(isLoading);
 
   // Set document title
@@ -231,185 +211,154 @@ const Album = () => {
     );
   }
 
-
   return (
-    <div className={`p-4 md:p-8 transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
-      <div className="mb-6">
-        {/* Mobile: stacked centered layout, Desktop: side-by-side with justify-between */}
-        <div className="flex flex-col items-center text-center md:flex-row md:items-start md:text-left md:justify-between mb-4">
-          <div className="flex flex-col items-center md:flex-row md:items-start gap-4">
-            <div className="w-40 h-40 md:w-48 md:h-48 bg-muted flex-shrink-0">
-              {album.artwork_url ? (
-                <img
-                  src={album.artwork_url}
-                  alt={`${album.album_title} by ${album.artist_name}`}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                  No cover
-                </div>
-              )}
+    <div className={`transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
+      {/* Header section with album info and actions */}
+      <div className="flex flex-col md:flex-row gap-6 md:gap-8 mb-8">
+        {/* Album artwork */}
+        <div className="w-48 h-48 md:w-56 md:h-56 bg-muted flex-shrink-0 mx-auto md:mx-0">
+          {album.artwork_url ? (
+            <img
+              src={album.artwork_url}
+              alt={`${album.album_title} by ${album.artist_name}`}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+              No cover
             </div>
+          )}
+        </div>
 
-            <div className="space-y-2">
-              <p 
-                className="text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
-                onClick={handleArtistClick}
-              >
-                {album.artist_name}
-              </p>
-              <h1 className="text-xl md:text-2xl font-bold">{album.album_title}</h1>
-              <p className="text-sm text-muted-foreground">{album.year || "—"}</p>
-            </div>
+        {/* Album info and actions */}
+        <div className="flex-1 flex flex-col text-center md:text-left">
+          <div className="space-y-1">
+            <p 
+              className="text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+              onClick={handleArtistClick}
+            >
+              {album.artist_name}
+            </p>
+            <h1 className="text-2xl md:text-3xl font-bold">{album.album_title}</h1>
+            <p className="text-sm text-muted-foreground">{album.year || "—"}</p>
           </div>
 
-          {/* Action buttons - centered on mobile, right-aligned on desktop */}
-          <div className="mt-4 md:mt-0">
-            {userId && (
+          {/* Action buttons */}
+          {userId && (
+            <div className="mt-6">
               <TooltipProvider>
-                <div className="flex gap-2 justify-center">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      onClick={toggleCurrent}
-                      disabled={isCurrentPending || isNavigating}
-                      className={`h-8 rounded-md transition-colors duration-200 ${isCurrent ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"}`}
-                    >
-                      <Headphones className="w-4 h-4 flex-shrink-0" />
-                      {isCurrent && <Check className="w-3 h-3 flex-shrink-0" />}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>{isCurrent ? "Remove from currents" : "Add to currents"}</p>
-                  </TooltipContent>
-                </Tooltip>
-
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      onClick={toggleFavorite}
-                      disabled={isFavoritePending || isNavigating}
-                      className={`h-8 rounded-md transition-colors duration-200 ${isFavorite ? "bg-accent text-primary px-2 gap-1" : "w-8 bg-transparent"}`}
-                    >
-                      <Heart className="w-4 h-4 flex-shrink-0" />
-                      {isFavorite && <Check className="w-3 h-3 flex-shrink-0" />}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>{isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
-                  </TooltipContent>
-                </Tooltip>
-
-                <DropdownMenu>
+                <div className="flex gap-2 justify-center md:justify-start">
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="outline" size="icon" className="h-8 w-8 rounded-md" disabled={isNavigating}>
-                          <ListPlus className="w-4 h-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
+                      <Button
+                        variant="outline"
+                        onClick={toggleCurrent}
+                        disabled={isCurrentPending || isNavigating}
+                        className={`h-9 transition-colors ${isCurrent ? "bg-accent text-primary px-3 gap-1.5" : "w-9 bg-transparent"}`}
+                      >
+                        <Headphones className="w-4 h-4 flex-shrink-0" />
+                        {isCurrent && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
+                      </Button>
                     </TooltipTrigger>
                     <TooltipContent>
-                      <p>Add to list</p>
+                      <p>{isCurrent ? "Remove from currents" : "Add to currents"}</p>
                     </TooltipContent>
                   </Tooltip>
-                  <DropdownMenuContent align="end" className="w-56 rounded-md">
-                    <DropdownMenuItem onClick={() => setCreateListDialogOpen(true)}>
-                      New list
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    {userLists.length === 0 ? (
-                      <DropdownMenuItem disabled>
-                        No lists yet
+
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        onClick={toggleFavorite}
+                        disabled={isFavoritePending || isNavigating}
+                        className={`h-9 transition-colors ${isFavorite ? "bg-accent text-primary px-3 gap-1.5" : "w-9 bg-transparent"}`}
+                      >
+                        <Heart className="w-4 h-4 flex-shrink-0" />
+                        {isFavorite && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>{isFavorite ? "Remove from favorites" : "Add to favorites"}</p>
+                    </TooltipContent>
+                  </Tooltip>
+
+                  <DropdownMenu>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="outline" size="icon" className="h-9 w-9" disabled={isNavigating}>
+                            <ListPlus className="w-4 h-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Add to list</p>
+                      </TooltipContent>
+                    </Tooltip>
+                    <DropdownMenuContent align="start" className="w-56">
+                      <DropdownMenuItem onClick={() => setCreateListDialogOpen(true)}>
+                        New list
                       </DropdownMenuItem>
-                    ) : (
-                      userLists.map((list) => (
-                        <DropdownMenuItem
-                          key={list.id}
-                          onClick={() => handleAddToList(list.id, list.containsAlbum)}
-                          className="flex items-center justify-between"
-                        >
-                          <span>{list.title}</span>
-                          {list.containsAlbum && (
-                            <Check className="w-4 h-4 text-muted-foreground" />
-                          )}
+                      <DropdownMenuSeparator />
+                      {userLists.length === 0 ? (
+                        <DropdownMenuItem disabled>
+                          No lists yet
                         </DropdownMenuItem>
-                      ))
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                      ) : (
+                        userLists.map((list) => (
+                          <DropdownMenuItem
+                            key={list.id}
+                            onClick={() => handleAddToList(list.id, list.containsAlbum)}
+                            className="flex items-center justify-between"
+                          >
+                            <span>{list.title}</span>
+                            {list.containsAlbum && (
+                              <Check className="w-4 h-4 text-muted-foreground" />
+                            )}
+                          </DropdownMenuItem>
+                        ))
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
               </TooltipProvider>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Tabs */}
-      <Tabs 
-        value={activeTab}
-        onValueChange={(value) => setSearchParams(prev => {
-          const next = new URLSearchParams(prev);
-          next.set("tab", value);
-          return next;
-        })}
-        className="mt-6"
-      >
-        <div className="flex justify-center">
-          <TabsList>
-            <TabsTrigger value="details">Details</TabsTrigger>
-            <TabsTrigger value="currents">Currents</TabsTrigger>
-            <TabsTrigger value="favorites">Favorites</TabsTrigger>
-            <TabsTrigger value="lists">Lists</TabsTrigger>
-          </TabsList>
-        </div>
-        <TabsContent value="details" className="mt-6">
+      {/* Two-column layout: Details (tracks/editorial) + Activity feed */}
+      <div className="grid md:grid-cols-2 gap-8 md:gap-12">
+        {/* Left column: Editorial notes + Tracks */}
+        <div className="space-y-6">
           {loadingDetails ? (
             <div className="flex justify-center py-8">
               <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
             </div>
-          ) : albumDetails?.editorialNotes ? (
-            <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-start">
-              {/* Left: Editorial Notes */}
-              <div>
-                <EditorialNotes content={albumDetails.editorialNotes} />
-              </div>
-              
-              {/* Right: Track Listing */}
-              <TrackList tracks={albumDetails?.tracks} />
-            </div>
           ) : (
-            <div className="max-w-lg mx-auto">
-              <TrackList tracks={albumDetails?.tracks} />
-            </div>
+            <>
+              {albumDetails?.editorialNotes && (
+                <EditorialNotes content={albumDetails.editorialNotes} />
+              )}
+              <div>
+                <h2 className="text-sm font-medium text-muted-foreground mb-3">Tracks</h2>
+                <TrackList tracks={albumDetails?.tracks} />
+              </div>
+            </>
           )}
-        </TabsContent>
-        <TabsContent value="favorites" className="mt-6">
-          <PeopleGrid
-            people={favoriteUsers}
-            emptyMessage="No favorites yet"
-            currentUserId={userId}
-          />
-        </TabsContent>
-        <TabsContent value="currents" className="mt-6">
-          <PeopleGrid
-            people={currentUsers}
-            emptyMessage="No currents yet"
-            currentUserId={userId}
-          />
-        </TabsContent>
-        <TabsContent value="lists" className="mt-6">
-          <ListGrid
+        </div>
+
+        {/* Right column: Activity feed */}
+        <div>
+          <h2 className="text-sm font-medium text-muted-foreground mb-3">Activity</h2>
+          <AlbumActivityFeed
+            currentUsers={currentUsers}
+            favoriteUsers={favoriteUsers}
             lists={lists}
-            showOwner
-            onListClick={(listId, e) => navigate(`/list/${listId}`)}
-            emptyMessage="No lists yet"
+            currentUserId={userId}
           />
-        </TabsContent>
-      </Tabs>
+        </div>
+      </div>
 
       {/* Create List Dialog */}
       {userId && album && (

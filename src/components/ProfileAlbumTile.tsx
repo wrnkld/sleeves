@@ -52,9 +52,10 @@ const ProfileAlbumTile = ({
       {/* Metadata row below the tile - left aligned on two lines */}
       <div className="pt-3 px-1">
         <p className="text-sm font-medium truncate">{artistName}</p>
-        <p className="text-sm text-muted-foreground truncate">
-          {albumTitle} {year ? `· ${year}` : ""}
-        </p>
+        <div className="flex items-baseline gap-1.5 text-sm text-muted-foreground">
+          <span className="truncate min-w-0">{albumTitle}</span>
+          {year && <span className="flex-shrink-0">· {year}</span>}
+        </div>
       </div>
     </a>
   );
