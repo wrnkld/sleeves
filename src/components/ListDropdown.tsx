@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ListPlus, Check, Plus, Loader2 } from "lucide-react";
+import { ListPlus, Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -13,9 +13,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import CreateListDialog from "@/components/CreateListDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { listTitleSchema, validateInput, isValidationError } from "@/lib/validation";
 
 interface UserList {
   id: string;
@@ -42,8 +42,9 @@ interface ListDropdownProps {
  */
 const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemovedFromList, getDbAlbumId }: ListDropdownProps) => {
   const [lists, setLists] = useState<UserList[]>([]);
-  const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [newListTitle, setNewListTitle] = useState("");
+  const [isCreating, setIsCreating] = useState(false);
 
   // Resolved database ID for the album
   const [resolvedDbAlbumId, setResolvedDbAlbumId] = useState<string | null>(null);
@@ -187,8 +188,61 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemoved
     }
   };
 
-  const handleListCreated = () => {
-    loadLists();
+  const handleCreateList = async () => {
+    const titleResult = validateInput(listTitleSchema, newListTitle);
+    if (isValidationError(titleResult)) {
+      toast.error(titleResult.error);
+      return;
+    }
+
+    const effectiveAlbumId = resolvedDbAlbumId;
+    if (!effectiveAlbumId) {
+      toast.error("Could not resolve album");
+      return;
+    }
+
+    setIsCreating(true);
+    try {
+      const { data, error } = await supabase.from("lists").insert({
+        user_id: userId,
+        title: titleResult.data,
+      }).select('id').single();
+
+      if (error) throw error;
+
+      // Log list creation activity
+      await supabase.from("activities").insert({
+        user_id: userId,
+        type: "list_create",
+        list_id: data.id,
+      });
+
+      // Add the album to the new list
+      const { error: itemError } = await supabase.from("list_items").insert({
+        list_id: data.id,
+        album_id: effectiveAlbumId,
+        position: 0,
+      });
+
+      if (itemError) throw itemError;
+
+      // Log list_add activity
+      await supabase.from("activities").insert({
+        user_id: userId,
+        type: "list_add",
+        album_id: effectiveAlbumId,
+        list_id: data.id,
+      });
+
+      toast.success("Added to new list");
+      setNewListTitle("");
+      loadLists();
+    } catch (error) {
+      console.error("Error creating list:", error);
+      toast.error("Failed to create list");
+    } finally {
+      setIsCreating(false);
+    }
   };
 
   return (
@@ -219,13 +273,6 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemoved
             </DropdownMenuTrigger>
           </TooltipTrigger>
           <DropdownMenuContent align="end" className="w-56 rounded-md z-50">
-            <DropdownMenuItem onClick={(e) => {
-              e.stopPropagation();
-              setCreateDialogOpen(true);
-            }}>
-              New list
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
             {isLoading ? (
               <DropdownMenuItem disabled className="flex items-center justify-center">
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -251,21 +298,31 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemoved
                 </DropdownMenuItem>
               ))
             )}
+            <DropdownMenuSeparator />
+            <div className="px-2 py-1.5">
+              <input
+                type="text"
+                placeholder="New list..."
+                value={newListTitle}
+                onChange={(e) => setNewListTitle(e.target.value)}
+                className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+                onClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => {
+                  e.stopPropagation();
+                  if (e.key === "Enter" && newListTitle.trim() && !isCreating) {
+                    e.preventDefault();
+                    handleCreateList();
+                  }
+                }}
+                disabled={isCreating}
+              />
+            </div>
           </DropdownMenuContent>
         </DropdownMenu>
         <TooltipContent>
           <p>Add to list</p>
         </TooltipContent>
       </Tooltip>
-
-      <CreateListDialog
-        userId={userId}
-        albumId={resolvedDbAlbumId || albumId}
-        open={createDialogOpen}
-        onOpenChange={setCreateDialogOpen}
-        navigateAfterCreate={false}
-        onListCreated={handleListCreated}
-      />
     </>
   );
 };
