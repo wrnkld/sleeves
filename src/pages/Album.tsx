@@ -340,32 +340,34 @@ const Album = () => {
         </div>
       </div>
 
-      {/* Reviews section - spans both columns */}
+      {/* Editorial notes - full width */}
+      {!loadingDetails && albumDetails?.editorialNotes && (
+        <div className="mb-8">
+          <EditorialNotes content={albumDetails.editorialNotes} />
+        </div>
+      )}
+
+      {/* Reviews section - full width */}
       {reviews.length > 0 && (
-        <div className="mb-12">
+        <div className="mb-8">
           <h2 className="text-sm font-medium text-muted-foreground mb-4">Reviews</h2>
           <ReviewGrid reviews={reviews} variant="album" />
         </div>
       )}
 
-      {/* Two-column layout: Tracks + Activity feed */}
+      {/* Two-column layout: Tracks + Activity feed (side by side) */}
       <div className="grid md:grid-cols-2 gap-8 md:gap-12">
-        {/* Left column: Editorial notes + Tracks */}
-        <div className="space-y-6">
+        {/* Left column: Tracks only */}
+        <div>
           {loadingDetails ? (
             <div className="flex justify-center py-8">
               <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            <>
-              {albumDetails?.editorialNotes && (
-                <EditorialNotes content={albumDetails.editorialNotes} />
-              )}
-              <div>
-                <h2 className="text-sm font-medium text-muted-foreground mb-3">Tracks</h2>
-                <TrackList tracks={albumDetails?.tracks} />
-              </div>
-            </>
+            <div>
+              <h2 className="text-sm font-medium text-muted-foreground mb-3">Tracks</h2>
+              <TrackList tracks={albumDetails?.tracks} />
+            </div>
           )}
         </div>
 
