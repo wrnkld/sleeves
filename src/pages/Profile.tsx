@@ -738,30 +738,12 @@ const Profile = () => {
           />
         </TabsContent>
         <TabsContent value="lists" className="mt-6">
-          {lists.length === 0 && currentUserId !== profile.id ? (
+          {lists.length === 0 ? (
             <div className="text-center py-8">
               <p className="text-muted-foreground">No lists yet</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-              {/* Add List card - only for own profile */}
-              {currentUserId === profile.id && (
-                <button
-                  type="button"
-                  onClick={() => setCreateListOpen(true)}
-                  className="block group text-left"
-                >
-                  <div className="aspect-square bg-tile-surface p-8 sm:p-10 md:p-12 lg:p-14 transition-colors duration-300 group-hover:bg-tile-surface/80">
-                    <div className="aspect-square w-full bg-background shadow-lg shadow-foreground/10 flex items-center justify-center text-muted-foreground">
-                      <ListPlus className="w-12 h-12" />
-                    </div>
-                  </div>
-                  <div className="pt-3 px-1">
-                    <p className="text-sm font-medium truncate">New list</p>
-                    <p className="text-sm text-muted-foreground truncate">&nbsp;</p>
-                  </div>
-                </button>
-              )}
               {lists.map((list) => (
                 <ListTile
                   key={list.id}
