@@ -4,12 +4,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, Disc3, ListPlus, SlidersHorizontal } from "lucide-react";
+import { Search, Disc3, ListPlus } from "lucide-react";
 import { OnboardingTour } from "@/components/OnboardingTour";
 import UserMenu from "@/components/UserMenu";
 import HeaderFilters from "@/components/HeaderFilters";
 import CreateListDialog from "@/components/CreateListDialog";
-import SettingsModal from "@/components/SettingsModal";
+
 
 interface LayoutProps {
   children?: React.ReactNode;
@@ -23,7 +23,6 @@ const Layout = ({ children }: LayoutProps) => {
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
   const [createListOpen, setCreateListOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -180,14 +179,6 @@ const Layout = ({ children }: LayoutProps) => {
             >
               <ListPlus className="w-4 h-4" />
             </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setSettingsOpen(true)}
-              className="h-8 w-8"
-            >
-              <SlidersHorizontal className="w-4 h-4" />
-            </Button>
             <UserMenu 
               username={username} 
               avatarUrl={avatarUrl} 
@@ -207,7 +198,7 @@ const Layout = ({ children }: LayoutProps) => {
         }}
       />
 
-      <SettingsModal open={settingsOpen} onOpenChange={setSettingsOpen} />
+      
 
       <OnboardingTour />
 
