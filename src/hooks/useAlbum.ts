@@ -38,8 +38,10 @@ interface List {
   id: string;
   title: string;
   description: string | null;
+  user_id: string;
   profiles: {
     username: string;
+    avatar_url: string | null;
   };
   artwork_url?: string | null;
   album_count?: number;
@@ -197,7 +199,7 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
 
       const { data: listItemsData } = await supabase
         .from("list_items")
-        .select("lists(id, title, description, user_id, profiles(username))")
+        .select("lists(id, title, description, user_id, profiles(username, avatar_url))")
         .eq("album_id", album.id);
 
       if (listItemsData) {
@@ -359,7 +361,7 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
 
     const { data: listItemsData } = await supabase
       .from("list_items")
-      .select("lists(id, title, description, user_id, profiles(username))")
+      .select("lists(id, title, description, user_id, profiles(username, avatar_url))")
       .eq("album_id", album.id);
 
     if (listItemsData) {
