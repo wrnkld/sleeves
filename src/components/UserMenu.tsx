@@ -6,10 +6,11 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { User, Settings, Moon, Sun, LogOut } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { toast } from "sonner";
 
 interface UserMenuProps {
@@ -45,35 +46,59 @@ const UserMenu = ({ username, avatarUrl, email }: UserMenuProps) => {
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">
+          Profile
+        </DropdownMenuLabel>
         <DropdownMenuItem asChild>
-          <Link to={`/u/${username}`} className="flex items-center gap-2 cursor-pointer">
-            <User className="w-4 h-4" />
-            View profile
+          <Link to={`/u/${username}?tab=currents`} className="cursor-pointer">
+            Currents
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link to={`/u/${username}?edit=true`} className="flex items-center gap-2 cursor-pointer">
-            <Settings className="w-4 h-4" />
+          <Link to={`/u/${username}?tab=favorites`} className="cursor-pointer">
+            Favorites
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to={`/u/${username}?tab=lists`} className="cursor-pointer">
+            Lists
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to={`/u/${username}?tab=followers`} className="cursor-pointer">
+            Followers
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to={`/u/${username}?tab=following`} className="cursor-pointer">
+            Following
+          </Link>
+        </DropdownMenuItem>
+        
+        <DropdownMenuSeparator />
+        
+        <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">
+          Settings
+        </DropdownMenuLabel>
+        <DropdownMenuItem asChild>
+          <Link to={`/u/${username}?edit=true`} className="cursor-pointer">
             Edit profile
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={toggleTheme} className="flex items-center gap-2 cursor-pointer">
+        <DropdownMenuItem onClick={toggleTheme} className="cursor-pointer">
           {theme === "dark" ? (
             <>
-              <Sun className="w-4 h-4" />
+              <Sun className="w-4 h-4 mr-2" />
               Light mode
             </>
           ) : (
             <>
-              <Moon className="w-4 h-4" />
+              <Moon className="w-4 h-4 mr-2" />
               Dark mode
             </>
           )}
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={handleSignOut} className="flex items-center gap-2 cursor-pointer text-destructive">
-          <LogOut className="w-4 h-4" />
+        <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer">
           Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>
