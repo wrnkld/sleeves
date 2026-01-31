@@ -340,6 +340,14 @@ const Album = () => {
         </div>
       </div>
 
+      {/* Reviews section - spans both columns */}
+      {reviews.length > 0 && (
+        <div className="mb-12">
+          <h2 className="text-sm font-medium text-muted-foreground mb-4">Reviews</h2>
+          <ReviewGrid reviews={reviews} variant="album" />
+        </div>
+      )}
+
       {/* Two-column layout: Tracks + Activity feed */}
       <div className="grid md:grid-cols-2 gap-8 md:gap-12">
         {/* Left column: Editorial notes + Tracks */}
@@ -372,14 +380,6 @@ const Album = () => {
           />
         </div>
       </div>
-
-      {/* Reviews section - spans both columns */}
-      {reviews.length > 0 && (
-        <div className="mt-12">
-          <h2 className="text-sm font-medium text-muted-foreground mb-4">Reviews</h2>
-          <ReviewGrid reviews={reviews} variant="album" />
-        </div>
-      )}
     </div>
   );
 };
