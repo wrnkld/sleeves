@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, Outlet } from "react-router-dom";
+import { useNavigate, Outlet } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
 import { Input } from "@/components/ui/input";
-import { Search, Disc3 } from "lucide-react";
+import { Search } from "lucide-react";
 import { OnboardingTour } from "@/components/OnboardingTour";
 import UserMenu from "@/components/UserMenu";
 import HeaderFilters from "@/components/HeaderFilters";
-import HeaderListMenu from "@/components/HeaderListMenu";
 
 
 interface LayoutProps {
@@ -140,15 +139,8 @@ const Layout = ({ children }: LayoutProps) => {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border">
         <div className="flex items-center justify-between h-16 px-6 lg:px-12">
-          {/* Left: Logo + Filters */}
-          <div className="flex items-center gap-6">
-            <Link 
-              id="onboarding-logo"
-              to="/feed" 
-              className="hover:opacity-80 transition-opacity flex-shrink-0"
-            >
-              <Disc3 className="w-6 h-6" strokeWidth={1.5} />
-            </Link>
+          {/* Left: Filters */}
+          <div className="flex items-center">
             <HeaderFilters />
           </div>
           
@@ -162,15 +154,14 @@ const Layout = ({ children }: LayoutProps) => {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 enterKeyHint="search"
-                className="pl-9 pr-4 h-9 text-sm w-28 md:w-72"
+                className="pl-9 pr-4 h-9 text-sm w-28 landscape:w-56 md:w-72"
               />
             </div>
           </form>
 
-          {/* Right: Actions + User Menu */}
-          <div id="onboarding-avatar" className="flex items-center gap-3">
-            <HeaderListMenu userId={user.id} className="h-8 w-8" />
-            <UserMenu 
+          {/* Right: User Menu */}
+          <div id="onboarding-avatar" className="flex items-center">
+            <UserMenu
               username={username} 
               avatarUrl={avatarUrl} 
               email={user?.email} 

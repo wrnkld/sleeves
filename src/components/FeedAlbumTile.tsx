@@ -63,11 +63,11 @@ const FeedAlbumTile = ({
 
       {/* Metadata row below the tile */}
       <div className="flex items-start justify-between gap-2 pt-3 px-1">
-        {/* Left: artist, album, year on two lines */}
+        {/* Left: album (bold), artist, year on two lines */}
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium truncate">{artistName}</p>
+          <p className="text-sm font-medium truncate">{albumTitle}</p>
           <div className="flex items-baseline gap-1.5 text-sm text-muted-foreground">
-            <span className="truncate min-w-0">{albumTitle}</span>
+            <span className="truncate min-w-0">{artistName}</span>
             {year && <span className="flex-shrink-0">· {year}</span>}
           </div>
         </div>
@@ -77,9 +77,9 @@ const FeedAlbumTile = ({
           onClick={handleAvatarClick}
           className="flex-shrink-0 hover:opacity-80 transition-opacity"
         >
-          <Avatar className="w-6 h-6">
+          <Avatar className="w-8 h-8">
             {userAvatarUrl && <AvatarImage src={userAvatarUrl} />}
-            <AvatarFallback className="text-[10px]">
+            <AvatarFallback className="text-xs">
               {username?.[0]?.toUpperCase() || "U"}
             </AvatarFallback>
           </Avatar>
