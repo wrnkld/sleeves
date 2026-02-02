@@ -55,6 +55,25 @@ export async function createOrNavigateToAlbum(
   navigate: (path: string) => void,
   onError?: (error: Error) => void
 ): Promise<void> {
+  // Start prefetching album details immediately (tracks/editorial) in background.
+  // This warms the cache so the album page doesn't have to wait for a cold edge function.
+  const detailsPromise = (async () => {
+    try {
+      const { getAlbumDetails } = await import("@/lib/apple-music");
+      const { setCachedAlbumDetails } = await import("@/lib/album-details-cache");
+      const details = await getAlbumDetails(album.appleId);
+      if (details) {
+        setCachedAlbumDetails(
+          album.appleId,
+          { editorialNotes: details.editorialNotes, tracks: details.tracks },
+          7 * 24 * 60 * 60 * 1000
+        );
+      }
+    } catch {
+      // Non-fatal: cache prefetch is best-effort
+    }
+  })();
+
   try {
     // Check if album already exists
     const { data: existing } = await supabase
@@ -65,6 +84,8 @@ export async function createOrNavigateToAlbum(
 
     if (existing) {
       navigate(`/album/${existing.slug}`);
+      // Wait for prefetch to finish in background (don't block navigation)
+      detailsPromise.catch(() => {});
       return;
     }
 
