@@ -10,6 +10,8 @@
  * standardized data structures.
  */
 
+import { supabase } from "@/integrations/supabase/client";
+
 export interface AlbumSearchResult {
   appleId: string;
   artistName: string;
@@ -30,8 +32,6 @@ export interface ArtistInfo {
   genre?: string;
 }
 
-const APPLE_MUSIC_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/apple-music`;
-
 /**
  * Internal helper to call the Apple Music API via Supabase Edge Function.
  * 
@@ -40,18 +40,16 @@ const APPLE_MUSIC_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/apple
  * @throws Error if API request fails
  */
 async function callAppleMusicAPI(body: Record<string, string>) {
-  const response = await fetch(APPLE_MUSIC_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+  // Use the built-in invoker so required headers (apikey/auth) are always present.
+  const { data, error } = await supabase.functions.invoke("apple-music", {
+    body,
   });
-  
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ error: 'Unknown error' }));
-    throw new Error(error.error || `API request failed: ${response.status}`);
+
+  if (error) {
+    throw new Error(error.message || "Apple Music request failed");
   }
-  
-  return response.json();
+
+  return data;
 }
 
 // In-memory cache for search results to avoid duplicate API calls

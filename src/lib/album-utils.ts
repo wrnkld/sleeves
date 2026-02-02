@@ -121,6 +121,22 @@ export async function ensureAlbumExistsByAppleId(appleId: string): Promise<strin
   const details = await getAlbumDetails(appleId);
   if (!details) throw new Error("Could not fetch album details");
 
+  // Seed the client cache so the album page can render tracks immediately.
+  // This avoids a second slow Apple Music fetch right after navigation.
+  try {
+    const { setCachedAlbumDetails } = await import("@/lib/album-details-cache");
+    setCachedAlbumDetails(
+      appleId,
+      {
+        editorialNotes: details.editorialNotes,
+        tracks: details.tracks,
+      },
+      7 * 24 * 60 * 60 * 1000,
+    );
+  } catch {
+    // Non-fatal: cache is best-effort.
+  }
+
   const { data: slug } = await supabase.rpc("generate_album_slug", {
     artist_name: details.artistName,
     album_title: details.albumTitle,
