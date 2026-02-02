@@ -147,9 +147,9 @@ const AlbumCard = ({
 
       {/* Metadata row below the tile */}
       <div className="pt-3 px-1">
-        <p className="text-sm font-medium truncate">{artistName}</p>
+        <p className="text-sm font-medium truncate">{title}</p>
         <div className="flex items-baseline gap-1.5 text-sm text-muted-foreground">
-          <span className="truncate min-w-0">{title}</span>
+          <span className="truncate min-w-0">{artistName}</span>
           {year && <span className="flex-shrink-0">· {year}</span>}
         </div>
         {footer ? <div className="pt-1">{footer}</div> : null}

@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Disc } from "lucide-react";
+import { ListPlus } from "lucide-react";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -187,7 +187,7 @@ const Feed = () => {
       ) : albumActivities.length === 0 && listActivities.length === 0 ? (
         renderEmptyState("No activity from people you follow yet")
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {/* Album tiles */}
           {albumActivities.map((activity) => (
             <FeedAlbumTile
@@ -222,7 +222,7 @@ const Feed = () => {
                     />
                   ) : (
                     <div className="w-full h-full bg-background flex items-center justify-center text-muted-foreground">
-                      <Disc className="w-12 h-12" />
+                      <ListPlus className="w-12 h-12" />
                     </div>
                   )}
                 </div>
@@ -238,9 +238,9 @@ const Feed = () => {
                   onClick={handleAvatarClick(activity.profiles.username)}
                   className="flex-shrink-0 hover:opacity-80 transition-opacity"
                 >
-                  <Avatar className="w-6 h-6">
+                  <Avatar className="w-8 h-8">
                     {activity.profiles.avatar_url && <AvatarImage src={activity.profiles.avatar_url} />}
-                    <AvatarFallback className="text-[10px]">
+                    <AvatarFallback className="text-xs">
                       {activity.profiles.username?.[0]?.toUpperCase() || "U"}
                     </AvatarFallback>
                   </Avatar>

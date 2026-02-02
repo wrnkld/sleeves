@@ -1,10 +1,9 @@
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { Activity, Star } from "lucide-react";
 
 const filters = [
-  { label: "Feed", href: "/feed", icon: Activity },
-  { label: "Featured", href: "/feed?tab=featured", icon: Star },
+  { label: "Feed", href: "/feed" },
+  { label: "Featured", href: "/feed?tab=featured" },
 ];
 
 const HeaderFilters = () => {
@@ -21,24 +20,22 @@ const HeaderFilters = () => {
   };
 
   return (
-    <nav className="inline-flex h-10 items-center justify-center rounded-lg bg-muted p-1">
+    <nav className="inline-flex h-10 items-center justify-center rounded-lg bg-muted p-1 gap-1">
       {filters.map((filter) => {
         const isActive = getIsActive(filter);
-        const Icon = filter.icon;
         
         return (
           <Link
             key={filter.label}
             to={filter.href}
             className={cn(
-              "inline-flex items-center justify-center whitespace-nowrap rounded-lg px-2 md:px-3 py-1.5 text-xs md:text-sm font-medium transition-all",
+              "inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-all",
               isActive 
                 ? "bg-background text-foreground shadow-sm" 
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            <Icon className="w-4 h-4 md:hidden" />
-            <span className="hidden md:inline">{filter.label}</span>
+            {filter.label}
           </Link>
         );
       })}

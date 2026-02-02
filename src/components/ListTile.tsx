@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { Disc } from "lucide-react";
+import { ListPlus } from "lucide-react";
 
 interface ListTileProps {
   id: string;
@@ -42,7 +42,7 @@ const ListTile = ({
             />
           ) : (
             <div className="w-full h-full bg-background flex items-center justify-center text-muted-foreground">
-              <Disc className="w-12 h-12" />
+              <ListPlus className="w-12 h-12" />
             </div>
           )}
         </div>
