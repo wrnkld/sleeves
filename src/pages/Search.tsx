@@ -14,28 +14,23 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 
-
-const APPLE_MUSIC_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/apple-music`;
-
 async function searchAppleCatalog(term: string): Promise<{
   albums: AlbumSearchResult[];
   artists: ArtistSearchResult[];
 }> {
-  const response = await fetch(APPLE_MUSIC_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ action: "search", searchTerm: term }),
+  // Use the built-in function invoker so required headers (apikey/auth) are always present.
+  const { data, error } = await supabase.functions.invoke("apple-music", {
+    body: { action: "search", searchTerm: term },
   });
 
-  if (!response.ok) {
-    const err = await response.json().catch(() => ({ error: "Unknown error" }));
-    throw new Error(err.error || `Search failed: ${response.status}`);
+  if (error) {
+    throw new Error(error.message || "Search failed");
   }
 
-  const data = await response.json();
+  const payload: any = data;
 
   // Albums (direct album matches)
-  const directAlbums = data.results?.albums?.data || [];
+  const directAlbums = payload?.results?.albums?.data || [];
   const albumResults: AlbumSearchResult[] = directAlbums.map((item: any) => ({
     appleId: item.id,
     artistName: item.attributes.artistName,
@@ -47,7 +42,7 @@ async function searchAppleCatalog(term: string): Promise<{
   }));
 
   // Albums (from song matches)
-  const songs = data.results?.songs?.data || [];
+  const songs = payload?.results?.songs?.data || [];
   const seenAlbumIds = new Set(albumResults.map((a) => a.appleId));
   const songAlbums: AlbumSearchResult[] = [];
   for (const song of songs) {
@@ -67,7 +62,7 @@ async function searchAppleCatalog(term: string): Promise<{
   }
 
   // Artists
-  const artistsRaw = data.results?.artists?.data || [];
+  const artistsRaw = payload?.results?.artists?.data || [];
   const artists: ArtistSearchResult[] = artistsRaw.map((item: any) => ({
     artistId: item.id,
     name: item.attributes.name,
