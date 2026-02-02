@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Heart, Headphones, List } from "lucide-react";
+import { Heart, Headphones, ListPlus } from "lucide-react";
 import { getAvatarColor } from "@/lib/avatar-utils";
 
 interface User {
@@ -138,7 +138,7 @@ const AlbumActivityFeed = ({
                   {list.title}
                 </button>
               </div>
-              <List className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+              <ListPlus className="w-4 h-4 text-muted-foreground flex-shrink-0" />
             </div>
           );
         }
