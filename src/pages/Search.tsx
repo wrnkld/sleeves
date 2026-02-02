@@ -111,6 +111,7 @@ const Search = () => {
 
       const escapedTerm = escapeLikePattern(term);
       
+      // Single API call for both albums and artists
       const [albums, artists] = await Promise.all([
         searchAlbums(term),
         searchArtists(term),
@@ -121,17 +122,27 @@ const Search = () => {
       
       setAlbumResults(albums);
       
-      const { getArtistAlbums } = await import("@/lib/apple-music");
-      const artistsWithAlbums = await Promise.all(
-        artists.map(async (artist) => {
-          const artistAlbums = await getArtistAlbums(artist.artistId);
-          return {
-            ...artist,
-            albumCount: artistAlbums.length,
-            artworkUrl: artistAlbums[0]?.artworkUrl,
-          };
-        })
-      );
+      // Build a map of artist -> their albums from the album results (no extra API calls!)
+      const artistAlbumsMap = new Map<string, { count: number; artworkUrl?: string }>();
+      for (const album of albums) {
+        const artistNameLower = album.artistName.toLowerCase();
+        const existing = artistAlbumsMap.get(artistNameLower);
+        if (!existing) {
+          artistAlbumsMap.set(artistNameLower, { count: 1, artworkUrl: album.artworkUrl });
+        } else {
+          existing.count++;
+        }
+      }
+      
+      // Enrich artists with album data from the search results (no extra API calls)
+      const artistsWithAlbums = artists.map((artist) => {
+        const albumData = artistAlbumsMap.get(artist.name.toLowerCase());
+        return {
+          ...artist,
+          albumCount: albumData?.count || 0,
+          artworkUrl: albumData?.artworkUrl,
+        };
+      });
       
       // Guard against stale responses
       if (currentRequestId !== requestIdRef.current) return;

@@ -54,6 +54,20 @@ async function callAppleMusicAPI(body: Record<string, string>) {
   return response.json();
 }
 
+// In-memory cache for search results to avoid duplicate API calls
+let lastSearchTerm = '';
+let lastSearchData: any = null;
+
+async function getCachedSearchData(term: string) {
+  if (term === lastSearchTerm && lastSearchData) {
+    return lastSearchData;
+  }
+  const data = await callAppleMusicAPI({ action: 'search', searchTerm: term });
+  lastSearchTerm = term;
+  lastSearchData = data;
+  return data;
+}
+
 /**
  * Searches for albums on Apple Music.
  * 
@@ -64,7 +78,7 @@ export async function searchAlbums(term: string): Promise<AlbumSearchResult[]> {
   if (!term.trim()) return [];
 
   try {
-    const data = await callAppleMusicAPI({ action: 'search', searchTerm: term });
+    const data = await getCachedSearchData(term);
     
     // Get albums from direct album search
     const directAlbums = data.results?.albums?.data || [];
@@ -113,7 +127,7 @@ export async function searchArtists(term: string): Promise<ArtistSearchResult[]>
   if (!term.trim()) return [];
 
   try {
-    const data = await callAppleMusicAPI({ action: 'search', searchTerm: term });
+    const data = await getCachedSearchData(term);
     
     const artists = data.results?.artists?.data || [];
     return artists.map((item: any) => ({
