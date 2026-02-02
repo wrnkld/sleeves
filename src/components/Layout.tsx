@@ -146,15 +146,15 @@ const Layout = ({ children }: LayoutProps) => {
           
           {/* Center: Search */}
           <form onSubmit={handleSearch} className="absolute left-1/2 -translate-x-1/2">
-            <div id="onboarding-search" className="search-premium relative rounded-lg">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground transition-colors duration-200 group-focus-within:text-primary z-10" />
+            <div id="onboarding-search" className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input 
                 type="search" 
                 placeholder="Search" 
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 enterKeyHint="search"
-                className="pl-9 pr-4 h-9 text-sm w-28 landscape:w-56 md:w-72 transition-all duration-200"
+                className="pl-9 pr-4 h-9 text-sm w-28 landscape:w-56 md:w-72"
               />
             </div>
           </form>
