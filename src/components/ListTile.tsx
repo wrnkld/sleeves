@@ -1,12 +1,21 @@
 import { useNavigate } from "react-router-dom";
 import { ListPlus } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 interface ListTileProps {
   id: string;
   title: string;
   artworkUrl?: string | null;
   albumCount?: number;
+  /** Show owner info (for non-owner views or feed) */
   ownerUsername?: string;
+  /** Show user avatar on the right (for feed context) */
+  showUser?: boolean;
+  userAvatarUrl?: string | null;
+  /** Custom click handler */
+  onClick?: (e: React.MouseEvent) => void;
+  /** Custom href */
+  href?: string;
 }
 
 const ListTile = ({
@@ -15,18 +24,34 @@ const ListTile = ({
   artworkUrl,
   albumCount = 0,
   ownerUsername,
+  showUser = false,
+  userAvatarUrl,
+  onClick,
+  href,
 }: ListTileProps) => {
   const navigate = useNavigate();
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey) return;
     e.preventDefault();
-    navigate(`/list/${id}`);
+    if (onClick) {
+      onClick(e);
+    } else {
+      navigate(`/list/${id}`);
+    }
+  };
+
+  const handleAvatarClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (ownerUsername) {
+      navigate(`/u/${ownerUsername}`);
+    }
   };
 
   return (
     <a
-      href={`/list/${id}`}
+      href={href || `/list/${id}`}
       onClick={handleClick}
       className="block group"
     >
@@ -48,12 +73,30 @@ const ListTile = ({
         </div>
       </div>
 
-      {/* Metadata row below the tile - left aligned on two lines */}
-      <div className="pt-3 px-1">
-        <p className="text-sm font-medium truncate">{title}</p>
-        <p className="text-sm text-muted-foreground truncate">
-          {albumCount} {albumCount === 1 ? "album" : "albums"} {ownerUsername ? `· ${ownerUsername}` : ""}
-        </p>
+      {/* Metadata row below the tile */}
+      <div className={`pt-3 px-1 ${showUser ? 'flex items-start justify-between gap-2' : ''}`}>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium truncate">{title}</p>
+          <p className="text-sm text-muted-foreground truncate">
+            {albumCount} {albumCount === 1 ? "album" : "albums"}
+            {ownerUsername && !showUser ? ` · ${ownerUsername}` : ""}
+          </p>
+        </div>
+
+        {/* Right: user avatar (only in feed context) */}
+        {showUser && ownerUsername && (
+          <button
+            onClick={handleAvatarClick}
+            className="flex-shrink-0 hover:opacity-80 transition-opacity"
+          >
+            <Avatar className="w-8 h-8">
+              {userAvatarUrl && <AvatarImage src={userAvatarUrl} />}
+              <AvatarFallback className="text-xs">
+                {ownerUsername?.[0]?.toUpperCase() || "U"}
+              </AvatarFallback>
+            </Avatar>
+          </button>
+        )}
       </div>
     </a>
   );

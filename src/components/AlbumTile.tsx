@@ -2,44 +2,62 @@ import { useNavigate } from "react-router-dom";
 import { Music } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-interface FeedAlbumTileProps {
+interface AlbumTileProps {
   albumId: string;
   albumTitle: string;
   artistName: string;
   year?: number | null;
   artworkUrl?: string | null;
   slug: string;
-  username: string;
+  /** Optional: show user avatar (for feed context) */
+  showUser?: boolean;
+  username?: string;
   userAvatarUrl?: string | null;
-  userId: string;
+  userId?: string;
+  /** Optional footer content (e.g., star rating) */
+  footer?: React.ReactNode;
+  /** Custom click handler - if not provided, navigates to album page */
+  onClick?: (e: React.MouseEvent) => void;
+  /** Custom href - if not provided, uses /album/{slug} */
+  href?: string;
 }
 
-const FeedAlbumTile = ({
+const AlbumTile = ({
   albumTitle,
   artistName,
   year,
   artworkUrl,
   slug,
+  showUser = false,
   username,
   userAvatarUrl,
-}: FeedAlbumTileProps) => {
+  footer,
+  onClick,
+  href,
+}: AlbumTileProps) => {
   const navigate = useNavigate();
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey) return;
     e.preventDefault();
-    navigate(`/album/${slug}`);
+    if (onClick) {
+      onClick(e);
+    } else {
+      navigate(`/album/${slug}`);
+    }
   };
 
   const handleAvatarClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    navigate(`/u/${username}`);
+    if (username) {
+      navigate(`/u/${username}`);
+    }
   };
 
   return (
     <a
-      href={`/album/${slug}`}
+      href={href || `/album/${slug}`}
       onClick={handleClick}
       className="block group"
     >
@@ -62,31 +80,34 @@ const FeedAlbumTile = ({
       </div>
 
       {/* Metadata row below the tile */}
-      <div className="flex items-start justify-between gap-2 pt-3 px-1">
-        {/* Left: album (bold), artist, year on two lines */}
+      <div className={`pt-3 px-1 ${showUser ? 'flex items-start justify-between gap-2' : ''}`}>
+        {/* Left: album (bold), artist, year */}
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium truncate">{albumTitle}</p>
           <div className="flex items-baseline gap-1.5 text-sm text-muted-foreground">
             <span className="truncate min-w-0">{artistName}</span>
             {year && <span className="flex-shrink-0">· {year}</span>}
           </div>
+          {footer && <div className="pt-1">{footer}</div>}
         </div>
 
-        {/* Right: user avatar */}
-        <button
-          onClick={handleAvatarClick}
-          className="flex-shrink-0 hover:opacity-80 transition-opacity"
-        >
-          <Avatar className="w-8 h-8">
-            {userAvatarUrl && <AvatarImage src={userAvatarUrl} />}
-            <AvatarFallback className="text-xs">
-              {username?.[0]?.toUpperCase() || "U"}
-            </AvatarFallback>
-          </Avatar>
-        </button>
+        {/* Right: user avatar (only in feed context) */}
+        {showUser && username && (
+          <button
+            onClick={handleAvatarClick}
+            className="flex-shrink-0 hover:opacity-80 transition-opacity"
+          >
+            <Avatar className="w-8 h-8">
+              {userAvatarUrl && <AvatarImage src={userAvatarUrl} />}
+              <AvatarFallback className="text-xs">
+                {username?.[0]?.toUpperCase() || "U"}
+              </AvatarFallback>
+            </Avatar>
+          </button>
+        )}
       </div>
     </a>
   );
 };
 
-export default FeedAlbumTile;
+export default AlbumTile;

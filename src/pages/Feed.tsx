@@ -1,13 +1,12 @@
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { ListPlus } from "lucide-react";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { fetchListDetails } from "@/lib/list-utils";
-import FeedAlbumTile from "@/components/FeedAlbumTile";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import AlbumTile from "@/components/AlbumTile";
+import ListTile from "@/components/ListTile";
 
 interface Activity {
   id: string;
@@ -157,18 +156,6 @@ const Feed = () => {
     </div>
   );
 
-  const handleListClick = (listId: string) => (e: React.MouseEvent) => {
-    if ((e as React.MouseEvent).metaKey || (e as React.MouseEvent).ctrlKey) return;
-    e.preventDefault();
-    navigate(`/list/${listId}`);
-  };
-
-  const handleAvatarClick = (username: string) => (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    navigate(`/u/${username}`);
-  };
-
   const currentTab = searchParams.get("tab");
 
   // Featured tab placeholder
@@ -190,7 +177,7 @@ const Feed = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {/* Album tiles */}
           {albumActivities.map((activity) => (
-            <FeedAlbumTile
+            <AlbumTile
               key={activity.id}
               albumId={activity.albums!.id}
               albumTitle={activity.albums!.album_title}
@@ -198,6 +185,7 @@ const Feed = () => {
               year={activity.albums!.year}
               artworkUrl={activity.albums!.artwork_url}
               slug={activity.albums!.slug}
+              showUser
               username={activity.profiles.username}
               userAvatarUrl={activity.profiles.avatar_url}
               userId={activity.profiles.id}
@@ -206,47 +194,16 @@ const Feed = () => {
 
           {/* List tiles */}
           {listActivities.map((activity) => (
-            <a
+            <ListTile
               key={activity.id}
-              href={`/list/${activity.lists!.id}`}
-              onClick={handleListClick(activity.lists!.id)}
-              className="block group"
-            >
-              <div className="aspect-square bg-tile-surface p-8 sm:p-10 md:p-12 lg:p-14 transition-colors duration-300 group-hover:bg-tile-surface/80">
-                <div className="aspect-square w-full shadow-lg shadow-black/10 dark:shadow-black/25">
-                  {activity.listArtworkUrl ? (
-                    <img
-                      src={activity.listArtworkUrl}
-                      alt={activity.lists?.title || "List"}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-background flex items-center justify-center text-muted-foreground">
-                      <ListPlus className="w-12 h-12" />
-                    </div>
-                  )}
-                </div>
-              </div>
-              <div className="flex items-start justify-between gap-2 pt-3 px-1">
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium truncate">{activity.lists?.title}</p>
-                  <p className="text-sm text-muted-foreground truncate">
-                    {activity.listAlbumCount} {activity.listAlbumCount === 1 ? 'album' : 'albums'}
-                  </p>
-                </div>
-                <button
-                  onClick={handleAvatarClick(activity.profiles.username)}
-                  className="flex-shrink-0 hover:opacity-80 transition-opacity"
-                >
-                  <Avatar className="w-8 h-8">
-                    {activity.profiles.avatar_url && <AvatarImage src={activity.profiles.avatar_url} />}
-                    <AvatarFallback className="text-xs">
-                      {activity.profiles.username?.[0]?.toUpperCase() || "U"}
-                    </AvatarFallback>
-                  </Avatar>
-                </button>
-              </div>
-            </a>
+              id={activity.lists!.id}
+              title={activity.lists!.title}
+              artworkUrl={activity.listArtworkUrl}
+              albumCount={activity.listAlbumCount}
+              showUser
+              ownerUsername={activity.profiles.username}
+              userAvatarUrl={activity.profiles.avatar_url}
+            />
           ))}
         </div>
       )}
