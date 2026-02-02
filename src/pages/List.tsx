@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import ProfileAlbumGrid from "@/components/ProfileAlbumGrid";
+import AlbumGrid from "@/components/AlbumGrid";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -312,7 +312,7 @@ const List = () => {
         </div>
       </div>
 
-      <ProfileAlbumGrid 
+      <AlbumGrid 
         albums={albums}
         emptyMessage="No albums yet"
       />

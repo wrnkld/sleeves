@@ -34,6 +34,7 @@ const ListGrid = ({ lists, showOwner = false, onListClick, emptyMessage = "No li
           artworkUrl={list.artwork_url}
           albumCount={list.album_count}
           ownerUsername={showOwner ? list.profiles?.username : undefined}
+          onClick={onListClick ? (e) => onListClick(list.id, e) : undefined}
         />
       ))}
     </div>

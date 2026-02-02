@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Music, Heart, Headphones, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -19,6 +20,7 @@ interface AlbumCardProps {
   /** Optional extra content rendered below the year line (e.g., star rating) */
   footer?: React.ReactNode;
   coverUrl?: string;
+  slug?: string;
   href?: string;
   onClick?: (e: React.MouseEvent) => void;
   /** Enable quick action buttons on hover */
@@ -49,6 +51,7 @@ const AlbumCard = ({
   year,
   footer,
   coverUrl,
+  slug,
   href,
   onClick,
   showQuickActions = false,
@@ -60,6 +63,7 @@ const AlbumCard = ({
   onAlbumRemovedFromList,
   getDbAlbumId,
 }: AlbumCardProps) => {
+  const navigate = useNavigate();
   const [isFavorite, setIsFavorite] = useState(propFavorite);
   const [isCurrent, setIsCurrent] = useState(propCurrent);
   const [isHovered, setIsHovered] = useState(false);
@@ -76,12 +80,12 @@ const AlbumCard = ({
   }, [propCurrent]);
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    // Allow Ctrl+click / Cmd+click to open in new tab naturally
     if (e.metaKey || e.ctrlKey) return;
-    // Always prevent default first to stop anchor navigation
     e.preventDefault();
     if (onClick) {
       onClick(e);
+    } else if (slug) {
+      navigate(`/album/${slug}`);
     }
   };
 
@@ -121,7 +125,7 @@ const AlbumCard = ({
 
   return (
     <a 
-      href={href || "#"}
+      href={href || (slug ? `/album/${slug}` : "#")}
       onClick={handleClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}

@@ -4,7 +4,7 @@ import { searchAlbums, searchArtists, AlbumSearchResult, ArtistSearchResult } fr
 import { supabase } from "@/integrations/supabase/client";
 import { createOrNavigateToAlbum, generateClientAlbumSlug, generateClientArtistSlug } from "@/lib/album-utils";
 import { fetchListDetails } from "@/lib/list-utils";
-import ProfileAlbumGrid from "@/components/ProfileAlbumGrid";
+import AlbumGrid from "@/components/AlbumGrid";
 import ArtistGrid from "@/components/ArtistGrid";
 import ListGrid from "@/components/ListGrid";
 import PeopleGrid from "@/components/PeopleGrid";
@@ -54,7 +54,7 @@ const SearchAlbumsTab = ({
   }
 
   return (
-    <ProfileAlbumGrid
+    <AlbumGrid
       albums={albumResults.map((album) => ({
         id: album.appleId,
         album_title: album.albumTitle,

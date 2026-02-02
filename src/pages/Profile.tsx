@@ -14,9 +14,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import ProfileAlbumGrid from "@/components/ProfileAlbumGrid";
+import AlbumGrid from "@/components/AlbumGrid";
 import ListTile from "@/components/ListTile";
-import ListCard from "@/components/ListCard";
 import ReviewGrid from "@/components/ReviewGrid";
 import FollowButton from "@/components/FollowButton";
 import CreateListDialog from "@/components/CreateListDialog";
@@ -88,7 +87,7 @@ const ProfileAlbumsTab = ({
   emptyMessage: string;
 }) => {
   return (
-    <ProfileAlbumGrid
+    <AlbumGrid
       albums={albums}
       emptyMessage={emptyMessage}
     />
@@ -722,7 +721,7 @@ const Profile = () => {
               <p className="text-muted-foreground">No lists yet</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
               {lists.map((list) => (
                 <ListTile
                   key={list.id}
