@@ -106,6 +106,7 @@ const AlbumGrid = ({
           );
         }
 
+        // Only pass custom onClick if provided, otherwise let AlbumTile handle navigation
         return (
           <AlbumTile
             key={album.id}
@@ -114,8 +115,8 @@ const AlbumGrid = ({
             artistName={album.artist_name}
             year={album.year}
             artworkUrl={album.artwork_url}
-            slug={album.slug || ""}
-            onClick={(e) => onAlbumClick?.(album.slug || album.id, e)}
+            slug={album.slug || album.id}
+            onClick={onAlbumClick ? (e) => onAlbumClick(album.slug || album.id, e) : undefined}
             showUser={showUser}
             username={user?.username}
             userAvatarUrl={user?.avatarUrl}
