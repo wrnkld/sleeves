@@ -6,6 +6,22 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+const APPLE_API_TIMEOUT_MS = 9_000;
+
+async function fetchWithTimeout(url: string, headers: Record<string, string>, timeoutMs = APPLE_API_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    return await fetch(url, {
+      headers,
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 let cachedSigningKey: jose.KeyLike | null = null;
 let cachedToken: string | null = null;
 let cachedTokenExpiresAtMs = 0;
@@ -65,41 +81,81 @@ serve(async (req) => {
     switch (action) {
       case 'getAlbum':
         // Fetch album with editorial notes and tracks
-        response = await fetch(
+        response = await fetchWithTimeout(
           `${baseUrl}/catalog/us/albums/${albumId}?include=tracks&extend=editorialNotes`,
-          { headers }
+          headers,
         );
         break;
 
       case 'getArtist':
         // Fetch artist details
-        response = await fetch(
+        response = await fetchWithTimeout(
           `${baseUrl}/catalog/us/artists/${artistId}?include=albums&extend=editorialNotes`,
-          { headers }
+          headers,
         );
         break;
 
       case 'getArtistAlbums':
         // Fetch all albums by artist
-        response = await fetch(
+        response = await fetchWithTimeout(
           `${baseUrl}/catalog/us/artists/${artistId}/albums?limit=100`,
-          { headers }
+          headers,
         );
         break;
 
+      case 'getArtistPage': {
+        // Fetch artist details + albums in a SINGLE function invocation.
+        // This avoids double cold-start and improves artist page performance.
+        const artistUrl = `${baseUrl}/catalog/us/artists/${artistId}?include=albums&extend=editorialNotes`;
+        const albumsUrl = `${baseUrl}/catalog/us/artists/${artistId}/albums?limit=100`;
+
+        const [artistRes, albumsRes] = await Promise.all([
+          fetchWithTimeout(artistUrl, headers),
+          fetchWithTimeout(albumsUrl, headers),
+        ]);
+
+        if (!artistRes.ok) {
+          const errorText = await artistRes.text();
+          console.error('Apple Music API error (getArtistPage/artist):', artistRes.status, errorText);
+          return new Response(
+            JSON.stringify({ error: `Apple Music API error: ${artistRes.status}`, details: errorText }),
+            { status: artistRes.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+
+        // Albums 404 is common for some artists; treat as empty.
+        let albumsJson: any = { data: [] };
+        if (albumsRes.ok) {
+          albumsJson = await albumsRes.json();
+        } else if (albumsRes.status !== 404) {
+          const errorText = await albumsRes.text();
+          console.error('Apple Music API error (getArtistPage/albums):', albumsRes.status, errorText);
+          return new Response(
+            JSON.stringify({ error: `Apple Music API error: ${albumsRes.status}`, details: errorText }),
+            { status: albumsRes.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+
+        const artistJson = await artistRes.json();
+
+        return new Response(JSON.stringify({ artist: artistJson, albums: albumsJson }), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
       case 'search':
         // Search for albums, artists, and songs (songs include album relationships)
-        response = await fetch(
+        response = await fetchWithTimeout(
           `${baseUrl}/catalog/us/search?term=${encodeURIComponent(searchTerm)}&types=albums,artists,songs&limit=25&include[songs]=albums`,
-          { headers }
+          headers,
         );
         break;
 
       case 'topCharts':
         // Get top albums chart (without chart parameter, uses default)
-        response = await fetch(
+        response = await fetchWithTimeout(
           `${baseUrl}/catalog/us/charts?types=albums&limit=25`,
-          { headers }
+          headers,
         );
         break;
 

@@ -1,6 +1,6 @@
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useState, useMemo } from "react";
-import { getArtistInfo, getArtistAlbums, AlbumSearchResult, ArtistInfo } from "@/lib/apple-music";
+import { getArtistPage, AlbumSearchResult, ArtistInfo } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
 import { createOrNavigateToAlbum, generateClientAlbumSlug } from "@/lib/album-utils";
 import AlbumGrid from "@/components/AlbumGrid";
@@ -61,23 +61,14 @@ const Artist = () => {
         return;
       }
 
-      const [artistInfo, artistAlbums] = await Promise.all([
-        getArtistInfo(artistRecord.apple_music_id),
-        getArtistAlbums(artistRecord.apple_music_id),
-      ]);
+      // Render something immediately (name from DB) while we fetch Apple Music data.
+      setArtist({ artistId: artistRecord.apple_music_id, name: artistRecord.name });
 
-      if (!artistInfo && artistAlbums.length === 0) {
-        setArtist(null);
-        setAlbums([]);
-        toast({
-          title: "Error",
-          description: "Could not load artist. Please try again.",
-          variant: "destructive",
-        });
-      } else {
-        setArtist(artistInfo);
-        setAlbums(artistAlbums);
-      }
+      const page = await getArtistPage(artistRecord.apple_music_id);
+      const artistInfo = page.artist ?? { artistId: artistRecord.apple_music_id, name: artistRecord.name };
+
+      setArtist(artistInfo);
+      setAlbums(page.albums);
     } catch (error) {
       console.error("Error loading artist:", error);
       toast({
@@ -106,7 +97,7 @@ const Artist = () => {
     });
   };
 
-  if (loading) {
+  if (loading && !artist) {
     return showLoader ? <FullScreenLoader /> : <div className="py-4" aria-busy="true" />;
   }
 
@@ -155,7 +146,13 @@ const Artist = () => {
         <h1 className="text-3xl font-bold">{artist.name}</h1>
         {sortButton}
       </div>
-      {albumGrid}
+      {loading ? (
+        <div className="py-4 text-muted-foreground" aria-busy="true">
+          Loading albums...
+        </div>
+      ) : (
+        albumGrid
+      )}
     </div>
   );
 };
