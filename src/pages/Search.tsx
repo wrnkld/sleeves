@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { searchAlbums, searchArtists, AlbumSearchResult, ArtistSearchResult } from "@/lib/apple-music";
+import type { AlbumSearchResult, ArtistSearchResult } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
 import { createOrNavigateToAlbum, generateClientAlbumSlug, generateClientArtistSlug } from "@/lib/album-utils";
 import { fetchListDetails } from "@/lib/list-utils";
@@ -13,6 +13,72 @@ import { useToast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
+
+
+const APPLE_MUSIC_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/apple-music`;
+
+async function searchAppleCatalog(term: string): Promise<{
+  albums: AlbumSearchResult[];
+  artists: ArtistSearchResult[];
+}> {
+  const response = await fetch(APPLE_MUSIC_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "search", searchTerm: term }),
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({ error: "Unknown error" }));
+    throw new Error(err.error || `Search failed: ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  // Albums (direct album matches)
+  const directAlbums = data.results?.albums?.data || [];
+  const albumResults: AlbumSearchResult[] = directAlbums.map((item: any) => ({
+    appleId: item.id,
+    artistName: item.attributes.artistName,
+    albumTitle: item.attributes.name,
+    year: item.attributes.releaseDate
+      ? new Date(item.attributes.releaseDate).getFullYear()
+      : undefined,
+    artworkUrl: item.attributes.artwork?.url?.replace("{w}x{h}", "600x600"),
+  }));
+
+  // Albums (from song matches)
+  const songs = data.results?.songs?.data || [];
+  const seenAlbumIds = new Set(albumResults.map((a) => a.appleId));
+  const songAlbums: AlbumSearchResult[] = [];
+  for (const song of songs) {
+    const album = song.relationships?.albums?.data?.[0];
+    if (album && !seenAlbumIds.has(album.id)) {
+      seenAlbumIds.add(album.id);
+      songAlbums.push({
+        appleId: album.id,
+        artistName: album.attributes.artistName,
+        albumTitle: album.attributes.name,
+        year: album.attributes.releaseDate
+          ? new Date(album.attributes.releaseDate).getFullYear()
+          : undefined,
+        artworkUrl: album.attributes.artwork?.url?.replace("{w}x{h}", "600x600"),
+      });
+    }
+  }
+
+  // Artists
+  const artistsRaw = data.results?.artists?.data || [];
+  const artists: ArtistSearchResult[] = artistsRaw.map((item: any) => ({
+    artistId: item.id,
+    name: item.attributes.name,
+    genre: item.attributes.genreNames?.[0],
+  }));
+
+  return {
+    albums: [...albumResults, ...songAlbums],
+    artists,
+  };
+}
 
 
 interface ListResult {
@@ -111,11 +177,8 @@ const Search = () => {
 
       const escapedTerm = escapeLikePattern(term);
       
-      // Single API call for both albums and artists
-      const [albums, artists] = await Promise.all([
-        searchAlbums(term),
-        searchArtists(term),
-      ]);
+      // IMPORTANT: one backend request per query (not 1 per result)
+      const { albums, artists } = await searchAppleCatalog(term);
       
       // Guard against stale responses
       if (currentRequestId !== requestIdRef.current) return;
