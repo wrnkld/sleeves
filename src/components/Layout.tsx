@@ -138,7 +138,7 @@ const Layout = ({ children }: LayoutProps) => {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border">
-        <div className="flex items-center justify-between h-16 px-6 lg:px-12">
+        <div className="max-w-7xl mx-auto flex items-center justify-between h-16 px-6 lg:px-12">
           {/* Left: Filters */}
           <div className="flex items-center">
             <HeaderFilters />
@@ -172,7 +172,7 @@ const Layout = ({ children }: LayoutProps) => {
 
       <OnboardingTour />
 
-      <main className="px-6 lg:px-12 py-6">{children ?? <Outlet />}</main>
+      <main className="max-w-7xl mx-auto px-6 lg:px-12 py-6">{children ?? <Outlet />}</main>
     </div>
   );
 };
