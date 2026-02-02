@@ -33,7 +33,8 @@ const HeaderFilters = () => {
             key={filter.label}
             to={filter.href}
             className={cn(
-              "inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-all gap-1.5",
+              "inline-flex items-center justify-center whitespace-nowrap rounded-lg text-sm font-medium transition-all",
+              isMobile ? "p-2" : "px-3 py-1.5",
               isActive 
                 ? "bg-background text-foreground shadow-sm" 
                 : "text-muted-foreground hover:text-foreground"
