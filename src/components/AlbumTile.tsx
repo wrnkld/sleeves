@@ -81,12 +81,12 @@ const AlbumTile = ({
 
       {/* Metadata row below the tile */}
       <div className={`pt-3 px-1 ${showUser ? 'flex items-start justify-between gap-2' : ''}`}>
-        {/* Left: album (bold), artist, year */}
+        {/* Left: artist on top, album (bold) + year underneath */}
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium truncate">{albumTitle}</p>
-          <div className="flex items-baseline gap-1.5 text-sm text-muted-foreground">
-            <span className="truncate min-w-0">{artistName}</span>
-            {year && <span className="flex-shrink-0">· {year}</span>}
+          <p className="text-sm text-muted-foreground truncate">{artistName}</p>
+          <div className="flex items-baseline gap-1.5 text-sm">
+            <span className="font-medium truncate min-w-0">{albumTitle}</span>
+            {year && <span className="text-muted-foreground flex-shrink-0">· {year}</span>}
           </div>
           {footer && <div className="pt-1">{footer}</div>}
         </div>
