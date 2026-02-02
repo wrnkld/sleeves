@@ -1,10 +1,10 @@
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { Sparkles, Star } from "lucide-react";
+import { Activity, Star } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const filters = [
-  { label: "Feed", href: "/feed", icon: Sparkles },
+  { label: "Feed", href: "/feed", icon: Activity },
   { label: "Featured", href: "/feed?tab=featured", icon: Star },
 ];
 
