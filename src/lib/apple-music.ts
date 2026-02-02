@@ -32,6 +32,11 @@ export interface ArtistInfo {
   genre?: string;
 }
 
+export interface ArtistPageData {
+  artist: ArtistInfo | null;
+  albums: AlbumSearchResult[];
+}
+
 /**
  * Internal helper to call the Apple Music API via Supabase Edge Function.
  * 
@@ -50,6 +55,24 @@ async function callAppleMusicAPI(body: Record<string, string>) {
   }
 
   return data;
+}
+
+// Simple in-memory cache for artist pages to speed up back/forward navigation.
+// (We keep it intentionally small/safe; data correctness is non-critical.)
+const artistPageCache = new Map<string, { expiresAt: number; data: ArtistPageData }>();
+
+function getCachedArtistPage(artistId: string): ArtistPageData | null {
+  const hit = artistPageCache.get(artistId);
+  if (!hit) return null;
+  if (Date.now() > hit.expiresAt) {
+    artistPageCache.delete(artistId);
+    return null;
+  }
+  return hit.data;
+}
+
+function setCachedArtistPage(artistId: string, data: ArtistPageData, ttlMs: number) {
+  artistPageCache.set(artistId, { data, expiresAt: Date.now() + ttlMs });
 }
 
 // In-memory cache for search results to avoid duplicate API calls
@@ -186,6 +209,45 @@ export async function getArtistAlbums(artistId: string): Promise<AlbumSearchResu
   } catch (error) {
     console.error('Error fetching artist albums:', error);
     return [];
+  }
+}
+
+/**
+ * Fetches the data needed for the Artist page (artist info + albums) in ONE backend invocation.
+ * This reduces latency by avoiding two separate serverless calls.
+ */
+export async function getArtistPage(artistId: string): Promise<ArtistPageData> {
+  const cached = getCachedArtistPage(artistId);
+  if (cached) return cached;
+
+  try {
+    const data = await callAppleMusicAPI({ action: 'getArtistPage', artistId });
+
+    const artistRaw = data.artist?.data?.[0];
+    const albumsRaw = data.albums?.data || [];
+
+    const artist: ArtistInfo | null = artistRaw
+      ? {
+          artistId: artistRaw.id,
+          name: artistRaw.attributes.name,
+          genre: artistRaw.attributes.genreNames?.[0],
+        }
+      : null;
+
+    const albums: AlbumSearchResult[] = albumsRaw.map((item: any) => ({
+      appleId: item.id,
+      artistName: item.attributes.artistName,
+      albumTitle: item.attributes.name,
+      year: item.attributes.releaseDate ? new Date(item.attributes.releaseDate).getFullYear() : undefined,
+      artworkUrl: item.attributes.artwork?.url?.replace('{w}x{h}', '600x600'),
+    }));
+
+    const result: ArtistPageData = { artist, albums };
+    setCachedArtistPage(artistId, result, 10 * 60 * 1000);
+    return result;
+  } catch (error) {
+    console.error('Error fetching artist page:', error);
+    return { artist: null, albums: [] };
   }
 }
 
