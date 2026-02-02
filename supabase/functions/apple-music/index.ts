@@ -6,6 +6,10 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+let cachedSigningKey: jose.KeyLike | null = null;
+let cachedToken: string | null = null;
+let cachedTokenExpiresAtMs = 0;
+
 async function generateAppleMusicToken(): Promise<string> {
   const teamId = Deno.env.get('APPLE_TEAM_ID');
   const keyId = Deno.env.get('APPLE_KEY_ID');
@@ -15,8 +19,15 @@ async function generateAppleMusicToken(): Promise<string> {
     throw new Error('Apple Music API credentials not configured');
   }
 
-  // Parse the private key
-  const key = await jose.importPKCS8(privateKey, 'ES256');
+  // If we still have a valid token, reuse it (saves CPU + latency).
+  if (cachedToken && Date.now() < cachedTokenExpiresAtMs - 60_000) {
+    return cachedToken;
+  }
+
+  // Parse/import the private key once per warm instance.
+  if (!cachedSigningKey) {
+    cachedSigningKey = await jose.importPKCS8(privateKey, 'ES256');
+  }
 
   // Create JWT token
   const token = await new jose.SignJWT({})
@@ -24,7 +35,10 @@ async function generateAppleMusicToken(): Promise<string> {
     .setIssuer(teamId)
     .setIssuedAt()
     .setExpirationTime('12h')
-    .sign(key);
+    .sign(cachedSigningKey);
+
+  cachedToken = token;
+  cachedTokenExpiresAtMs = Date.now() + 12 * 60 * 60 * 1000;
 
   return token;
 }

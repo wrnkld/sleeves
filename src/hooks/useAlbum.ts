@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { getAlbumDetails } from "@/lib/apple-music";
+import {
+  getCachedAlbumDetails,
+  setCachedAlbumDetails,
+  type CachedAlbumDetails,
+} from "@/lib/album-details-cache";
 
 interface Album {
   id: string;
@@ -21,6 +26,8 @@ interface AlbumDetails {
     previewUrl: string | null;
   }[];
 }
+
+const ALBUM_DETAILS_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 interface Review {
   id: string;
@@ -288,24 +295,44 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
   useEffect(() => {
     if (!album?.apple_music_id) return;
 
+    const appleId = album.apple_music_id;
+
+    // Instant load for repeat visits.
+    const cached = getCachedAlbumDetails(appleId);
+    if (cached) {
+      setAlbumDetails(cached as AlbumDetails);
+      setLoadingDetails(false);
+      return;
+    }
+
+    let cancelled = false;
+
     const loadAlbumDetails = async (appleId: string) => {
       setLoadingDetails(true);
       try {
         const details = await getAlbumDetails(appleId);
         if (details) {
-          setAlbumDetails({
+          const next: CachedAlbumDetails = {
             editorialNotes: details.editorialNotes,
             tracks: details.tracks,
-          });
+          };
+          if (!cancelled) {
+            setAlbumDetails(next as AlbumDetails);
+            setCachedAlbumDetails(appleId, next, ALBUM_DETAILS_CACHE_TTL_MS);
+          }
         }
       } catch (error) {
         console.error("Error loading album details:", error);
       } finally {
-        setLoadingDetails(false);
+        if (!cancelled) setLoadingDetails(false);
       }
     };
 
-    loadAlbumDetails(album.apple_music_id);
+    loadAlbumDetails(appleId);
+
+    return () => {
+      cancelled = true;
+    };
   }, [album?.apple_music_id]);
 
   // Load user lists when userId and album are available
