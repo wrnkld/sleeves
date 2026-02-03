@@ -176,34 +176,44 @@ const Feed = () => {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {/* Album tiles */}
-          {albumActivities.map((activity) => (
-            <AlbumTile
+          {albumActivities.map((activity, index) => (
+            <div
               key={activity.id}
-              albumId={activity.albums!.id}
-              albumTitle={activity.albums!.album_title}
-              artistName={activity.albums!.artist_name}
-              year={activity.albums!.year}
-              artworkUrl={activity.albums!.artwork_url}
-              slug={activity.albums!.slug}
-              showUser
-              username={activity.profiles.username}
-              userAvatarUrl={activity.profiles.avatar_url}
-              userId={activity.profiles.id}
-            />
+              className="opacity-0 animate-fade-in-up"
+              style={{ animationDelay: `${index * 50}ms` }}
+            >
+              <AlbumTile
+                albumId={activity.albums!.id}
+                albumTitle={activity.albums!.album_title}
+                artistName={activity.albums!.artist_name}
+                year={activity.albums!.year}
+                artworkUrl={activity.albums!.artwork_url}
+                slug={activity.albums!.slug}
+                showUser
+                username={activity.profiles.username}
+                userAvatarUrl={activity.profiles.avatar_url}
+                userId={activity.profiles.id}
+              />
+            </div>
           ))}
 
           {/* List tiles */}
-          {listActivities.map((activity) => (
-            <ListTile
+          {listActivities.map((activity, index) => (
+            <div
               key={activity.id}
-              id={activity.lists!.id}
-              title={activity.lists!.title}
-              artworkUrl={activity.listArtworkUrl}
-              albumCount={activity.listAlbumCount}
-              showUser
-              ownerUsername={activity.profiles.username}
-              userAvatarUrl={activity.profiles.avatar_url}
-            />
+              className="opacity-0 animate-fade-in-up"
+              style={{ animationDelay: `${(albumActivities.length + index) * 50}ms` }}
+            >
+              <ListTile
+                id={activity.lists!.id}
+                title={activity.lists!.title}
+                artworkUrl={activity.listArtworkUrl}
+                albumCount={activity.listAlbumCount}
+                showUser
+                ownerUsername={activity.profiles.username}
+                userAvatarUrl={activity.profiles.avatar_url}
+              />
+            </div>
           ))}
         </div>
       )}
