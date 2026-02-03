@@ -118,7 +118,7 @@ const Layout = ({ children }: LayoutProps) => {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
-        <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
+        <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl backdrop-saturate-150">
           <div className="flex items-center justify-between h-14 px-6 lg:px-12">
             <div className="flex items-center gap-6">
               <div className="w-6 h-6 rounded bg-muted animate-pulse" />
@@ -143,7 +143,7 @@ const Layout = ({ children }: LayoutProps) => {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border">
+      <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-xl backdrop-saturate-150 border-b border-border">
         <div className="flex items-center justify-between h-16 px-6 lg:px-12">
           {/* Left: Filters */}
           <div className="flex items-center">
