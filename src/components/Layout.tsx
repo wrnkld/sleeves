@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, Outlet } from "react-router-dom";
+import { useNavigate, useLocation, Outlet } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,12 @@ const Layout = ({ children }: LayoutProps) => {
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Clear search term when route changes
+  useEffect(() => {
+    setSearchTerm("");
+  }, [location.pathname]);
 
   useEffect(() => {
     let mounted = true;
