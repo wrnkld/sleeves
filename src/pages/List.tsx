@@ -278,7 +278,7 @@ const List = () => {
   const isOwner = currentUserId === list.user_id;
 
   return (
-    <div className="p-4 md:p-6">
+    <div className="py-4 md:py-6">
       <div className="mb-8">
         <div className="flex items-center justify-between">
           <h1 className="text-xl md:text-2xl font-bold">{list.title}</h1>
