@@ -24,18 +24,23 @@ const ArtistGrid = ({ artists, onArtistClick }: ArtistGridProps) => {
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-0">
-      {artists.map((artist) => (
-        <ArtistTile
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      {artists.map((artist, index) => (
+        <div
           key={artist.id}
-          id={artist.id}
-          name={artist.name}
-          genre={artist.genre}
-          albumCount={artist.albumCount}
-          artworkUrl={artist.artworkUrl}
-          slug={artist.slug}
-          onClick={onArtistClick}
-        />
+          className="opacity-0 animate-fade-in-up"
+          style={{ animationDelay: `${index * 50}ms` }}
+        >
+          <ArtistTile
+            id={artist.id}
+            name={artist.name}
+            genre={artist.genre}
+            albumCount={artist.albumCount}
+            artworkUrl={artist.artworkUrl}
+            slug={artist.slug}
+            onClick={onArtistClick}
+          />
+        </div>
       ))}
     </div>
   );
