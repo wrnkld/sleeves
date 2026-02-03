@@ -160,7 +160,7 @@ const Layout = ({ children }: LayoutProps) => {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 enterKeyHint="search"
-                className="pl-9 pr-4 h-9 text-sm w-36 landscape:w-56 md:w-72 lg:w-80 xl:w-96"
+                className="pl-9 pr-4 h-9 text-sm w-36 sm:w-48 md:w-64 lg:w-80 xl:w-96"
               />
             </div>
           </form>
