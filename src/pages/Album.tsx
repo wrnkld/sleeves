@@ -386,11 +386,11 @@ const Album = () => {
               autoFocus
             />
           </div>
-          <DialogFooter className="flex-row">
-            <Button onClick={handleCreateNewList} disabled={!newListTitle.trim()}>
+          <DialogFooter>
+            <Button size="sm" onClick={handleCreateNewList} disabled={!newListTitle.trim()}>
               Create
             </Button>
-            <Button variant="outline" onClick={() => setNewListDialogOpen(false)}>
+            <Button size="sm" variant="outline" onClick={() => setNewListDialogOpen(false)}>
               Cancel
             </Button>
           </DialogFooter>
