@@ -601,7 +601,7 @@ const Profile = () => {
       next.set("tab", value);
       return next;
     })}>
-      <div className="p-4 md:p-8">
+      <div className="py-4 md:py-6">
         <div className="mb-8">
           {/* Mobile: stacked centered layout, Desktop: avatar/info | tabs | actions on one row */}
           <div className="flex flex-col items-center text-center md:grid md:grid-cols-[1fr_auto_1fr] md:items-start md:text-left md:gap-6 mb-4">

@@ -352,7 +352,7 @@ const Search = () => {
 
   if (!query.trim()) {
     return (
-      <div className="p-8">
+      <div className="py-6">
         <h1 className="text-2xl font-bold mb-6">Search</h1>
         <div className="text-center text-muted-foreground py-8">
           Search for albums you love
@@ -362,7 +362,7 @@ const Search = () => {
   }
 
   return (
-    <div className="p-8">
+    <div className="py-6">
       <Tabs value={currentTab} onValueChange={(value) => {
         setSearchParams(prev => {
           const next = new URLSearchParams(prev);
