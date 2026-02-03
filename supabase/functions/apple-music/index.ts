@@ -65,8 +65,8 @@ serve(async (req) => {
   }
 
   try {
-    const { action, albumId, artistId, searchTerm } = await req.json();
-    console.log('Apple Music API request:', { action, albumId, artistId, searchTerm });
+    const { action, albumId, artistId, searchTerm, labelName } = await req.json();
+    console.log('Apple Music API request:', { action, albumId, artistId, searchTerm, labelName });
 
     const token = await generateAppleMusicToken();
     const baseUrl = 'https://api.music.apple.com/v1';
@@ -150,6 +150,98 @@ serve(async (req) => {
           headers,
         );
         break;
+
+      case 'searchByLabel': {
+        // Search Apple Music for albums matching the label name,
+        // then verify each album's recordLabel field matches.
+        if (!labelName) {
+          return new Response(
+            JSON.stringify({ error: 'labelName is required' }),
+            { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+
+        const normalizedLabel = labelName.toLowerCase().trim();
+        const verifiedAlbums: any[] = [];
+        const seenIds = new Set<string>();
+        const MAX_ALBUMS = 50;
+        const BATCH_SIZE = 10;
+
+        // Search for albums with the label name as search term
+        // We'll request more than we need since not all will match
+        const searchRes = await fetchWithTimeout(
+          `${baseUrl}/catalog/us/search?term=${encodeURIComponent(labelName)}&types=albums&limit=25`,
+          headers,
+        );
+
+        if (!searchRes.ok) {
+          const errorText = await searchRes.text();
+          console.error('Apple Music search error:', searchRes.status, errorText);
+          return new Response(
+            JSON.stringify({ error: `Search failed: ${searchRes.status}` }),
+            { status: searchRes.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+
+        const searchData = await searchRes.json();
+        const candidateAlbums = searchData.results?.albums?.data || [];
+
+        // Process albums in batches to verify their recordLabel
+        for (let i = 0; i < candidateAlbums.length && verifiedAlbums.length < MAX_ALBUMS; i += BATCH_SIZE) {
+          const batch = candidateAlbums.slice(i, i + BATCH_SIZE);
+          
+          const detailPromises = batch.map(async (album: any) => {
+            if (seenIds.has(album.id)) return null;
+            
+            try {
+              const detailRes = await fetchWithTimeout(
+                `${baseUrl}/catalog/us/albums/${album.id}`,
+                headers,
+                5000, // shorter timeout per album
+              );
+              
+              if (!detailRes.ok) return null;
+              
+              const detailData = await detailRes.json();
+              const albumDetail = detailData.data?.[0];
+              const recordLabel = albumDetail?.attributes?.recordLabel;
+              
+              // Check if label matches (case-insensitive, partial match)
+              if (recordLabel && recordLabel.toLowerCase().includes(normalizedLabel)) {
+                return {
+                  appleId: album.id,
+                  albumTitle: albumDetail.attributes.name,
+                  artistName: albumDetail.attributes.artistName,
+                  year: albumDetail.attributes.releaseDate 
+                    ? parseInt(albumDetail.attributes.releaseDate.substring(0, 4), 10) 
+                    : null,
+                  artworkUrl: albumDetail.attributes.artwork?.url
+                    ?.replace('{w}', '600')
+                    ?.replace('{h}', '600'),
+                  recordLabel: recordLabel,
+                };
+              }
+              return null;
+            } catch {
+              return null;
+            }
+          });
+
+          const results = await Promise.all(detailPromises);
+          for (const album of results) {
+            if (album && !seenIds.has(album.appleId) && verifiedAlbums.length < MAX_ALBUMS) {
+              seenIds.add(album.appleId);
+              verifiedAlbums.push(album);
+            }
+          }
+        }
+
+        console.log(`searchByLabel: Found ${verifiedAlbums.length} verified albums for "${labelName}"`);
+
+        return new Response(JSON.stringify({ albums: verifiedAlbums }), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
 
       case 'topCharts':
         // Get top albums chart (without chart parameter, uses default)
