@@ -84,10 +84,7 @@ const Label = () => {
         </p>
       </div>
 
-      <AlbumGrid
-        albums={albums}
-        emptyMessage="No albums found for this label."
-      />
+      <AlbumGrid albums={albums} />
     </div>
   );
 };
