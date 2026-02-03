@@ -104,7 +104,7 @@ export default {
         "fade-in-up": {
           "0%": {
             opacity: "0",
-            transform: "translateY(8px)",
+            transform: "translateY(10px)",
           },
           "100%": {
             opacity: "1",
@@ -117,7 +117,7 @@ export default {
         "accordion-up": "accordion-up 0.2s ease-out",
         "pan": "pan 60s linear infinite",
         "spin-slow": "spin-slow 2s linear infinite",
-        "fade-in-up": "fade-in-up 0.2s ease-out",
+        "fade-in-up": "fade-in-up 0.35s ease-out forwards",
       },
     },
   },
