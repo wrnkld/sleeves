@@ -61,9 +61,23 @@ export async function ensureLabelExists(labelName: string): Promise<string> {
 /**
  * Updates an album's record_label field in the database.
  */
-export async function updateAlbumRecordLabel(albumId: string, recordLabel: string): Promise<void> {
-  await supabase
+/**
+ * Updates an album's record_label field in the database.
+ * Returns true if updated successfully, false otherwise.
+ */
+export async function updateAlbumRecordLabel(albumId: string, recordLabel: string): Promise<boolean> {
+  const { error } = await supabase
     .from("albums")
     .update({ record_label: recordLabel })
     .eq("id", albumId);
+
+  if (error) {
+    // Ignore "already set" errors from trigger - that's fine
+    if (error.message?.includes('record_label already set')) {
+      return true;
+    }
+    console.error("Error updating album record label:", error);
+    return false;
+  }
+  return true;
 }

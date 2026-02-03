@@ -197,13 +197,13 @@ const Album = () => {
     if (!albumDetails?.recordLabel || !album) return;
     
     try {
+      // First update album's record_label in database (so it appears on label page)
+      if (album.id) {
+        await updateAlbumRecordLabel(album.id, albumDetails.recordLabel);
+      }
+      
       // Ensure label exists and get slug
       const labelSlug = await ensureLabelExists(albumDetails.recordLabel);
-      
-      // Update album's record_label in database if not already set
-      if (album.id) {
-        updateAlbumRecordLabel(album.id, albumDetails.recordLabel);
-      }
       
       navigate(`/label/${labelSlug}`);
     } catch (error) {
