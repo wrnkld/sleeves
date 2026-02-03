@@ -151,7 +151,7 @@ const Feed = () => {
   }
 
   const renderEmptyState = (message: string) => (
-    <div className="py-16 text-center text-muted-foreground">
+    <div className="py-8 text-center text-muted-foreground">
       {message}
     </div>
   );
@@ -161,7 +161,7 @@ const Feed = () => {
   // Featured tab placeholder
   if (currentTab === "featured") {
     return (
-      <div className="py-16 text-center text-muted-foreground">
+      <div className="py-8 text-center text-muted-foreground">
         Nada nada enchilada
       </div>
     );
