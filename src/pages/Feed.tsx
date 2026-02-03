@@ -162,7 +162,7 @@ const Feed = () => {
   if (currentTab === "featured") {
     return (
       <div className="py-8 text-center text-muted-foreground">
-        Nada nada enchilada
+        Soon
       </div>
     );
   }
