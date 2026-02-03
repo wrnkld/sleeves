@@ -721,14 +721,19 @@ const Profile = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-              {lists.map((list) => (
-                <ListTile
+              {lists.map((list, index) => (
+                <div
                   key={list.id}
-                  id={list.id}
-                  title={list.title}
-                  artworkUrl={list.artwork_url}
-                  albumCount={list.album_count}
-                />
+                  className="opacity-0 animate-fade-in-up"
+                  style={{ animationDelay: `${index * 50}ms` }}
+                >
+                  <ListTile
+                    id={list.id}
+                    title={list.title}
+                    artworkUrl={list.artwork_url}
+                    albumCount={list.album_count}
+                  />
+                </div>
               ))}
             </div>
           )}
