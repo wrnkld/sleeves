@@ -308,9 +308,7 @@ const Album = () => {
                   {/* New list menu item */}
                   <DropdownMenuItem
                     onClick={() => setNewListDialogOpen(true)}
-                    className="flex items-center gap-2"
                   >
-                    <Plus className="w-4 h-4" />
                     New list...
                   </DropdownMenuItem>
 
@@ -372,7 +370,7 @@ const Album = () => {
       <Dialog open={newListDialogOpen} onOpenChange={setNewListDialogOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Create new list</DialogTitle>
+            <DialogTitle>New list</DialogTitle>
           </DialogHeader>
           <div className="py-4">
             <Input
@@ -388,12 +386,12 @@ const Album = () => {
               autoFocus
             />
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setNewListDialogOpen(false)}>
-              Cancel
-            </Button>
+          <DialogFooter className="flex-row">
             <Button onClick={handleCreateNewList} disabled={!newListTitle.trim()}>
               Create
+            </Button>
+            <Button variant="outline" onClick={() => setNewListDialogOpen(false)}>
+              Cancel
             </Button>
           </DialogFooter>
         </DialogContent>
