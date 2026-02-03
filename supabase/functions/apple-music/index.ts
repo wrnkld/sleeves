@@ -161,30 +161,57 @@ serve(async (req) => {
           );
         }
 
-        const normalizedLabel = labelName.toLowerCase().trim();
+        const stopwords = new Set([
+          'records', 'record', 'recordings', 'recording', 'music', 'label',
+          'ltd', 'limited', 'inc', 'llc', 'co', 'company',
+        ]);
+
+        const tokenize = (value: string) => {
+          return value
+            .toLowerCase()
+            .replace(/[^a-z0-9\s]+/g, ' ')
+            .split(/\s+/)
+            .map((t) => t.trim())
+            .filter(Boolean)
+            .filter((t) => !stopwords.has(t));
+        };
+
+        const queryTokens = tokenize(labelName);
+        const querySet = new Set(queryTokens);
+        const simplifiedQuery = queryTokens.join(' ').trim();
+
+        // Use multiple search terms; Apple Music search doesn't truly support "browse by record label",
+        // so this is best-effort.
+        const searchTerms = Array.from(
+          new Set([labelName.trim(), simplifiedQuery].filter((t) => t.length >= 2))
+        );
+
         const verifiedAlbums: any[] = [];
         const seenIds = new Set<string>();
         const MAX_ALBUMS = 50;
         const BATCH_SIZE = 10;
 
-        // Search for albums with the label name as search term
-        // We'll request more than we need since not all will match
-        const searchRes = await fetchWithTimeout(
-          `${baseUrl}/catalog/us/search?term=${encodeURIComponent(labelName)}&types=albums&limit=25`,
-          headers,
-        );
-
-        if (!searchRes.ok) {
-          const errorText = await searchRes.text();
-          console.error('Apple Music search error:', searchRes.status, errorText);
-          return new Response(
-            JSON.stringify({ error: `Search failed: ${searchRes.status}` }),
-            { status: searchRes.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        // Gather candidates from one or more search terms.
+        const candidates: any[] = [];
+        for (const term of searchTerms) {
+          const searchRes = await fetchWithTimeout(
+            `${baseUrl}/catalog/us/search?term=${encodeURIComponent(term)}&types=albums&limit=25`,
+            headers,
           );
+
+          if (!searchRes.ok) {
+            const errorText = await searchRes.text();
+            console.error('Apple Music search error:', searchRes.status, errorText);
+            continue;
+          }
+
+          const searchData = await searchRes.json();
+          const termCandidates = searchData.results?.albums?.data || [];
+          candidates.push(...termCandidates);
         }
 
-        const searchData = await searchRes.json();
-        const candidateAlbums = searchData.results?.albums?.data || [];
+        // Unique candidates by album id.
+        const candidateAlbums = candidates.filter((a: any) => a?.id);
 
         // Process albums in batches to verify their recordLabel
         for (let i = 0; i < candidateAlbums.length && verifiedAlbums.length < MAX_ALBUMS; i += BATCH_SIZE) {
@@ -205,9 +232,22 @@ serve(async (req) => {
               const detailData = await detailRes.json();
               const albumDetail = detailData.data?.[0];
               const recordLabel = albumDetail?.attributes?.recordLabel;
+
+              const recordTokens = recordLabel ? tokenize(recordLabel) : [];
+              const recordSet = new Set(recordTokens);
+
+              const subset = (a: string[], bSet: Set<string>) => a.length > 0 && a.every((t) => bSet.has(t));
+              const matchesTokens = subset(queryTokens, recordSet) || subset(recordTokens, querySet);
               
-              // Check if label matches (case-insensitive, partial match)
-              if (recordLabel && recordLabel.toLowerCase().includes(normalizedLabel)) {
+              // Check if label matches (token-based, ignores "Records" etc.)
+              if (recordLabel && matchesTokens) {
+                const artworkUrlRaw = albumDetail.attributes.artwork?.url;
+                const artworkUrl = artworkUrlRaw
+                  ? artworkUrlRaw.includes('{w}x{h}')
+                    ? artworkUrlRaw.replace('{w}x{h}', '600x600')
+                    : artworkUrlRaw.replace('{w}', '600').replace('{h}', '600')
+                  : undefined;
+
                 return {
                   appleId: album.id,
                   albumTitle: albumDetail.attributes.name,
@@ -215,9 +255,7 @@ serve(async (req) => {
                   year: albumDetail.attributes.releaseDate 
                     ? parseInt(albumDetail.attributes.releaseDate.substring(0, 4), 10) 
                     : null,
-                  artworkUrl: albumDetail.attributes.artwork?.url
-                    ?.replace('{w}', '600')
-                    ?.replace('{h}', '600'),
+                  artworkUrl,
                   recordLabel: recordLabel,
                 };
               }
@@ -236,7 +274,7 @@ serve(async (req) => {
           }
         }
 
-        console.log(`searchByLabel: Found ${verifiedAlbums.length} verified albums for "${labelName}"`);
+        console.log(`searchByLabel: Found ${verifiedAlbums.length} verified albums for "${labelName}" (terms: ${searchTerms.join(' | ')})`);
 
         return new Response(JSON.stringify({ albums: verifiedAlbums }), {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },

@@ -107,6 +107,14 @@ const AlbumGrid = ({
         }
 
         // Only pass custom onClick if provided, otherwise let AlbumTile handle navigation
+        const tileHref = (() => {
+          if (album.slug) return `/album/${album.slug}`;
+          if (album.apple_music_id) {
+            return `/album/resolve?aid=${encodeURIComponent(album.apple_music_id)}`;
+          }
+          return undefined;
+        })();
+
         return (
           <AlbumTile
             key={album.id}
@@ -117,6 +125,7 @@ const AlbumGrid = ({
             artworkUrl={album.artwork_url}
             slug={album.slug || album.id}
             onClick={onAlbumClick ? (e) => onAlbumClick(album.slug || album.id, e) : undefined}
+            href={tileHref}
             showUser={showUser}
             username={user?.username}
             userAvatarUrl={user?.avatarUrl}
