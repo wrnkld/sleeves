@@ -271,7 +271,7 @@ const Album = () => {
             <div className="mt-8">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" className="h-9 gap-2" disabled={isNavigating}>
+                  <Button variant="outline" size="sm" className="gap-2" disabled={isNavigating}>
                     <ListPlus className="w-4 h-4" />
                     Add to...
                   </Button>
