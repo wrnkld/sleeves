@@ -3,11 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
 import { ensureAlbumExistsByAppleId } from "@/lib/album-utils";
 
-import { Heart, ListPlus, Headphones, Check, Loader2 } from "lucide-react";
+import { Heart, ListPlus, Headphones, Check, Loader2, Plus } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,6 +16,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import EditorialNotes from "@/components/EditorialNotes";
 import AlbumActivityFeed from "@/components/AlbumActivityFeed";
@@ -92,6 +100,8 @@ const Album = () => {
   const albumExistsRef = useRef(false);
   const [albumReloadToken, setAlbumReloadToken] = useState(0);
   const [isResolvingAid, setIsResolvingAid] = useState(false);
+  const [newListDialogOpen, setNewListDialogOpen] = useState(false);
+  const [newListTitle, setNewListTitle] = useState("");
 
   // Use custom hooks for data and actions
   const {
@@ -191,6 +201,15 @@ const Album = () => {
     await reloadStatusUsers();
   };
 
+  const handleCreateNewList = async () => {
+    const title = newListTitle.trim();
+    if (title) {
+      await handleCreateList(title);
+      setNewListTitle("");
+      setNewListDialogOpen(false);
+    }
+  };
+
 
   const isLoading = isResolvingAid || isNavigating || loading;
   const showLoader = useStableLoading(isLoading);
@@ -286,37 +305,14 @@ const Album = () => {
 
                   <DropdownMenuSeparator />
 
-                  {/* New list input */}
-                  <div 
-                    className="px-2 py-1.5"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onTouchStart={(e) => e.stopPropagation()}
+                  {/* New list menu item */}
+                  <DropdownMenuItem
+                    onClick={() => setNewListDialogOpen(true)}
+                    className="flex items-center gap-2"
                   >
-                    <input
-                      type="text"
-                      placeholder="New list..."
-                      className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-                      onClick={(e) => e.stopPropagation()}
-                      onPointerDown={(e) => e.stopPropagation()}
-                      onTouchStart={(e) => e.stopPropagation()}
-                      onFocus={(e) => e.stopPropagation()}
-                      onKeyDown={(e) => {
-                        // Stop ALL key events to prevent dropdown typeahead
-                        e.stopPropagation();
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          const input = e.currentTarget;
-                          const title = input.value.trim();
-                          if (title) {
-                            handleCreateList(title);
-                            input.value = "";
-                          }
-                        }
-                      }}
-                      onKeyUp={(e) => e.stopPropagation()}
-                      onKeyPress={(e) => e.stopPropagation()}
-                    />
-                  </div>
+                    <Plus className="w-4 h-4" />
+                    New list...
+                  </DropdownMenuItem>
 
                   {/* Existing lists */}
                   {userLists.length > 0 && <DropdownMenuSeparator />}
@@ -372,6 +368,36 @@ const Album = () => {
           />
         </div>
       </div>
+      {/* New List Dialog */}
+      <Dialog open={newListDialogOpen} onOpenChange={setNewListDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Create new list</DialogTitle>
+          </DialogHeader>
+          <div className="py-4">
+            <Input
+              placeholder="List name"
+              value={newListTitle}
+              onChange={(e) => setNewListTitle(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleCreateNewList();
+                }
+              }}
+              autoFocus
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setNewListDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleCreateNewList} disabled={!newListTitle.trim()}>
+              Create
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
