@@ -61,12 +61,14 @@ async function searchAppleCatalog(term: string): Promise<{
     }
   }
 
-  // Artists
+  // Artists - use real album count from relationships and artist artwork
   const artistsRaw = payload?.results?.artists?.data || [];
-  const artists: ArtistSearchResult[] = artistsRaw.map((item: any) => ({
+  const artists = artistsRaw.map((item: any) => ({
     artistId: item.id,
     name: item.attributes.name,
     genre: item.attributes.genreNames?.[0],
+    albumCount: item.relationships?.albums?.data?.length || 0,
+    artworkUrl: item.attributes.artwork?.url?.replace("{w}x{h}", "600x600"),
   }));
 
   return {
@@ -180,32 +182,11 @@ const Search = () => {
       
       setAlbumResults(albums);
       
-      // Build a map of artist -> their albums from the album results (no extra API calls!)
-      const artistAlbumsMap = new Map<string, { count: number; artworkUrl?: string }>();
-      for (const album of albums) {
-        const artistNameLower = album.artistName.toLowerCase();
-        const existing = artistAlbumsMap.get(artistNameLower);
-        if (!existing) {
-          artistAlbumsMap.set(artistNameLower, { count: 1, artworkUrl: album.artworkUrl });
-        } else {
-          existing.count++;
-        }
-      }
-      
-      // Enrich artists with album data from the search results (no extra API calls)
-      const artistsWithAlbums = artists.map((artist) => {
-        const albumData = artistAlbumsMap.get(artist.name.toLowerCase());
-        return {
-          ...artist,
-          albumCount: albumData?.count || 0,
-          artworkUrl: albumData?.artworkUrl,
-        };
-      });
-      
       // Guard against stale responses
       if (currentRequestId !== requestIdRef.current) return;
       
-      const uniqueArtists = artistsWithAlbums.reduce((acc, artist) => {
+      // Dedupe artists by name (case-insensitive)
+      const uniqueArtists = artists.reduce((acc, artist) => {
         const existingIndex = acc.findIndex(
           a => a.name.toLowerCase() === artist.name.toLowerCase()
         );
@@ -213,7 +194,7 @@ const Search = () => {
           acc.push(artist);
         }
         return acc;
-      }, [] as typeof artistsWithAlbums);
+      }, [] as typeof artists);
 
       setArtistResults(uniqueArtists as any);
 
