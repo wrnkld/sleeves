@@ -245,12 +245,6 @@ const Album = () => {
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight">{album.album_title}</h1>
             <p className="text-sm text-muted-foreground">
               {album.year || "—"}
-              {albumDetails?.recordLabel && (
-                <span>
-                  {" · "}
-                  {albumDetails.recordLabel}
-                </span>
-              )}
             </p>
           </div>
 
