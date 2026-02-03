@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
 import { ensureAlbumExistsByAppleId } from "@/lib/album-utils";
-import { ensureLabelExists, updateAlbumRecordLabel } from "@/lib/label-utils";
-import { Heart, ListPlus, Headphones, Check, Loader2, ExternalLink } from "lucide-react";
+
+import { Heart, ListPlus, Headphones, Check, Loader2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -192,24 +192,6 @@ const Album = () => {
     await reloadStatusUsers();
   };
 
-  // Handle label click - navigate to label page
-  const handleLabelClick = async () => {
-    if (!albumDetails?.recordLabel || !album) return;
-    
-    try {
-      // First update album's record_label in database (so it appears on label page)
-      if (album.id) {
-        await updateAlbumRecordLabel(album.id, albumDetails.recordLabel);
-      }
-      
-      // Ensure label exists and get slug
-      const labelSlug = await ensureLabelExists(albumDetails.recordLabel);
-      
-      navigate(`/label/${labelSlug}`);
-    } catch (error) {
-      console.error("Error navigating to label:", error);
-    }
-  };
 
   const isLoading = isResolvingAid || isNavigating || loading;
   const showLoader = useStableLoading(isLoading);
@@ -266,28 +248,10 @@ const Album = () => {
               {albumDetails?.recordLabel && (
                 <span>
                   {" · "}
-                  <button
-                    onClick={handleLabelClick}
-                    className="hover:text-foreground transition-colors cursor-pointer"
-                  >
-                    {albumDetails.recordLabel}
-                  </button>
+                  {albumDetails.recordLabel}
                 </span>
               )}
             </p>
-            
-            {/* Apple Music link */}
-            {albumDetails?.appleMusicUrl && (
-              <a
-                href={albumDetails.appleMusicUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors mt-1"
-              >
-                Listen on Apple Music
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            )}
           </div>
 
           {/* Single action menu */}
