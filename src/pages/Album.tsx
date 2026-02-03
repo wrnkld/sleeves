@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
 import { ensureAlbumExistsByAppleId } from "@/lib/album-utils";
-import { Heart, ListPlus, Headphones, Check, Loader2 } from "lucide-react";
+import { Heart, ListPlus, Headphones, Check, Loader2, ExternalLink } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,6 +21,9 @@ import ReviewGrid from "@/components/ReviewGrid";
 
 interface AlbumDetails {
   editorialNotes?: string;
+  recordLabel?: string | null;
+  appleMusicUrl?: string | null;
+  contentRating?: string | null;
   tracks: {
     id: string;
     name: string;
@@ -238,7 +241,25 @@ const Album = () => {
               {album.artist_name}
             </p>
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight">{album.album_title}</h1>
-            <p className="text-sm text-muted-foreground">{album.year || "—"}</p>
+            <p className="text-sm text-muted-foreground">
+              {album.year || "—"}
+              {albumDetails?.recordLabel && (
+                <span> · {albumDetails.recordLabel}</span>
+              )}
+            </p>
+            
+            {/* Apple Music link */}
+            {albumDetails?.appleMusicUrl && (
+              <a
+                href={albumDetails.appleMusicUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors mt-1"
+              >
+                Listen on Apple Music
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
           </div>
 
           {/* Single action menu */}

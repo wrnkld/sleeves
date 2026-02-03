@@ -12,6 +12,9 @@
 
 export type CachedAlbumDetails = {
   editorialNotes?: string;
+  recordLabel?: string | null;
+  appleMusicUrl?: string | null;
+  contentRating?: string | null;
   tracks: {
     id: string;
     name: string;
