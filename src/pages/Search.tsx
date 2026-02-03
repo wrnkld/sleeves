@@ -110,7 +110,7 @@ const SearchAlbumsTab = ({
 }) => {
   if (loading) {
     return showSearchLoader ? (
-      <FullScreenLoader className="py-2" />
+      <FullScreenLoader />
     ) : (
       <div className="py-4" aria-busy="true" />
     );
@@ -396,7 +396,7 @@ const Search = () => {
         <TabsContent value="artists" className="mt-6">
           {loading ? (
             showSearchLoader ? (
-              <FullScreenLoader className="py-2" />
+              <FullScreenLoader />
             ) : (
               <div className="py-4" aria-busy="true" />
             )
@@ -418,7 +418,7 @@ const Search = () => {
         <TabsContent value="lists" className="mt-6">
           {loading ? (
             showSearchLoader ? (
-              <FullScreenLoader className="py-2" />
+              <FullScreenLoader />
             ) : (
               <div className="py-4" aria-busy="true" />
             )
@@ -435,7 +435,7 @@ const Search = () => {
         <TabsContent value="people" className="mt-6">
           {loading ? (
             showSearchLoader ? (
-              <FullScreenLoader className="py-2" />
+              <FullScreenLoader />
             ) : (
               <div className="py-4" aria-busy="true" />
             )
