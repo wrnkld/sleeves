@@ -86,7 +86,7 @@ const Label = () => {
 
       <AlbumGrid
         albums={albums}
-        emptyMessage="No albums from this label yet. Albums will appear here as users explore them."
+        emptyMessage="No albums found for this label."
       />
     </div>
   );
