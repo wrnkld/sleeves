@@ -26,17 +26,16 @@ const ListGrid = ({ lists, showOwner = false, onListClick, emptyMessage = "No li
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-      {lists.map((list, index) => (
-        <div key={list.id} className={`animate-fade-in-up opacity-0 stagger-${(index % 8) + 1}`}>
-          <ListTile
-            id={list.id}
-            title={list.title}
-            artworkUrl={list.artwork_url}
-            albumCount={list.album_count}
-            ownerUsername={showOwner ? list.profiles?.username : undefined}
-            onClick={onListClick ? (e) => onListClick(list.id, e) : undefined}
-          />
-        </div>
+      {lists.map((list) => (
+        <ListTile
+          key={list.id}
+          id={list.id}
+          title={list.title}
+          artworkUrl={list.artwork_url}
+          albumCount={list.album_count}
+          ownerUsername={showOwner ? list.profiles?.username : undefined}
+          onClick={onListClick ? (e) => onListClick(list.id, e) : undefined}
+        />
       ))}
     </div>
   );

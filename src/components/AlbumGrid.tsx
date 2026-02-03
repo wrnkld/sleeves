@@ -74,38 +74,35 @@ const AlbumGrid = ({
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-      {albums.map((album, index) => {
+      {albums.map((album) => {
         const status = getStatus(album.id);
         const user = userInfo?.get(album.id);
-        // Stagger animation class (cycles through 8 delays)
-        const staggerClass = `stagger-${(index % 8) + 1}`;
 
         if (useCard) {
           return (
-            <div key={album.id} className={`animate-fade-in-up opacity-0 ${staggerClass}`}>
-              <AlbumCard
-                id={album.id}
-                title={album.album_title}
-                artistName={album.artist_name}
-                year={album.year || undefined}
-                coverUrl={album.artwork_url || undefined}
-                slug={album.slug}
-                href={(() => {
-                  if (!album.slug) return undefined;
-                  const includeAid = !!album.apple_music_id && album.id === album.apple_music_id;
-                  return `/album/${album.slug}${includeAid ? `?aid=${encodeURIComponent(album.apple_music_id!)}` : ""}`;
-                })()}
-                onClick={(e) => onAlbumClick?.(album.slug || album.id, e)}
-                showQuickActions={showQuickActions}
-                isFavorite={status?.isFavorite ?? false}
-                isCurrent={status?.isCurrent ?? false}
-                onToggleFavorite={onToggleFavorite}
-                onToggleCurrent={onToggleCurrent}
-                userId={userId}
-                onAlbumRemovedFromList={onAlbumRemovedFromList}
-                getDbAlbumId={getDbAlbumId}
-              />
-            </div>
+            <AlbumCard
+              key={album.id}
+              id={album.id}
+              title={album.album_title}
+              artistName={album.artist_name}
+              year={album.year || undefined}
+              coverUrl={album.artwork_url || undefined}
+              slug={album.slug}
+              href={(() => {
+                if (!album.slug) return undefined;
+                const includeAid = !!album.apple_music_id && album.id === album.apple_music_id;
+                return `/album/${album.slug}${includeAid ? `?aid=${encodeURIComponent(album.apple_music_id!)}` : ""}`;
+              })()}
+              onClick={(e) => onAlbumClick?.(album.slug || album.id, e)}
+              showQuickActions={showQuickActions}
+              isFavorite={status?.isFavorite ?? false}
+              isCurrent={status?.isCurrent ?? false}
+              onToggleFavorite={onToggleFavorite}
+              onToggleCurrent={onToggleCurrent}
+              userId={userId}
+              onAlbumRemovedFromList={onAlbumRemovedFromList}
+              getDbAlbumId={getDbAlbumId}
+            />
           );
         }
 
@@ -119,22 +116,21 @@ const AlbumGrid = ({
         })();
 
         return (
-          <div key={album.id} className={`animate-fade-in-up opacity-0 ${staggerClass}`}>
-            <AlbumTile
-              albumId={album.id}
-              albumTitle={album.album_title}
-              artistName={album.artist_name}
-              year={album.year}
-              artworkUrl={album.artwork_url}
-              slug={album.slug || album.id}
-              onClick={onAlbumClick ? (e) => onAlbumClick(album.slug || album.id, e) : undefined}
-              href={tileHref}
-              showUser={showUser}
-              username={user?.username}
-              userAvatarUrl={user?.avatarUrl}
-              userId={user?.userId}
-            />
-          </div>
+          <AlbumTile
+            key={album.id}
+            albumId={album.id}
+            albumTitle={album.album_title}
+            artistName={album.artist_name}
+            year={album.year}
+            artworkUrl={album.artwork_url}
+            slug={album.slug || album.id}
+            onClick={onAlbumClick ? (e) => onAlbumClick(album.slug || album.id, e) : undefined}
+            href={tileHref}
+            showUser={showUser}
+            username={user?.username}
+            userAvatarUrl={user?.avatarUrl}
+            userId={user?.userId}
+          />
         );
       })}
     </div>

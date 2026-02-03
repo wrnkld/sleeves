@@ -2,7 +2,6 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { useAlbumColors } from "@/hooks/useAlbumColors";
 import { Button } from "@/components/ui/button";
 import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
@@ -196,9 +195,6 @@ const Album = () => {
 
   const isLoading = isResolvingAid || isNavigating || loading;
   const showLoader = useStableLoading(isLoading);
-  
-  // Extract dominant colors from album artwork
-  const albumColors = useAlbumColors(album?.artwork_url);
 
   // Set document title
   useDocumentTitle(album ? `${album.album_title} by ${album.artist_name}` : null);
@@ -218,26 +214,11 @@ const Album = () => {
 
   return (
     <div className={`max-w-4xl mx-auto transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
-      {/* Dynamic color glow background */}
-      {albumColors && (
-        <div 
-          className="fixed inset-0 -z-10 opacity-30 dark:opacity-20 transition-opacity duration-700 pointer-events-none"
-          style={{
-            background: `radial-gradient(ellipse 80% 50% at 50% 0%, rgba(${albumColors.primary}, 0.4) 0%, transparent 60%)`
-          }}
-        />
-      )}
-      
       {/* Header section: large artwork + centered metadata */}
-      <div className="grid md:grid-cols-2 gap-8 md:gap-12 mb-12 animate-fade-in-up">
+      <div className="grid md:grid-cols-2 gap-8 md:gap-12 mb-12">
         {/* Album artwork with grey background container */}
-        <div className="aspect-square bg-tile-surface p-8 sm:p-10 md:p-12 w-full max-w-sm mx-auto md:mx-0 tile-lift group">
-          <div 
-            className="aspect-square w-full artwork-shadow transition-shadow duration-300"
-            style={albumColors ? {
-              boxShadow: `0 20px 50px -15px rgba(${albumColors.primary}, 0.35)`
-            } : undefined}
-          >
+        <div className="aspect-square bg-tile-surface p-8 sm:p-10 md:p-12 w-full max-w-sm mx-auto md:mx-0">
+          <div className="aspect-square w-full shadow-lg shadow-black/10 dark:shadow-black/25">
             {album.artwork_url ? (
               <img
                 src={album.artwork_url}

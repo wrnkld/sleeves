@@ -131,10 +131,10 @@ const AlbumCard = ({
       onMouseLeave={() => setIsHovered(false)}
       className="group relative block cursor-pointer"
     >
-      {/* Grey square container with generous padding + hover lift */}
-      <div className="aspect-square bg-tile-surface p-8 sm:p-10 md:p-12 lg:p-14 transition-all duration-300 group-hover:bg-tile-surface/80 tile-lift">
-        {/* Album artwork with enhanced shadow */}
-        <div className="aspect-square w-full artwork-shadow">
+      {/* Grey square container with generous padding */}
+      <div className="aspect-square bg-tile-surface p-8 sm:p-10 md:p-12 lg:p-14 transition-colors duration-300 group-hover:bg-tile-surface/80">
+        {/* Album artwork with shadow */}
+        <div className="aspect-square w-full shadow-lg shadow-black/10 dark:shadow-black/25">
           {coverUrl ? (
             <img 
               src={coverUrl} 
