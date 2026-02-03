@@ -50,7 +50,7 @@ const ArtistTile = ({
       </div>
 
       {/* Metadata row below the tile - left aligned on two lines */}
-      <div className="pt-3 px-1">
+      <div className="pt-3 pb-4 px-1">
         <p className="text-sm font-medium truncate">{name}</p>
         <p className="text-sm text-muted-foreground truncate">
           {albumCount > 0 ? `${albumCount} ${albumCount === 1 ? "album" : "albums"}` : ""}{albumCount > 0 && genre ? " · " : ""}{genre || (albumCount === 0 ? "Artist" : "")}
