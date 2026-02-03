@@ -936,44 +936,61 @@ const Profile = () => {
                 <div>
                   <Label>Appearance</Label>
                   <div className="mt-2">
-                    <div className="inline-flex h-10 items-center justify-center rounded-full bg-muted p-1">
-                      <button
-                        type="button"
-                        onClick={() => setTheme("light")}
-                        className={cn(
-                          "inline-flex items-center justify-center rounded-full p-2 transition-all",
-                          theme === "light" 
-                            ? "bg-background text-foreground shadow-sm" 
-                            : "text-muted-foreground hover:text-foreground"
-                        )}
-                      >
-                        <Sun className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setTheme("dark")}
-                        className={cn(
-                          "inline-flex items-center justify-center rounded-full p-2 transition-all",
-                          theme === "dark" 
-                            ? "bg-background text-foreground shadow-sm" 
-                            : "text-muted-foreground hover:text-foreground"
-                        )}
-                      >
-                        <Moon className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setTheme("system")}
-                        className={cn(
-                          "inline-flex items-center justify-center rounded-full p-2 transition-all",
-                          theme === "system" 
-                            ? "bg-background text-foreground shadow-sm" 
-                            : "text-muted-foreground hover:text-foreground"
-                        )}
-                      >
-                        <Monitor className="h-4 w-4" />
-                      </button>
-                    </div>
+                    <TooltipProvider>
+                      <div className="inline-flex h-10 items-center justify-center rounded-full bg-muted p-1">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <button
+                              type="button"
+                              onClick={() => setTheme("light")}
+                              className={cn(
+                                "inline-flex items-center justify-center rounded-full p-2 transition-all",
+                                theme === "light" 
+                                  ? "bg-background text-foreground shadow-sm" 
+                                  : "text-muted-foreground hover:text-foreground"
+                              )}
+                            >
+                              <Sun className="h-4 w-4" />
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent>Light</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <button
+                              type="button"
+                              onClick={() => setTheme("dark")}
+                              className={cn(
+                                "inline-flex items-center justify-center rounded-full p-2 transition-all",
+                                theme === "dark" 
+                                  ? "bg-background text-foreground shadow-sm" 
+                                  : "text-muted-foreground hover:text-foreground"
+                              )}
+                            >
+                              <Moon className="h-4 w-4" />
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent>Dark</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <button
+                              type="button"
+                              onClick={() => setTheme("system")}
+                              className={cn(
+                                "inline-flex items-center justify-center rounded-full p-2 transition-all",
+                                theme === "system" 
+                                  ? "bg-background text-foreground shadow-sm" 
+                                  : "text-muted-foreground hover:text-foreground"
+                              )}
+                            >
+                              <Monitor className="h-4 w-4" />
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent>System</TooltipContent>
+                        </Tooltip>
+                      </div>
+                    </TooltipProvider>
                   </div>
                 </div>
 
