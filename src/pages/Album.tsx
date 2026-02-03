@@ -301,6 +301,7 @@ const Album = () => {
                       onTouchStart={(e) => e.stopPropagation()}
                       onFocus={(e) => e.stopPropagation()}
                       onKeyDown={(e) => {
+                        // Stop ALL key events to prevent dropdown typeahead
                         e.stopPropagation();
                         if (e.key === "Enter") {
                           e.preventDefault();
@@ -312,6 +313,8 @@ const Album = () => {
                           }
                         }
                       }}
+                      onKeyUp={(e) => e.stopPropagation()}
+                      onKeyPress={(e) => e.stopPropagation()}
                     />
                   </div>
 
