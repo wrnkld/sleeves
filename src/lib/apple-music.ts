@@ -298,6 +298,9 @@ export async function getAlbumDetails(albumId: string) {
       year: album.attributes.releaseDate ? new Date(album.attributes.releaseDate).getFullYear() : undefined,
       artworkUrl: album.attributes.artwork?.url?.replace('{w}x{h}', '600x600'),
       editorialNotes: album.attributes.editorialNotes?.standard || album.attributes.editorialNotes?.short,
+      recordLabel: album.attributes.recordLabel || null,
+      appleMusicUrl: album.attributes.url || null,
+      contentRating: album.attributes.contentRating || null,
       tracks: album.relationships?.tracks?.data?.map((track: any) => ({
         id: track.id,
         name: track.attributes.name,

@@ -18,6 +18,9 @@ interface Album {
 
 interface AlbumDetails {
   editorialNotes?: string;
+  recordLabel?: string | null;
+  appleMusicUrl?: string | null;
+  contentRating?: string | null;
   tracks: {
     id: string;
     name: string;
@@ -314,6 +317,9 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
         if (details) {
           const next: CachedAlbumDetails = {
             editorialNotes: details.editorialNotes,
+            recordLabel: details.recordLabel,
+            appleMusicUrl: details.appleMusicUrl,
+            contentRating: details.contentRating,
             tracks: details.tracks,
           };
           if (!cancelled) {
