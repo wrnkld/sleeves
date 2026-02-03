@@ -74,6 +74,7 @@ export type Database = {
           artwork_url: string | null
           created_at: string
           id: string
+          record_label: string | null
           slug: string
           year: number | null
         }
@@ -84,6 +85,7 @@ export type Database = {
           artwork_url?: string | null
           created_at?: string
           id?: string
+          record_label?: string | null
           slug: string
           year?: number | null
         }
@@ -94,6 +96,7 @@ export type Database = {
           artwork_url?: string | null
           created_at?: string
           id?: string
+          record_label?: string | null
           slug?: string
           year?: number | null
         }
@@ -158,6 +161,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      labels: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          slug: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          slug?: string
+        }
+        Relationships: []
       }
       list_items: {
         Row: {
@@ -399,6 +423,7 @@ export type Database = {
         Returns: string
       }
       generate_artist_slug: { Args: { artist_name: string }; Returns: string }
+      generate_label_slug: { Args: { label_name: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

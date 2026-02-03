@@ -14,6 +14,7 @@ import Album from "./pages/Album";
 import Artist from "./pages/Artist";
 import Profile from "./pages/Profile";
 import List from "./pages/List";
+import Label from "./pages/Label";
 import Layout from "./components/Layout";
 import NotFound from "./pages/NotFound";
 
@@ -38,6 +39,7 @@ const App = () => (
               <Route path="/artist/:slug" element={<Artist />} />
               <Route path="/u/:username" element={<Profile />} />
               <Route path="/list/:id" element={<List />} />
+              <Route path="/label/:slug" element={<Label />} />
             </Route>
 
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

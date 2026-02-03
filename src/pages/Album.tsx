@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
 import { ensureAlbumExistsByAppleId } from "@/lib/album-utils";
+import { ensureLabelExists, updateAlbumRecordLabel } from "@/lib/label-utils";
 import { Heart, ListPlus, Headphones, Check, Loader2, ExternalLink } from "lucide-react";
 import {
   DropdownMenu,
@@ -191,6 +192,25 @@ const Album = () => {
     await reloadStatusUsers();
   };
 
+  // Handle label click - navigate to label page
+  const handleLabelClick = async () => {
+    if (!albumDetails?.recordLabel || !album) return;
+    
+    try {
+      // Ensure label exists and get slug
+      const labelSlug = await ensureLabelExists(albumDetails.recordLabel);
+      
+      // Update album's record_label in database if not already set
+      if (album.id) {
+        updateAlbumRecordLabel(album.id, albumDetails.recordLabel);
+      }
+      
+      navigate(`/label/${labelSlug}`);
+    } catch (error) {
+      console.error("Error navigating to label:", error);
+    }
+  };
+
   const isLoading = isResolvingAid || isNavigating || loading;
   const showLoader = useStableLoading(isLoading);
 
@@ -244,7 +264,15 @@ const Album = () => {
             <p className="text-sm text-muted-foreground">
               {album.year || "—"}
               {albumDetails?.recordLabel && (
-                <span> · {albumDetails.recordLabel}</span>
+                <span>
+                  {" · "}
+                  <button
+                    onClick={handleLabelClick}
+                    className="hover:text-foreground transition-colors cursor-pointer"
+                  >
+                    {albumDetails.recordLabel}
+                  </button>
+                </span>
               )}
             </p>
             
