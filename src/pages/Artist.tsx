@@ -147,9 +147,7 @@ const Artist = () => {
         {sortButton}
       </div>
       {loading ? (
-        <div className="py-4 text-muted-foreground" aria-busy="true">
-          Loading albums...
-        </div>
+        <FullScreenLoader />
       ) : (
         albumGrid
       )}
