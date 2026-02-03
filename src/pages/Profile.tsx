@@ -16,7 +16,6 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import AlbumGrid from "@/components/AlbumGrid";
 import ListTile from "@/components/ListTile";
-import ReviewGrid from "@/components/ReviewGrid";
 import FollowButton from "@/components/FollowButton";
 import CreateListDialog from "@/components/CreateListDialog";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";

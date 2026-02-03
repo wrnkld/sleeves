@@ -18,7 +18,6 @@ import {
 import FullScreenLoader from "@/components/FullScreenLoader";
 import EditorialNotes from "@/components/EditorialNotes";
 import AlbumActivityFeed from "@/components/AlbumActivityFeed";
-import ReviewGrid from "@/components/ReviewGrid";
 
 interface AlbumDetails {
   editorialNotes?: string;
@@ -334,13 +333,6 @@ const Album = () => {
         </div>
       )}
 
-      {/* Reviews section - full width */}
-      {reviews.length > 0 && (
-        <div className="mb-8">
-          <h2 className="text-sm font-medium text-muted-foreground mb-4">Reviews</h2>
-          <ReviewGrid reviews={reviews} variant="album" />
-        </div>
-      )}
 
       {/* Two-column layout: Tracks + Activity feed (side by side) */}
       <div className="grid md:grid-cols-2 gap-8 md:gap-12">
