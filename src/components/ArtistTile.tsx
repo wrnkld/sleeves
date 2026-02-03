@@ -53,7 +53,7 @@ const ArtistTile = ({
       <div className="pt-3 px-1">
         <p className="text-sm font-medium truncate">{name}</p>
         <p className="text-sm text-muted-foreground truncate">
-          {genre || "Artist"}
+          {albumCount > 0 ? `${albumCount} ${albumCount === 1 ? "album" : "albums"}` : ""}{albumCount > 0 && genre ? " · " : ""}{genre || (albumCount === 0 ? "Artist" : "")}
         </p>
       </div>
     </a>
