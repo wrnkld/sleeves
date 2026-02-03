@@ -287,13 +287,21 @@ const Album = () => {
                   <DropdownMenuSeparator />
 
                   {/* New list input */}
-                  <div className="px-2 py-1.5">
+                  <div 
+                    className="px-2 py-1.5"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onTouchStart={(e) => e.stopPropagation()}
+                  >
                     <input
                       type="text"
                       placeholder="New list..."
                       className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
                       onClick={(e) => e.stopPropagation()}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onTouchStart={(e) => e.stopPropagation()}
+                      onFocus={(e) => e.stopPropagation()}
                       onKeyDown={(e) => {
+                        e.stopPropagation();
                         if (e.key === "Enter") {
                           e.preventDefault();
                           const input = e.currentTarget;
