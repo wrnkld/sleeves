@@ -402,7 +402,6 @@ export type Database = {
         Returns: string
       }
       generate_artist_slug: { Args: { artist_name: string }; Returns: string }
-      generate_label_slug: { Args: { label_name: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
