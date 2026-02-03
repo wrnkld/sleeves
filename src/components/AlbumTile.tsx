@@ -43,7 +43,7 @@ const AlbumTile = ({
     if (onClick) {
       onClick(e);
     } else {
-      navigate(`/album/${slug}`);
+      navigate(href || `/album/${slug}`);
     }
   };
 
