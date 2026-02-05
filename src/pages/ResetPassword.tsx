@@ -5,8 +5,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Disc3, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import logoSvg from "@/assets/logo.svg";
 
 // Curated classic album covers (same as Landing)
 const albumCovers = [
@@ -171,7 +172,7 @@ const ResetPassword = () => {
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="bg-background border border-border rounded-md p-8 md:p-12 space-y-6 w-full max-w-[26rem] mx-4">
           <div className="space-y-1 text-center">
-            <Disc3 className="w-8 h-8 mx-auto" strokeWidth={1.5} />
+            <img src={logoSvg} alt="Sleeves" className="w-8 h-8 mx-auto rounded-[4px]" />
             <h1 className="text-lg font-medium">Reset password</h1>
             <p className="text-sm text-muted-foreground">Enter your new password below.</p>
           </div>

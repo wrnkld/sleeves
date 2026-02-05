@@ -5,10 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Disc3, CircleAlert, Loader2 } from "lucide-react";
+import { CircleAlert, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useTheme } from "next-themes";
 import FullScreenLoader from "@/components/FullScreenLoader";
+import logoSvg from "@/assets/logo.svg";
 
 // Curated classic album covers
 const albumCovers = [
@@ -264,7 +265,7 @@ const Landing = () => {
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="bg-background border border-border rounded-md p-8 md:p-12 space-y-6 w-full max-w-[26rem] mx-4">
           <div className="space-y-1 text-center">
-            <Disc3 className="w-8 h-8 mx-auto" strokeWidth={1.5} />
+            <img src={logoSvg} alt="Sleeves" className="w-8 h-8 mx-auto rounded-[4px]" />
             <h1 className="text-lg font-medium">Sleeves</h1>
             <p className="text-sm text-muted-foreground">
               {showCheckEmail
