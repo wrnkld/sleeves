@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
-import { ensureAlbumExistsByAppleId } from "@/lib/album-utils";
+import { ensureAlbumExistsByAppleId, resolveAlbumBySlug } from "@/lib/album-utils";
 
 import { Heart, ListPlus, Headphones, Check, Loader2, Plus } from "lucide-react";
 import {
@@ -100,6 +100,8 @@ const Album = () => {
   const albumExistsRef = useRef(false);
   const [albumReloadToken, setAlbumReloadToken] = useState(0);
   const [isResolvingAid, setIsResolvingAid] = useState(false);
+  const [isResolvingSlug, setIsResolvingSlug] = useState(false);
+  const [slugResolveFailed, setSlugResolveFailed] = useState(false);
   const [newListDialogOpen, setNewListDialogOpen] = useState(false);
   const [newListTitle, setNewListTitle] = useState("");
 
@@ -132,6 +134,11 @@ const Album = () => {
   useEffect(() => {
     albumExistsRef.current = !!album;
   }, [album]);
+
+  // Reset slug resolve state when route changes
+  useEffect(() => {
+    setSlugResolveFailed(false);
+  }, [id]);
 
   useEffect(() => {
     if (!id || !appleId) return;
@@ -167,6 +174,42 @@ const Album = () => {
       cancelled = true;
     };
   }, [id, appleId, navigate]);
+
+  // Fallback: when album not found by slug and no ?aid= param, try to resolve
+  // by searching Apple Music using the slug as a search query.
+  useEffect(() => {
+    if (!id || appleId || loading || album || isResolvingAid || slugResolveFailed) return;
+
+    let cancelled = false;
+    setIsResolvingSlug(true);
+
+    (async () => {
+      try {
+        const resolvedSlug = await resolveAlbumBySlug(id);
+
+        if (cancelled) return;
+
+        if (resolvedSlug && resolvedSlug !== id) {
+          // Slug differs (e.g. collision suffix), redirect
+          navigate(`/album/${resolvedSlug}`, { replace: true });
+        } else if (resolvedSlug) {
+          // Same slug, just reload the data
+          setAlbumReloadToken((t) => t + 1);
+        } else {
+          // No match found
+          setSlugResolveFailed(true);
+        }
+      } catch {
+        if (!cancelled) setSlugResolveFailed(true);
+      } finally {
+        if (!cancelled) setIsResolvingSlug(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, appleId, loading, album, isResolvingAid, slugResolveFailed, navigate]);
 
   const {
     toggleFavorite: baseToggleFavorite,
@@ -211,7 +254,7 @@ const Album = () => {
   };
 
 
-  const isLoading = isResolvingAid || isNavigating || loading;
+  const isLoading = isResolvingAid || isResolvingSlug || isNavigating || loading;
   const showLoader = useStableLoading(isLoading);
 
   // Set document title

@@ -192,4 +192,38 @@ export async function ensureAlbumExistsByAppleId(appleId: string): Promise<strin
   return data.slug;
 }
 
+/**
+ * Resolves an album by its URL slug when it doesn't exist in the database.
+ * 
+ * Converts the slug back to a search query, searches Apple Music, and if a
+ * matching album is found (by comparing generated slugs), creates it in the DB.
+ * 
+ * Returns the canonical slug if resolved, or null if no match found.
+ */
+export async function resolveAlbumBySlug(slug: string): Promise<string | null> {
+  // Convert slug to a search term: "the-kinks-misfits-2024-remaster" → "the kinks misfits 2024 remaster"
+  const searchTerm = slug.replace(/-/g, " ");
+
+  try {
+    const { searchAlbums } = await import("@/lib/apple-music");
+    const results = await searchAlbums(searchTerm);
+
+    if (!results || results.length === 0) return null;
+
+    // Try to find a result whose generated slug matches the URL slug
+    const match = results.find((r) => {
+      const candidateSlug = generateClientAlbumSlug(r.artistName, r.albumTitle);
+      return candidateSlug === slug;
+    });
+
+    if (!match) return null;
+
+    // Found a match — create it in the DB via ensureAlbumExistsByAppleId
+    return await ensureAlbumExistsByAppleId(match.appleId);
+  } catch (error) {
+    console.error("Error resolving album by slug:", error);
+    return null;
+  }
+}
+
 
