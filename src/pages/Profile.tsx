@@ -168,7 +168,7 @@ const Profile = () => {
    */
   // Track which tabs have been loaded to enable lazy loading
   const [loadedTabs, setLoadedTabs] = useState<Set<string>>(new Set());
-  const [tabLoading, setTabLoading] = useState(false);
+  const [tabLoading, setTabLoading] = useState(true);
 
   const activeTab = searchParams.get("tab") || "currents";
 
@@ -231,6 +231,7 @@ const Profile = () => {
       setFollowerCount(followers || 0);
       setFollowingCount(following || 0);
       setLoadedTabs(new Set([initialTab]));
+      setTabLoading(false);
 
       if (user && user.id !== profileData.id) {
         const { data: followData } = await supabase
