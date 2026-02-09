@@ -24,7 +24,7 @@ import ReviewForm from "@/components/ReviewForm";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { Sun, Moon, Monitor, LogOut, SlidersHorizontal } from "lucide-react";
+import { Sun, Moon, Monitor, LogOut, SlidersHorizontal, Loader2 } from "lucide-react";
 
 import {
   Tooltip,
@@ -168,6 +168,7 @@ const Profile = () => {
    */
   // Track which tabs have been loaded to enable lazy loading
   const [loadedTabs, setLoadedTabs] = useState<Set<string>>(new Set());
+  const [tabLoading, setTabLoading] = useState(false);
 
   const activeTab = searchParams.get("tab") || "currents";
 
@@ -261,8 +262,10 @@ const Profile = () => {
   // Lazy-load tab data when switching to a tab that hasn't been loaded yet
   useEffect(() => {
     if (!profile?.id || loadedTabs.has(activeTab) || loading) return;
+    setTabLoading(true);
     loadTabData(activeTab, profile.id).then(() => {
       setLoadedTabs(prev => new Set(prev).add(activeTab));
+      setTabLoading(false);
     });
   }, [activeTab, profile?.id, loadedTabs, loading, loadTabData]);
 
@@ -688,19 +691,29 @@ const Profile = () => {
           <ProfileTabsList />
         </div>
         <TabsContent value="favorites" className="mt-6">
-          <ProfileAlbumsTab
-            albums={favorites}
-            emptyMessage="No favorites yet"
-          />
+          {tabLoading && activeTab === "favorites" ? (
+            <div className="py-8 flex justify-center"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+          ) : (
+            <ProfileAlbumsTab
+              albums={favorites}
+              emptyMessage="No favorites yet"
+            />
+          )}
         </TabsContent>
         <TabsContent value="currents" className="mt-6">
-          <ProfileAlbumsTab
-            albums={current}
-            emptyMessage="No currents yet"
-          />
+          {tabLoading && activeTab === "currents" ? (
+            <div className="py-8 flex justify-center"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+          ) : (
+            <ProfileAlbumsTab
+              albums={current}
+              emptyMessage="No currents yet"
+            />
+          )}
         </TabsContent>
         <TabsContent value="lists" className="mt-6">
-          {lists.length === 0 ? (
+          {tabLoading && activeTab === "lists" ? (
+            <div className="py-8 flex justify-center"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+          ) : lists.length === 0 ? (
             <div className="text-center py-8">
               <p className="text-muted-foreground">No lists yet</p>
             </div>
