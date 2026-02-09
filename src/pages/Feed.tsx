@@ -38,6 +38,7 @@ interface Activity {
 }
 
 const PAGE_SIZE = 30;
+const INITIAL_BATCH = 30;
 
 const Feed = () => {
   const [searchParams] = useSearchParams();
@@ -149,9 +150,9 @@ const Feed = () => {
     try {
       const cursor = activities[activities.length - 1].created_at;
       const raw = await fetchPage(followingIds, cursor);
-      const combined = deduplicateActivities([...activities, ...raw]);
-      await enrichListDetails(combined.slice(activities.length));
-      setActivities(combined);
+      const newOnly = deduplicateActivities([...activities, ...raw]).slice(activities.length);
+      await enrichListDetails(newOnly);
+      setActivities(prev => [...prev, ...newOnly]);
       setHasMore(raw.length === PAGE_SIZE);
     } catch (error) {
       console.error("Error loading more:", error);
@@ -205,8 +206,8 @@ const Feed = () => {
         {albumActivities.map((activity, index) => (
           <div
             key={activity.id}
-            className="opacity-0 animate-fade-in-up"
-            style={{ animationDelay: `${Math.min(index, 11) * 50}ms` }}
+            className={index < INITIAL_BATCH ? "opacity-0 animate-fade-in-up" : undefined}
+            style={index < INITIAL_BATCH ? { animationDelay: `${Math.min(index, 11) * 50}ms`, animationFillMode: "forwards" } : undefined}
           >
             <AlbumTile
               albumId={activity.albums!.id}
@@ -225,8 +226,8 @@ const Feed = () => {
         {listActivities.map((activity, index) => (
           <div
             key={activity.id}
-            className="opacity-0 animate-fade-in-up"
-            style={{ animationDelay: `${Math.min(albumActivities.length + index, 11) * 50}ms` }}
+            className={index < INITIAL_BATCH ? "opacity-0 animate-fade-in-up" : undefined}
+            style={index < INITIAL_BATCH ? { animationDelay: `${Math.min(albumActivities.length + index, 11) * 50}ms`, animationFillMode: "forwards" } : undefined}
           >
             <ListTile
               id={activity.lists!.id}
