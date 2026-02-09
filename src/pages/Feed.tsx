@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import FullScreenLoader from "@/components/FullScreenLoader";
@@ -7,6 +7,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { fetchListDetails } from "@/lib/list-utils";
 import AlbumTile from "@/components/AlbumTile";
 import ListTile from "@/components/ListTile";
+import { Loader2 } from "lucide-react";
 
 interface Activity {
   id: string;
@@ -36,24 +37,82 @@ interface Activity {
   listArtworkUrl?: string | null;
 }
 
+const PAGE_SIZE = 30;
+
 const Feed = () => {
   const [searchParams] = useSearchParams();
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
   const [hasFollows, setHasFollows] = useState(false);
+  const [followingIds, setFollowingIds] = useState<string[]>([]);
   const navigate = useNavigate();
   const showLoader = useStableLoading(loading);
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
   useDocumentTitle("Feed");
+
+  const deduplicateActivities = (items: Activity[]) => {
+    const seenListIds = new Set<string>();
+    const seenAlbumActivityKeys = new Set<string>();
+    return items.filter((activity) => {
+      if ((activity.type === "list_add" || activity.type === "list_create") && activity.lists?.id) {
+        if (seenListIds.has(activity.lists.id)) return false;
+        seenListIds.add(activity.lists.id);
+        return true;
+      }
+      if (activity.type === "current" || activity.type === "favorite") {
+        const albumId = activity.album_id ?? activity.albums?.id;
+        if (albumId) {
+          const key = `${activity.type}:${activity.user_id}:${albumId}`;
+          if (seenAlbumActivityKeys.has(key)) return false;
+          seenAlbumActivityKeys.add(key);
+        }
+      }
+      return true;
+    });
+  };
+
+  const enrichListDetails = async (items: Activity[]) => {
+    const listIds = [...new Set(items.filter((a) => a.lists?.id).map((a) => a.lists!.id))];
+    if (listIds.length === 0) return;
+    const listDetails = await fetchListDetails(listIds);
+    items.forEach((activity) => {
+      if (activity.lists?.id) {
+        const details = listDetails.get(activity.lists.id);
+        activity.listAlbumCount = details?.album_count || 0;
+        activity.listArtworkUrl = details?.artwork_url || null;
+      }
+    });
+  };
+
+  const fetchPage = useCallback(async (ids: string[], cursor?: string): Promise<Activity[]> => {
+    let query = supabase
+      .from("activities")
+      .select(`
+        *,
+        profiles(id, username, avatar_url),
+        albums(id, album_title, artist_name, artwork_url, slug, year),
+        lists(id, title)
+      `)
+      .in("user_id", ids)
+      .order("created_at", { ascending: false })
+      .limit(PAGE_SIZE);
+
+    if (cursor) {
+      query = query.lt("created_at", cursor);
+    }
+
+    const { data } = await query;
+    return (data as Activity[]) || [];
+  }, []);
 
   const loadFeed = useCallback(async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        setLoading(false);
-        return;
-      }
+      if (!user) { setLoading(false); return; }
       setUserId(user.id);
 
       const { data: followsData } = await supabase
@@ -68,80 +127,57 @@ const Feed = () => {
       }
 
       setHasFollows(true);
+      const ids = followsData.map((f) => f.following);
+      setFollowingIds(ids);
 
-      const followingIds = followsData.map((f) => f.following);
+      const raw = await fetchPage(ids);
+      const deduped = deduplicateActivities(raw);
+      await enrichListDetails(deduped);
 
-      const { data: activitiesData } = await supabase
-        .from("activities")
-        .select(`
-          *,
-          profiles(id, username, avatar_url),
-          albums(id, album_title, artist_name, artwork_url, slug, year),
-          lists(id, title)
-        `)
-        .in("user_id", followingIds)
-        .order("created_at", { ascending: false })
-        .limit(100);
-
-      if (activitiesData) {
-        const seenListIds = new Set<string>();
-        const seenAlbumActivityKeys = new Set<string>();
-
-        const deduplicatedActivities = (activitiesData as Activity[]).filter((activity) => {
-          if ((activity.type === "list_add" || activity.type === "list_create") && activity.lists?.id) {
-            if (seenListIds.has(activity.lists.id)) return false;
-            seenListIds.add(activity.lists.id);
-            return true;
-          }
-
-          if ((activity.type === "current" || activity.type === "favorite")) {
-            const albumId = activity.album_id ?? activity.albums?.id;
-            if (albumId) {
-              const key = `${activity.type}:${activity.user_id}:${albumId}`;
-              if (seenAlbumActivityKeys.has(key)) return false;
-              seenAlbumActivityKeys.add(key);
-            }
-          }
-
-          return true;
-        });
-
-        const listIds = [...new Set(
-          deduplicatedActivities
-            .filter((a) => a.lists?.id)
-            .map((a) => a.lists!.id)
-        )];
-
-        if (listIds.length > 0) {
-          const listDetails = await fetchListDetails(listIds);
-
-          deduplicatedActivities.forEach((activity) => {
-            if (activity.lists?.id) {
-              const details = listDetails.get(activity.lists.id);
-              activity.listAlbumCount = details?.album_count || 0;
-              activity.listArtworkUrl = details?.artwork_url || null;
-            }
-          });
-        }
-
-        setActivities(deduplicatedActivities);
-      }
+      setActivities(deduped);
+      setHasMore(raw.length === PAGE_SIZE);
     } catch (error) {
       console.error("Error loading feed:", error);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fetchPage]);
 
+  const loadMore = useCallback(async () => {
+    if (loadingMore || !hasMore || activities.length === 0) return;
+    setLoadingMore(true);
+    try {
+      const cursor = activities[activities.length - 1].created_at;
+      const raw = await fetchPage(followingIds, cursor);
+      const combined = deduplicateActivities([...activities, ...raw]);
+      await enrichListDetails(combined.slice(activities.length));
+      setActivities(combined);
+      setHasMore(raw.length === PAGE_SIZE);
+    } catch (error) {
+      console.error("Error loading more:", error);
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [loadingMore, hasMore, activities, followingIds, fetchPage]);
+
+  useEffect(() => { loadFeed(); }, [loadFeed]);
+
+  // Infinite scroll observer
   useEffect(() => {
-    loadFeed();
-  }, [loadFeed]);
+    const sentinel = sentinelRef.current;
+    if (!sentinel || loading) return;
 
-  // Get album activities (currents + favorites combined)
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) loadMore(); },
+      { rootMargin: "200px" }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [loading, loadMore]);
+
   const albumActivities = activities.filter(
     (a) => (a.type === "current" || a.type === "favorite") && a.albums
   );
-
   const listActivities = activities.filter(
     (a) => (a.type === "list_add" || a.type === "list_create") && a.lists
   );
@@ -150,73 +186,65 @@ const Feed = () => {
     return showLoader ? <FullScreenLoader /> : <div className="py-4" aria-busy="true" />;
   }
 
-  const renderEmptyState = (message: string) => (
-    <div className="py-8 text-center text-muted-foreground">
-      {message}
-    </div>
-  );
-
   const currentTab = searchParams.get("tab");
-
-  // Featured tab placeholder
   if (currentTab === "featured") {
-    return (
-      <div className="py-8 text-center text-muted-foreground">
-        Soon
-      </div>
-    );
+    return <div className="py-8 text-center text-muted-foreground">Soon</div>;
+  }
+
+  if (!hasFollows) {
+    return <div className="py-8 text-center text-muted-foreground">Follow people to see activity in your feed</div>;
+  }
+
+  if (albumActivities.length === 0 && listActivities.length === 0) {
+    return <div className="py-8 text-center text-muted-foreground">No activity from people you follow yet</div>;
   }
 
   return (
     <div>
-      {!hasFollows ? (
-        renderEmptyState("Follow people to see activity in your feed")
-      ) : albumActivities.length === 0 && listActivities.length === 0 ? (
-        renderEmptyState("No activity from people you follow yet")
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 min-[1920px]:grid-cols-5 min-[2560px]:grid-cols-6 gap-6">
-          {/* Album tiles */}
-          {albumActivities.map((activity, index) => (
-            <div
-              key={activity.id}
-              className="opacity-0 animate-fade-in-up"
-              style={{ animationDelay: `${index * 50}ms` }}
-            >
-              <AlbumTile
-                albumId={activity.albums!.id}
-                albumTitle={activity.albums!.album_title}
-                artistName={activity.albums!.artist_name}
-                year={activity.albums!.year}
-                artworkUrl={activity.albums!.artwork_url}
-                slug={activity.albums!.slug}
-                showUser
-                username={activity.profiles.username}
-                userAvatarUrl={activity.profiles.avatar_url}
-                userId={activity.profiles.id}
-              />
-            </div>
-          ))}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 min-[1920px]:grid-cols-5 min-[2560px]:grid-cols-6 gap-6">
+        {albumActivities.map((activity, index) => (
+          <div
+            key={activity.id}
+            className="opacity-0 animate-fade-in-up"
+            style={{ animationDelay: `${Math.min(index, 11) * 50}ms` }}
+          >
+            <AlbumTile
+              albumId={activity.albums!.id}
+              albumTitle={activity.albums!.album_title}
+              artistName={activity.albums!.artist_name}
+              year={activity.albums!.year}
+              artworkUrl={activity.albums!.artwork_url}
+              slug={activity.albums!.slug}
+              showUser
+              username={activity.profiles.username}
+              userAvatarUrl={activity.profiles.avatar_url}
+              userId={activity.profiles.id}
+            />
+          </div>
+        ))}
+        {listActivities.map((activity, index) => (
+          <div
+            key={activity.id}
+            className="opacity-0 animate-fade-in-up"
+            style={{ animationDelay: `${Math.min(albumActivities.length + index, 11) * 50}ms` }}
+          >
+            <ListTile
+              id={activity.lists!.id}
+              title={activity.lists!.title}
+              artworkUrl={activity.listArtworkUrl}
+              albumCount={activity.listAlbumCount}
+              showUser
+              ownerUsername={activity.profiles.username}
+              userAvatarUrl={activity.profiles.avatar_url}
+            />
+          </div>
+        ))}
+      </div>
 
-          {/* List tiles */}
-          {listActivities.map((activity, index) => (
-            <div
-              key={activity.id}
-              className="opacity-0 animate-fade-in-up"
-              style={{ animationDelay: `${(albumActivities.length + index) * 50}ms` }}
-            >
-              <ListTile
-                id={activity.lists!.id}
-                title={activity.lists!.title}
-                artworkUrl={activity.listArtworkUrl}
-                albumCount={activity.listAlbumCount}
-                showUser
-                ownerUsername={activity.profiles.username}
-                userAvatarUrl={activity.profiles.avatar_url}
-              />
-            </div>
-          ))}
-        </div>
-      )}
+      {/* Infinite scroll sentinel */}
+      <div ref={sentinelRef} className="py-4 flex justify-center">
+        {loadingMore && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
+      </div>
     </div>
   );
 };
