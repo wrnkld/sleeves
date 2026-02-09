@@ -166,9 +166,48 @@ const Profile = () => {
    * 
    * Uses multiple parallel queries for efficiency.
    */
+  // Track which tabs have been loaded to enable lazy loading
+  const [loadedTabs, setLoadedTabs] = useState<Set<string>>(new Set());
+
+  const activeTab = searchParams.get("tab") || "currents";
+
+  const loadTabData = useCallback(async (tab: string, profileId: string) => {
+    if (tab === "currents") {
+      const { data, error } = await supabase
+        .from("statuses")
+        .select("albums(*)")
+        .eq("user_id", profileId)
+        .eq("type", "current")
+        .order("created_at", { ascending: false });
+      if (!error && data) setCurrent(data.map((s: any) => s.albums).filter(Boolean));
+    } else if (tab === "favorites") {
+      const { data, error } = await supabase
+        .from("statuses")
+        .select("albums(*)")
+        .eq("user_id", profileId)
+        .eq("type", "favorite")
+        .order("created_at", { ascending: false });
+      if (!error && data) setFavorites(data.map((s: any) => s.albums).filter(Boolean));
+    } else if (tab === "lists") {
+      const { data: listsData } = await supabase
+        .from("lists")
+        .select("*, profiles(username)")
+        .eq("user_id", profileId)
+        .order("created_at", { ascending: false });
+      if (listsData) {
+        const listIds = listsData.map((list) => list.id);
+        const detailsMap = await fetchListDetails(listIds);
+        setLists(listsData.map((list) => {
+          const details = detailsMap.get(list.id);
+          return { ...list, artwork_url: details?.artwork_url || null, album_count: details?.album_count || 0, profiles: list.profiles };
+        }));
+      }
+    }
+  }, []);
+
   const loadProfile = useCallback(async () => {
     try {
-      // Load profile
+      // Load profile first (needed for ID)
       const { data: profileData, error: profileError } = await supabase
         .from("profiles")
         .select("*")
@@ -178,68 +217,20 @@ const Profile = () => {
       if (profileError) throw profileError;
       setProfile(profileData);
 
-      // Load favorites
-      const { data: favoritesData, error: favoritesError } = await supabase
-        .from("statuses")
-        .select("albums(*)")
-        .eq("user_id", profileData.id)
-        .eq("type", "favorite")
-        .order("created_at", { ascending: false });
+      // Load active tab + social data in parallel (defer other tabs)
+      const initialTab = new URLSearchParams(window.location.search).get("tab") || "currents";
 
-      if (!favoritesError && favoritesData) {
-        setFavorites(favoritesData.map((s: any) => s.albums).filter(Boolean));
-      }
+      const [{ data: { user } }, { count: followers }, { count: following }] = await Promise.all([
+        supabase.auth.getUser(),
+        supabase.from("follows").select("*", { count: "exact", head: true }).eq("following", profileData.id),
+        supabase.from("follows").select("*", { count: "exact", head: true }).eq("follower", profileData.id),
+        loadTabData(initialTab, profileData.id),
+      ]);
 
-      // Load current
-      const { data: currentData, error: currentError } = await supabase
-        .from("statuses")
-        .select("albums(*)")
-        .eq("user_id", profileData.id)
-        .eq("type", "current")
-        .order("created_at", { ascending: false });
+      setFollowerCount(followers || 0);
+      setFollowingCount(following || 0);
+      setLoadedTabs(new Set([initialTab]));
 
-      if (!currentError && currentData) {
-        setCurrent(currentData.map((s: any) => s.albums).filter(Boolean));
-      }
-
-      // Load lists with first album artwork and count
-      // The first album's artwork is used as the list cover image
-      const { data: listsData } = await supabase
-        .from("lists")
-        .select("*, profiles(username)")
-        .eq("user_id", profileData.id)
-        .order("created_at", { ascending: false });
-
-      if (listsData) {
-        // Batch fetch artwork and counts for all lists (avoids N+1 queries)
-        const listIds = listsData.map((list) => list.id);
-        const detailsMap = await fetchListDetails(listIds);
-        
-        const listsWithDetails = listsData.map((list) => {
-          const details = detailsMap.get(list.id);
-          return {
-            ...list,
-            artwork_url: details?.artwork_url || null,
-            album_count: details?.album_count || 0,
-            profiles: list.profiles,
-          };
-        });
-        setLists(listsWithDetails);
-      }
-
-      // Load reviews
-      const { data: reviewsData } = await supabase
-        .from("reviews")
-        .select("*, albums(id, album_title, artist_name, artwork_url, year, slug)")
-        .eq("user_id", profileData.id)
-        .order("created_at", { ascending: false });
-
-      if (reviewsData) {
-        setReviews(reviewsData as Review[]);
-      }
-
-      // Check if current user follows this profile
-      const { data: { user } } = await supabase.auth.getUser();
       if (user && user.id !== profileData.id) {
         const { data: followData } = await supabase
           .from("follows")
@@ -247,39 +238,33 @@ const Profile = () => {
           .eq("follower", user.id)
           .eq("following", profileData.id)
           .maybeSingle();
-
         setIsFollowing(!!followData);
       }
-
-      // Load follower/following counts
-      const { count: followers } = await supabase
-        .from("follows")
-        .select("*", { count: "exact", head: true })
-        .eq("following", profileData.id);
-
-      const { count: following } = await supabase
-        .from("follows")
-        .select("*", { count: "exact", head: true })
-        .eq("follower", profileData.id);
-
-      setFollowerCount(followers || 0);
-      setFollowingCount(following || 0);
     } catch (error) {
       console.error("Error loading profile:", error);
     } finally {
       setLoading(false);
     }
-  }, [username]);
+  }, [username, loadTabData]);
 
   // Reset state when navigating to a different profile
   useEffect(() => {
     setFollowerCount(0);
     setFollowingCount(0);
     setProfile(null);
+    setLoadedTabs(new Set());
     setLoading(true);
     loadProfile();
     loadCurrentUser();
   }, [username, loadProfile, loadCurrentUser]);
+
+  // Lazy-load tab data when switching to a tab that hasn't been loaded yet
+  useEffect(() => {
+    if (!profile?.id || loadedTabs.has(activeTab) || loading) return;
+    loadTabData(activeTab, profile.id).then(() => {
+      setLoadedTabs(prev => new Set(prev).add(activeTab));
+    });
+  }, [activeTab, profile?.id, loadedTabs, loading, loadTabData]);
 
   // Helper to reload just the lists data
   const reloadLists = useCallback(async () => {
