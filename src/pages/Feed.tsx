@@ -206,8 +206,11 @@ const Feed = () => {
         {albumActivities.map((activity, index) => (
           <div
             key={activity.id}
-            className={index < INITIAL_BATCH ? "opacity-0 animate-fade-in-up" : undefined}
-            style={index < INITIAL_BATCH ? { animationDelay: `${Math.min(index, 11) * 50}ms`, animationFillMode: "forwards" } : undefined}
+            className="opacity-0 animate-fade-in-up"
+            style={{
+              animationDelay: index < INITIAL_BATCH ? `${Math.min(index, 11) * 50}ms` : "0ms",
+              animationFillMode: "forwards",
+            }}
           >
             <AlbumTile
               albumId={activity.albums!.id}
@@ -226,8 +229,11 @@ const Feed = () => {
         {listActivities.map((activity, index) => (
           <div
             key={activity.id}
-            className={index < INITIAL_BATCH ? "opacity-0 animate-fade-in-up" : undefined}
-            style={index < INITIAL_BATCH ? { animationDelay: `${Math.min(albumActivities.length + index, 11) * 50}ms`, animationFillMode: "forwards" } : undefined}
+            className="opacity-0 animate-fade-in-up"
+            style={{
+              animationDelay: index < INITIAL_BATCH ? `${Math.min(albumActivities.length + index, 11) * 50}ms` : "0ms",
+              animationFillMode: "forwards",
+            }}
           >
             <ListTile
               id={activity.lists!.id}
