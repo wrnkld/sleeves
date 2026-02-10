@@ -145,9 +145,8 @@ const Layout = ({ children }: LayoutProps) => {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-xl backdrop-saturate-150 border-b border-border">
         <div className="flex items-center justify-between h-16 px-6 lg:px-12">
-          {/* Left: Name + Filters */}
-          <div className="flex items-center gap-4">
-            <span className="text-sm font-semibold tracking-tight cursor-pointer" onClick={() => navigate("/feed")}>Sleeves</span>
+          {/* Left: Filters */}
+          <div className="flex items-center">
             <HeaderFilters />
           </div>
           
