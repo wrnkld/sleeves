@@ -278,7 +278,7 @@ const Album = () => {
       {/* Header section: large artwork + centered metadata */}
       <div className="grid md:grid-cols-2 gap-8 md:gap-12 mb-12">
         {/* Album artwork with grey background container */}
-        <div className="aspect-square bg-tile-surface p-8 sm:p-10 md:p-12 w-full max-w-sm mx-auto md:mx-0">
+        <div className="aspect-square bg-tile-surface p-8 sm:p-10 md:p-12 w-full mx-auto md:mx-0">
           <div className="aspect-square w-full shadow-lg shadow-black/10 dark:shadow-black/25">
             {album.artwork_url ? (
               <img
