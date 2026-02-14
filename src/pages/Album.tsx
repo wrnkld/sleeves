@@ -8,7 +8,7 @@ import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
 import { ensureAlbumExistsByAppleId, resolveAlbumBySlug } from "@/lib/album-utils";
 
-import { Heart, ListPlus, Headphones, Check, Loader2, ChevronDown } from "lucide-react";
+import { Heart, ListPlus, Headphones, Check, Loader2, Plus } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -65,7 +65,7 @@ const TrackList = ({ tracks, loading }: { tracks?: AlbumDetails["tracks"]; loadi
       {tracks.map((track) => (
         <div
           key={track.id}
-          className="relative flex items-center gap-3 py-2.5 px-3"
+          className="relative flex items-center gap-3 py-2 px-3"
         >
           <div className="absolute bottom-0 left-0 right-0 h-px bg-border" />
           <span className="text-muted-foreground text-sm w-5 shrink-0 flex items-center justify-center">
@@ -82,9 +82,12 @@ const TrackList = ({ tracks, loading }: { tracks?: AlbumDetails["tracks"]; loadi
 };
 
 /**
- * Cinematic album detail page.
- * Full-viewport hero with massive artwork and overlaid typography.
- * Tracks and activity revealed below the fold.
+ * Album detail page component.
+ * 
+ * Features:
+ * - Album information and artwork
+ * - User actions (favorite, current, add to list)
+ * - Two-column layout: tracks + editorial on left, activity feed on right
  */
 const Album = () => {
   const { id } = useParams();
@@ -92,6 +95,8 @@ const Album = () => {
   const [searchParams] = useSearchParams();
   const appleId = searchParams.get("aid");
 
+  // When opening an album in a new tab from Apple Music results, we may need to
+  // create the album first and/or re-fetch even if the slug matches.
   const albumExistsRef = useRef(false);
   const [albumReloadToken, setAlbumReloadToken] = useState(0);
   const [isResolvingAid, setIsResolvingAid] = useState(false);
@@ -100,6 +105,7 @@ const Album = () => {
   const [newListDialogOpen, setNewListDialogOpen] = useState(false);
   const [newListTitle, setNewListTitle] = useState("");
 
+  // Use custom hooks for data and actions
   const {
     album,
     loading,
@@ -129,6 +135,7 @@ const Album = () => {
     albumExistsRef.current = !!album;
   }, [album]);
 
+  // Reset slug resolve state when route changes
   useEffect(() => {
     setSlugResolveFailed(false);
   }, [id]);
@@ -142,24 +149,34 @@ const Album = () => {
     (async () => {
       try {
         const slug = await ensureAlbumExistsByAppleId(appleId);
+
         if (cancelled) return;
+
+        // If the canonical DB slug differs, redirect.
         if (slug && slug !== id) {
           navigate(`/album/${slug}`, { replace: true });
           return;
         }
+
+        // If the slug matches, we may have already queried before the insert finished.
+        // Force a refetch once.
         if (!albumExistsRef.current) {
           setAlbumReloadToken((t) => t + 1);
         }
       } catch {
-        // fall back
+        // If creation fails, fall back to the normal "Album not found" state.
       } finally {
         if (!cancelled) setIsResolvingAid(false);
       }
     })();
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [id, appleId, navigate]);
 
+  // Fallback: when album not found by slug and no ?aid= param, try to resolve
+  // by searching Apple Music using the slug as a search query.
   useEffect(() => {
     if (!id || appleId || loading || album || isResolvingAid || slugResolveFailed) return;
 
@@ -169,12 +186,17 @@ const Album = () => {
     (async () => {
       try {
         const resolvedSlug = await resolveAlbumBySlug(id);
+
         if (cancelled) return;
+
         if (resolvedSlug && resolvedSlug !== id) {
+          // Slug differs (e.g. collision suffix), redirect
           navigate(`/album/${resolvedSlug}`, { replace: true });
         } else if (resolvedSlug) {
+          // Same slug, just reload the data
           setAlbumReloadToken((t) => t + 1);
         } else {
+          // No match found
           setSlugResolveFailed(true);
         }
       } catch {
@@ -184,7 +206,9 @@ const Album = () => {
       }
     })();
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [id, appleId, loading, album, isResolvingAid, slugResolveFailed, navigate]);
 
   const {
@@ -196,11 +220,20 @@ const Album = () => {
     isFavoritePending,
     isCurrentPending,
   } = useAlbumActions(
-    album, userId, isFavorite, isCurrent,
-    setIsFavorite, setIsCurrent, setUserReview, setUserLists,
-    reloadReviews, reloadLists, reloadUserLists
+    album,
+    userId,
+    isFavorite,
+    isCurrent,
+    setIsFavorite,
+    setIsCurrent,
+    setUserReview,
+    setUserLists,
+    reloadReviews,
+    reloadLists,
+    reloadUserLists
   );
 
+  // Wrap toggle functions to also reload status users
   const toggleFavorite = async () => {
     await baseToggleFavorite();
     await reloadStatusUsers();
@@ -220,12 +253,17 @@ const Album = () => {
     }
   };
 
+
   const isLoading = isResolvingAid || isResolvingSlug || isNavigating || loading;
   const showLoader = useStableLoading(isLoading);
 
+  // Set document title
   useDocumentTitle(album ? `${album.album_title} by ${album.artist_name}` : null);
 
+  // Show loader only when stable loading says so, but KEEP showing album content during loading
+  // to avoid flash. The loader overlays or replaces only if there's no album to show.
   if (isLoading && !album) {
+    // No album to show yet - show loader (or empty placeholder during delay)
     return showLoader ? <FullScreenLoader /> : <div className="py-4" aria-busy="true" />;
   }
 
@@ -236,30 +274,44 @@ const Album = () => {
   }
 
   return (
-    <div className={`transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
-      {/* ===== FULL-WIDTH TWO-COLUMN HERO ===== */}
-      <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-8 md:gap-12 lg:gap-16 items-start">
-        {/* LEFT: Title + actions + tracks */}
-        <div className="min-w-0">
-          <button
-            onClick={handleArtistClick}
-            className="text-sm tracking-widest uppercase text-muted-foreground hover:text-foreground transition-colors"
-          >
-            {album.artist_name}
-          </button>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05] mt-2">
-            {album.album_title}
-          </h1>
-          <p className="text-base md:text-lg text-muted-foreground mt-3">
-            {album.year || "—"}
-            {albumDetails?.recordLabel && (
-              <span className="ml-3 text-muted-foreground/60">· {albumDetails.recordLabel}</span>
+    <div className={`max-w-4xl mx-auto transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
+      {/* Header section: large artwork + centered metadata */}
+      <div className="grid md:grid-cols-2 gap-8 md:gap-12 mb-12">
+        {/* Album artwork with grey background container */}
+        <div className="aspect-square bg-tile-surface p-8 sm:p-10 md:p-12 w-full max-w-sm mx-auto md:mx-0">
+          <div className="aspect-square w-full shadow-lg shadow-black/10 dark:shadow-black/25">
+            {album.artwork_url ? (
+              <img
+                src={album.artwork_url}
+                alt={`${album.album_title} by ${album.artist_name}`}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full bg-background flex items-center justify-center text-muted-foreground">
+                No cover
+              </div>
             )}
-          </p>
+          </div>
+        </div>
 
-          {/* Actions */}
+        {/* Album info - centered vertically and horizontally */}
+        <div className="flex flex-col items-center justify-center text-center">
+          <div className="space-y-2">
+            <p 
+              className="text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+              onClick={handleArtistClick}
+            >
+              {album.artist_name}
+            </p>
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight">{album.album_title}</h1>
+            <p className="text-sm text-muted-foreground">
+              {album.year || "—"}
+            </p>
+          </div>
+
+          {/* Single action menu */}
           {userId && (
-            <div className="mt-6">
+            <div className="mt-8">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm" className="gap-2" disabled={isNavigating}>
@@ -268,6 +320,7 @@ const Album = () => {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="w-56">
+                  {/* Currents */}
                   <DropdownMenuItem
                     onClick={toggleCurrent}
                     disabled={isCurrentPending}
@@ -279,6 +332,8 @@ const Album = () => {
                     </span>
                     {isCurrent && <Check className="w-4 h-4 text-muted-foreground" />}
                   </DropdownMenuItem>
+
+                  {/* Favorites */}
                   <DropdownMenuItem
                     onClick={toggleFavorite}
                     disabled={isFavoritePending}
@@ -290,10 +345,17 @@ const Album = () => {
                     </span>
                     {isFavorite && <Check className="w-4 h-4 text-muted-foreground" />}
                   </DropdownMenuItem>
+
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => setNewListDialogOpen(true)}>
+
+                  {/* New list menu item */}
+                  <DropdownMenuItem
+                    onClick={() => setNewListDialogOpen(true)}
+                  >
                     New list...
                   </DropdownMenuItem>
+
+                  {/* Existing lists */}
                   {userLists.length > 0 && <DropdownMenuSeparator />}
                   {userLists.map((list) => (
                     <DropdownMenuItem
@@ -309,58 +371,44 @@ const Album = () => {
               </DropdownMenu>
             </div>
           )}
+        </div>
+      </div>
 
-          {/* Editorial notes */}
-          {!loadingDetails && albumDetails?.editorialNotes && (
-            <div className="mt-10 max-w-xl">
-              <EditorialNotes content={albumDetails.editorialNotes} />
+      {/* Editorial notes - full width */}
+      {!loadingDetails && albumDetails?.editorialNotes && (
+        <div className="mb-8">
+          <EditorialNotes content={albumDetails.editorialNotes} />
+        </div>
+      )}
+
+
+      {/* Two-column layout: Tracks + Activity feed (side by side) */}
+      <div className="grid md:grid-cols-2 gap-8 md:gap-12">
+        {/* Left column: Tracks only */}
+        <div>
+          {loadingDetails ? (
+            <div className="flex justify-center py-8">
+              <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <div>
+              <h2 className="text-sm font-medium text-muted-foreground mb-3">Tracks</h2>
+              <TrackList tracks={albumDetails?.tracks} />
             </div>
           )}
-
-          {/* Tracks */}
-          <div className="mt-10">
-            {loadingDetails ? (
-              <div className="flex justify-center py-8">
-                <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-              </div>
-            ) : (
-              <div>
-                <h2 className="text-xs font-medium tracking-widest uppercase text-muted-foreground mb-4">Tracks</h2>
-                <TrackList tracks={albumDetails?.tracks} />
-              </div>
-            )}
-          </div>
         </div>
 
-        {/* RIGHT: Big artwork, sticky */}
-        <div className="md:sticky md:top-24 w-full max-w-[280px] sm:max-w-xs md:max-w-sm lg:max-w-md mx-auto md:mx-0 order-first md:order-last">
-          <div className="aspect-square w-full shadow-2xl shadow-foreground/5 dark:shadow-black/30">
-            {album.artwork_url ? (
-              <img
-                src={album.artwork_url}
-                alt={`${album.album_title} by ${album.artist_name}`}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="w-full h-full bg-tile-surface flex items-center justify-center text-muted-foreground">
-                No cover
-              </div>
-            )}
-          </div>
+        {/* Right column: Activity feed */}
+        <div>
+          <h2 className="text-sm font-medium text-muted-foreground mb-3">Activity</h2>
+          <AlbumActivityFeed
+            currentUsers={currentUsers}
+            favoriteUsers={favoriteUsers}
+            lists={lists}
+            currentUserId={userId}
+          />
         </div>
       </div>
-
-      {/* Activity section — full width below */}
-      <div className="mt-16 max-w-xl">
-        <h2 className="text-xs font-medium tracking-widest uppercase text-muted-foreground mb-4">Activity</h2>
-        <AlbumActivityFeed
-          currentUsers={currentUsers}
-          favoriteUsers={favoriteUsers}
-          lists={lists}
-          currentUserId={userId}
-        />
-      </div>
-
       {/* New List Dialog */}
       <Dialog open={newListDialogOpen} onOpenChange={setNewListDialogOpen}>
         <DialogContent className="sm:max-w-md">
