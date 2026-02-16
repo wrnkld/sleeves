@@ -6,7 +6,7 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-const SITE_URL = "https://sleeves.lovable.app";
+const SITE_URL = "https://www.sleeves.app";
 const SITE_NAME = "Sleeves";
 
 Deno.serve(async (req) => {
