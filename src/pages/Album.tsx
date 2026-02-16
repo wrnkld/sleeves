@@ -8,7 +8,7 @@ import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
 import { ensureAlbumExistsByAppleId, resolveAlbumBySlug } from "@/lib/album-utils";
 
-import { Heart, ListPlus, Headphones, Check, Loader2, Plus, Share } from "lucide-react";
+import { Heart, ListPlus, Headphones, Check, Loader2, Plus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
   DropdownMenu,
@@ -82,42 +82,6 @@ const TrackList = ({ tracks, loading }: { tracks?: AlbumDetails["tracks"]; loadi
   );
 };
 
-const ShareButton = ({ album, slug }: { album: { album_title: string; artist_name: string }; slug: string }) => {
-  const { toast } = useToast();
-
-  const getShareUrl = () => {
-    const baseUrl = import.meta.env.VITE_SUPABASE_URL || "";
-    return `${baseUrl}/functions/v1/share?slug=${encodeURIComponent(slug)}&type=album`;
-  };
-
-  const handleShare = async () => {
-    const shareUrl = getShareUrl();
-    const title = `${album.album_title} by ${album.artist_name}`;
-
-    if (navigator.share) {
-      try {
-        await navigator.share({ title, url: shareUrl });
-        return;
-      } catch (e) {
-        // User cancelled or not supported — fall through to clipboard
-        if ((e as DOMException).name === "AbortError") return;
-      }
-    }
-
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      toast({ description: "Link copied" });
-    } catch {
-      toast({ description: "Could not copy link", variant: "destructive" });
-    }
-  };
-
-  return (
-    <Button variant="ghost" size="icon" className="mt-2" onClick={handleShare} title="Share">
-      <Share className="w-4 h-4" />
-    </Button>
-  );
-};
 
 /**
  * Album detail page component.
@@ -347,8 +311,6 @@ const Album = () => {
             </p>
           </div>
 
-          {/* Share button */}
-          <ShareButton album={album} slug={id || ""} />
 
           {/* Single action menu */}
           {userId && (
