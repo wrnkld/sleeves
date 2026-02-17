@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { ListPlus } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getAvatarColor } from "@/lib/avatar-utils";
 
 interface ListTileProps {
   id: string;
@@ -12,6 +13,7 @@ interface ListTileProps {
   /** Show user avatar on the right (for feed context) */
   showUser?: boolean;
   userAvatarUrl?: string | null;
+  userId?: string;
   /** Custom click handler */
   onClick?: (e: React.MouseEvent) => void;
   /** Custom href */
@@ -26,6 +28,7 @@ const ListTile = ({
   ownerUsername,
   showUser = false,
   userAvatarUrl,
+  userId,
   onClick,
   href,
 }: ListTileProps) => {
@@ -91,7 +94,7 @@ const ListTile = ({
           >
             <Avatar className="w-8 h-8">
               {userAvatarUrl && <AvatarImage src={userAvatarUrl} />}
-              <AvatarFallback className="text-xs">
+              <AvatarFallback className={`text-xs text-white ${userId ? getAvatarColor(userId) : ""}`}>
                 {ownerUsername?.[0]?.toUpperCase() || "U"}
               </AvatarFallback>
             </Avatar>
