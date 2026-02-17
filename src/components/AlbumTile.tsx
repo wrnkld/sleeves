@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Music } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getAvatarColor } from "@/lib/avatar-utils";
 
 interface AlbumTileProps {
   albumId: string;
@@ -31,6 +32,7 @@ const AlbumTile = ({
   showUser = false,
   username,
   userAvatarUrl,
+  userId,
   footer,
   onClick,
   href,
@@ -97,9 +99,9 @@ const AlbumTile = ({
             onClick={handleAvatarClick}
             className="flex-shrink-0 hover:opacity-80 transition-opacity"
           >
-            <Avatar className="w-8 h-8">
+  <Avatar className="w-8 h-8">
               {userAvatarUrl && <AvatarImage src={userAvatarUrl} />}
-              <AvatarFallback className="text-xs">
+              <AvatarFallback className={`text-xs text-white ${userId ? getAvatarColor(userId) : ""}`}>
                 {username?.[0]?.toUpperCase() || "U"}
               </AvatarFallback>
             </Avatar>

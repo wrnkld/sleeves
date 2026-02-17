@@ -237,6 +237,7 @@ const Feed = () => {
                   showUser
                   ownerUsername={activity.profiles.username}
                   userAvatarUrl={activity.profiles.avatar_url}
+                  userId={activity.profiles.id}
                 />
               )}
             </div>
