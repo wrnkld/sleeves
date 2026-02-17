@@ -174,11 +174,13 @@ const Profile = () => {
 
   const loadTabData = useCallback(async (tab: string, profileId: string) => {
     if (tab === "currents") {
+      const twoWeeksAgo = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString();
       const { data, error } = await supabase
         .from("statuses")
         .select("albums(*)")
         .eq("user_id", profileId)
         .eq("type", "current")
+        .gte("created_at", twoWeeksAgo)
         .order("created_at", { ascending: false });
       if (!error && data) setCurrent(data.map((s: any) => s.albums).filter(Boolean));
     } else if (tab === "favorites") {
