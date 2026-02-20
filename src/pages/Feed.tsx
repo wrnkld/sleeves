@@ -8,6 +8,7 @@ import { fetchListDetails } from "@/lib/list-utils";
 import AlbumTile from "@/components/AlbumTile";
 import ListTile from "@/components/ListTile";
 import { Loader2 } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 interface Activity {
   id: string;
@@ -176,11 +177,16 @@ const Feed = () => {
     return () => observer.disconnect();
   }, [loading, loadMore]);
 
-  // Filter to displayable activities and render chronologically interleaved
-  const displayActivities = activities.filter(
+  const allDisplayable = activities.filter(
     (a) =>
       ((a.type === "current" || a.type === "favorite") && a.albums) ||
       ((a.type === "list_add" || a.type === "list_create") && a.lists)
+  );
+
+  const currentsActivities = allDisplayable.filter((a) => a.type === "current");
+  const favoritesActivities = allDisplayable.filter((a) => a.type === "favorite");
+  const listsActivities = allDisplayable.filter(
+    (a) => a.type === "list_add" || a.type === "list_create"
   );
 
   if (loading) {
@@ -196,54 +202,78 @@ const Feed = () => {
     return <div className="py-8 text-center text-muted-foreground">Follow people to see activity in your feed</div>;
   }
 
-  if (displayActivities.length === 0) {
-    return <div className="py-8 text-center text-muted-foreground">No activity from people you follow yet</div>;
-  }
+  const renderGrid = (items: Activity[]) => {
+    if (items.length === 0) {
+      return <div className="py-8 text-center text-muted-foreground col-span-full">No activity yet</div>;
+    }
+    return items.map((activity, index) => {
+      const isAlbum = (activity.type === "current" || activity.type === "favorite") && activity.albums;
+      return (
+        <div
+          key={activity.id}
+          className="opacity-0 animate-fade-in-up"
+          style={{
+            animationDelay: index < INITIAL_BATCH ? `${Math.min(index, 11) * 50}ms` : "0ms",
+            animationFillMode: "forwards",
+          }}
+        >
+          {isAlbum ? (
+            <AlbumTile
+              albumId={activity.albums!.id}
+              albumTitle={activity.albums!.album_title}
+              artistName={activity.albums!.artist_name}
+              year={activity.albums!.year}
+              artworkUrl={activity.albums!.artwork_url}
+              slug={activity.albums!.slug}
+              showUser
+              username={activity.profiles.username}
+              userAvatarUrl={activity.profiles.avatar_url}
+              userId={activity.profiles.id}
+            />
+          ) : (
+            <ListTile
+              id={activity.lists!.id}
+              title={activity.lists!.title}
+              artworkUrl={activity.listArtworkUrl}
+              albumCount={activity.listAlbumCount}
+              showUser
+              ownerUsername={activity.profiles.username}
+              userAvatarUrl={activity.profiles.avatar_url}
+              userId={activity.profiles.id}
+            />
+          )}
+        </div>
+      );
+    });
+  };
 
   return (
     <div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 min-[1920px]:grid-cols-5 min-[2560px]:grid-cols-6 gap-6">
-        {displayActivities.map((activity, index) => {
-          const isAlbum = (activity.type === "current" || activity.type === "favorite") && activity.albums;
+      <Tabs defaultValue="currents">
+        <TabsList className="gap-1 mb-6">
+          <TabsTrigger value="currents">Currents</TabsTrigger>
+          <TabsTrigger value="favorites">Favorites</TabsTrigger>
+          <TabsTrigger value="lists">Lists</TabsTrigger>
+        </TabsList>
 
-          return (
-            <div
-              key={activity.id}
-              className="opacity-0 animate-fade-in-up"
-              style={{
-                animationDelay: index < INITIAL_BATCH ? `${Math.min(index, 11) * 50}ms` : "0ms",
-                animationFillMode: "forwards",
-              }}
-            >
-              {isAlbum ? (
-                <AlbumTile
-                  albumId={activity.albums!.id}
-                  albumTitle={activity.albums!.album_title}
-                  artistName={activity.albums!.artist_name}
-                  year={activity.albums!.year}
-                  artworkUrl={activity.albums!.artwork_url}
-                  slug={activity.albums!.slug}
-                  showUser
-                  username={activity.profiles.username}
-                  userAvatarUrl={activity.profiles.avatar_url}
-                  userId={activity.profiles.id}
-                />
-              ) : (
-                <ListTile
-                  id={activity.lists!.id}
-                  title={activity.lists!.title}
-                  artworkUrl={activity.listArtworkUrl}
-                  albumCount={activity.listAlbumCount}
-                  showUser
-                  ownerUsername={activity.profiles.username}
-                  userAvatarUrl={activity.profiles.avatar_url}
-                  userId={activity.profiles.id}
-                />
-              )}
-            </div>
-          );
-        })}
-      </div>
+        <TabsContent value="currents">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 min-[1920px]:grid-cols-5 min-[2560px]:grid-cols-6 gap-6">
+            {renderGrid(currentsActivities)}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="favorites">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 min-[1920px]:grid-cols-5 min-[2560px]:grid-cols-6 gap-6">
+            {renderGrid(favoritesActivities)}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="lists">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 min-[1920px]:grid-cols-5 min-[2560px]:grid-cols-6 gap-6">
+            {renderGrid(listsActivities)}
+          </div>
+        </TabsContent>
+      </Tabs>
 
       {/* Infinite scroll sentinel */}
       <div ref={sentinelRef} className="py-4 flex justify-center">
