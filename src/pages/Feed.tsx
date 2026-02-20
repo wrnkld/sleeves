@@ -8,7 +8,8 @@ import { fetchListDetails } from "@/lib/list-utils";
 import AlbumTile from "@/components/AlbumTile";
 import ListTile from "@/components/ListTile";
 import { Loader2 } from "lucide-react";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import ProfileTabsList from "@/components/ProfileTabsList";
 
 interface Activity {
   id: string;
@@ -250,11 +251,9 @@ const Feed = () => {
   return (
     <div>
       <Tabs defaultValue="currents">
-        <TabsList className="gap-1 mb-6">
-          <TabsTrigger value="currents">Currents</TabsTrigger>
-          <TabsTrigger value="favorites">Favorites</TabsTrigger>
-          <TabsTrigger value="lists">Lists</TabsTrigger>
-        </TabsList>
+        <div className="flex justify-center mb-6">
+          <ProfileTabsList />
+        </div>
 
         <TabsContent value="currents">
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 min-[1920px]:grid-cols-5 min-[2560px]:grid-cols-6 gap-6">
