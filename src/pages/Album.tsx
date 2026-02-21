@@ -298,7 +298,7 @@ const Album = () => {
         {/* Right: Everything else stacked */}
         <div>
           {/* Metadata */}
-          <div className="py-10 md:py-14 text-center">
+          <div className="py-10 md:py-14 text-center sm:text-left">
             <p
               className="text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors mb-2"
               onClick={handleArtistClick}
@@ -308,7 +308,7 @@ const Album = () => {
             <h1 className="text-xl md:text-2xl font-bold tracking-tight mb-2">
               {album.album_title}
             </h1>
-            <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
+            <div className="flex items-center justify-center sm:justify-start gap-4 text-sm text-muted-foreground">
               <span>{album.year || "—"}</span>
             </div>
 
