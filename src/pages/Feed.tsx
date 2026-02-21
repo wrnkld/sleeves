@@ -1,6 +1,6 @@
 import { GRID_CLASSES } from "@/lib/grid-classes";
 import { useEffect, useState, useCallback, useRef } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
@@ -40,53 +40,28 @@ interface Activity {
   listArtworkUrl?: string | null;
 }
 
-interface TabState {
-  items: Activity[];
-  loading: boolean;
-  loadingMore: boolean;
-  hasMore: boolean;
-  initialised: boolean;
-}
-
 const PAGE_SIZE = 30;
 const INITIAL_BATCH = 30;
 
-const TAB_TYPES: Record<string, string[]> = {
-  currents: ["current"],
-  favorites: ["favorite"],
-  lists: ["list_add", "list_create"],
-};
-
 const Feed = () => {
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
-  const [initLoading, setInitLoading] = useState(true);
-  const showLoader = useStableLoading(initLoading);
-  const [userId, setUserId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [hasFollows, setHasFollows] = useState(false);
   const [followingIds, setFollowingIds] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState("currents");
-
-  const [tabs, setTabs] = useState<Record<string, TabState>>({
-    currents: { items: [], loading: true, loadingMore: false, hasMore: true, initialised: false },
-    favorites: { items: [], loading: true, loadingMore: false, hasMore: true, initialised: false },
-    lists: { items: [], loading: true, loadingMore: false, hasMore: true, initialised: false },
-  });
-
+  const showLoader = useStableLoading(loading);
   const sentinelRef = useRef<HTMLDivElement>(null);
+
+  // Per-tab data
+  const [currents, setCurrents] = useState<Activity[]>([]);
+  const [favorites, setFavorites] = useState<Activity[]>([]);
+  const [lists, setLists] = useState<Activity[]>([]);
+  const [hasMoreByTab, setHasMoreByTab] = useState({ currents: true, favorites: true, lists: true });
 
   useDocumentTitle("Feed");
 
-  const deduplicateActivities = (items: Activity[], tabKey: string) => {
-    if (tabKey === "lists") {
-      const seenListIds = new Set<string>();
-      return items.filter((a) => {
-        if (!a.lists?.id) return false;
-        if (seenListIds.has(a.lists.id)) return false;
-        seenListIds.add(a.lists.id);
-        return true;
-      });
-    }
+  const dedupeAlbumActivities = (items: Activity[]) => {
     const seen = new Set<string>();
     return items.filter((a) => {
       const albumId = a.album_id ?? a.albums?.id;
@@ -98,7 +73,17 @@ const Feed = () => {
     });
   };
 
-  const fetchTabPage = useCallback(async (
+  const dedupeListActivities = (items: Activity[]) => {
+    const seen = new Set<string>();
+    return items.filter((a) => {
+      if (!a.lists?.id) return false;
+      if (seen.has(a.lists.id)) return false;
+      seen.add(a.lists.id);
+      return true;
+    });
+  };
+
+  const fetchByTypes = useCallback(async (
     ids: string[], types: string[], cursor?: string
   ): Promise<Activity[]> => {
     let query = supabase
@@ -119,12 +104,24 @@ const Feed = () => {
     return (data as Activity[]) || [];
   }, []);
 
-  // Initial auth + follows check
+  const enrichLists = async (items: Activity[]) => {
+    const listIds = [...new Set(items.filter(a => a.lists?.id).map(a => a.lists!.id))];
+    if (listIds.length === 0) return;
+    const details = await fetchListDetails(listIds);
+    items.forEach(a => {
+      if (a.lists?.id) {
+        const d = details.get(a.lists.id);
+        a.listAlbumCount = d?.album_count || 0;
+        a.listArtworkUrl = d?.artwork_url || null;
+      }
+    });
+  };
+
+  // Load all three tabs in parallel on mount
   useEffect(() => {
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { setInitLoading(false); return; }
-      setUserId(user.id);
+      if (!user) { setLoading(false); return; }
 
       const { data: followsData } = await supabase
         .from("follows")
@@ -133,133 +130,91 @@ const Feed = () => {
 
       if (!followsData || followsData.length === 0) {
         setHasFollows(false);
-        setInitLoading(false);
+        setLoading(false);
         return;
       }
 
       setHasFollows(true);
-      setFollowingIds(followsData.map((f) => f.following));
-      setInitLoading(false);
-    })();
-  }, []);
+      const ids = followsData.map(f => f.following);
+      setFollowingIds(ids);
 
-  // Load tab data when tab becomes active or followingIds are ready
-  const loadTab = useCallback(async (tabKey: string) => {
-    if (followingIds.length === 0) return;
+      // Fetch all three tabs in parallel
+      const [rawCurrents, rawFavorites, rawLists] = await Promise.all([
+        fetchByTypes(ids, ["current"]),
+        fetchByTypes(ids, ["favorite"]),
+        fetchByTypes(ids, ["list_add", "list_create"]),
+      ]);
 
-    setTabs(prev => ({
-      ...prev,
-      [tabKey]: { ...prev[tabKey], loading: true },
-    }));
+      const dedupedCurrents = dedupeAlbumActivities(rawCurrents);
+      const dedupedFavorites = dedupeAlbumActivities(rawFavorites);
+      const dedupedLists = dedupeListActivities(rawLists);
 
-    try {
-      const types = TAB_TYPES[tabKey];
-      const raw = await fetchTabPage(followingIds, types);
-      const deduped = deduplicateActivities(raw, tabKey);
+      await enrichLists(dedupedLists);
 
-      if (tabKey === "lists") await fetchListDetails(
-        [...new Set(deduped.filter(a => a.lists?.id).map(a => a.lists!.id))]
-      ).then(details => {
-        deduped.forEach(a => {
-          if (a.lists?.id) {
-            const d = details.get(a.lists.id);
-            a.listAlbumCount = d?.album_count || 0;
-            a.listArtworkUrl = d?.artwork_url || null;
-          }
-        });
+      setCurrents(dedupedCurrents);
+      setFavorites(dedupedFavorites);
+      setLists(dedupedLists);
+      setHasMoreByTab({
+        currents: rawCurrents.length === PAGE_SIZE,
+        favorites: rawFavorites.length === PAGE_SIZE,
+        lists: rawLists.length === PAGE_SIZE,
       });
+      setLoading(false);
+    })();
+  }, [fetchByTypes]);
 
-      setTabs(prev => ({
-        ...prev,
-        [tabKey]: {
-          items: deduped,
-          loading: false,
-          loadingMore: false,
-          hasMore: raw.length === PAGE_SIZE,
-          initialised: true,
-        },
-      }));
-    } catch (error) {
-      console.error(`Error loading ${tabKey}:`, error);
-      setTabs(prev => ({
-        ...prev,
-        [tabKey]: { ...prev[tabKey], loading: false, initialised: true },
-      }));
-    }
-  }, [followingIds, fetchTabPage]);
+  const getActiveItems = () => {
+    if (activeTab === "currents") return currents;
+    if (activeTab === "favorites") return favorites;
+    return lists;
+  };
 
-  // Trigger load when tab changes or follows ready
-  useEffect(() => {
-    if (followingIds.length === 0) return;
-    if (!tabs[activeTab].initialised) {
-      loadTab(activeTab);
-    }
-  }, [activeTab, followingIds, tabs, loadTab]);
-
-  // Load more for current tab
   const loadMore = useCallback(async () => {
-    const tab = tabs[activeTab];
-    if (tab.loadingMore || !tab.hasMore || tab.items.length === 0) return;
-
-    setTabs(prev => ({
-      ...prev,
-      [activeTab]: { ...prev[activeTab], loadingMore: true },
-    }));
+    const items = getActiveItems();
+    if (loadingMore || !hasMoreByTab[activeTab as keyof typeof hasMoreByTab] || items.length === 0) return;
+    setLoadingMore(true);
 
     try {
-      const cursor = tab.items[tab.items.length - 1].created_at;
-      const types = TAB_TYPES[activeTab];
-      const raw = await fetchTabPage(followingIds, types, cursor);
-      const combined = [...tab.items, ...raw];
-      const deduped = deduplicateActivities(combined, activeTab);
-      const newOnly = deduped.slice(tab.items.length);
+      const cursor = items[items.length - 1].created_at;
+      const types = activeTab === "currents" ? ["current"] 
+        : activeTab === "favorites" ? ["favorite"] 
+        : ["list_add", "list_create"];
 
-      if (activeTab === "lists" && newOnly.length > 0) {
-        const listIds = [...new Set(newOnly.filter(a => a.lists?.id).map(a => a.lists!.id))];
-        if (listIds.length > 0) {
-          const details = await fetchListDetails(listIds);
-          newOnly.forEach(a => {
-            if (a.lists?.id) {
-              const d = details.get(a.lists.id);
-              a.listAlbumCount = d?.album_count || 0;
-              a.listArtworkUrl = d?.artwork_url || null;
-            }
-          });
-        }
+      const raw = await fetchByTypes(followingIds, types, cursor);
+
+      if (activeTab === "lists") {
+        const combined = dedupeListActivities([...items, ...raw]);
+        const newOnly = combined.slice(items.length);
+        await enrichLists(newOnly);
+        setLists(prev => [...prev, ...newOnly]);
+      } else {
+        const combined = dedupeAlbumActivities([...items, ...raw]);
+        const newOnly = combined.slice(items.length);
+        if (activeTab === "currents") setCurrents(prev => [...prev, ...newOnly]);
+        else setFavorites(prev => [...prev, ...newOnly]);
       }
 
-      setTabs(prev => ({
-        ...prev,
-        [activeTab]: {
-          ...prev[activeTab],
-          items: [...prev[activeTab].items, ...newOnly],
-          loadingMore: false,
-          hasMore: raw.length === PAGE_SIZE,
-        },
-      }));
+      setHasMoreByTab(prev => ({ ...prev, [activeTab]: raw.length === PAGE_SIZE }));
     } catch (error) {
       console.error("Error loading more:", error);
-      setTabs(prev => ({
-        ...prev,
-        [activeTab]: { ...prev[activeTab], loadingMore: false },
-      }));
+    } finally {
+      setLoadingMore(false);
     }
-  }, [tabs, activeTab, followingIds, fetchTabPage]);
+  }, [activeTab, loadingMore, hasMoreByTab, currents, favorites, lists, followingIds, fetchByTypes]);
 
-  // Infinite scroll observer
+  // Infinite scroll
   useEffect(() => {
     const sentinel = sentinelRef.current;
-    if (!sentinel || initLoading) return;
-
+    if (!sentinel || loading) return;
     const observer = new IntersectionObserver(
       ([entry]) => { if (entry.isIntersecting) loadMore(); },
       { rootMargin: "200px" }
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [initLoading, loadMore]);
+  }, [loading, loadMore]);
 
-  if (initLoading) {
+  if (loading) {
     return showLoader ? <FullScreenLoader /> : <div className="py-4" aria-busy="true" />;
   }
 
@@ -272,24 +227,14 @@ const Feed = () => {
     return <div className="py-8 text-center text-muted-foreground">Follow people to see activity in your feed</div>;
   }
 
-  const renderGrid = (tabKey: string) => {
-    const tab = tabs[tabKey];
-
-    if (tab.loading) {
-      return (
-        <div className="py-8 flex justify-center">
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-        </div>
-      );
-    }
-
-    if (tab.items.length === 0) {
+  const renderGrid = (items: Activity[]) => {
+    if (items.length === 0) {
       return <div className="py-8 text-center text-muted-foreground">No activity yet</div>;
     }
 
     return (
       <div className={GRID_CLASSES}>
-        {tab.items.map((activity, index) => {
+        {items.map((activity, index) => {
           const isAlbum = (activity.type === "current" || activity.type === "favorite") && activity.albums;
           return (
             <div
@@ -334,21 +279,18 @@ const Feed = () => {
 
   return (
     <div>
-      <Tabs
-        defaultValue="currents"
-        onValueChange={(v) => setActiveTab(v)}
-      >
+      <Tabs defaultValue="currents" onValueChange={setActiveTab}>
         <div className="flex justify-center mb-6">
           <ProfileTabsList />
         </div>
 
-        <TabsContent value="currents">{renderGrid("currents")}</TabsContent>
-        <TabsContent value="favorites">{renderGrid("favorites")}</TabsContent>
-        <TabsContent value="lists">{renderGrid("lists")}</TabsContent>
+        <TabsContent value="currents">{renderGrid(currents)}</TabsContent>
+        <TabsContent value="favorites">{renderGrid(favorites)}</TabsContent>
+        <TabsContent value="lists">{renderGrid(lists)}</TabsContent>
       </Tabs>
 
       <div ref={sentinelRef} className="py-4 flex justify-center">
-        {tabs[activeTab].loadingMore && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
+        {loadingMore && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
       </div>
     </div>
   );
