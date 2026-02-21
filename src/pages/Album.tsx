@@ -313,7 +313,7 @@ const Album = () => {
                 <div className="hidden lg:block">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="outline" size="icon" className="h-9 w-9" disabled={isNavigating}>
+                      <Button size="icon" className="h-9 w-9" disabled={isNavigating}>
                         <ListPlus className="w-4 h-4" />
                       </Button>
                     </DropdownMenuTrigger>
@@ -348,7 +348,7 @@ const Album = () => {
               <div className="mt-6 lg:hidden">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="icon" className="h-9 w-9" disabled={isNavigating}>
+                    <Button size="icon" className="h-9 w-9" disabled={isNavigating}>
                       <ListPlus className="w-4 h-4" />
                     </Button>
                   </DropdownMenuTrigger>
