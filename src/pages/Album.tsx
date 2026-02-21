@@ -277,130 +277,111 @@ const Album = () => {
 
   return (
     <div className={`transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
-      {/* Full-width artwork block */}
-      <div className="w-full bg-tile-surface flex items-center justify-center p-10 sm:p-16 md:p-20 lg:p-24">
-        <div className="w-full max-w-lg shadow-xl shadow-black/15 dark:shadow-black/35">
-          {album.artwork_url ? (
-            <img
-              src={album.artwork_url}
-              alt={`${album.album_title} by ${album.artist_name}`}
-              className="w-full aspect-square object-cover"
-            />
-          ) : (
-            <div className="w-full aspect-square bg-background flex items-center justify-center text-muted-foreground">
-              No cover
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Metadata block — big, bold, stacked */}
-      <div className="px-6 lg:px-12 py-10 md:py-14 border-b border-border">
-        <p
-          className="text-xs tracking-widest uppercase text-muted-foreground cursor-pointer hover:text-foreground transition-colors mb-3"
-          onClick={handleArtistClick}
-        >
-          {album.artist_name}
-        </p>
-        <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] mb-3">
-          {album.album_title}
-        </h1>
-        <div className="flex items-center gap-4 text-sm text-muted-foreground">
-          <span>{album.year || "—"}</span>
-          {albumDetails?.recordLabel && (
-            <>
-              <span>·</span>
-              <span>{albumDetails.recordLabel}</span>
-            </>
-          )}
-        </div>
-
-        {/* Action button */}
-        {userId && (
-          <div className="mt-6">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-2" disabled={isNavigating}>
-                  <ListPlus className="w-4 h-4" />
-                  Add to...
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-56">
-                <DropdownMenuItem
-                  onClick={toggleCurrent}
-                  disabled={isCurrentPending}
-                  className="flex items-center justify-between"
-                >
-                  <span className="flex items-center gap-2">
-                    <Headphones className="w-4 h-4" />
-                    Currents
-                  </span>
-                  {isCurrent && <Check className="w-4 h-4 text-muted-foreground" />}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={toggleFavorite}
-                  disabled={isFavoritePending}
-                  className="flex items-center justify-between"
-                >
-                  <span className="flex items-center gap-2">
-                    <Heart className="w-4 h-4" />
-                    Favorites
-                  </span>
-                  {isFavorite && <Check className="w-4 h-4 text-muted-foreground" />}
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => setNewListDialogOpen(true)}>
-                  New list...
-                </DropdownMenuItem>
-                {userLists.length > 0 && <DropdownMenuSeparator />}
-                {userLists.map((list) => (
-                  <DropdownMenuItem
-                    key={list.id}
-                    onClick={() => handleAddToList(list.id, list.containsAlbum)}
-                    className="flex items-center justify-between"
-                  >
-                    <span>{list.title}</span>
-                    {list.containsAlbum && <Check className="w-4 h-4 text-muted-foreground" />}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+      <div className="grid md:grid-cols-2">
+        {/* Left: Artwork — sticky so it stays visible while scrolling right column */}
+        <div className="bg-tile-surface flex items-center justify-center p-10 sm:p-16 md:p-20 lg:p-24 md:sticky md:top-16 md:h-[calc(100vh-4rem)]">
+          <div className="w-full max-w-lg shadow-xl shadow-black/15 dark:shadow-black/35">
+            {album.artwork_url ? (
+              <img
+                src={album.artwork_url}
+                alt={`${album.album_title} by ${album.artist_name}`}
+                className="w-full aspect-square object-cover"
+              />
+            ) : (
+              <div className="w-full aspect-square bg-background flex items-center justify-center text-muted-foreground">
+                No cover
+              </div>
+            )}
           </div>
-        )}
-      </div>
-
-      {/* Editorial notes — full width */}
-      {!loadingDetails && albumDetails?.editorialNotes && (
-        <div className="px-6 lg:px-12 py-10 md:py-14 border-b border-border">
-          <EditorialNotes content={albumDetails.editorialNotes} />
         </div>
-      )}
 
-      {/* Two-column: Tracks + Activity */}
-      <div className="grid md:grid-cols-2 border-b border-border">
-        {/* Tracks */}
-        <div className="px-6 lg:px-12 py-10 md:py-14 md:border-r border-border">
-          {loadingDetails ? (
-            <div className="flex justify-center py-8">
-              <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+        {/* Right: Everything else stacked */}
+        <div>
+          {/* Metadata */}
+          <div className="px-6 lg:px-12 py-10 md:py-14 border-b border-border">
+            <p
+              className="text-xs tracking-widest uppercase text-muted-foreground cursor-pointer hover:text-foreground transition-colors mb-3"
+              onClick={handleArtistClick}
+            >
+              {album.artist_name}
+            </p>
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] mb-3">
+              {album.album_title}
+            </h1>
+            <div className="flex items-center gap-4 text-sm text-muted-foreground">
+              <span>{album.year || "—"}</span>
+              {albumDetails?.recordLabel && (
+                <>
+                  <span>·</span>
+                  <span>{albumDetails.recordLabel}</span>
+                </>
+              )}
             </div>
-          ) : (
-            <div>
-              <h2 className="text-xs tracking-widest uppercase text-muted-foreground mb-4">Tracks</h2>
-              <TrackList tracks={albumDetails?.tracks} />
+
+            {userId && (
+              <div className="mt-6">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm" className="gap-2" disabled={isNavigating}>
+                      <ListPlus className="w-4 h-4" />
+                      Add to...
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-56">
+                    <DropdownMenuItem onClick={toggleCurrent} disabled={isCurrentPending} className="flex items-center justify-between">
+                      <span className="flex items-center gap-2"><Headphones className="w-4 h-4" />Currents</span>
+                      {isCurrent && <Check className="w-4 h-4 text-muted-foreground" />}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={toggleFavorite} disabled={isFavoritePending} className="flex items-center justify-between">
+                      <span className="flex items-center gap-2"><Heart className="w-4 h-4" />Favorites</span>
+                      {isFavorite && <Check className="w-4 h-4 text-muted-foreground" />}
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => setNewListDialogOpen(true)}>New list...</DropdownMenuItem>
+                    {userLists.length > 0 && <DropdownMenuSeparator />}
+                    {userLists.map((list) => (
+                      <DropdownMenuItem key={list.id} onClick={() => handleAddToList(list.id, list.containsAlbum)} className="flex items-center justify-between">
+                        <span>{list.title}</span>
+                        {list.containsAlbum && <Check className="w-4 h-4 text-muted-foreground" />}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            )}
+          </div>
+
+          {/* Editorial notes */}
+          {!loadingDetails && albumDetails?.editorialNotes && (
+            <div className="px-6 lg:px-12 py-10 md:py-14 border-b border-border">
+              <EditorialNotes content={albumDetails.editorialNotes} />
             </div>
           )}
-        </div>
 
-        {/* Activity */}
-        <div className="px-6 lg:px-12 py-10 md:py-14 border-t md:border-t-0 border-border">
-          <h2 className="text-xs tracking-widest uppercase text-muted-foreground mb-4">Activity</h2>
-          <AlbumActivityFeed
-            currentUsers={currentUsers}
-            favoriteUsers={favoriteUsers}
-            lists={lists}
-            currentUserId={userId}
-          />
+          {/* Tracks */}
+          <div className="px-6 lg:px-12 py-10 md:py-14 border-b border-border">
+            {loadingDetails ? (
+              <div className="flex justify-center py-8">
+                <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+              </div>
+            ) : (
+              <div>
+                <h2 className="text-xs tracking-widest uppercase text-muted-foreground mb-4">Tracks</h2>
+                <TrackList tracks={albumDetails?.tracks} />
+              </div>
+            )}
+          </div>
+
+          {/* Activity */}
+          <div className="px-6 lg:px-12 py-10 md:py-14 border-b border-border">
+            <h2 className="text-xs tracking-widest uppercase text-muted-foreground mb-4">Activity</h2>
+            <AlbumActivityFeed
+              currentUsers={currentUsers}
+              favoriteUsers={favoriteUsers}
+              lists={lists}
+              currentUserId={userId}
+            />
+          </div>
         </div>
       </div>
       {/* New List Dialog */}
