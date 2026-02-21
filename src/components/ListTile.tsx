@@ -59,7 +59,7 @@ const ListTile = ({
       className="block group"
     >
       {/* Grey square container with generous padding */}
-      <div className="aspect-square bg-tile-surface p-8 sm:p-10 md:p-12 lg:p-14 transition-colors duration-300 group-hover:bg-tile-surface/80">
+      <div className="aspect-square bg-tile-surface p-12 sm:p-14 md:p-16 lg:p-[4.5rem] transition-all duration-300 group-hover:bg-accent">
         {/* List artwork with shadow */}
         <div className="aspect-square w-full shadow-lg shadow-black/10 dark:shadow-black/25">
           {artworkUrl ? (
