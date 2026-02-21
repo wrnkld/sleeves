@@ -276,10 +276,10 @@ const Album = () => {
   }
 
   return (
-    <div className={`-mx-6 lg:-mx-12 -my-6 transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
-      <div className="grid md:grid-cols-2">
+    <div className={`transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
+      <div className="grid md:grid-cols-2 gap-6 lg:gap-12">
         {/* Left: Artwork — sticky, fits viewport below header */}
-        <div className="bg-tile-surface flex items-center justify-center px-6 lg:px-12 py-6 md:sticky md:top-16 md:h-[calc(100vh-4rem)] overflow-hidden">
+        <div className="bg-tile-surface rounded-lg flex items-center justify-center p-6 pb-8 md:sticky md:top-[calc(4rem+1.5rem)] md:h-[calc(100vh-4rem-3rem)] overflow-hidden">
           <div className="w-full max-w-lg shadow-xl shadow-black/15 dark:shadow-black/35">
             {album.artwork_url ? (
               <img
@@ -298,7 +298,7 @@ const Album = () => {
         {/* Right: Everything else stacked */}
         <div>
           {/* Metadata */}
-          <div className="px-6 lg:px-12 py-10 md:py-14">
+          <div className="py-10 md:py-14">
             <p
               className="text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors mb-2"
               onClick={handleArtistClick}
@@ -353,13 +353,13 @@ const Album = () => {
 
           {/* Editorial notes */}
           {!loadingDetails && albumDetails?.editorialNotes && (
-            <div className="px-6 lg:px-12 py-10 md:py-14">
+            <div className="py-10 md:py-14">
               <EditorialNotes content={albumDetails.editorialNotes} />
             </div>
           )}
 
           {/* Tracks */}
-          <div className="px-6 lg:px-12 py-10 md:py-14">
+          <div className="py-10 md:py-14">
             {loadingDetails ? (
               <div className="flex justify-center py-8">
                 <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
@@ -373,7 +373,7 @@ const Album = () => {
           </div>
 
           {/* Activity */}
-          <div className="px-6 lg:px-12 py-10 md:py-14">
+          <div className="py-10 md:py-14">
             <h2 className="text-sm font-medium text-muted-foreground mb-4">Activity</h2>
             <AlbumActivityFeed
               currentUsers={currentUsers}
