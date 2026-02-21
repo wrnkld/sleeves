@@ -41,7 +41,7 @@ export async function searchAlbums(term: string): Promise<AlbumSearchResult[]> {
 
   try {
     const data = await getCachedSearchData(term);
-    const directAlbums = data.results?.albums?.data || [];
+    const directAlbums = (data.results?.albums?.data || []).filter(item => !(item as any).attributes?.isSingle);
     const albumResults = directAlbums.map(parseAlbumItem);
 
     const songs = data.results?.songs?.data || [];
@@ -96,7 +96,7 @@ export async function searchAppleCatalog(term: string): Promise<{
   const data = await getCachedSearchData(term);
 
   // Albums (direct matches)
-  const directAlbums = data.results?.albums?.data || [];
+  const directAlbums = (data.results?.albums?.data || []).filter(item => !(item as any).attributes?.isSingle);
   const albumResults = directAlbums.map(parseAlbumItem);
 
   // Albums (from song matches)
