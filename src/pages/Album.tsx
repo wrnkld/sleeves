@@ -279,7 +279,7 @@ const Album = () => {
     <div className={`transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
       <div className="grid md:grid-cols-2">
         {/* Left: Artwork — sticky so it stays visible while scrolling right column */}
-        <div className="bg-tile-surface flex items-center justify-center p-10 sm:p-16 md:p-20 lg:p-24 md:sticky md:top-16 md:h-[calc(100vh-4rem)]">
+        <div className="bg-tile-surface flex items-center justify-center p-6 pb-8 md:sticky md:top-16 md:h-[calc(100vh-4rem)]">
           <div className="w-full max-w-lg shadow-xl shadow-black/15 dark:shadow-black/35">
             {album.artwork_url ? (
               <img
