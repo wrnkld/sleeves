@@ -305,22 +305,54 @@ const Album = () => {
             >
               {album.artist_name}
             </p>
-            <h1 className="text-xl md:text-2xl font-bold tracking-tight mb-2">
-              {album.album_title}
-            </h1>
-            <div className="flex items-center justify-center lg:justify-start gap-4 text-sm text-muted-foreground">
+            <div className="flex items-center justify-center lg:justify-between gap-4">
+              <h1 className="text-xl md:text-2xl font-bold tracking-tight">
+                {album.album_title}
+              </h1>
+              {userId && (
+                <div className="hidden lg:block">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" size="icon" className="h-9 w-9" disabled={isNavigating}>
+                        <ListPlus className="w-4 h-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56">
+                      <DropdownMenuItem onClick={toggleCurrent} disabled={isCurrentPending} className="flex items-center justify-between">
+                        <span className="flex items-center gap-2"><Headphones className="w-4 h-4" />Currents</span>
+                        {isCurrent && <Check className="w-4 h-4 text-muted-foreground" />}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={toggleFavorite} disabled={isFavoritePending} className="flex items-center justify-between">
+                        <span className="flex items-center gap-2"><Heart className="w-4 h-4" />Favorites</span>
+                        {isFavorite && <Check className="w-4 h-4 text-muted-foreground" />}
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={() => setNewListDialogOpen(true)}>New list...</DropdownMenuItem>
+                      {userLists.length > 0 && <DropdownMenuSeparator />}
+                      {userLists.map((list) => (
+                        <DropdownMenuItem key={list.id} onClick={() => handleAddToList(list.id, list.containsAlbum)} className="flex items-center justify-between">
+                          <span>{list.title}</span>
+                          {list.containsAlbum && <Check className="w-4 h-4 text-muted-foreground" />}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              )}
+            </div>
+            <div className="flex items-center justify-center lg:justify-start gap-4 text-sm text-muted-foreground mt-2">
               <span>{album.year || "—"}</span>
             </div>
 
             {userId && (
-              <div className="mt-6">
+              <div className="mt-6 lg:hidden">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" size="icon" className="h-9 w-9" disabled={isNavigating}>
                       <ListPlus className="w-4 h-4" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="w-56">
+                  <DropdownMenuContent align="center" className="w-56">
                     <DropdownMenuItem onClick={toggleCurrent} disabled={isCurrentPending} className="flex items-center justify-between">
                       <span className="flex items-center gap-2"><Headphones className="w-4 h-4" />Currents</span>
                       {isCurrent && <Check className="w-4 h-4 text-muted-foreground" />}
@@ -342,6 +374,7 @@ const Album = () => {
                 </DropdownMenu>
               </div>
             )}
+
           </div>
 
           {/* Editorial notes */}
