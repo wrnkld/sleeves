@@ -595,9 +595,9 @@ const Profile = () => {
       <div className="py-4 md:py-6">
         <div className="mb-8">
           {/* Mobile: stacked centered layout, Desktop: avatar/info | tabs | actions on one row */}
-          <div className="flex flex-col items-center text-center md:grid md:grid-cols-[1fr_auto_1fr] md:items-start md:text-left md:gap-6 mb-4">
-            <div className="flex flex-col items-center md:flex-row md:items-start gap-4 md:justify-self-start">
-              <Avatar className="w-24 h-24 md:w-20 md:h-20">
+          <div className="flex flex-col items-center text-center lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-start lg:text-left lg:gap-6 mb-4">
+            <div className="flex flex-col items-center lg:flex-row lg:items-start gap-4 lg:justify-self-start">
+              <Avatar className="w-24 h-24 lg:w-20 lg:h-20">
                 {profile.avatar_url && <AvatarImage src={profile.avatar_url} />}
                 <AvatarFallback className={`text-2xl text-white ${getAvatarColor(profile.id)}`}>
                   {profile.username[0].toUpperCase()}
@@ -623,7 +623,7 @@ const Profile = () => {
                     );
                   })()}
                 </h1>
-                <div className="flex gap-4 text-sm text-muted-foreground justify-center md:justify-start">
+                <div className="flex gap-4 text-sm text-muted-foreground justify-center lg:justify-start">
                   <button
                     onClick={() => { setFollowersModalType("followers"); setFollowersModalOpen(true); }}
                     className="hover:text-foreground transition-colors"
@@ -642,12 +642,12 @@ const Profile = () => {
             </div>
 
             {/* Desktop tabs: centered in the header row */}
-            <div className="hidden md:flex md:justify-self-center md:self-start">
+            <div className="hidden lg:flex lg:justify-self-center lg:self-start">
               <ProfileTabsList />
             </div>
             
             {/* Action buttons (right side on desktop) */}
-            <div className="mt-4 md:mt-0 flex flex-col items-center md:items-end gap-4 md:justify-self-end">
+            <div className="mt-4 lg:mt-0 flex flex-col items-center lg:items-end gap-4 lg:justify-self-end">
               {currentUserId === profile.id ? (
                 <div className="flex gap-2">
                   <Button
@@ -690,7 +690,7 @@ const Profile = () => {
         </div>
 
         {/* Mobile tabs: below header (mobile layout unchanged) */}
-        <div className="flex justify-center mb-6 md:hidden">
+        <div className="flex justify-center mb-6 lg:hidden">
           <ProfileTabsList />
         </div>
         <TabsContent value="favorites" className="mt-6">
