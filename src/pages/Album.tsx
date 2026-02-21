@@ -310,12 +310,6 @@ const Album = () => {
             </h1>
             <div className="flex items-center gap-4 text-sm text-muted-foreground">
               <span>{album.year || "—"}</span>
-              {albumDetails?.recordLabel && (
-                <>
-                  <span>·</span>
-                  <span>{albumDetails.recordLabel}</span>
-                </>
-              )}
             </div>
 
             {userId && (
