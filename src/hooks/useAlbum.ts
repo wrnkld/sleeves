@@ -83,16 +83,80 @@ interface ListItemWithList {
   } | null;
 }
 
-interface StatusWithAlbum {
-  albums: {
-    id: string;
-    album_title: string;
-    artist_name: string;
-    year?: number;
-    artwork_url?: string;
-    slug: string;
-  } | null;
+// ── Shared data-fetching helpers (used by both initial load & reload) ──
+
+async function fetchReviews(albumId: string): Promise<Review[]> {
+  const { data } = await supabase
+    .from("reviews")
+    .select("*, profiles(username, avatar_url)")
+    .eq("album_id", albumId)
+    .order("created_at", { ascending: false });
+  return (data as Review[]) ?? [];
 }
+
+async function fetchAlbumLists(albumId: string): Promise<List[]> {
+  const { data: listItemsData } = await supabase
+    .from("list_items")
+    .select("lists(id, title, description, user_id, profiles(username, avatar_url))")
+    .eq("album_id", albumId);
+
+  if (!listItemsData) return [];
+
+  const rawLists = (listItemsData as unknown as ListItemWithList[])
+    .map((item) => item.lists)
+    .filter((l): l is NonNullable<ListItemWithList["lists"]> => l != null);
+
+  const listIds = rawLists.map((l) => l.id);
+  const detailsMap = await fetchListDetails(listIds);
+
+  return rawLists.map((list) => {
+    const details = detailsMap.get(list.id);
+    return {
+      ...list,
+      artwork_url: details?.artwork_url || null,
+      album_count: details?.album_count || 0,
+    };
+  });
+}
+
+async function fetchStatusUsers(albumId: string, type: "current" | "favorite"): Promise<StatusUser[]> {
+  const { data } = await supabase
+    .from("statuses")
+    .select("user_id, profiles(id, username, first_name, last_name, avatar_url)")
+    .eq("album_id", albumId)
+    .eq("type", type)
+    .order("created_at", { ascending: false });
+
+  if (!data) return [];
+  return (data as unknown as StatusWithProfile[])
+    .map((s) => s.profiles)
+    .filter((p): p is StatusUser => p != null);
+}
+
+async function fetchUserListsWithAlbum(
+  userId: string,
+  albumId: string
+): Promise<{ id: string; title: string; containsAlbum: boolean }[]> {
+  const { data } = await supabase
+    .from("lists")
+    .select("id, title")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+
+  if (!data || data.length === 0) return [];
+
+  const listIds = data.map((l) => l.id);
+  const { data: containingItems } = await supabase
+    .from("list_items")
+    .select("list_id")
+    .in("list_id", listIds)
+    .eq("album_id", albumId);
+
+  const containingSet = new Set(containingItems?.map((i) => i.list_id) || []);
+  return data.map((list) => ({ ...list, containsAlbum: containingSet.has(list.id) }));
+}
+
+// ── Hook ──
 
 /**
  * Custom hook for managing album data and state.
@@ -168,141 +232,42 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
     };
 
     loadAlbum();
-
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [albumSlug, reloadToken]);
 
   // Load reviews, lists, status users, and check auth when album loads
   useEffect(() => {
     if (!album?.id) return;
+    const albumId = album.id;
 
     const checkAuthAndStatuses = async () => {
-      if (!userId || !album?.id) return;
+      if (!userId) return;
 
-      // Check favorite status
-      const { data: favoriteData } = await supabase
-        .from("statuses")
-        .select("*")
-        .eq("user_id", userId)
-        .eq("album_id", album.id)
-        .eq("type", "favorite")
-        .maybeSingle();
+      const [{ data: favoriteData }, { data: currentData }, { data: reviewData }] =
+        await Promise.all([
+          supabase.from("statuses").select("*").eq("user_id", userId).eq("album_id", albumId).eq("type", "favorite").maybeSingle(),
+          supabase.from("statuses").select("*").eq("user_id", userId).eq("album_id", albumId).eq("type", "current").maybeSingle(),
+          supabase.from("reviews").select("*, profiles(username, avatar_url)").eq("user_id", userId).eq("album_id", albumId).maybeSingle(),
+        ]);
 
       setIsFavorite(!!favoriteData);
-
-      // Check current status
-      const { data: currentData } = await supabase
-        .from("statuses")
-        .select("*")
-        .eq("user_id", userId)
-        .eq("album_id", album.id)
-        .eq("type", "current")
-        .maybeSingle();
-
       setIsCurrent(!!currentData);
-
-      // Load user's review
-      const { data: reviewData } = await supabase
-        .from("reviews")
-        .select("*, profiles(username, avatar_url)")
-        .eq("user_id", userId)
-        .eq("album_id", album.id)
-        .maybeSingle();
-
-      if (reviewData) {
-        setUserReview(reviewData as Review);
-      }
+      if (reviewData) setUserReview(reviewData as Review);
     };
 
-    const loadReviews = async () => {
-      if (!album?.id) return;
-
-      const { data: reviewsData } = await supabase
-        .from("reviews")
-        .select("*, profiles(username, avatar_url)")
-        .eq("album_id", album.id)
-        .order("created_at", { ascending: false });
-
-      if (reviewsData) {
-        setReviews(reviewsData as Review[]);
-      }
-    };
-
-    const loadLists = async () => {
-      if (!album?.id) return;
-
-      const { data: listItemsData } = await supabase
-        .from("list_items")
-        .select("lists(id, title, description, user_id, profiles(username, avatar_url))")
-        .eq("album_id", album.id);
-
-      if (listItemsData) {
-        const rawLists = (listItemsData as unknown as ListItemWithList[])
-          .map((item) => item.lists)
-          .filter((l): l is NonNullable<ListItemWithList["lists"]> => l != null);
-
-        const listIds = rawLists.map((l) => l.id);
-        const detailsMap = await fetchListDetails(listIds);
-
-        const listsWithDetails = rawLists.map((list) => {
-          const details = detailsMap.get(list.id);
-          return {
-            ...list,
-            artwork_url: details?.artwork_url || null,
-            album_count: details?.album_count || 0,
-          };
-        });
-        setLists(listsWithDetails);
-      }
-    };
-
-    const loadStatusUsers = async () => {
-      if (!album?.id) return;
-
-      const { data: currentStatuses } = await supabase
-        .from("statuses")
-        .select("user_id, profiles(id, username, first_name, last_name, avatar_url)")
-        .eq("album_id", album.id)
-        .eq("type", "current")
-        .order("created_at", { ascending: false });
-
-      if (currentStatuses) {
-        const users = (currentStatuses as unknown as StatusWithProfile[])
-          .map((s) => s.profiles)
-          .filter((p): p is StatusUser => p != null);
-        setCurrentUsers(users);
-      }
-
-      const { data: favoriteStatuses } = await supabase
-        .from("statuses")
-        .select("user_id, profiles(id, username, first_name, last_name, avatar_url)")
-        .eq("album_id", album.id)
-        .eq("type", "favorite")
-        .order("created_at", { ascending: false });
-
-      if (favoriteStatuses) {
-        const users = (favoriteStatuses as unknown as StatusWithProfile[])
-          .map((s) => s.profiles)
-          .filter((p): p is StatusUser => p != null);
-        setFavoriteUsers(users);
-      }
-    };
-
+    // Fire all data loads in parallel
     checkAuthAndStatuses();
-    loadReviews();
-    loadLists();
-    loadStatusUsers();
+    fetchReviews(albumId).then(setReviews);
+    fetchAlbumLists(albumId).then(setLists);
+    fetchStatusUsers(albumId, "current").then(setCurrentUsers);
+    fetchStatusUsers(albumId, "favorite").then(setFavoriteUsers);
   }, [album?.id, userId]);
 
   // Load album details when apple_music_id is available
   useEffect(() => {
     if (!album?.apple_music_id) return;
-
     const appleId = album.apple_music_id;
 
-    // Instant load for repeat visits.
     const cached = getCachedAlbumDetails(appleId);
     if (cached) {
       setAlbumDetails(cached as AlbumDetails);
@@ -311,179 +276,32 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
     }
 
     let cancelled = false;
+    setLoadingDetails(true);
 
-    const loadAlbumDetails = async (appleId: string) => {
-      setLoadingDetails(true);
-      try {
-        const details = await getAlbumDetails(appleId);
-        if (details) {
-          const next: CachedAlbumDetails = {
-            editorialNotes: details.editorialNotes,
-            recordLabel: details.recordLabel,
-            appleMusicUrl: details.appleMusicUrl,
-            contentRating: details.contentRating,
-            tracks: details.tracks,
-          };
-          if (!cancelled) {
-            setAlbumDetails(next as AlbumDetails);
-            setCachedAlbumDetails(appleId, next, ALBUM_DETAILS_CACHE_TTL_MS);
-          }
-        }
-      } catch (error) {
-        console.error("Error loading album details:", error);
-      } finally {
-        if (!cancelled) setLoadingDetails(false);
-      }
-    };
+    getAlbumDetails(appleId)
+      .then((details) => {
+        if (!details || cancelled) return;
+        const next: CachedAlbumDetails = {
+          editorialNotes: details.editorialNotes,
+          recordLabel: details.recordLabel,
+          appleMusicUrl: details.appleMusicUrl,
+          contentRating: details.contentRating,
+          tracks: details.tracks,
+        };
+        setAlbumDetails(next as AlbumDetails);
+        setCachedAlbumDetails(appleId, next, ALBUM_DETAILS_CACHE_TTL_MS);
+      })
+      .catch((error) => console.error("Error loading album details:", error))
+      .finally(() => { if (!cancelled) setLoadingDetails(false); });
 
-    loadAlbumDetails(appleId);
-
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [album?.apple_music_id]);
 
   // Load user lists when userId and album are available
   useEffect(() => {
     if (!userId || !album?.id) return;
-
-    const loadUserLists = async () => {
-      const { data } = await supabase
-        .from("lists")
-        .select("id, title")
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false });
-
-      if (data && data.length > 0) {
-        const listIds = data.map((l) => l.id);
-
-        // Batch check: which of the user's lists contain this album?
-        const { data: containingItems } = await supabase
-          .from("list_items")
-          .select("list_id")
-          .in("list_id", listIds)
-          .eq("album_id", album.id);
-
-        const containingSet = new Set(containingItems?.map((i) => i.list_id) || []);
-
-        setUserLists(
-          data.map((list) => ({
-            ...list,
-            containsAlbum: containingSet.has(list.id),
-          }))
-        );
-      } else {
-        setUserLists([]);
-      }
-    };
-
-    loadUserLists();
+    fetchUserListsWithAlbum(userId, album.id).then(setUserLists);
   }, [userId, album?.id]);
-
-  const reloadReviews = async () => {
-    if (!album?.id) return;
-
-    const { data: reviewsData } = await supabase
-      .from("reviews")
-      .select("*, profiles(username, avatar_url)")
-      .eq("album_id", album.id)
-      .order("created_at", { ascending: false });
-
-    if (reviewsData) {
-      setReviews(reviewsData as Review[]);
-    }
-  };
-
-  const reloadLists = async () => {
-    if (!album?.id) return;
-
-    const { data: listItemsData } = await supabase
-      .from("list_items")
-      .select("lists(id, title, description, user_id, profiles(username, avatar_url))")
-      .eq("album_id", album.id);
-
-    if (listItemsData) {
-      const rawLists = (listItemsData as unknown as ListItemWithList[])
-        .map((item) => item.lists)
-        .filter((l): l is NonNullable<ListItemWithList["lists"]> => l != null);
-
-      const listIds = rawLists.map((l) => l.id);
-      const detailsMap = await fetchListDetails(listIds);
-
-      const listsWithDetails = rawLists.map((list) => {
-        const details = detailsMap.get(list.id);
-        return {
-          ...list,
-          artwork_url: details?.artwork_url || null,
-          album_count: details?.album_count || 0,
-        };
-      });
-      setLists(listsWithDetails);
-    }
-  };
-
-  const reloadUserLists = async () => {
-    if (!userId || !album?.id) return;
-
-    const { data } = await supabase
-      .from("lists")
-      .select("id, title")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false });
-
-    if (data && data.length > 0) {
-      const listIds = data.map((l) => l.id);
-
-      const { data: containingItems } = await supabase
-        .from("list_items")
-        .select("list_id")
-        .in("list_id", listIds)
-        .eq("album_id", album.id);
-
-      const containingSet = new Set(containingItems?.map((i) => i.list_id) || []);
-
-      setUserLists(
-        data.map((list) => ({
-          ...list,
-          containsAlbum: containingSet.has(list.id),
-        }))
-      );
-    } else {
-      setUserLists([]);
-    }
-  };
-
-  const reloadStatusUsers = async () => {
-    if (!album?.id) return;
-
-    const { data: currentStatuses } = await supabase
-      .from("statuses")
-      .select("user_id, profiles(id, username, first_name, last_name, avatar_url)")
-      .eq("album_id", album.id)
-      .eq("type", "current")
-      .order("created_at", { ascending: false });
-
-    if (currentStatuses) {
-      const users = (currentStatuses as unknown as StatusWithProfile[])
-        .map((s) => s.profiles)
-        .filter((p): p is StatusUser => p != null);
-      setCurrentUsers(users);
-    }
-
-    const { data: favoriteStatuses } = await supabase
-      .from("statuses")
-      .select("user_id, profiles(id, username, first_name, last_name, avatar_url)")
-      .eq("album_id", album.id)
-      .eq("type", "favorite")
-      .order("created_at", { ascending: false });
-
-    if (favoriteStatuses) {
-      const users = (favoriteStatuses as unknown as StatusWithProfile[])
-        .map((s) => s.profiles)
-        .filter((p): p is StatusUser => p != null);
-      setFavoriteUsers(users);
-    }
-  };
 
   const displayAlbum = album ?? previousAlbumRef.current;
 
@@ -506,9 +324,17 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
     setIsCurrent,
     setUserReview,
     setUserLists,
-    reloadReviews,
-    reloadLists,
-    reloadUserLists,
-    reloadStatusUsers,
+    reloadReviews: () => album?.id ? fetchReviews(album.id).then(setReviews) : Promise.resolve(),
+    reloadLists: () => album?.id ? fetchAlbumLists(album.id).then(setLists) : Promise.resolve(),
+    reloadUserLists: () => (userId && album?.id) ? fetchUserListsWithAlbum(userId, album.id).then(setUserLists) : Promise.resolve(),
+    reloadStatusUsers: async () => {
+      if (!album?.id) return;
+      const [current, favorite] = await Promise.all([
+        fetchStatusUsers(album.id, "current"),
+        fetchStatusUsers(album.id, "favorite"),
+      ]);
+      setCurrentUsers(current);
+      setFavoriteUsers(favorite);
+    },
   };
 }
