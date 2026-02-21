@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Music } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -38,6 +39,7 @@ const AlbumTile = ({
   href,
 }: AlbumTileProps) => {
   const navigate = useNavigate();
+  const [imgError, setImgError] = useState(false);
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey) return;
@@ -67,11 +69,13 @@ const AlbumTile = ({
       <div className="aspect-square bg-tile-surface p-12 sm:p-14 md:p-16 lg:p-[4.5rem] transition-all duration-300 group-hover:bg-accent">
         {/* Album artwork with shadow */}
         <div className="aspect-square w-full shadow-lg shadow-black/10 dark:shadow-black/25">
-          {artworkUrl ? (
+          {artworkUrl && !imgError ? (
             <img
               src={artworkUrl}
               alt={`${albumTitle} by ${artistName}`}
               className="w-full h-full object-cover"
+              loading="lazy"
+              onError={() => setImgError(true)}
             />
           ) : (
             <div className="w-full h-full bg-background flex items-center justify-center text-muted-foreground">
