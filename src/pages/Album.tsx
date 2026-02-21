@@ -300,12 +300,12 @@ const Album = () => {
           {/* Metadata */}
           <div className="px-6 lg:px-12 py-10 md:py-14 border-b border-border">
             <p
-              className="text-xs tracking-widest uppercase text-muted-foreground cursor-pointer hover:text-foreground transition-colors mb-3"
+              className="text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors mb-2"
               onClick={handleArtistClick}
             >
               {album.artist_name}
             </p>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] mb-3">
+            <h1 className="text-xl md:text-2xl font-bold tracking-tight mb-2">
               {album.album_title}
             </h1>
             <div className="flex items-center gap-4 text-sm text-muted-foreground">
@@ -366,7 +366,7 @@ const Album = () => {
               </div>
             ) : (
               <div>
-                <h2 className="text-xs tracking-widest uppercase text-muted-foreground mb-4">Tracks</h2>
+                <h2 className="text-sm font-medium text-muted-foreground mb-4">Tracks</h2>
                 <TrackList tracks={albumDetails?.tracks} />
               </div>
             )}
@@ -374,7 +374,7 @@ const Album = () => {
 
           {/* Activity */}
           <div className="px-6 lg:px-12 py-10 md:py-14 border-b border-border">
-            <h2 className="text-xs tracking-widest uppercase text-muted-foreground mb-4">Activity</h2>
+            <h2 className="text-sm font-medium text-muted-foreground mb-4">Activity</h2>
             <AlbumActivityFeed
               currentUsers={currentUsers}
               favoriteUsers={favoriteUsers}
