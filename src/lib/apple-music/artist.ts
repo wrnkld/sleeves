@@ -49,7 +49,7 @@ export async function getArtistInfo(artistId: string): Promise<ArtistInfo | null
 export async function getArtistAlbums(artistId: string): Promise<AlbumSearchResult[]> {
   try {
     const data = await callAppleMusicAPI({ action: "getArtistAlbums", artistId });
-    const albums = data.data || [];
+    const albums = (data.data || []).filter((item: any) => !item.attributes?.isSingle);
     return albums.map((item: any) => ({
       appleId: item.id,
       artistName: item.attributes.artistName,
@@ -74,7 +74,7 @@ export async function getArtistPage(artistId: string): Promise<ArtistPageData> {
     const data = await callAppleMusicAPI({ action: "getArtistPage", artistId });
 
     const artistRaw = data.artist?.data?.[0];
-    const albumsRaw = data.albums?.data || [];
+    const albumsRaw = (data.albums?.data || []).filter((item: any) => !item.attributes?.isSingle);
 
     const artist: ArtistInfo | null = artistRaw
       ? {
