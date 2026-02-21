@@ -1,3 +1,4 @@
+import { GRID_CLASSES } from "@/lib/grid-classes";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -256,19 +257,19 @@ const Feed = () => {
         </div>
 
         <TabsContent value="currents">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 min-[1920px]:grid-cols-5 min-[2560px]:grid-cols-6 gap-6">
+          <div className={GRID_CLASSES}>
             {renderGrid(currentsActivities)}
           </div>
         </TabsContent>
 
         <TabsContent value="favorites">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 min-[1920px]:grid-cols-5 min-[2560px]:grid-cols-6 gap-6">
+          <div className={GRID_CLASSES}>
             {renderGrid(favoritesActivities)}
           </div>
         </TabsContent>
 
         <TabsContent value="lists">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 min-[1920px]:grid-cols-5 min-[2560px]:grid-cols-6 gap-6">
+          <div className={GRID_CLASSES}>
             {renderGrid(listsActivities)}
           </div>
         </TabsContent>
