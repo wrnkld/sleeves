@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ensureAlbumInDb } from "@/lib/album-db";
 import type { AlbumSearchResult } from "@/lib/apple-music";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface AlbumStatus {
   albumId: string;
@@ -17,19 +18,17 @@ interface AlbumStatus {
  * @param albums - Array of AlbumSearchResult from Apple Music API
  */
 export function useQuickAlbumActions(albums: AlbumSearchResult[]) {
-  const [userId, setUserId] = useState<string | null>(null);
+  const { userId } = useAuth();
   const [statuses, setStatuses] = useState<AlbumStatus[]>([]);
   const [dbAlbumMap, setDbAlbumMap] = useState<Map<string, string>>(new Map()); // appleId -> dbId
 
-  // Load user and existing statuses
+  // Load existing statuses
   useEffect(() => {
-    const loadUserAndStatuses = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        setUserId(null);
+    const loadStatuses = async () => {
+      if (!userId) {
+        setStatuses(albums.map(a => ({ albumId: a.appleId, isFavorite: false, isCurrent: false })));
         return;
       }
-      setUserId(user.id);
 
       if (albums.length === 0) return;
 
@@ -56,7 +55,7 @@ export function useQuickAlbumActions(albums: AlbumSearchResult[]) {
       const { data: statusData } = await supabase
         .from("statuses")
         .select("album_id, type")
-        .eq("user_id", user.id)
+        .eq("user_id", userId)
         .in("album_id", dbIds);
 
       // Build status map
@@ -82,8 +81,8 @@ export function useQuickAlbumActions(albums: AlbumSearchResult[]) {
       setStatuses(newStatuses);
     };
 
-    loadUserAndStatuses();
-  }, [albums]);
+    loadStatuses();
+  }, [albums, userId]);
 
   /**
    * Ensures album exists in database, returns the database ID.

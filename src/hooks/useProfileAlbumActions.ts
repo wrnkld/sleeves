@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface AlbumStatus {
   albumId: string;
@@ -22,23 +23,18 @@ interface DbAlbum {
  * Used for Profile page where albums are already in the database.
  */
 export function useProfileAlbumActions(albums: DbAlbum[]) {
-  const [userId, setUserId] = useState<string | null>(null);
+  const { userId } = useAuth();
   const [statuses, setStatuses] = useState<AlbumStatus[]>([]);
 
-  // Load user and existing statuses
+  // Load existing statuses
   useEffect(() => {
     let cancelled = false;
 
-    const loadUserAndStatuses = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (cancelled) return;
-      
-      if (!user) {
-        setUserId(null);
+    const loadStatuses = async () => {
+      if (!userId) {
         setStatuses(albums.map(a => ({ albumId: a.id, isFavorite: false, isCurrent: false })));
         return;
       }
-      setUserId(user.id);
 
       if (albums.length === 0) {
         setStatuses([]);
@@ -51,7 +47,7 @@ export function useProfileAlbumActions(albums: DbAlbum[]) {
       const { data: statusData } = await supabase
         .from("statuses")
         .select("album_id, type")
-        .eq("user_id", user.id)
+        .eq("user_id", userId)
         .in("album_id", dbIds);
 
       if (cancelled) return;
@@ -77,10 +73,10 @@ export function useProfileAlbumActions(albums: DbAlbum[]) {
       setStatuses(newStatuses);
     };
 
-    loadUserAndStatuses();
+    loadStatuses();
     
     return () => { cancelled = true; };
-  }, [albums]);
+  }, [albums, userId]);
 
   const toggleFavorite = useCallback(async (albumId: string): Promise<boolean> => {
     if (!userId) return false;

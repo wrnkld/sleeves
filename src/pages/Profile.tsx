@@ -3,6 +3,7 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { useTheme } from "next-themes";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { fetchListDetails } from "@/lib/list-utils";
 import { usernameSchema, profileNameSchema, validateInput, isValidationError } from "@/lib/validation";
 import { getAvatarColor } from "@/lib/avatar-utils";
@@ -119,7 +120,7 @@ const Profile = () => {
   const [current, setCurrent] = useState<Album[]>([]);
   const [lists, setLists] = useState<List[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
-  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const { userId: currentUserId } = useAuth();
   const [isFollowing, setIsFollowing] = useState(false);
   const [followerCount, setFollowerCount] = useState(0);
   const [followingCount, setFollowingCount] = useState(0);
@@ -147,15 +148,8 @@ const Profile = () => {
   useDocumentTitle(profile ? `@${profile.username}` : null);
 
   /**
-   * Loads the current authenticated user's ID.
-   * Used to determine if the profile being viewed belongs to the current user.
+   * loadCurrentUser removed — now using useAuth() context.
    */
-  const loadCurrentUser = useCallback(async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user) {
-      setCurrentUserId(user.id);
-    }
-  }, []);
 
   /**
    * Loads all profile data including:
@@ -224,8 +218,7 @@ const Profile = () => {
       // Load active tab + social data in parallel (defer other tabs)
       const initialTab = new URLSearchParams(window.location.search).get("tab") || "currents";
 
-      const [{ data: { user } }, { count: followers }, { count: following }] = await Promise.all([
-        supabase.auth.getUser(),
+      const [{ count: followers }, { count: following }] = await Promise.all([
         supabase.from("follows").select("*", { count: "exact", head: true }).eq("following", profileData.id),
         supabase.from("follows").select("*", { count: "exact", head: true }).eq("follower", profileData.id),
         loadTabData(initialTab, profileData.id),
@@ -236,11 +229,11 @@ const Profile = () => {
       setLoadedTabs(new Set([initialTab]));
       setTabLoading(false);
 
-      if (user && user.id !== profileData.id) {
+      if (currentUserId && currentUserId !== profileData.id) {
         const { data: followData } = await supabase
           .from("follows")
           .select("*")
-          .eq("follower", user.id)
+          .eq("follower", currentUserId)
           .eq("following", profileData.id)
           .maybeSingle();
         setIsFollowing(!!followData);
@@ -260,8 +253,7 @@ const Profile = () => {
     setLoadedTabs(new Set());
     setLoading(true);
     loadProfile();
-    loadCurrentUser();
-  }, [username, loadProfile, loadCurrentUser]);
+  }, [username, loadProfile]);
 
   // Lazy-load tab data when switching to a tab that hasn't been loaded yet
   useEffect(() => {

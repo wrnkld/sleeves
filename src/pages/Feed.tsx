@@ -2,6 +2,7 @@ import { GRID_CLASSES } from "@/lib/grid-classes";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -118,15 +119,16 @@ const Feed = () => {
   };
 
   // Load all three tabs in parallel on mount
+  const { userId } = useAuth();
+
   useEffect(() => {
     (async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { setLoading(false); return; }
+      if (!userId) { setLoading(false); return; }
 
       const { data: followsData } = await supabase
         .from("follows")
         .select("following")
-        .eq("follower", user.id);
+        .eq("follower", userId);
 
       if (!followsData || followsData.length === 0) {
         setHasFollows(false);
@@ -161,7 +163,7 @@ const Feed = () => {
       });
       setLoading(false);
     })();
-  }, [fetchByTypes]);
+  }, [fetchByTypes, userId]);
 
   const getActiveItems = () => {
     if (activeTab === "currents") return currents;
