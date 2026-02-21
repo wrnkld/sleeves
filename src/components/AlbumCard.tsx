@@ -132,7 +132,7 @@ const AlbumCard = ({
       className="group relative block cursor-pointer"
     >
       {/* Grey square container with generous padding */}
-      <div className="aspect-square bg-tile-surface p-10 sm:p-12 md:p-14 lg:p-16 transition-all duration-300 group-hover:bg-accent">
+      <div className="aspect-square bg-tile-surface p-12 sm:p-14 md:p-16 lg:p-[4.5rem] transition-all duration-300 group-hover:bg-accent">
         {/* Album artwork with shadow */}
         <div className="aspect-square w-full shadow-lg shadow-black/10 dark:shadow-black/25">
           {coverUrl ? (
