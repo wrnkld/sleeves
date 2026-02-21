@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { getAlbumDetails } from "@/lib/apple-music";
+import { fetchListDetails } from "@/lib/list-utils";
 import {
   getCachedAlbumDetails,
   setCachedAlbumDetails,
@@ -211,31 +212,21 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
         .eq("album_id", album.id);
 
       if (listItemsData) {
-        const listsWithDetails = await Promise.all(
-          listItemsData
-            .map((item: any) => item.lists)
-            .filter(Boolean)
-            .map(async (list: any) => {
-              const { data: firstItem } = await supabase
-                .from("list_items")
-                .select("albums(artwork_url)")
-                .eq("list_id", list.id)
-                .order("position", { ascending: true })
-                .limit(1)
-                .maybeSingle();
+        const rawLists = listItemsData
+          .map((item: any) => item.lists)
+          .filter(Boolean);
 
-              const { count } = await supabase
-                .from("list_items")
-                .select("*", { count: "exact", head: true })
-                .eq("list_id", list.id);
+        const listIds = rawLists.map((l: any) => l.id);
+        const detailsMap = await fetchListDetails(listIds);
 
-              return {
-                ...list,
-                artwork_url: firstItem?.albums?.artwork_url || null,
-                album_count: count || 0,
-              };
-            })
-        );
+        const listsWithDetails = rawLists.map((list: any) => {
+          const details = detailsMap.get(list.id);
+          return {
+            ...list,
+            artwork_url: details?.artwork_url || null,
+            album_count: details?.album_count || 0,
+          };
+        });
         setLists(listsWithDetails);
       }
     };
@@ -350,23 +341,26 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
         .eq("user_id", userId)
         .order("created_at", { ascending: false });
 
-      if (data) {
-        const listsWithStatus = await Promise.all(
-          data.map(async (list) => {
-            const { data: listItems } = await supabase
-              .from("list_items")
-              .select("id")
-              .eq("list_id", list.id)
-              .eq("album_id", album.id)
-              .maybeSingle();
+      if (data && data.length > 0) {
+        const listIds = data.map((l) => l.id);
 
-            return {
-              ...list,
-              containsAlbum: !!listItems,
-            };
-          })
+        // Batch check: which of the user's lists contain this album?
+        const { data: containingItems } = await supabase
+          .from("list_items")
+          .select("list_id")
+          .in("list_id", listIds)
+          .eq("album_id", album.id);
+
+        const containingSet = new Set(containingItems?.map((i) => i.list_id) || []);
+
+        setUserLists(
+          data.map((list) => ({
+            ...list,
+            containsAlbum: containingSet.has(list.id),
+          }))
         );
-        setUserLists(listsWithStatus);
+      } else {
+        setUserLists([]);
       }
     };
 
@@ -396,31 +390,21 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
       .eq("album_id", album.id);
 
     if (listItemsData) {
-      const listsWithDetails = await Promise.all(
-        listItemsData
-          .map((item: any) => item.lists)
-          .filter(Boolean)
-          .map(async (list: any) => {
-            const { data: firstItem } = await supabase
-              .from("list_items")
-              .select("albums(artwork_url)")
-              .eq("list_id", list.id)
-              .order("position", { ascending: true })
-              .limit(1)
-              .maybeSingle();
+      const rawLists = listItemsData
+        .map((item: any) => item.lists)
+        .filter(Boolean);
 
-            const { count } = await supabase
-              .from("list_items")
-              .select("*", { count: "exact", head: true })
-              .eq("list_id", list.id);
+      const listIds = rawLists.map((l: any) => l.id);
+      const detailsMap = await fetchListDetails(listIds);
 
-            return {
-              ...list,
-              artwork_url: firstItem?.albums?.artwork_url || null,
-              album_count: count || 0,
-            };
-          })
-      );
+      const listsWithDetails = rawLists.map((list: any) => {
+        const details = detailsMap.get(list.id);
+        return {
+          ...list,
+          artwork_url: details?.artwork_url || null,
+          album_count: details?.album_count || 0,
+        };
+      });
       setLists(listsWithDetails);
     }
   };
@@ -434,23 +418,25 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
       .eq("user_id", userId)
       .order("created_at", { ascending: false });
 
-    if (data) {
-      const listsWithStatus = await Promise.all(
-        data.map(async (list) => {
-          const { data: listItems } = await supabase
-            .from("list_items")
-            .select("id")
-            .eq("list_id", list.id)
-            .eq("album_id", album.id)
-            .maybeSingle();
+    if (data && data.length > 0) {
+      const listIds = data.map((l) => l.id);
 
-          return {
-            ...list,
-            containsAlbum: !!listItems,
-          };
-        })
+      const { data: containingItems } = await supabase
+        .from("list_items")
+        .select("list_id")
+        .in("list_id", listIds)
+        .eq("album_id", album.id);
+
+      const containingSet = new Set(containingItems?.map((i) => i.list_id) || []);
+
+      setUserLists(
+        data.map((list) => ({
+          ...list,
+          containsAlbum: containingSet.has(list.id),
+        }))
       );
-      setUserLists(listsWithStatus);
+    } else {
+      setUserLists([]);
     }
   };
 
