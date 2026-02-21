@@ -4,7 +4,7 @@ import { getArtistPage, AlbumSearchResult, ArtistInfo } from "@/lib/apple-music"
 import { supabase } from "@/integrations/supabase/client";
 import { createOrNavigateToAlbum, generateClientAlbumSlug } from "@/lib/album-utils";
 import AlbumGrid from "@/components/AlbumGrid";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { Button } from "@/components/ui/button";
 import FullScreenLoader from "@/components/FullScreenLoader";
@@ -14,7 +14,7 @@ const Artist = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { toast } = useToast();
+  
   const [artist, setArtist] = useState<ArtistInfo | null>(null);
   const [albums, setAlbums] = useState<AlbumSearchResult[]>([]);
   const [loading, setLoading] = useState(true);
@@ -71,11 +71,7 @@ const Artist = () => {
       setAlbums(page.albums);
     } catch (error) {
       console.error("Error loading artist:", error);
-      toast({
-        title: "Error",
-        description: "Could not load artist. The service may be temporarily unavailable.",
-        variant: "destructive",
-      });
+      toast.error("Could not load artist. The service may be temporarily unavailable.");
     } finally {
       setLoading(false);
     }
@@ -89,11 +85,7 @@ const Artist = () => {
     if (!album) return;
 
     await createOrNavigateToAlbum(album, navigate, (error) => {
-      toast({
-        title: "Error",
-        description: "Could not save album. Please try again.",
-        variant: "destructive",
-      });
+      toast.error("Could not save album. Please try again.");
     });
   };
 
