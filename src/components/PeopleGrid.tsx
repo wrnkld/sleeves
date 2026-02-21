@@ -1,3 +1,4 @@
+import { GRID_CLASSES } from "@/lib/grid-classes";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -112,7 +113,7 @@ const PeopleGrid = ({
   }
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 min-[1920px]:grid-cols-5 min-[2560px]:grid-cols-6">
+    <div className={GRID_CLASSES}>
       {people.map((person) => {
         const realName = [person.first_name, person.last_name].filter(Boolean).join(" ");
         const isHovered = hoveredPersonId === person.id;
