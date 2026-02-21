@@ -67,6 +67,33 @@ interface StatusUser {
   avatar_url: string | null;
 }
 
+/** Shape returned by Supabase joins – avoids `as any` on every .map(). */
+interface StatusWithProfile {
+  user_id: string;
+  profiles: StatusUser | null;
+}
+
+interface ListItemWithList {
+  lists: {
+    id: string;
+    title: string;
+    description: string | null;
+    user_id: string;
+    profiles: { username: string; avatar_url: string | null };
+  } | null;
+}
+
+interface StatusWithAlbum {
+  albums: {
+    id: string;
+    album_title: string;
+    artist_name: string;
+    year?: number;
+    artwork_url?: string;
+    slug: string;
+  } | null;
+}
+
 /**
  * Custom hook for managing album data and state.
  */
@@ -212,14 +239,14 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
         .eq("album_id", album.id);
 
       if (listItemsData) {
-        const rawLists = listItemsData
-          .map((item: any) => item.lists)
-          .filter(Boolean);
+        const rawLists = (listItemsData as unknown as ListItemWithList[])
+          .map((item) => item.lists)
+          .filter((l): l is NonNullable<ListItemWithList["lists"]> => l != null);
 
-        const listIds = rawLists.map((l: any) => l.id);
+        const listIds = rawLists.map((l) => l.id);
         const detailsMap = await fetchListDetails(listIds);
 
-        const listsWithDetails = rawLists.map((list: any) => {
+        const listsWithDetails = rawLists.map((list) => {
           const details = detailsMap.get(list.id);
           return {
             ...list,
@@ -242,16 +269,9 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
         .order("created_at", { ascending: false });
 
       if (currentStatuses) {
-        const users = currentStatuses
-          .map((s: any) => s.profiles)
-          .filter(Boolean)
-          .map((p: any) => ({
-            id: p.id,
-            username: p.username,
-            first_name: p.first_name,
-            last_name: p.last_name,
-            avatar_url: p.avatar_url,
-          }));
+        const users = (currentStatuses as unknown as StatusWithProfile[])
+          .map((s) => s.profiles)
+          .filter((p): p is StatusUser => p != null);
         setCurrentUsers(users);
       }
 
@@ -263,16 +283,9 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
         .order("created_at", { ascending: false });
 
       if (favoriteStatuses) {
-        const users = favoriteStatuses
-          .map((s: any) => s.profiles)
-          .filter(Boolean)
-          .map((p: any) => ({
-            id: p.id,
-            username: p.username,
-            first_name: p.first_name,
-            last_name: p.last_name,
-            avatar_url: p.avatar_url,
-          }));
+        const users = (favoriteStatuses as unknown as StatusWithProfile[])
+          .map((s) => s.profiles)
+          .filter((p): p is StatusUser => p != null);
         setFavoriteUsers(users);
       }
     };
@@ -390,14 +403,14 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
       .eq("album_id", album.id);
 
     if (listItemsData) {
-      const rawLists = listItemsData
-        .map((item: any) => item.lists)
-        .filter(Boolean);
+      const rawLists = (listItemsData as unknown as ListItemWithList[])
+        .map((item) => item.lists)
+        .filter((l): l is NonNullable<ListItemWithList["lists"]> => l != null);
 
-      const listIds = rawLists.map((l: any) => l.id);
+      const listIds = rawLists.map((l) => l.id);
       const detailsMap = await fetchListDetails(listIds);
 
-      const listsWithDetails = rawLists.map((list: any) => {
+      const listsWithDetails = rawLists.map((list) => {
         const details = detailsMap.get(list.id);
         return {
           ...list,
@@ -451,16 +464,9 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
       .order("created_at", { ascending: false });
 
     if (currentStatuses) {
-      const users = currentStatuses
-        .map((s: any) => s.profiles)
-        .filter(Boolean)
-        .map((p: any) => ({
-          id: p.id,
-          username: p.username,
-          first_name: p.first_name,
-          last_name: p.last_name,
-          avatar_url: p.avatar_url,
-        }));
+      const users = (currentStatuses as unknown as StatusWithProfile[])
+        .map((s) => s.profiles)
+        .filter((p): p is StatusUser => p != null);
       setCurrentUsers(users);
     }
 
@@ -472,16 +478,9 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
       .order("created_at", { ascending: false });
 
     if (favoriteStatuses) {
-      const users = favoriteStatuses
-        .map((s: any) => s.profiles)
-        .filter(Boolean)
-        .map((p: any) => ({
-          id: p.id,
-          username: p.username,
-          first_name: p.first_name,
-          last_name: p.last_name,
-          avatar_url: p.avatar_url,
-        }));
+      const users = (favoriteStatuses as unknown as StatusWithProfile[])
+        .map((s) => s.profiles)
+        .filter((p): p is StatusUser => p != null);
       setFavoriteUsers(users);
     }
   };

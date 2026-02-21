@@ -80,7 +80,10 @@ const List = () => {
 
         if (cancelled) return;
         if (!itemsError && itemsData) {
-          setAlbums(itemsData.map((item: any) => item.albums).filter(Boolean));
+          const albums = (itemsData as unknown as { albums: Album | null }[])
+            .map((item) => item.albums)
+            .filter((a): a is Album => a != null);
+          setAlbums(albums);
         }
       } catch (error) {
         if (!cancelled) console.error("Error loading list:", error);
@@ -115,7 +118,10 @@ const List = () => {
         .order("position", { ascending: true });
 
       if (!itemsError && itemsData) {
-        setAlbums(itemsData.map((item: any) => item.albums).filter(Boolean));
+        const albums = (itemsData as unknown as { albums: Album | null }[])
+          .map((item) => item.albums)
+          .filter((a): a is Album => a != null);
+        setAlbums(albums);
       }
     } catch (error) {
       console.error("Error loading list:", error);
