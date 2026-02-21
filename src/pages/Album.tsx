@@ -66,7 +66,7 @@ const TrackList = ({ tracks, loading }: { tracks?: AlbumDetails["tracks"]; loadi
       {tracks.map((track) => (
         <div
           key={track.id}
-          className="relative flex items-center gap-3 py-2 px-3"
+          className="relative flex items-center gap-3 py-2"
         >
           <div className="absolute bottom-0 left-0 right-0 h-px bg-border" />
           <span className="text-muted-foreground text-sm w-5 shrink-0 flex items-center justify-center">
