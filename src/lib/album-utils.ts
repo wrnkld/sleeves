@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import { AlbumSearchResult } from "./apple-music";
+import { AlbumSearchResult } from "./apple-music/types";
 
 /**
  * Generate a client-side slug for an album (for href purposes).
