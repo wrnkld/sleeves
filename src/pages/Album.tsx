@@ -316,9 +316,8 @@ const Album = () => {
               <div className="mt-6">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="gap-2" disabled={isNavigating}>
+                    <Button variant="outline" size="icon" className="h-9 w-9" disabled={isNavigating}>
                       <ListPlus className="w-4 h-4" />
-                      Add to...
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className="w-56">

@@ -653,10 +653,9 @@ const Profile = () => {
                     variant="outline"
                     size="icon"
                     onClick={handleEditProfile}
-                    className="h-9 w-9 md:w-auto md:px-3"
+                    className="h-9 w-9"
                   >
                     <SlidersHorizontal className="w-4 h-4" />
-                    <span className="hidden md:inline ml-2">Edit profile</span>
                   </Button>
                   <TooltipProvider>
                     <Tooltip>
