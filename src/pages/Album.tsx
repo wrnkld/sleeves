@@ -8,15 +8,8 @@ import { useAlbum } from "@/hooks/useAlbum";
 import { useAlbumActions } from "@/hooks/useAlbumActions";
 import { ensureAlbumExistsByAppleId, resolveAlbumBySlug } from "@/lib/album-utils";
 
-import { Heart, ListPlus, Headphones, Check, Loader2, Plus } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Loader2 } from "lucide-react";
+import AlbumActionMenu from "@/components/AlbumActionMenu";
 import {
   Dialog,
   DialogContent,
@@ -310,34 +303,21 @@ const Album = () => {
                 {album.album_title}
               </h1>
               {userId && (
-                <div className="hidden lg:block">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button size="icon" className="h-9 w-9" disabled={isNavigating}>
-                        <ListPlus className="w-4 h-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-56">
-                      <DropdownMenuItem onClick={toggleCurrent} disabled={isCurrentPending} className="flex items-center justify-between">
-                        <span className="flex items-center gap-2"><Headphones className="w-4 h-4" />Currents</span>
-                        {isCurrent && <Check className="w-4 h-4 text-muted-foreground" />}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={toggleFavorite} disabled={isFavoritePending} className="flex items-center justify-between">
-                        <span className="flex items-center gap-2"><Heart className="w-4 h-4" />Favorites</span>
-                        {isFavorite && <Check className="w-4 h-4 text-muted-foreground" />}
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem onClick={() => setNewListDialogOpen(true)}>New list...</DropdownMenuItem>
-                      {userLists.length > 0 && <DropdownMenuSeparator />}
-                      {userLists.map((list) => (
-                        <DropdownMenuItem key={list.id} onClick={() => handleAddToList(list.id, list.containsAlbum)} className="flex items-center justify-between">
-                          <span>{list.title}</span>
-                          {list.containsAlbum && <Check className="w-4 h-4 text-muted-foreground" />}
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
+              <div className="hidden lg:block">
+                <AlbumActionMenu
+                  isCurrent={isCurrent}
+                  isFavorite={isFavorite}
+                  isCurrentPending={isCurrentPending}
+                  isFavoritePending={isFavoritePending}
+                  isDisabled={isNavigating}
+                  userLists={userLists}
+                  align="end"
+                  onToggleCurrent={toggleCurrent}
+                  onToggleFavorite={toggleFavorite}
+                  onAddToList={handleAddToList}
+                  onNewList={() => setNewListDialogOpen(true)}
+                />
+              </div>
               )}
             </div>
             <div className="flex items-center justify-center lg:justify-start gap-4 text-sm text-muted-foreground mt-2">
@@ -346,32 +326,19 @@ const Album = () => {
 
             {userId && (
               <div className="mt-6 lg:hidden">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button size="icon" className="h-9 w-9" disabled={isNavigating}>
-                      <ListPlus className="w-4 h-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="center" className="w-56">
-                    <DropdownMenuItem onClick={toggleCurrent} disabled={isCurrentPending} className="flex items-center justify-between">
-                      <span className="flex items-center gap-2"><Headphones className="w-4 h-4" />Currents</span>
-                      {isCurrent && <Check className="w-4 h-4 text-muted-foreground" />}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={toggleFavorite} disabled={isFavoritePending} className="flex items-center justify-between">
-                      <span className="flex items-center gap-2"><Heart className="w-4 h-4" />Favorites</span>
-                      {isFavorite && <Check className="w-4 h-4 text-muted-foreground" />}
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => setNewListDialogOpen(true)}>New list...</DropdownMenuItem>
-                    {userLists.length > 0 && <DropdownMenuSeparator />}
-                    {userLists.map((list) => (
-                      <DropdownMenuItem key={list.id} onClick={() => handleAddToList(list.id, list.containsAlbum)} className="flex items-center justify-between">
-                        <span>{list.title}</span>
-                        {list.containsAlbum && <Check className="w-4 h-4 text-muted-foreground" />}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <AlbumActionMenu
+                  isCurrent={isCurrent}
+                  isFavorite={isFavorite}
+                  isCurrentPending={isCurrentPending}
+                  isFavoritePending={isFavoritePending}
+                  isDisabled={isNavigating}
+                  userLists={userLists}
+                  align="center"
+                  onToggleCurrent={toggleCurrent}
+                  onToggleFavorite={toggleFavorite}
+                  onAddToList={handleAddToList}
+                  onNewList={() => setNewListDialogOpen(true)}
+                />
               </div>
             )}
 

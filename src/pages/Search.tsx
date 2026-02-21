@@ -9,7 +9,7 @@ import ArtistGrid from "@/components/ArtistGrid";
 import ListGrid from "@/components/ListGrid";
 import PeopleGrid from "@/components/PeopleGrid";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
@@ -138,7 +138,7 @@ const Search = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const currentTab = searchParams.get("tab") || "albums";
-  const { toast } = useToast();
+  
   const [albumResults, setAlbumResults] = useState<AlbumSearchResult[]>([]);
   const [artistResults, setArtistResults] = useState<ArtistSearchResult[]>([]);
   const [listResults, setListResults] = useState<ListResult[]>([]);
@@ -261,18 +261,14 @@ const Search = () => {
       if (currentRequestId !== requestIdRef.current) return;
       
       console.error("Search error:", error);
-      toast({
-        title: "Search failed",
-        description: "Could not perform search. Please try again.",
-        variant: "destructive",
-      });
+      toast.error("Could not perform search. Please try again.");
     } finally {
       // Only update loading state for latest request
       if (currentRequestId === requestIdRef.current) {
         setLoading(false);
       }
     }
-  }, [toast]);
+  }, []);
 
   useEffect(() => {
     if (query.trim()) {
@@ -297,11 +293,7 @@ const Search = () => {
 
     // Fire and forget - navigation happens inside createOrNavigateToAlbum
     createOrNavigateToAlbum(album, navigate, (error) => {
-      toast({
-        title: "Error",
-        description: "Could not save album. Please try again.",
-        variant: "destructive",
-      });
+      toast.error("Could not save album. Please try again.");
     });
   };
 
@@ -342,11 +334,7 @@ const Search = () => {
       }
     } catch (error) {
       console.error("Error saving artist:", error);
-      toast({
-        title: "Error",
-        description: "Could not save artist. Please try again.",
-        variant: "destructive",
-      });
+      toast.error("Could not save artist. Please try again.");
     }
   };
 
