@@ -279,7 +279,7 @@ const Album = () => {
     <div className={`transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
       <div className="grid lg:grid-cols-2 gap-6 lg:gap-12">
         {/* Left: Artwork — sticky, fits viewport below header */}
-        <div className="bg-tile-surface rounded-lg flex items-center justify-center aspect-square lg:aspect-auto p-10 sm:p-12 md:p-14 lg:p-10 lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:h-[calc(100vh-var(--header-height)-3rem)] overflow-hidden">
+        <div className="bg-tile-surface rounded-lg flex items-center justify-center aspect-square lg:aspect-auto p-12 sm:p-14 md:p-16 lg:p-10 lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:h-[calc(100vh-var(--header-height)-3rem)] overflow-hidden">
           <div className="w-full lg:max-w-[75%] shadow-xl shadow-black/15 dark:shadow-black/35">
             {album.artwork_url ? (
               <img
