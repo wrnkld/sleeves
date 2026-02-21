@@ -15,11 +15,48 @@ import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useAuth } from "@/contexts/AuthContext";
 
+/** Shape of the Apple Music search API response from the edge function. */
+interface AppleMusicSearchPayload {
+  results?: {
+    albums?: { data?: AppleMusicItem[] };
+    songs?: { data?: AppleMusicSongItem[] };
+    artists?: { data?: AppleMusicArtistItem[] };
+  };
+}
+
+interface AppleMusicItem {
+  id: string;
+  attributes: {
+    artistName: string;
+    name: string;
+    releaseDate?: string;
+    artwork?: { url?: string };
+  };
+}
+
+interface AppleMusicSongItem {
+  id: string;
+  relationships?: {
+    albums?: { data?: AppleMusicItem[] };
+  };
+}
+
+interface AppleMusicArtistItem {
+  id: string;
+  attributes: {
+    name: string;
+    genreNames?: string[];
+    artwork?: { url?: string };
+  };
+  relationships?: {
+    albums?: { data?: unknown[] };
+  };
+}
+
 async function searchAppleCatalog(term: string): Promise<{
   albums: AlbumSearchResult[];
   artists: ArtistSearchResult[];
 }> {
-  // Use the built-in function invoker so required headers (apikey/auth) are always present.
   const { data, error } = await supabase.functions.invoke("apple-music", {
     body: { action: "search", searchTerm: term },
   });
@@ -28,11 +65,10 @@ async function searchAppleCatalog(term: string): Promise<{
     throw new Error(error.message || "Search failed");
   }
 
-  const payload: any = data;
+  const payload = data as AppleMusicSearchPayload;
 
-  // Albums (direct album matches)
   const directAlbums = payload?.results?.albums?.data || [];
-  const albumResults: AlbumSearchResult[] = directAlbums.map((item: any) => ({
+  const albumResults: AlbumSearchResult[] = directAlbums.map((item) => ({
     appleId: item.id,
     artistName: item.attributes.artistName,
     albumTitle: item.attributes.name,
@@ -62,9 +98,9 @@ async function searchAppleCatalog(term: string): Promise<{
     }
   }
 
-  // Artists - use real album count from relationships and artist artwork
+  // Artists
   const artistsRaw = payload?.results?.artists?.data || [];
-  const artists = artistsRaw.map((item: any) => ({
+  const artists: ArtistSearchResult[] = artistsRaw.map((item) => ({
     artistId: item.id,
     name: item.attributes.name,
     genre: item.attributes.genreNames?.[0],
@@ -201,14 +237,13 @@ const Search = () => {
       if (currentRequestId !== requestIdRef.current) return;
 
       if (listsData) {
-        // Batch fetch artwork and counts for all lists
-        const listIds = listsData.map((list: any) => list.id);
+        const listIds = listsData.map((list) => list.id);
         const detailsMap = await fetchListDetails(listIds);
         
         // Guard against stale responses
         if (currentRequestId !== requestIdRef.current) return;
         
-        const listsWithDetails = listsData.map((list: any) => {
+        const listsWithDetails = listsData.map((list) => {
           const details = detailsMap.get(list.id);
           return {
             ...list,

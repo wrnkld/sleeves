@@ -177,7 +177,12 @@ const Profile = () => {
         .eq("type", "current")
         .gte("created_at", twoWeeksAgo)
         .order("created_at", { ascending: false });
-      if (!error && data) setCurrent(data.map((s: any) => s.albums).filter(Boolean));
+      if (!error && data) {
+        const albums = (data as unknown as { albums: Album | null }[])
+          .map((s) => s.albums)
+          .filter((a): a is Album => a != null);
+        setCurrent(albums);
+      }
     } else if (tab === "favorites") {
       const { data, error } = await supabase
         .from("statuses")
@@ -185,7 +190,12 @@ const Profile = () => {
         .eq("user_id", profileId)
         .eq("type", "favorite")
         .order("created_at", { ascending: false });
-      if (!error && data) setFavorites(data.map((s: any) => s.albums).filter(Boolean));
+      if (!error && data) {
+        const albums = (data as unknown as { albums: Album | null }[])
+          .map((s) => s.albums)
+          .filter((a): a is Album => a != null);
+        setFavorites(albums);
+      }
     } else if (tab === "lists") {
       const { data: listsData } = await supabase
         .from("lists")

@@ -48,26 +48,29 @@ export function FollowersModal({
   const loadUsers = async () => {
     setLoading(true);
     try {
+      type FollowWithProfile = { profiles: FollowUser | null };
       let usersList: FollowUser[] = [];
       
       if (type === "followers") {
-        // Get users who follow this profile
         const { data, error } = await supabase
           .from("follows")
           .select("follower, profiles!follows_follower_fkey(id, username, avatar_url)")
           .eq("following", profileUserId);
 
         if (error) throw error;
-        usersList = data?.map((f: any) => f.profiles).filter(Boolean) || [];
+        usersList = (data as unknown as FollowWithProfile[])
+          ?.map((f) => f.profiles)
+          .filter((p): p is FollowUser => p != null) || [];
       } else {
-        // Get users this profile follows
         const { data, error } = await supabase
           .from("follows")
           .select("following, profiles!follows_following_fkey(id, username, avatar_url)")
           .eq("follower", profileUserId);
 
         if (error) throw error;
-        usersList = data?.map((f: any) => f.profiles).filter(Boolean) || [];
+        usersList = (data as unknown as FollowWithProfile[])
+          ?.map((f) => f.profiles)
+          .filter((p): p is FollowUser => p != null) || [];
       }
 
       // Check which users the current user follows
