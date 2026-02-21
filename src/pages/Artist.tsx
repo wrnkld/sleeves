@@ -3,6 +3,7 @@ import { useEffect, useState, useMemo } from "react";
 import { getArtistPage, AlbumSearchResult, ArtistInfo } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
 import { createOrNavigateToAlbum, generateClientAlbumSlug } from "@/lib/album-utils";
+import { resolveArtistBySlug } from "@/lib/artist-utils";
 import AlbumGrid from "@/components/AlbumGrid";
 import { toast } from "sonner";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -55,6 +56,23 @@ const Artist = () => {
         .maybeSingle();
 
       if (!artistRecord) {
+        // Self-healing: try to resolve the artist from Apple Music by slug
+        const resolved = await resolveArtistBySlug(slug);
+        if (resolved) {
+          // Artist was created — reload with the canonical slug
+          if (resolved.slug !== slug) {
+            navigate(`/artist/${resolved.slug}`, { replace: true });
+            return;
+          }
+          // Same slug, continue loading with the resolved apple_music_id
+          setArtist({ artistId: resolved.appleMusicId, name: resolved.name });
+          const page = await getArtistPage(resolved.appleMusicId);
+          const artistInfo = page.artist ?? { artistId: resolved.appleMusicId, name: resolved.name };
+          setArtist(artistInfo);
+          setAlbums(page.albums);
+          setLoading(false);
+          return;
+        }
         setArtist(null);
         setAlbums([]);
         setLoading(false);
