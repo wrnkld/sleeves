@@ -58,7 +58,41 @@ const List = () => {
   useDocumentTitle(list?.title || null);
 
   useEffect(() => {
-    loadList();
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        const { data: listData, error: listError } = await supabase
+          .from("lists")
+          .select("*, profiles(username, avatar_url)")
+          .eq("id", id)
+          .single();
+
+        if (cancelled) return;
+        if (listError) throw listError;
+        setList(listData);
+
+        const { data: itemsData, error: itemsError } = await supabase
+          .from("list_items")
+          .select("albums(*), position")
+          .eq("list_id", id)
+          .order("position", { ascending: true });
+
+        if (cancelled) return;
+        if (!itemsError && itemsData) {
+          setAlbums(itemsData.map((item: any) => item.albums).filter(Boolean));
+        }
+      } catch (error) {
+        if (!cancelled) console.error("Error loading list:", error);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    setLoading(true);
+    load();
+
+    return () => { cancelled = true; };
   }, [id]);
 
   const loadList = async () => {

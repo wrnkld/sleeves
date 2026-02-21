@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { ensureAlbumInDb } from "@/lib/album-db";
 import type { AlbumSearchResult } from "@/lib/apple-music";
 import { useAuth } from "@/contexts/AuthContext";
+import { toggleStatus } from "@/lib/status-utils";
 
 interface AlbumStatus {
   albumId: string;
@@ -125,44 +126,14 @@ export function useQuickAlbumActions(albums: AlbumSearchResult[]) {
   }, [userId, ensureAlbumExists]);
 
   const toggleFavorite = useCallback(async (appleId: string): Promise<boolean> => {
-    if (!userId) {
-      toast.error("Please sign in to add favorites");
-      return false;
-    }
-
+    if (!userId) { toast.error("Please sign in to add favorites"); return false; }
     try {
       const dbId = await ensureAlbumExists(appleId);
-      if (!dbId) {
-        toast.error("Could not save album");
-        return false;
-      }
-
+      if (!dbId) { toast.error("Could not save album"); return false; }
       const status = statuses.find(s => s.albumId === appleId);
-      const isFavorite = status?.isFavorite ?? false;
-
-      if (isFavorite) {
-        await supabase
-          .from("statuses")
-          .delete()
-          .eq("user_id", userId)
-          .eq("album_id", dbId)
-          .eq("type", "favorite");
-      } else {
-        await supabase
-          .from("statuses")
-          .insert({ user_id: userId, album_id: dbId, type: "favorite" });
-
-        await supabase
-          .from("activities")
-          .insert({ user_id: userId, album_id: dbId, type: "favorite" });
-      }
-
-      setStatuses(prev =>
-        prev.map(s =>
-          s.albumId === appleId ? { ...s, isFavorite: !isFavorite } : s
-        )
-      );
-
+      const was = status?.isFavorite ?? false;
+      await toggleStatus(userId, dbId, "favorite", was);
+      setStatuses(prev => prev.map(s => s.albumId === appleId ? { ...s, isFavorite: !was } : s));
       return true;
     } catch (error) {
       console.error("Error toggling favorite:", error);
@@ -172,44 +143,14 @@ export function useQuickAlbumActions(albums: AlbumSearchResult[]) {
   }, [userId, statuses, ensureAlbumExists]);
 
   const toggleCurrent = useCallback(async (appleId: string): Promise<boolean> => {
-    if (!userId) {
-      toast.error("Please sign in to add to currents");
-      return false;
-    }
-
+    if (!userId) { toast.error("Please sign in to add to currents"); return false; }
     try {
       const dbId = await ensureAlbumExists(appleId);
-      if (!dbId) {
-        toast.error("Could not save album");
-        return false;
-      }
-
+      if (!dbId) { toast.error("Could not save album"); return false; }
       const status = statuses.find(s => s.albumId === appleId);
-      const isCurrent = status?.isCurrent ?? false;
-
-      if (isCurrent) {
-        await supabase
-          .from("statuses")
-          .delete()
-          .eq("user_id", userId)
-          .eq("album_id", dbId)
-          .eq("type", "current");
-      } else {
-        await supabase
-          .from("statuses")
-          .insert({ user_id: userId, album_id: dbId, type: "current" });
-
-        await supabase
-          .from("activities")
-          .insert({ user_id: userId, album_id: dbId, type: "current" });
-      }
-
-      setStatuses(prev =>
-        prev.map(s =>
-          s.albumId === appleId ? { ...s, isCurrent: !isCurrent } : s
-        )
-      );
-
+      const was = status?.isCurrent ?? false;
+      await toggleStatus(userId, dbId, "current", was);
+      setStatuses(prev => prev.map(s => s.albumId === appleId ? { ...s, isCurrent: !was } : s));
       return true;
     } catch (error) {
       console.error("Error toggling current:", error);
