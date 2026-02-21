@@ -276,12 +276,12 @@ const Album = () => {
   }
 
   return (
-    <div className={`max-w-4xl mx-auto transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
-      {/* Header section: large artwork + centered metadata */}
-      <div className="grid md:grid-cols-2 gap-8 md:gap-12 mb-12">
-        {/* Album artwork with grey background container */}
-        <div className="aspect-square bg-tile-surface p-8 sm:p-10 md:p-12 w-full mx-auto md:mx-0">
-          <div className="aspect-square w-full shadow-lg shadow-black/10 dark:shadow-black/25">
+    <div className={`transition-opacity duration-150 ${isNavigating ? "opacity-60 pointer-events-none" : ""}`}>
+      {/* Hero section: large artwork + metadata side by side */}
+      <div className="grid md:grid-cols-2 gap-0 mb-16">
+        {/* Album artwork — full-bleed tile */}
+        <div className="aspect-square bg-tile-surface p-10 sm:p-14 md:p-16 lg:p-20">
+          <div className="aspect-square w-full shadow-xl shadow-black/15 dark:shadow-black/35">
             {album.artwork_url ? (
               <img
                 src={album.artwork_url}
@@ -296,25 +296,24 @@ const Album = () => {
           </div>
         </div>
 
-        {/* Album info - centered vertically and horizontally */}
-        <div className="flex flex-col items-center justify-center text-center">
-          <div className="space-y-2">
+        {/* Album info — centered in right half */}
+        <div className="flex flex-col items-center justify-center text-center px-8 md:px-12 lg:px-20 py-12 md:py-0">
+          <div className="space-y-3">
             <p 
-              className="text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+              className="text-sm tracking-widest uppercase text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
               onClick={handleArtistClick}
             >
               {album.artist_name}
             </p>
-            <h1 className="text-2xl md:text-3xl font-bold tracking-tight">{album.album_title}</h1>
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-tight">{album.album_title}</h1>
             <p className="text-sm text-muted-foreground">
               {album.year || "—"}
             </p>
           </div>
 
-
           {/* Single action menu */}
           {userId && (
-            <div className="mt-8">
+            <div className="mt-10">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm" className="gap-2" disabled={isNavigating}>
@@ -377,16 +376,15 @@ const Album = () => {
         </div>
       </div>
 
-      {/* Editorial notes - full width */}
+      {/* Editorial notes — full width with generous padding */}
       {!loadingDetails && albumDetails?.editorialNotes && (
-        <div className="mb-8">
+        <div className="mb-16 px-6 lg:px-12">
           <EditorialNotes content={albumDetails.editorialNotes} />
         </div>
       )}
 
-
-      {/* Two-column layout: Tracks + Activity feed (side by side) */}
-      <div className="grid md:grid-cols-2 gap-8 md:gap-12">
+      {/* Two-column layout: Tracks + Activity feed */}
+      <div className="grid md:grid-cols-2 gap-8 md:gap-16 px-6 lg:px-12">
         {/* Left column: Tracks only */}
         <div>
           {loadingDetails ? (
