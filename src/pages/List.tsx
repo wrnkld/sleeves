@@ -380,8 +380,8 @@ const List = () => {
                               <img src={album.artwork_url} alt={album.album_title} className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 object-cover rounded-sm" />
                             )}
                             <div className="flex-1 min-w-0 overflow-hidden">
-                              <p className="text-xs sm:text-sm font-medium truncate">{album.album_title}</p>
                               <p className="text-[10px] sm:text-xs text-muted-foreground truncate">{album.artist_name}</p>
+                              <p className="text-xs sm:text-sm font-medium truncate">{album.album_title}</p>
                             </div>
                             <Button
                               variant="ghost"
