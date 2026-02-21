@@ -24,6 +24,8 @@ export interface ArtistSearchResult {
   artistId: string;
   name: string;
   genre?: string;
+  albumCount?: number;
+  artworkUrl?: string;
 }
 
 export interface ArtistInfo {

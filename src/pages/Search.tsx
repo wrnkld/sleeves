@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
+import { useAuth } from "@/contexts/AuthContext";
 
 async function searchAppleCatalog(term: string): Promise<{
   albums: AlbumSearchResult[];
@@ -144,19 +145,10 @@ const Search = () => {
   const [listResults, setListResults] = useState<ListResult[]>([]);
   const [peopleResults, setPeopleResults] = useState<PersonResult[]>([]);
   const [loading, setLoading] = useState(false);
-  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const { userId: currentUserId } = useAuth();
   const showSearchLoader = useStableLoading(loading);
   const query = searchParams.get("q") || "";
   const requestIdRef = useRef(0);
-
-  // Get current user
-  useEffect(() => {
-    const getUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      setCurrentUserId(user?.id || null);
-    };
-    getUser();
-  }, []);
 
   // Set document title
   useDocumentTitle(query ? `Search: ${query}` : "Search");
@@ -196,7 +188,7 @@ const Search = () => {
         return acc;
       }, [] as typeof artists);
 
-      setArtistResults(uniqueArtists as any);
+      setArtistResults(uniqueArtists);
 
       const { data: listsData } = await supabase
         .from("lists")
@@ -394,8 +386,8 @@ const Search = () => {
                 id: artist.artistId,
                 name: artist.name,
                 genre: artist.genre,
-                albumCount: (artist as any).albumCount || 0,
-                artworkUrl: (artist as any).artworkUrl,
+                albumCount: artist.albumCount || 0,
+                artworkUrl: artist.artworkUrl,
                 slug: generateClientArtistSlug(artist.name),
               }))}
               onArtistClick={handleArtistClick}

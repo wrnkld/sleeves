@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { getAlbumDetails } from "@/lib/apple-music";
 import {
   getCachedAlbumDetails,
@@ -69,6 +70,7 @@ interface StatusUser {
  * Custom hook for managing album data and state.
  */
 export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0) {
+  const { userId } = useAuth();
   const loadedSlugRef = useRef<string | undefined>(undefined);
   const previousAlbumRef = useRef<Album | null>(null);
 
@@ -76,7 +78,6 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
   const [loading, setLoading] = useState(true);
   const [isFavorite, setIsFavorite] = useState(false);
   const [isCurrent, setIsCurrent] = useState(false);
-  const [userId, setUserId] = useState<string | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [userReview, setUserReview] = useState<Review | null>(null);
   const [lists, setLists] = useState<List[]>([]);
@@ -150,16 +151,13 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
     if (!album?.id) return;
 
     const checkAuthAndStatuses = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user || !album?.id) return;
-
-      setUserId(user.id);
+      if (!userId || !album?.id) return;
 
       // Check favorite status
       const { data: favoriteData } = await supabase
         .from("statuses")
         .select("*")
-        .eq("user_id", user.id)
+        .eq("user_id", userId)
         .eq("album_id", album.id)
         .eq("type", "favorite")
         .maybeSingle();
@@ -170,7 +168,7 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
       const { data: currentData } = await supabase
         .from("statuses")
         .select("*")
-        .eq("user_id", user.id)
+        .eq("user_id", userId)
         .eq("album_id", album.id)
         .eq("type", "current")
         .maybeSingle();
@@ -181,7 +179,7 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
       const { data: reviewData } = await supabase
         .from("reviews")
         .select("*, profiles(username, avatar_url)")
-        .eq("user_id", user.id)
+        .eq("user_id", userId)
         .eq("album_id", album.id)
         .maybeSingle();
 
@@ -292,7 +290,7 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
     loadReviews();
     loadLists();
     loadStatusUsers();
-  }, [album?.id]);
+  }, [album?.id, userId]);
 
   // Load album details when apple_music_id is available
   useEffect(() => {

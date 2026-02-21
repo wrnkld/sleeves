@@ -35,7 +35,8 @@ export async function fetchListDetails(listIds: string[]): Promise<Map<string, L
     const entry = result.get(item.list_id)!;
     entry.album_count += 1;
 
-    const artworkUrl = (item.albums as any)?.artwork_url || null;
+    const album = item.albums as { artwork_url: string | null } | null;
+    const artworkUrl = album?.artwork_url || null;
     const prev = lowestPosition.get(item.list_id);
     if (prev === undefined || item.position < prev) {
       lowestPosition.set(item.list_id, item.position);

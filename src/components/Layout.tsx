@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useLocation, Outlet } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
@@ -7,6 +7,7 @@ import { Search } from "lucide-react";
 import { OnboardingTour } from "@/components/OnboardingTour";
 import UserMenu from "@/components/UserMenu";
 import HeaderFilters from "@/components/HeaderFilters";
+import { AuthProvider } from "@/contexts/AuthContext";
 
 
 interface LayoutProps {
@@ -115,6 +116,8 @@ const Layout = ({ children }: LayoutProps) => {
     }
   };
 
+  const authValue = useMemo(() => ({ user, userId: user?.id ?? null }), [user]);
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
@@ -136,6 +139,7 @@ const Layout = ({ children }: LayoutProps) => {
       </div>
     );
   }
+
 
   if (!user) {
     return null;
@@ -178,7 +182,9 @@ const Layout = ({ children }: LayoutProps) => {
 
       <OnboardingTour />
 
-      <main className="px-6 lg:px-12 py-6">{children ?? <Outlet />}</main>
+      <AuthProvider value={authValue}>
+        <main className="px-6 lg:px-12 py-6">{children ?? <Outlet />}</main>
+      </AuthProvider>
     </div>
   );
 };
