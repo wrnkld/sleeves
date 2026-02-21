@@ -3,25 +3,22 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import type { AlbumSearchResult, ArtistSearchResult } from "@/lib/apple-music";
 import { searchAppleCatalog } from "@/lib/apple-music";
 import { supabase } from "@/integrations/supabase/client";
-import { createOrNavigateToAlbum, generateClientAlbumSlug, generateClientArtistSlug } from "@/lib/album-utils";
+import { createOrNavigateToAlbum } from "@/lib/album-utils";
 import { fetchListDetails } from "@/lib/list-utils";
-import AlbumGrid from "@/components/AlbumGrid";
-import ArtistGrid from "@/components/ArtistGrid";
-import ListGrid from "@/components/ListGrid";
-import PeopleGrid from "@/components/PeopleGrid";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
 import { useAuth } from "@/contexts/AuthContext";
+import SearchAlbumsTab from "@/components/search/SearchAlbumsTab";
+import SearchArtistsTab from "@/components/search/SearchArtistsTab";
+import SearchListsTab from "@/components/search/SearchListsTab";
+import SearchPeopleTab from "@/components/search/SearchPeopleTab";
 
 interface ListResult {
   id: string;
   title: string;
-  profiles: {
-    username: string;
-  };
+  profiles: { username: string };
   artwork_url?: string | null;
   album_count?: number;
 }
@@ -34,43 +31,14 @@ interface PersonResult {
   avatar_url: string | null;
 }
 
-const SearchAlbumsTab = ({
-  loading,
-  showSearchLoader,
-  albumResults,
-}: {
-  loading: boolean;
-  showSearchLoader: boolean;
-  albumResults: AlbumSearchResult[];
-}) => {
-  if (loading) {
-    return showSearchLoader ? (
-      <FullScreenLoader />
-    ) : (
-      <div className="py-4" aria-busy="true" />
-    );
-  }
-
-  return (
-    <AlbumGrid
-      albums={albumResults.map((album) => ({
-        id: album.appleId,
-        album_title: album.albumTitle,
-        artist_name: album.artistName,
-        year: album.year,
-        artwork_url: album.artworkUrl,
-        slug: generateClientAlbumSlug(album.artistName, album.albumTitle),
-      }))}
-      emptyMessage="No albums found"
-    />
-  );
-};
+const escapeLikePattern = (str: string): string =>
+  str.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
 
 const Search = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const currentTab = searchParams.get("tab") || "albums";
-  
+
   const [albumResults, setAlbumResults] = useState<AlbumSearchResult[]>([]);
   const [artistResults, setArtistResults] = useState<ArtistSearchResult[]>([]);
   const [listResults, setListResults] = useState<ListResult[]>([]);
@@ -87,35 +55,20 @@ const Search = () => {
     const currentRequestId = ++requestIdRef.current;
     setLoading(true);
     try {
-      const escapeLikePattern = (str: string): string => {
-        return str
-          .replace(/\\/g, '\\\\')
-          .replace(/%/g, '\\%')
-          .replace(/_/g, '\\_');
-      };
-
       const escapedTerm = escapeLikePattern(term);
-      
-      // Single backend call for albums + artists
+
       const { albums, artists } = await searchAppleCatalog(term);
-      
       if (currentRequestId !== requestIdRef.current) return;
-      
+
       setAlbumResults(albums);
-      
-      if (currentRequestId !== requestIdRef.current) return;
-      
+
       // Dedupe artists by name (case-insensitive)
       const uniqueArtists = artists.reduce((acc, artist) => {
-        const existingIndex = acc.findIndex(
-          a => a.name.toLowerCase() === artist.name.toLowerCase()
-        );
-        if (existingIndex === -1) {
+        if (!acc.some(a => a.name.toLowerCase() === artist.name.toLowerCase())) {
           acc.push(artist);
         }
         return acc;
       }, [] as typeof artists);
-
       setArtistResults(uniqueArtists);
 
       const { data: listsData } = await supabase
@@ -128,33 +81,22 @@ const Search = () => {
       if (currentRequestId !== requestIdRef.current) return;
 
       if (listsData) {
-        const listIds = listsData.map((list) => list.id);
-        const detailsMap = await fetchListDetails(listIds);
-        
+        const detailsMap = await fetchListDetails(listsData.map((l) => l.id));
         if (currentRequestId !== requestIdRef.current) return;
-        
-        const listsWithDetails = listsData.map((list) => {
-          const details = detailsMap.get(list.id);
-          return {
-            ...list,
-            artwork_url: details?.artwork_url || null,
-            album_count: details?.album_count || 0,
-          };
-        });
-        
-        setListResults(listsWithDetails);
+        setListResults(
+          listsData.map((list) => {
+            const details = detailsMap.get(list.id);
+            return { ...list, artwork_url: details?.artwork_url || null, album_count: details?.album_count || 0 };
+          })
+        );
       }
 
       const searchTerms = term.trim().split(/\s+/).filter(Boolean);
-      
       if (searchTerms.length > 0) {
-        const escapedTerms = searchTerms.map(t => escapeLikePattern(t));
-        
-        const orConditions = escapedTerms.flatMap(t => [
-          `username.ilike.%${t}%`,
-          `first_name.ilike.%${t}%`,
-          `last_name.ilike.%${t}%`
-        ]).join(',');
+        const orConditions = searchTerms
+          .map(escapeLikePattern)
+          .flatMap(t => [`username.ilike.%${t}%`, `first_name.ilike.%${t}%`, `last_name.ilike.%${t}%`])
+          .join(',');
 
         const { data: peopleData } = await supabase
           .from("profiles")
@@ -164,22 +106,16 @@ const Search = () => {
           .limit(20);
 
         if (currentRequestId !== requestIdRef.current) return;
-
-        if (peopleData) {
-          setPeopleResults(peopleData);
-        }
+        if (peopleData) setPeopleResults(peopleData);
       } else {
         setPeopleResults([]);
       }
     } catch (error) {
       if (currentRequestId !== requestIdRef.current) return;
-      
       console.error("Search error:", error);
       toast.error("Could not perform search. Please try again.");
     } finally {
-      if (currentRequestId === requestIdRef.current) {
-        setLoading(false);
-      }
+      if (currentRequestId === requestIdRef.current) setLoading(false);
     }
   }, []);
 
@@ -194,55 +130,27 @@ const Search = () => {
     }
   }, [query, performSearch]);
 
-  const handleAlbumClick = (albumIdOrSlug: string, e: React.MouseEvent) => {
-    const album =
-      albumResults.find((a) => a.appleId === albumIdOrSlug) ||
-      albumResults.find(
-        (a) =>
-          generateClientAlbumSlug(a.artistName, a.albumTitle) === albumIdOrSlug,
-      );
+  const handleAlbumClick = (albumIdOrSlug: string) => {
+    const album = albumResults.find((a) => a.appleId === albumIdOrSlug);
     if (!album) return;
-
-    createOrNavigateToAlbum(album, navigate, (error) => {
+    createOrNavigateToAlbum(album, navigate, () => {
       toast.error("Could not save album. Please try again.");
     });
   };
 
-  const handleArtistClick = async (artistId: string, e: React.MouseEvent) => {
+  const handleArtistClick = async (artistId: string) => {
     const artist = artistResults.find(a => a.artistId === artistId);
     if (!artist) return;
-
     try {
       const { data: existing } = await supabase
-        .from("artists")
-        .select("slug")
-        .eq("apple_music_id", artistId)
-        .maybeSingle();
+        .from("artists").select("slug").eq("apple_music_id", artistId).maybeSingle();
+      if (existing) { navigate(`/artist/${existing.slug}`); return; }
 
-      if (existing) {
-        navigate(`/artist/${existing.slug}`);
-        return;
-      }
-
-      const { data: slug } = await supabase.rpc('generate_artist_slug', {
-        artist_name: artist.name
-      });
-
+      const { data: slug } = await supabase.rpc('generate_artist_slug', { artist_name: artist.name });
       const { data, error } = await supabase
-        .from("artists")
-        .insert({
-          apple_music_id: artistId,
-          name: artist.name,
-          slug: slug || '',
-        })
-        .select()
-        .single();
-
+        .from("artists").insert({ apple_music_id: artistId, name: artist.name, slug: slug || '' }).select().single();
       if (error) throw error;
-
-      if (data) {
-        navigate(`/artist/${data.slug}`);
-      }
+      if (data) navigate(`/artist/${data.slug}`);
     } catch (error) {
       console.error("Error saving artist:", error);
       toast.error("Could not save artist. Please try again.");
@@ -253,9 +161,7 @@ const Search = () => {
     return (
       <div className="py-6">
         <h1 className="text-2xl font-bold mb-6">Search</h1>
-        <div className="text-center text-muted-foreground py-8">
-          Search for albums you love
-        </div>
+        <div className="text-center text-muted-foreground py-8">Search for albums you love</div>
       </div>
     );
   }
@@ -263,15 +169,10 @@ const Search = () => {
   return (
     <div className="py-6">
       <Tabs value={currentTab} onValueChange={(value) => {
-        setSearchParams(prev => {
-          const next = new URLSearchParams(prev);
-          next.set("tab", value);
-          return next;
-        });
+        setSearchParams(prev => { const next = new URLSearchParams(prev); next.set("tab", value); return next; });
       }}>
         <div className="mb-6 flex flex-col items-center gap-4 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
           <h1 className="text-2xl font-bold text-center md:text-left">Results for "{query}"</h1>
-
           <div className="md:justify-self-center">
             <TabsList>
               <TabsTrigger value="albums">Albums</TabsTrigger>
@@ -280,71 +181,20 @@ const Search = () => {
               <TabsTrigger value="people">People</TabsTrigger>
             </TabsList>
           </div>
-
           <div className="hidden md:block" aria-hidden="true" />
         </div>
 
         <TabsContent value="albums" className="mt-6">
-          <SearchAlbumsTab
-            loading={loading}
-            showSearchLoader={showSearchLoader}
-            albumResults={albumResults}
-          />
+          <SearchAlbumsTab loading={loading} showSearchLoader={showSearchLoader} albumResults={albumResults} />
         </TabsContent>
-
         <TabsContent value="artists" className="mt-6">
-          {loading ? (
-            showSearchLoader ? (
-              <FullScreenLoader />
-            ) : (
-              <div className="py-4" aria-busy="true" />
-            )
-          ) : (
-            <ArtistGrid
-              artists={artistResults.map(artist => ({
-                id: artist.artistId,
-                name: artist.name,
-                genre: artist.genre,
-                albumCount: artist.albumCount || 0,
-                artworkUrl: artist.artworkUrl,
-                slug: generateClientArtistSlug(artist.name),
-              }))}
-              onArtistClick={handleArtistClick}
-            />
-          )}
+          <SearchArtistsTab loading={loading} showSearchLoader={showSearchLoader} artistResults={artistResults} onArtistClick={handleArtistClick} />
         </TabsContent>
-
         <TabsContent value="lists" className="mt-6">
-          {loading ? (
-            showSearchLoader ? (
-              <FullScreenLoader />
-            ) : (
-              <div className="py-4" aria-busy="true" />
-            )
-          ) : (
-            <ListGrid
-              lists={listResults}
-              showOwner
-              onListClick={(listId, e) => navigate(`/list/${listId}`)}
-              emptyMessage="No lists found"
-            />
-          )}
+          <SearchListsTab loading={loading} showSearchLoader={showSearchLoader} listResults={listResults} onListClick={(listId) => navigate(`/list/${listId}`)} />
         </TabsContent>
-
         <TabsContent value="people" className="mt-6">
-          {loading ? (
-            showSearchLoader ? (
-              <FullScreenLoader />
-            ) : (
-              <div className="py-4" aria-busy="true" />
-            )
-          ) : (
-            <PeopleGrid 
-              people={peopleResults} 
-              emptyMessage="No people found"
-              currentUserId={currentUserId}
-            />
-          )}
+          <SearchPeopleTab loading={loading} showSearchLoader={showSearchLoader} peopleResults={peopleResults} currentUserId={currentUserId} />
         </TabsContent>
       </Tabs>
     </div>
