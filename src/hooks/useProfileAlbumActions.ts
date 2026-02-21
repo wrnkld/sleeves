@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { toggleStatus } from "@/lib/status-utils";
 
 interface AlbumStatus {
   albumId: string;
@@ -80,34 +81,10 @@ export function useProfileAlbumActions(albums: DbAlbum[]) {
 
   const toggleFavorite = useCallback(async (albumId: string): Promise<boolean> => {
     if (!userId) return false;
-
     try {
-      const status = statuses.find(s => s.albumId === albumId);
-      const isFavorite = status?.isFavorite ?? false;
-
-      if (isFavorite) {
-        await supabase
-          .from("statuses")
-          .delete()
-          .eq("user_id", userId)
-          .eq("album_id", albumId)
-          .eq("type", "favorite");
-      } else {
-        await supabase
-          .from("statuses")
-          .insert({ user_id: userId, album_id: albumId, type: "favorite" });
-
-        await supabase
-          .from("activities")
-          .insert({ user_id: userId, album_id: albumId, type: "favorite" });
-      }
-
-      setStatuses(prev =>
-        prev.map(s =>
-          s.albumId === albumId ? { ...s, isFavorite: !isFavorite } : s
-        )
-      );
-
+      const was = statuses.find(s => s.albumId === albumId)?.isFavorite ?? false;
+      await toggleStatus(userId, albumId, "favorite", was);
+      setStatuses(prev => prev.map(s => s.albumId === albumId ? { ...s, isFavorite: !was } : s));
       return true;
     } catch (error) {
       console.error("Error toggling favorite:", error);
@@ -117,34 +94,10 @@ export function useProfileAlbumActions(albums: DbAlbum[]) {
 
   const toggleCurrent = useCallback(async (albumId: string): Promise<boolean> => {
     if (!userId) return false;
-
     try {
-      const status = statuses.find(s => s.albumId === albumId);
-      const isCurrent = status?.isCurrent ?? false;
-
-      if (isCurrent) {
-        await supabase
-          .from("statuses")
-          .delete()
-          .eq("user_id", userId)
-          .eq("album_id", albumId)
-          .eq("type", "current");
-      } else {
-        await supabase
-          .from("statuses")
-          .insert({ user_id: userId, album_id: albumId, type: "current" });
-
-        await supabase
-          .from("activities")
-          .insert({ user_id: userId, album_id: albumId, type: "current" });
-      }
-
-      setStatuses(prev =>
-        prev.map(s =>
-          s.albumId === albumId ? { ...s, isCurrent: !isCurrent } : s
-        )
-      );
-
+      const was = statuses.find(s => s.albumId === albumId)?.isCurrent ?? false;
+      await toggleStatus(userId, albumId, "current", was);
+      setStatuses(prev => prev.map(s => s.albumId === albumId ? { ...s, isCurrent: !was } : s));
       return true;
     } catch (error) {
       console.error("Error toggling current:", error);

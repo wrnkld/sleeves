@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { searchArtists } from "@/lib/apple-music";
 import { reviewSchema, listTitleSchema, validateInput, isValidationError } from "@/lib/validation";
+import { toggleStatus } from "@/lib/status-utils";
 
 interface Album {
   id: string;
@@ -73,50 +74,14 @@ export function useAlbumActions(
 
   const toggleFavorite = useCallback(async () => {
     if (!userId || !album?.id || isFavoritePending) return;
-
     setIsFavoritePending(true);
-    const wasIsFavorite = isFavorite;
-    
+    const was = isFavorite;
+    setIsFavorite(!was);
     try {
-      if (wasIsFavorite) {
-        // Optimistic update
-        setIsFavorite(false);
-        
-        const { error } = await supabase
-          .from("statuses")
-          .delete()
-          .eq("user_id", userId)
-          .eq("album_id", album.id)
-          .eq("type", "favorite");
-        
-        if (error) throw error;
-        toast.success("Removed from favorites");
-      } else {
-        // Optimistic update
-        setIsFavorite(true);
-        
-        const { error } = await supabase
-          .from("statuses")
-          .insert({
-            user_id: userId,
-            album_id: album.id,
-            type: "favorite",
-          });
-
-        if (error) throw error;
-
-        // Log activity
-        await supabase.from("activities").insert({
-          user_id: userId,
-          type: "favorite",
-          album_id: album.id,
-        });
-        
-        toast.success("Added to favorites");
-      }
+      await toggleStatus(userId, album.id, "favorite", was);
+      toast.success(was ? "Removed from favorites" : "Added to favorites");
     } catch (error) {
-      // Revert optimistic update on error
-      setIsFavorite(wasIsFavorite);
+      setIsFavorite(was);
       console.error("Error toggling favorite:", error);
       toast.error("Could not update");
     } finally {
@@ -126,50 +91,14 @@ export function useAlbumActions(
 
   const toggleCurrent = useCallback(async () => {
     if (!userId || !album?.id || isCurrentPending) return;
-
     setIsCurrentPending(true);
-    const wasIsCurrent = isCurrent;
-    
+    const was = isCurrent;
+    setIsCurrent(!was);
     try {
-      if (wasIsCurrent) {
-        // Optimistic update
-        setIsCurrent(false);
-        
-        const { error } = await supabase
-          .from("statuses")
-          .delete()
-          .eq("user_id", userId)
-          .eq("album_id", album.id)
-          .eq("type", "current");
-        
-        if (error) throw error;
-        toast.success("Removed from current");
-      } else {
-        // Optimistic update
-        setIsCurrent(true);
-        
-        const { error } = await supabase
-          .from("statuses")
-          .insert({
-            user_id: userId,
-            album_id: album.id,
-            type: "current",
-          });
-
-        if (error) throw error;
-
-        // Log activity
-        await supabase.from("activities").insert({
-          user_id: userId,
-          type: "current",
-          album_id: album.id,
-        });
-        
-        toast.success("Added to currents");
-      }
+      await toggleStatus(userId, album.id, "current", was);
+      toast.success(was ? "Removed from current" : "Added to currents");
     } catch (error) {
-      // Revert optimistic update on error
-      setIsCurrent(wasIsCurrent);
+      setIsCurrent(was);
       console.error("Error toggling current:", error);
       toast.error("Could not update");
     } finally {
