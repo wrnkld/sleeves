@@ -39,6 +39,7 @@ interface Album {
 
 interface List {
   id: string;
+  slug?: string;
   title: string;
   created_at: string;
   artwork_url?: string | null;
@@ -336,7 +337,7 @@ const Profile = () => {
             <div className={GRID_CLASSES}>
               {lists.map((list, index) => (
                 <div key={list.id} className="opacity-0 animate-fade-in-up" style={{ animationDelay: `${index * 50}ms` }}>
-                  <ListTile id={list.id} title={list.title} artworkUrl={list.artwork_url} albumCount={list.album_count} />
+                  <ListTile id={list.id} slug={list.slug} title={list.title} artworkUrl={list.artwork_url} albumCount={list.album_count} />
                 </div>
               ))}
             </div>
