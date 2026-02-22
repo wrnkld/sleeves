@@ -44,7 +44,6 @@ Deno.serve(async (req) => {
       description = album.year
         ? `${album.album_title} (${album.year}) by ${album.artist_name} — on ${SITE_NAME}`
         : `${album.album_title} by ${album.artist_name} — on ${SITE_NAME}`;
-      // Apple Music artwork — use a large size for OG
       if (album.artwork_url) {
         imageUrl = album.artwork_url
           .replace("{w}", "1200")
@@ -54,6 +53,38 @@ Deno.serve(async (req) => {
       canonicalPath = `/album/${album.slug}`;
     } else {
       canonicalPath = `/album/${slug}`;
+    }
+  } else if (type === "list") {
+    const { data: list } = await supabase
+      .from("lists")
+      .select("id, title, slug, profiles(username)")
+      .eq("slug", slug)
+      .maybeSingle();
+
+    if (list) {
+      const ownerName = (list.profiles as any)?.username;
+      title = ownerName ? `${list.title} by ${ownerName}` : list.title;
+      description = `${list.title} — a list on ${SITE_NAME}`;
+      canonicalPath = `/list/${list.slug}`;
+
+      // Fetch first album artwork for OG image
+      const { data: firstItem } = await supabase
+        .from("list_items")
+        .select("albums(artwork_url)")
+        .eq("list_id", list.id)
+        .order("position", { ascending: true })
+        .limit(1)
+        .maybeSingle();
+
+      const artworkUrl = (firstItem as any)?.albums?.artwork_url;
+      if (artworkUrl) {
+        imageUrl = artworkUrl
+          .replace("{w}", "1200")
+          .replace("{h}", "1200")
+          .replace(/\/\d+x\d+bb\./, "/1200x1200bb.");
+      }
+    } else {
+      canonicalPath = `/list/${slug}`;
     }
   }
 

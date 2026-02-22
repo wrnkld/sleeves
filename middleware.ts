@@ -3,7 +3,7 @@ import { next } from "@vercel/edge";
 const BOT_PATTERN =
   /bot|crawl|spider|slurp|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|Discordbot|TelegramBot|Embedly|Quora|Pinterest|Slack|vkShare|redditbot|Applebot|Google-InspectionTool/i;
 
-const SHAREABLE_ROUTES = ["/album/"];
+const SHAREABLE_ROUTES = ["/album/", "/list/"];
 
 export default function middleware(request: Request) {
   const ua = request.headers.get("user-agent") || "";
@@ -28,5 +28,5 @@ export default function middleware(request: Request) {
 }
 
 export const config = {
-  matcher: ["/album/:path*"],
+  matcher: ["/album/:path*", "/list/:path*"],
 };

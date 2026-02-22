@@ -40,8 +40,8 @@ const HeaderListMenu = ({ userId, className }: HeaderListMenuProps) => {
     try {
       const { data, error } = await supabase
         .from("lists")
-        .insert({ user_id: userId, title: titleResult.data })
-        .select("id")
+        .insert({ user_id: userId, title: titleResult.data, slug: "" })
+        .select("id, slug")
         .single();
 
       if (error) throw error;
@@ -54,7 +54,7 @@ const HeaderListMenu = ({ userId, className }: HeaderListMenuProps) => {
 
       setNewListTitle("");
       setOpen(false);
-      navigate(`/list/${data.id}`);
+      navigate(`/list/${data.slug}`);
     } catch (e) {
       console.error("Error creating list:", e);
       toast.error("Failed to create list");

@@ -12,6 +12,7 @@ interface User {
 interface ListItem {
   id: string;
   title: string;
+  slug: string;
   profiles: {
     username: string;
     avatar_url: string | null;
@@ -62,8 +63,8 @@ const AlbumActivityFeed = ({
     navigate(`/u/${username}`);
   };
 
-  const handleListClick = (listId: string) => {
-    navigate(`/list/${listId}`);
+  const handleListClick = (listSlug: string) => {
+    navigate(`/list/${listSlug}`);
   };
 
   return (
@@ -132,7 +133,7 @@ const AlbumActivityFeed = ({
                 </button>
                 <span className="text-sm text-muted-foreground"> added to </span>
                 <button
-                  onClick={() => handleListClick(list.id)}
+                  onClick={() => handleListClick(list.slug)}
                   className="text-sm font-medium hover:underline"
                 >
                   {list.title}

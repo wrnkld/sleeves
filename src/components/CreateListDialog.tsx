@@ -58,7 +58,8 @@ const CreateListDialog = ({
       const { data, error } = await supabase.from("lists").insert({
         user_id: userId,
         title: titleResult.data,
-      }).select('id').single();
+        slug: "",
+      }).select('id, slug').single();
 
       if (error) throw error;
 
@@ -97,8 +98,8 @@ const CreateListDialog = ({
       onListCreated?.(data.id);
       
       // Navigate to the new list if configured
-      if (shouldNavigate && data?.id) {
-        navigate(`/list/${data.id}`);
+      if (shouldNavigate && data?.slug) {
+        navigate(`/list/${data.slug}`);
       }
     } catch (error) {
       console.error("Error creating list:", error);

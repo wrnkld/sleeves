@@ -106,6 +106,7 @@ const AddToListDialog = ({ albumId, userId, open: externalOpen, onOpenChange }: 
         .insert({
           user_id: userId,
           title: newListTitle.trim(),
+          slug: "",
         })
         .select()
         .single();
