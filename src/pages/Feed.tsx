@@ -36,6 +36,7 @@ interface Activity {
   lists?: {
     id: string;
     title: string;
+    slug: string;
   } | null;
   listAlbumCount?: number;
   listArtworkUrl?: string | null;
@@ -103,7 +104,7 @@ const Feed = () => {
         *,
         profiles(id, username, avatar_url),
         albums(id, album_title, artist_name, artwork_url, slug, year),
-        lists(id, title)
+        lists(id, title, slug)
       `)
       .in("user_id", ids)
       .in("type", types)
@@ -273,6 +274,7 @@ const Feed = () => {
               ) : (
                 <ListTile
                   id={activity.lists!.id}
+                  slug={activity.lists!.slug}
                   title={activity.lists!.title}
                   artworkUrl={activity.listArtworkUrl}
                   albumCount={activity.listAlbumCount}

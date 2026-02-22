@@ -206,6 +206,7 @@ const ListDropdown = ({ albumId, userId, className, onOpenChange, onAlbumRemoved
       const { data, error } = await supabase.from("lists").insert({
         user_id: userId,
         title: titleResult.data,
+        slug: "",
       }).select('id').single();
 
       if (error) throw error;

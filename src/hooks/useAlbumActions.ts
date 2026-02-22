@@ -272,6 +272,7 @@ export function useAlbumActions(
         .insert({
           user_id: userId,
           title: titleResult.data,
+          slug: "",
         })
         .select()
         .single();

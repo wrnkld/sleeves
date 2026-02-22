@@ -49,6 +49,7 @@ interface Review {
 interface List {
   id: string;
   title: string;
+  slug: string;
   description: string | null;
   user_id: string;
   profiles: {
@@ -77,6 +78,7 @@ interface ListItemWithList {
   lists: {
     id: string;
     title: string;
+    slug: string;
     description: string | null;
     user_id: string;
     profiles: { username: string; avatar_url: string | null };
@@ -97,7 +99,7 @@ async function fetchReviews(albumId: string): Promise<Review[]> {
 async function fetchAlbumLists(albumId: string): Promise<List[]> {
   const { data: listItemsData } = await supabase
     .from("list_items")
-    .select("lists(id, title, description, user_id, profiles(username, avatar_url))")
+    .select("lists(id, title, slug, description, user_id, profiles(username, avatar_url))")
     .eq("album_id", albumId);
 
   if (!listItemsData) return [];

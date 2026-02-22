@@ -5,6 +5,7 @@ import { getAvatarColor } from "@/lib/avatar-utils";
 
 interface ListTileProps {
   id: string;
+  slug?: string;
   title: string;
   artworkUrl?: string | null;
   albumCount?: number;
@@ -22,6 +23,7 @@ interface ListTileProps {
 
 const ListTile = ({
   id,
+  slug,
   title,
   artworkUrl,
   albumCount = 0,
@@ -34,13 +36,15 @@ const ListTile = ({
 }: ListTileProps) => {
   const navigate = useNavigate();
 
+  const listPath = `/list/${slug || id}`;
+
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey) return;
     e.preventDefault();
     if (onClick) {
       onClick(e);
     } else {
-      navigate(`/list/${id}`);
+      navigate(listPath);
     }
   };
 
@@ -54,7 +58,7 @@ const ListTile = ({
 
   return (
     <a
-      href={href || `/list/${id}`}
+      href={href || listPath}
       onClick={handleClick}
       className="block group"
     >

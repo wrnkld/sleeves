@@ -3,6 +3,7 @@ import ListTile from "./ListTile";
 
 interface List {
   id: string;
+  slug?: string;
   title: string;
   artwork_url?: string | null;
   album_count?: number;
@@ -35,6 +36,7 @@ const ListGrid = ({ lists, showOwner = false, onListClick, emptyMessage = "No li
         >
           <ListTile
             id={list.id}
+            slug={list.slug}
             title={list.title}
             artworkUrl={list.artwork_url}
             albumCount={list.album_count}

@@ -17,6 +17,7 @@ import SearchPeopleTab from "@/components/search/SearchPeopleTab";
 
 interface ListResult {
   id: string;
+  slug?: string;
   title: string;
   profiles: { username: string };
   artwork_url?: string | null;
@@ -73,7 +74,7 @@ const Search = () => {
 
       const { data: listsData } = await supabase
         .from("lists")
-        .select("id, title, profiles(username)")
+        .select("id, title, slug, profiles(username)")
         .ilike("title", `%${escapedTerm}%`)
         .order("created_at", { ascending: false })
         .limit(20);
@@ -191,7 +192,10 @@ const Search = () => {
           <SearchArtistsTab loading={loading} showSearchLoader={showSearchLoader} artistResults={artistResults} onArtistClick={handleArtistClick} />
         </TabsContent>
         <TabsContent value="lists" className="mt-6">
-          <SearchListsTab loading={loading} showSearchLoader={showSearchLoader} listResults={listResults} onListClick={(listId) => navigate(`/list/${listId}`)} />
+          <SearchListsTab loading={loading} showSearchLoader={showSearchLoader} listResults={listResults} onListClick={(listId, e) => {
+            const list = listResults.find(l => l.id === listId);
+            navigate(`/list/${list?.slug || listId}`);
+          }} />
         </TabsContent>
         <TabsContent value="people" className="mt-6">
           <SearchPeopleTab loading={loading} showSearchLoader={showSearchLoader} peopleResults={peopleResults} currentUserId={currentUserId} />

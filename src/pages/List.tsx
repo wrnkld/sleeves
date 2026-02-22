@@ -16,9 +16,10 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { listTitleSchema, validateInput, isValidationError } from "@/lib/validation";
 import { getAvatarColor } from "@/lib/avatar-utils";
 
-interface List {
+interface ListData {
   id: string;
   title: string;
+  slug: string;
   user_id: string;
   profiles: {
     username: string;
@@ -36,9 +37,9 @@ interface Album {
 }
 
 const List = () => {
-  const { id } = useParams();
+  const { slug } = useParams();
   const navigate = useNavigate();
-  const [list, setList] = useState<List | null>(null);
+  const [list, setList] = useState<ListData | null>(null);
   const [albums, setAlbums] = useState<Album[]>([]);
   const [loading, setLoading] = useState(true);
   const { userId: currentUserId } = useAuth();
@@ -65,7 +66,7 @@ const List = () => {
         const { data: listData, error: listError } = await supabase
           .from("lists")
           .select("*, profiles(username, avatar_url)")
-          .eq("id", id)
+          .eq("slug", slug)
           .single();
 
         if (cancelled) return;
@@ -75,7 +76,7 @@ const List = () => {
         const { data: itemsData, error: itemsError } = await supabase
           .from("list_items")
           .select("albums(*), position")
-          .eq("list_id", id)
+          .eq("list_id", listData.id)
           .order("position", { ascending: true });
 
         if (cancelled) return;
@@ -96,25 +97,23 @@ const List = () => {
     load();
 
     return () => { cancelled = true; };
-  }, [id]);
+  }, [slug]);
 
   const loadList = async () => {
     try {
-      // Load list
       const { data: listData, error: listError } = await supabase
         .from("lists")
         .select("*, profiles(username, avatar_url)")
-        .eq("id", id)
+        .eq("slug", slug)
         .single();
 
       if (listError) throw listError;
       setList(listData);
 
-      // Load list items with albums ordered by position
       const { data: itemsData, error: itemsError } = await supabase
         .from("list_items")
         .select("albums(*), position")
-        .eq("list_id", id)
+        .eq("list_id", listData.id)
         .order("position", { ascending: true });
 
       if (!itemsError && itemsData) {

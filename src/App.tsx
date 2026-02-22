@@ -38,7 +38,7 @@ const App = () => (
                 <Route path="/album/:id" element={<Album />} />
                 <Route path="/artist/:slug" element={<Artist />} />
                 <Route path="/u/:username" element={<Profile />} />
-                <Route path="/list/:id" element={<List />} />
+                <Route path="/list/:slug" element={<List />} />
                 
               </Route>
 
