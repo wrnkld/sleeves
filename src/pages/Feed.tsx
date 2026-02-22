@@ -45,12 +45,22 @@ const PAGE_SIZE = 30;
 const INITIAL_BATCH = 30;
 
 const Feed = () => {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasFollows, setHasFollows] = useState(false);
   const [followingIds, setFollowingIds] = useState<string[]>([]);
-  const [activeTab, setActiveTab] = useState("currents");
+
+  const tabParam = searchParams.get("tab");
+  const activeTab = tabParam === "favorites" || tabParam === "lists" ? tabParam : "currents";
+
+  const setActiveTab = (tab: string) => {
+    if (tab === "currents") {
+      setSearchParams({}, { replace: true });
+    } else {
+      setSearchParams({ tab }, { replace: true });
+    }
+  };
   const showLoader = useStableLoading(loading);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
@@ -281,7 +291,7 @@ const Feed = () => {
 
   return (
     <div>
-      <Tabs defaultValue="currents" onValueChange={setActiveTab}>
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
         <div className="flex justify-center mb-6">
           <ProfileTabsList />
         </div>
