@@ -100,7 +100,7 @@ const ProfileHeader = ({
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <Button variant="outline" size="icon" onClick={onEditProfile} className="h-9 w-9">
+                      <Button variant="outline" size="icon" onClick={onEditProfile}>
                         <SlidersHorizontal className="w-4 h-4" />
                       </Button>
                     </TooltipTrigger>
@@ -112,7 +112,7 @@ const ProfileHeader = ({
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <Button variant="outline" size="icon" onClick={onSignOut} className="h-9 w-9">
+                      <Button variant="outline" size="icon" onClick={onSignOut}>
                         <LogOut className="h-4 w-4" />
                       </Button>
                     </TooltipTrigger>
