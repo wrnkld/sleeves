@@ -39,7 +39,7 @@ export async function getAlbumDetails(albumId: string): Promise<AlbumDetails | n
       artistName: album.attributes.artistName,
       albumTitle: album.attributes.name,
       year: album.attributes.releaseDate ? new Date(album.attributes.releaseDate).getFullYear() : undefined,
-      artworkUrl: album.attributes.artwork?.url?.replace("{w}x{h}", "600x600"),
+      artworkUrl: album.attributes.artwork?.url?.replace("{w}x{h}", "1200x1200"),
       editorialNotes: album.attributes.editorialNotes?.standard || album.attributes.editorialNotes?.short,
       recordLabel: album.attributes.recordLabel || null,
       appleMusicUrl: album.attributes.url || null,
