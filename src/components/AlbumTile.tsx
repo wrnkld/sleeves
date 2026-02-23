@@ -86,7 +86,7 @@ const AlbumTile = ({
       </div>
 
       {/* Metadata row below the tile */}
-      <div className={`pt-3 pb-4 px-1 ${showUser ? 'flex items-start justify-between gap-2' : ''}`}>
+      <div className={`pt-3 pb-4 ${showUser ? 'flex items-start justify-between gap-2' : 'px-1'}`}>
         {/* Left: artist on top, album (bold) + year underneath */}
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted-foreground truncate">{artistName}</p>
