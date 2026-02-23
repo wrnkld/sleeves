@@ -94,7 +94,7 @@ const ProfileHeader = ({
           </div>
 
           {/* Action buttons (right side on desktop) */}
-          <div className="mt-4 lg:mt-0 flex flex-col items-center lg:items-end gap-4 lg:justify-self-end">
+          <div className="mt-4 lg:mt-0 flex flex-col items-center lg:items-end gap-4 lg:justify-self-end lg:self-start">
             {currentUserId === profile.id ? (
               <div className="flex gap-2">
                 <TooltipProvider>
