@@ -43,7 +43,7 @@ const AlbumActionMenu = ({
 }: AlbumActionMenuProps) => (
   <DropdownMenu>
     <DropdownMenuTrigger asChild>
-      <Button size="icon" className="h-9 w-9" disabled={isDisabled}>
+      <Button size="icon" disabled={isDisabled}>
         <ListPlus className="w-4 h-4" />
       </Button>
     </DropdownMenuTrigger>
