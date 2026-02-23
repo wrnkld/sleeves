@@ -413,7 +413,10 @@ const List = () => {
                             )}
                             <div className="flex-1 min-w-0 overflow-hidden">
                               <p className="text-[10px] sm:text-xs text-muted-foreground truncate">{album.artist_name}</p>
-                              <p className="text-xs sm:text-sm font-medium truncate">{album.album_title}</p>
+                              <div className="flex items-baseline gap-1.5 text-xs sm:text-sm">
+                                <span className="font-medium truncate min-w-0">{album.album_title}</span>
+                                {album.year && <span className="text-muted-foreground flex-shrink-0">· {album.year}</span>}
+                              </div>
                             </div>
                             <Button
                               variant="ghost"
