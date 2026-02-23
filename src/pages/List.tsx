@@ -396,7 +396,7 @@ const List = () => {
                           <div 
                             key={album.id}
                             data-album-item
-                            className={`flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 border-b last:border-b-0 bg-background touch-none
+                            className={`flex items-center gap-2 sm:gap-3 p-2 sm:p-3 border-b last:border-b-0 bg-background touch-none
                               ${draggedIndex === index ? 'opacity-60 bg-muted' : ''}
                             `}
                             draggable
