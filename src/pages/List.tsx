@@ -412,7 +412,7 @@ const List = () => {
                               <img src={album.artwork_url} alt={album.album_title} className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 object-cover rounded-sm" />
                             )}
                             <div className="flex-1 min-w-0 overflow-hidden">
-                              <p className="text-[10px] sm:text-xs text-muted-foreground truncate">{album.artist_name}</p>
+                              <p className="text-xs sm:text-sm text-muted-foreground truncate">{album.artist_name}</p>
                               <div className="flex items-baseline gap-1.5 text-xs sm:text-sm">
                                 <span className="font-medium truncate min-w-0">{album.album_title}</span>
                                 {album.year && <span className="text-muted-foreground flex-shrink-0">· {album.year}</span>}
