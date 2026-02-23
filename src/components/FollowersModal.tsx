@@ -124,7 +124,7 @@ export function FollowersModal({
               {users.map((user) => (
                 <div 
                   key={user.id}
-                  className="flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 border-b last:border-b-0 bg-background"
+                  className="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 border-b last:border-b-0 bg-background"
                 >
                   <Avatar 
                     className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
