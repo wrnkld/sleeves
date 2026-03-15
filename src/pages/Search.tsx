@@ -85,25 +85,6 @@ const Search = () => {
         );
       }
 
-      const searchTerms = term.trim().split(/\s+/).filter(Boolean);
-      if (searchTerms.length > 0) {
-        const orConditions = searchTerms
-          .map(escapeLikePattern)
-          .flatMap(t => [`username.ilike.%${t}%`, `first_name.ilike.%${t}%`, `last_name.ilike.%${t}%`])
-          .join(',');
-
-        const { data: peopleData } = await supabase
-          .from("profiles")
-          .select("id, username, first_name, last_name, avatar_url")
-          .or(orConditions)
-          .order("username", { ascending: true })
-          .limit(20);
-
-        if (currentRequestId !== requestIdRef.current) return;
-        if (peopleData) setPeopleResults(peopleData);
-      } else {
-        setPeopleResults([]);
-      }
     } catch (error) {
       if (currentRequestId !== requestIdRef.current) return;
       console.error("Search error:", error);
