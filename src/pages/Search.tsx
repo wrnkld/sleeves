@@ -153,7 +153,7 @@ const Search = () => {
               <TabsTrigger value="albums">Albums</TabsTrigger>
               <TabsTrigger value="artists">Artists</TabsTrigger>
               <TabsTrigger value="lists">Lists</TabsTrigger>
-              <TabsTrigger value="people">People</TabsTrigger>
+              
             </TabsList>
           </div>
           <div className="hidden md:block" aria-hidden="true" />
