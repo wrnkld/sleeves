@@ -36,7 +36,7 @@ const Search = () => {
   const [albumResults, setAlbumResults] = useState<AlbumSearchResult[]>([]);
   const [artistResults, setArtistResults] = useState<ArtistSearchResult[]>([]);
   const [listResults, setListResults] = useState<ListResult[]>([]);
-  const [peopleResults, setPeopleResults] = useState<PersonResult[]>([]);
+  
   const [loading, setLoading] = useState(false);
   const { userId: currentUserId } = useAuth();
   const showSearchLoader = useStableLoading(loading);
