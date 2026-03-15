@@ -101,7 +101,7 @@ const Search = () => {
       setAlbumResults([]);
       setArtistResults([]);
       setListResults([]);
-      setPeopleResults([]);
+      
     }
   }, [query, performSearch]);
 
