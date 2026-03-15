@@ -171,9 +171,6 @@ const Search = () => {
             navigate(`/list/${list?.slug || listId}`);
           }} />
         </TabsContent>
-        <TabsContent value="people" className="mt-6">
-          <SearchPeopleTab loading={loading} showSearchLoader={showSearchLoader} peopleResults={peopleResults} currentUserId={currentUserId} />
-        </TabsContent>
       </Tabs>
     </div>
   );
