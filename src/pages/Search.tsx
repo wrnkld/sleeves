@@ -9,11 +9,11 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useStableLoading } from "@/hooks/useStableLoading";
-import { useAuth } from "@/contexts/AuthContext";
+
 import SearchAlbumsTab from "@/components/search/SearchAlbumsTab";
 import SearchArtistsTab from "@/components/search/SearchArtistsTab";
 import SearchListsTab from "@/components/search/SearchListsTab";
-import SearchPeopleTab from "@/components/search/SearchPeopleTab";
+
 
 interface ListResult {
   id: string;
@@ -24,13 +24,6 @@ interface ListResult {
   album_count?: number;
 }
 
-interface PersonResult {
-  id: string;
-  username: string;
-  first_name: string | null;
-  last_name: string | null;
-  avatar_url: string | null;
-}
 
 const escapeLikePattern = (str: string): string =>
   str.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
@@ -43,9 +36,9 @@ const Search = () => {
   const [albumResults, setAlbumResults] = useState<AlbumSearchResult[]>([]);
   const [artistResults, setArtistResults] = useState<ArtistSearchResult[]>([]);
   const [listResults, setListResults] = useState<ListResult[]>([]);
-  const [peopleResults, setPeopleResults] = useState<PersonResult[]>([]);
+  
   const [loading, setLoading] = useState(false);
-  const { userId: currentUserId } = useAuth();
+  
   const showSearchLoader = useStableLoading(loading);
   const query = searchParams.get("q") || "";
   const requestIdRef = useRef(0);
@@ -92,25 +85,6 @@ const Search = () => {
         );
       }
 
-      const searchTerms = term.trim().split(/\s+/).filter(Boolean);
-      if (searchTerms.length > 0) {
-        const orConditions = searchTerms
-          .map(escapeLikePattern)
-          .flatMap(t => [`username.ilike.%${t}%`, `first_name.ilike.%${t}%`, `last_name.ilike.%${t}%`])
-          .join(',');
-
-        const { data: peopleData } = await supabase
-          .from("profiles")
-          .select("id, username, first_name, last_name, avatar_url")
-          .or(orConditions)
-          .order("username", { ascending: true })
-          .limit(20);
-
-        if (currentRequestId !== requestIdRef.current) return;
-        if (peopleData) setPeopleResults(peopleData);
-      } else {
-        setPeopleResults([]);
-      }
     } catch (error) {
       if (currentRequestId !== requestIdRef.current) return;
       console.error("Search error:", error);
@@ -127,7 +101,7 @@ const Search = () => {
       setAlbumResults([]);
       setArtistResults([]);
       setListResults([]);
-      setPeopleResults([]);
+      
     }
   }, [query, performSearch]);
 
@@ -179,7 +153,7 @@ const Search = () => {
               <TabsTrigger value="albums">Albums</TabsTrigger>
               <TabsTrigger value="artists">Artists</TabsTrigger>
               <TabsTrigger value="lists">Lists</TabsTrigger>
-              <TabsTrigger value="people">People</TabsTrigger>
+              
             </TabsList>
           </div>
           <div className="hidden md:block" aria-hidden="true" />
@@ -196,9 +170,6 @@ const Search = () => {
             const list = listResults.find(l => l.id === listId);
             navigate(`/list/${list?.slug || listId}`);
           }} />
-        </TabsContent>
-        <TabsContent value="people" className="mt-6">
-          <SearchPeopleTab loading={loading} showSearchLoader={showSearchLoader} peopleResults={peopleResults} currentUserId={currentUserId} />
         </TabsContent>
       </Tabs>
     </div>
