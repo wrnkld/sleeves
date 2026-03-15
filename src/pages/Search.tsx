@@ -13,7 +13,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import SearchAlbumsTab from "@/components/search/SearchAlbumsTab";
 import SearchArtistsTab from "@/components/search/SearchArtistsTab";
 import SearchListsTab from "@/components/search/SearchListsTab";
-import SearchPeopleTab from "@/components/search/SearchPeopleTab";
+
 
 interface ListResult {
   id: string;
