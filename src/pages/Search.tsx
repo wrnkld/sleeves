@@ -9,7 +9,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useStableLoading } from "@/hooks/useStableLoading";
-import { useAuth } from "@/contexts/AuthContext";
+
 import SearchAlbumsTab from "@/components/search/SearchAlbumsTab";
 import SearchArtistsTab from "@/components/search/SearchArtistsTab";
 import SearchListsTab from "@/components/search/SearchListsTab";
