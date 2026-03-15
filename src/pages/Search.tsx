@@ -38,7 +38,7 @@ const Search = () => {
   const [listResults, setListResults] = useState<ListResult[]>([]);
   
   const [loading, setLoading] = useState(false);
-  const { userId: currentUserId } = useAuth();
+  
   const showSearchLoader = useStableLoading(loading);
   const query = searchParams.get("q") || "";
   const requestIdRef = useRef(0);
