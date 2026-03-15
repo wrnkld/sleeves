@@ -24,13 +24,6 @@ interface ListResult {
   album_count?: number;
 }
 
-interface PersonResult {
-  id: string;
-  username: string;
-  first_name: string | null;
-  last_name: string | null;
-  avatar_url: string | null;
-}
 
 const escapeLikePattern = (str: string): string =>
   str.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
