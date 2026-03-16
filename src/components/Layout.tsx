@@ -66,7 +66,7 @@ const Layout = ({ children }: LayoutProps) => {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-xl backdrop-saturate-150">
+      <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-xl backdrop-saturate-150 py-2">
         <div className="flex items-center justify-between h-[var(--header-height)] px-6 lg:px-12">
           {/* Left: Filters */}
           <div className="flex items-center">
