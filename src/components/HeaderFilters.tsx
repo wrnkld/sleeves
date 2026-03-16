@@ -15,9 +15,9 @@ const HeaderFilters = () => {
 
   const getIsActive = (filter: typeof filters[0]) => {
     if (filter.href === "/feed") {
-      // Feed is active when on /feed with no tab param or tab=currents
+      // Feed is active when on /feed regardless of tab param
       return location.pathname === "/feed" && 
-        (!location.search || location.search === "?tab=currents");
+        (!location.search || location.search !== "?tab=featured");
     }
     return currentPath === filter.href;
   };
