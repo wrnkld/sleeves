@@ -101,7 +101,7 @@ const Layout = ({ children }: LayoutProps) => {
 
       <OnboardingTour />
 
-      <main className="px-6 lg:px-12 py-6">{children ?? <Outlet />}</main>
+      <main className="px-6 lg:px-12 pt-4 pb-6">{children ?? <Outlet />}</main>
     </div>
   );
 };

@@ -294,7 +294,7 @@ const Feed = () => {
   return (
     <div>
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <div className="flex justify-center mb-6">
+        <div className="flex justify-center mb-4">
           <ProfileTabsList />
         </div>
 
