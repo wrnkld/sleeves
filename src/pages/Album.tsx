@@ -22,6 +22,7 @@ import EditorialNotes from "@/components/EditorialNotes";
 import AlbumActivityFeed from "@/components/AlbumActivityFeed";
 
 interface AlbumDetails {
+  artworkUrl?: string;
   editorialNotes?: string;
   recordLabel?: string | null;
   appleMusicUrl?: string | null;
