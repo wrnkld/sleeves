@@ -19,6 +19,7 @@ interface Album {
 }
 
 interface AlbumDetails {
+  artworkUrl?: string;
   editorialNotes?: string;
   recordLabel?: string | null;
   appleMusicUrl?: string | null;
