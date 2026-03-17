@@ -285,6 +285,7 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
       .then((details) => {
         if (!details || cancelled) return;
         const next: CachedAlbumDetails = {
+          artworkUrl: details.artworkUrl,
           editorialNotes: details.editorialNotes,
           recordLabel: details.recordLabel,
           appleMusicUrl: details.appleMusicUrl,

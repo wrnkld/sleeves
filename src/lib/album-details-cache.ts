@@ -11,6 +11,7 @@
  */
 
 export type CachedAlbumDetails = {
+  artworkUrl?: string;
   editorialNotes?: string;
   recordLabel?: string | null;
   appleMusicUrl?: string | null;
