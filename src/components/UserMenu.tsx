@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getAvatarColor } from "@/lib/avatar-utils";
 
 interface UserMenuProps {
   username: string;
@@ -8,15 +9,17 @@ interface UserMenuProps {
 }
 
 const UserMenu = ({ username, avatarUrl, email }: UserMenuProps) => {
+  const initial = username?.[0]?.toUpperCase() || email?.[0]?.toUpperCase() || "U";
+
   return (
-    <Link 
-      to={`/u/${username}`} 
+    <Link
+      to={`/u/${username}`}
       className="focus:outline-none hover:opacity-80 transition-opacity"
     >
       <Avatar className="w-8 h-8">
-        {avatarUrl && <AvatarImage src={avatarUrl} />}
-        <AvatarFallback className="text-xs">
-          {username?.[0]?.toUpperCase() || email?.[0]?.toUpperCase() || "U"}
+        {avatarUrl && <AvatarImage src={avatarUrl} alt={username} />}
+        <AvatarFallback className={`text-xs text-white ${getAvatarColor(username || email || "user")}`}>
+          {initial}
         </AvatarFallback>
       </Avatar>
     </Link>
