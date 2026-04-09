@@ -44,6 +44,7 @@ const EditProfileDialog = ({
   const [editedFirstName, setEditedFirstName] = useState(profile.first_name || "");
   const [editedLastName, setEditedLastName] = useState(profile.last_name || "");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [removeAvatar, setRemoveAvatar] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
@@ -54,6 +55,7 @@ const EditProfileDialog = ({
       setEditedFirstName(profile.first_name || "");
       setEditedLastName(profile.last_name || "");
       setAvatarFile(null);
+      setRemoveAvatar(false);
     }
     if (!nextOpen) {
       setShowDeleteConfirm(false);
@@ -82,9 +84,11 @@ const EditProfileDialog = ({
 
     setIsSaving(true);
     try {
-      let avatarUrl = profile.avatar_url;
+      let avatarUrl: string | null | undefined = profile.avatar_url;
 
-      if (avatarFile) {
+      if (removeAvatar) {
+        avatarUrl = null;
+      } else if (avatarFile) {
         const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
         if (!allowedTypes.includes(avatarFile.type)) {
           toast.error("Please upload a valid image file (JPEG, PNG, GIF, or WebP)");
@@ -214,13 +218,34 @@ const EditProfileDialog = ({
 
               <div>
                 <Label htmlFor="avatar">Avatar</Label>
-                <Input
-                  id="avatar"
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}
-                  className="mt-2"
-                />
+                {removeAvatar ? (
+                  <div className="mt-2 flex items-center gap-2">
+                    <span className="text-sm text-muted-foreground">Avatar will be removed on save</span>
+                    <Button type="button" variant="outline" size="sm" onClick={() => setRemoveAvatar(false)}>
+                      Undo
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="mt-2 flex items-center gap-2">
+                    <Input
+                      id="avatar"
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}
+                      className="flex-1"
+                    />
+                    {(profile.avatar_url || avatarFile) && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => { setRemoveAvatar(true); setAvatarFile(null); }}
+                      >
+                        Remove
+                      </Button>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div>
