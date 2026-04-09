@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,6 +14,8 @@ interface AuthContextValue {
   avatarUrl: string;
   /** True while the initial session check is still in progress. */
   isLoading: boolean;
+  /** Re-fetch profile data (username, avatar) from the database. */
+  refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue>({
@@ -22,6 +24,7 @@ const AuthContext = createContext<AuthContextValue>({
   username: "",
   avatarUrl: "",
   isLoading: true,
+  refreshProfile: async () => {},
 });
 
 /**
@@ -106,6 +109,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const refreshProfile = useCallback(async () => {
+    if (user?.id) await loadProfile(user.id);
+  }, [user?.id]);
+
   const value = useMemo(
     () => ({
       user,
@@ -113,8 +120,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       username,
       avatarUrl,
       isLoading,
+      refreshProfile,
     }),
-    [user, username, avatarUrl, isLoading]
+    [user, username, avatarUrl, isLoading, refreshProfile]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
