@@ -230,16 +230,19 @@ const EditProfileDialog = ({
                     }}
                     className="flex-1"
                   />
-                  {(profile.avatar_url || avatarFile) && !removeAvatar && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="text-muted-foreground hover:text-destructive shrink-0"
-                      onClick={() => { setRemoveAvatar(true); setAvatarFile(null); }}
-                    >
-                      Remove
-                    </Button>
+                  {(profile.avatar_url || avatarFile) && (
+                    removeAvatar ? (
+                      <span className="text-sm text-muted-foreground shrink-0 px-3">Removed</span>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => { setRemoveAvatar(true); setAvatarFile(null); }}
+                      >
+                        Remove
+                      </Button>
+                    )
                   )}
                 </div>
               </div>
