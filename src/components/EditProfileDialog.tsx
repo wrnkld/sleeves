@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTheme } from "next-themes";
+import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { usernameSchema, profileNameSchema, validateInput, isValidationError } from "@/lib/validation";
 import { cn } from "@/lib/utils";
@@ -39,6 +40,7 @@ const EditProfileDialog = ({
   onDeleteAccount,
   isDeleting,
 }: EditProfileDialogProps) => {
+  const { refreshProfile } = useAuth();
   const { theme, setTheme } = useTheme();
   const [editedUsername, setEditedUsername] = useState(profile.username);
   const [editedFirstName, setEditedFirstName] = useState(profile.first_name || "");
@@ -145,6 +147,7 @@ const EditProfileDialog = ({
         avatar_url: avatarUrl,
       });
 
+      await refreshProfile();
       toast.success("Profile updated");
       onOpenChange(false);
     } catch (error) {
