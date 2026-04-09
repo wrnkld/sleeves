@@ -84,7 +84,7 @@ const EditProfileDialog = ({
 
     setIsSaving(true);
     try {
-      let avatarUrl = profile.avatar_url;
+      let avatarUrl: string | null | undefined = profile.avatar_url;
 
       if (removeAvatar) {
         avatarUrl = null;
