@@ -91,9 +91,10 @@ const Layout = ({ children }: LayoutProps) => {
           {/* Right: User Menu */}
           <div id="onboarding-avatar" className="flex items-center">
             <UserMenu
-              username={username} 
-              avatarUrl={avatarUrl} 
-              email={user?.email} 
+              username={username}
+              avatarUrl={avatarUrl}
+              email={user?.email}
+              userId={user.id}
             />
           </div>
         </div>
