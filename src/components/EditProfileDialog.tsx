@@ -218,34 +218,30 @@ const EditProfileDialog = ({
 
               <div>
                 <Label htmlFor="avatar">Avatar</Label>
-                {removeAvatar ? (
-                  <div className="mt-2 flex items-center gap-2">
-                    <span className="text-sm text-muted-foreground">Avatar will be removed on save</span>
-                    <Button type="button" variant="outline" size="sm" onClick={() => setRemoveAvatar(false)}>
-                      Undo
+                <div className="mt-2 flex items-center gap-2">
+                  <Input
+                    id="avatar"
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] || null;
+                      setAvatarFile(file);
+                      if (file) setRemoveAvatar(false);
+                    }}
+                    className="flex-1"
+                  />
+                  {(profile.avatar_url || avatarFile) && !removeAvatar && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="text-muted-foreground hover:text-destructive shrink-0"
+                      onClick={() => { setRemoveAvatar(true); setAvatarFile(null); }}
+                    >
+                      Remove
                     </Button>
-                  </div>
-                ) : (
-                  <div className="mt-2 flex items-center gap-2">
-                    <Input
-                      id="avatar"
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}
-                      className="flex-1"
-                    />
-                    {(profile.avatar_url || avatarFile) && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => { setRemoveAvatar(true); setAvatarFile(null); }}
-                      >
-                        Remove
-                      </Button>
-                    )}
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
 
               <div>
