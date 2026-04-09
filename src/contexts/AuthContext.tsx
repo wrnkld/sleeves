@@ -14,6 +14,8 @@ interface AuthContextValue {
   avatarUrl: string;
   /** True while the initial session check is still in progress. */
   isLoading: boolean;
+  /** Re-fetch profile data (username, avatar) from the database. */
+  refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue>({
@@ -22,6 +24,7 @@ const AuthContext = createContext<AuthContextValue>({
   username: "",
   avatarUrl: "",
   isLoading: true,
+  refreshProfile: async () => {},
 });
 
 /**
