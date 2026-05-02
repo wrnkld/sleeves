@@ -195,16 +195,36 @@ const Feed = () => {
 
       const raw = await fetchByTypes(followingIds, types, cursor);
 
+      let appendedCount = 0;
       if (activeTab === "lists") {
         const combined = dedupeListActivities([...items, ...raw]);
         const newOnly = combined.slice(items.length);
+        appendedCount = newOnly.length;
         await enrichLists(newOnly);
-        setLists(prev => [...prev, ...newOnly]);
+        // Stamp created_at onto deduped items so cursor still advances even if
+        // all new rows collapsed into existing list entries.
+        if (appendedCount === 0 && raw.length > 0) {
+          setLists(prev => {
+            if (prev.length === 0) return prev;
+            const last = { ...prev[prev.length - 1], created_at: raw[raw.length - 1].created_at };
+            return [...prev.slice(0, -1), last];
+          });
+        } else {
+          setLists(prev => [...prev, ...newOnly]);
+        }
       } else {
         const combined = dedupeAlbumActivities([...items, ...raw]);
         const newOnly = combined.slice(items.length);
-        if (activeTab === "currents") setCurrents(prev => [...prev, ...newOnly]);
-        else setFavorites(prev => [...prev, ...newOnly]);
+        appendedCount = newOnly.length;
+        const updater = (prev: Activity[]) => {
+          if (appendedCount === 0 && raw.length > 0 && prev.length > 0) {
+            const last = { ...prev[prev.length - 1], created_at: raw[raw.length - 1].created_at };
+            return [...prev.slice(0, -1), last];
+          }
+          return [...prev, ...newOnly];
+        };
+        if (activeTab === "currents") setCurrents(updater);
+        else setFavorites(updater);
       }
 
       setHasMoreByTab(prev => ({ ...prev, [activeTab]: raw.length === PAGE_SIZE }));
