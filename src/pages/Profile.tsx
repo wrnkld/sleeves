@@ -1,5 +1,5 @@
 import { GRID_CLASSES } from "@/lib/grid-classes";
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -63,7 +63,7 @@ interface Review {
 
 const Profile = () => {
   const { username } = useParams();
-  const navigate = useNavigate();
+  
   const [searchParams, setSearchParams] = useSearchParams();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [favorites, setFavorites] = useState<Album[]>([]);
