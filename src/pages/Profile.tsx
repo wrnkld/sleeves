@@ -1,5 +1,5 @@
 import { GRID_CLASSES } from "@/lib/grid-classes";
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -11,7 +11,7 @@ import CreateListDialog from "@/components/CreateListDialog";
 import { ReviewDetailSheet } from "@/components/ReviewDetailSheet";
 import { FollowersModal } from "@/components/FollowersModal";
 import ProfileHeader from "@/components/ProfileHeader";
-import EditProfileDialog from "@/components/EditProfileDialog";
+
 import EditReviewDialog from "@/components/EditReviewDialog";
 import FullScreenLoader from "@/components/FullScreenLoader";
 import { useStableLoading } from "@/hooks/useStableLoading";
@@ -63,7 +63,7 @@ interface Review {
 
 const Profile = () => {
   const { username } = useParams();
-  const navigate = useNavigate();
+  
   const [searchParams, setSearchParams] = useSearchParams();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [favorites, setFavorites] = useState<Album[]>([]);
@@ -78,8 +78,6 @@ const Profile = () => {
   const [createListOpen, setCreateListOpen] = useState(false);
   const [selectedReview, setSelectedReview] = useState<Review | null>(null);
   const [reviewDetailOpen, setReviewDetailOpen] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [editSheetOpen, setEditSheetOpen] = useState(false);
   const [followersModalOpen, setFollowersModalOpen] = useState(false);
   const [followersModalType, setFollowersModalType] = useState<"followers" | "following">("followers");
   const [editReviewOpen, setEditReviewOpen] = useState(false);
@@ -254,38 +252,6 @@ const Profile = () => {
     return () => { supabase.removeChannel(channel); };
   }, [profile?.id, reloadLists]);
 
-  const handleSignOut = async () => {
-    localStorage.removeItem("sleeves-onboarding-complete");
-    await supabase.auth.signOut();
-    navigate("/");
-  };
-
-  const handleDeleteAccount = async () => {
-    if (!currentUserId || currentUserId !== profile?.id) return;
-    setIsDeleting(true);
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) throw new Error("No session");
-      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/delete-user`, {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
-      });
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || 'Failed to delete account');
-      }
-      localStorage.removeItem("sleeves-onboarding-complete");
-      await supabase.auth.signOut();
-      toast.success("Account deleted");
-      navigate("/");
-    } catch (error) {
-      console.error("Error deleting account:", error);
-      toast.error(error instanceof Error ? error.message : "Failed to delete account");
-    } finally {
-      setIsDeleting(false);
-    }
-  };
-
   if (loading) {
     return showLoader ? <FullScreenLoader /> : <div className="py-4" aria-busy="true" />;
   }
@@ -307,8 +273,6 @@ const Profile = () => {
           followerCount={followerCount}
           followingCount={followingCount}
           isFollowing={isFollowing}
-          onEditProfile={() => setEditSheetOpen(true)}
-          onSignOut={handleSignOut}
           onFollowersClick={() => { setFollowersModalType("followers"); setFollowersModalOpen(true); }}
           onFollowingClick={() => { setFollowersModalType("following"); setFollowersModalOpen(true); }}
           onFollowChange={refetchFollowState}
@@ -374,17 +338,6 @@ const Profile = () => {
           />
         )}
 
-        {currentUserId === profile.id && (
-          <EditProfileDialog
-            open={editSheetOpen}
-            onOpenChange={setEditSheetOpen}
-            profile={profile}
-            currentUserId={currentUserId}
-            onProfileUpdated={(updated) => setProfile(updated)}
-            onDeleteAccount={handleDeleteAccount}
-            isDeleting={isDeleting}
-          />
-        )}
 
         <FollowersModal
           open={followersModalOpen}
