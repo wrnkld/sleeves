@@ -96,6 +96,15 @@ const Search = () => {
         );
       }
 
+      const { data: peopleData } = await supabase
+        .from("profiles")
+        .select("id, username, first_name, last_name, avatar_url")
+        .or(`username.ilike.%${escapedTerm}%,first_name.ilike.%${escapedTerm}%,last_name.ilike.%${escapedTerm}%`)
+        .limit(40);
+
+      if (currentRequestId !== requestIdRef.current) return;
+      setPeopleResults(peopleData || []);
+
     } catch (error) {
       if (currentRequestId !== requestIdRef.current) return;
       console.error("Search error:", error);
@@ -112,7 +121,7 @@ const Search = () => {
       setAlbumResults([]);
       setArtistResults([]);
       setListResults([]);
-      
+      setPeopleResults([]);
     }
   }, [query, performSearch]);
 
@@ -164,7 +173,7 @@ const Search = () => {
               <TabsTrigger value="albums">Albums</TabsTrigger>
               <TabsTrigger value="artists">Artists</TabsTrigger>
               <TabsTrigger value="lists">Lists</TabsTrigger>
-              
+              <TabsTrigger value="people">People</TabsTrigger>
             </TabsList>
           </div>
           <div className="hidden md:block" aria-hidden="true" />
@@ -181,6 +190,9 @@ const Search = () => {
             const list = listResults.find(l => l.id === listId);
             navigate(`/list/${list?.slug || listId}`);
           }} />
+        </TabsContent>
+        <TabsContent value="people" className="mt-6">
+          <SearchPeopleTab loading={loading} showSearchLoader={showSearchLoader} peopleResults={peopleResults} currentUserId={userId} />
         </TabsContent>
       </Tabs>
     </div>
