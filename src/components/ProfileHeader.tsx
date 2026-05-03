@@ -1,4 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import ProfileTabsList from "@/components/ProfileTabsList";
 import FollowButton from "@/components/FollowButton";
 import { getAvatarColor } from "@/lib/avatar-utils";
