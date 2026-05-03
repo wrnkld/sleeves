@@ -104,9 +104,9 @@ export default function SearchPeopleTab({ loading, showSearchLoader, peopleResul
                   disabled={isLoading}
                   variant="outline"
                   size="sm"
-                  className={isFollowing ? "bg-accent text-primary" : ""}
+                  className="border-border"
                 >
-                  {isFollowing ? "Following" : "Follow"}
+                  {isFollowing ? "Unfollow" : "Follow"}
                 </Button>
               )}
             </Link>
