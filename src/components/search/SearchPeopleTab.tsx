@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { getAvatarColor } from "@/lib/avatar-utils";
+import { GRID_CLASSES } from "@/lib/grid-classes";
 import FullScreenLoader from "@/components/FullScreenLoader";
 
 interface PersonResult {
@@ -23,6 +24,7 @@ interface Props {
 }
 
 export default function SearchPeopleTab({ loading, showSearchLoader, peopleResults, currentUserId }: Props) {
+  const navigate = useNavigate();
   const [followingMap, setFollowingMap] = useState<Map<string, boolean>>(new Map());
   const [loadingMap, setLoadingMap] = useState<Map<string, boolean>>(new Map());
 
@@ -75,44 +77,62 @@ export default function SearchPeopleTab({ loading, showSearchLoader, peopleResul
   }
 
   return (
-    <ul className="divide-y divide-border border-y border-border">
-      {peopleResults.map((person) => {
+    <div className={GRID_CLASSES}>
+      {peopleResults.map((person, index) => {
         const realName = [person.first_name, person.last_name].filter(Boolean).join(" ");
         const isFollowing = followingMap.get(person.id) || false;
         const isLoading = loadingMap.get(person.id) || false;
         const showFollow = currentUserId && currentUserId !== person.id;
 
+        const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+          if (e.metaKey || e.ctrlKey) return;
+          e.preventDefault();
+          navigate(`/u/${person.username}`);
+        };
+
         return (
-          <li key={person.id}>
-            <Link
-              to={`/u/${person.username}`}
-              className="flex items-center gap-3 py-3 hover:bg-hover-overlay transition-colors px-2 -mx-2"
+          <div
+            key={person.id}
+            className="opacity-0 animate-fade-in-up"
+            style={{ animationDelay: `${index * 50}ms` }}
+          >
+            <a
+              href={`/u/${person.username}`}
+              onClick={handleClick}
+              className="block group"
             >
-              <Avatar className="w-8 h-8 flex-shrink-0">
-                <AvatarImage src={person.avatar_url || undefined} alt="" />
-                <AvatarFallback className={`text-xs text-white ${getAvatarColor(person.id)}`}>
-                  {person.username[0]?.toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <div className="min-w-0 flex-1">
-                {realName && <p className="text-sm font-medium truncate">{realName}</p>}
-                <p className="text-sm text-muted-foreground truncate">@{person.username}</p>
+              <div className="aspect-square bg-tile-surface p-12 sm:p-14 md:p-16 lg:p-[4.5rem] transition-all duration-300 group-hover:bg-accent">
+                <div className="aspect-square w-full shadow-lg shadow-black/10 dark:shadow-black/25">
+                  <Avatar className="w-full h-full rounded-none">
+                    <AvatarImage src={person.avatar_url || undefined} alt="" className="object-cover" />
+                    <AvatarFallback className={`w-full h-full rounded-none text-4xl text-white ${getAvatarColor(person.id)}`}>
+                      {person.username[0]?.toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                </div>
               </div>
-              {showFollow && (
-                <Button
-                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleFollow(person.id); }}
-                  disabled={isLoading}
-                  variant="outline"
-                  size="sm"
-                  className="border-border"
-                >
-                  {isFollowing ? "Unfollow" : "Follow"}
-                </Button>
-              )}
-            </Link>
-          </li>
+
+              <div className="pt-3 pb-4 px-1 flex items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  {realName && <p className="text-sm font-medium truncate">{realName}</p>}
+                  <p className="text-sm text-muted-foreground truncate">@{person.username}</p>
+                </div>
+                {showFollow && (
+                  <Button
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleFollow(person.id); }}
+                    disabled={isLoading}
+                    variant="outline"
+                    size="sm"
+                    className="border-border flex-shrink-0"
+                  >
+                    {isFollowing ? "Unfollow" : "Follow"}
+                  </Button>
+                )}
+              </div>
+            </a>
+          </div>
         );
       })}
-    </ul>
+    </div>
   );
 }
