@@ -1,9 +1,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import ProfileTabsList from "@/components/ProfileTabsList";
 import FollowButton from "@/components/FollowButton";
-import { SlidersHorizontal } from "lucide-react";
 import { getAvatarColor } from "@/lib/avatar-utils";
 
 interface Profile {
@@ -21,8 +18,6 @@ interface ProfileHeaderProps {
   followerCount: number;
   followingCount: number;
   isFollowing: boolean;
-  onEditProfile: () => void;
-  onSignOut: () => void;
   onFollowersClick: () => void;
   onFollowingClick: () => void;
   onFollowChange: () => void;
@@ -34,8 +29,6 @@ const ProfileHeader = ({
   followerCount,
   followingCount,
   isFollowing,
-  onEditProfile,
-  onSignOut,
   onFollowersClick,
   onFollowingClick,
   onFollowChange,
@@ -95,22 +88,7 @@ const ProfileHeader = ({
 
           {/* Action buttons (right side on desktop) */}
           <div className="mt-4 lg:mt-0 flex flex-col items-center lg:items-end gap-4 lg:justify-self-end lg:self-start">
-            {currentUserId === profile.id ? (
-              <div className="flex gap-2">
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button variant="outline" size="icon" onClick={onEditProfile}>
-                        <SlidersHorizontal className="w-4 h-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>Edit profile</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              </div>
-            ) : currentUserId && (
+            {currentUserId && currentUserId !== profile.id && (
               <FollowButton
                 profileUserId={profile.id}
                 currentUserId={currentUserId}
