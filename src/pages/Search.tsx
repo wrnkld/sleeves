@@ -96,14 +96,44 @@ const Search = () => {
         );
       }
 
-      const { data: peopleData } = await supabase
+      // 1. Direct profile name matches
+      const { data: directProfiles } = await supabase
         .from("profiles")
         .select("id, username, first_name, last_name, avatar_url")
         .or(`username.ilike.%${escapedTerm}%,first_name.ilike.%${escapedTerm}%,last_name.ilike.%${escapedTerm}%`)
         .limit(40);
 
+      // 2. People who have activity on matching albums (artist or album title match)
+      const { data: matchingAlbums } = await supabase
+        .from("albums")
+        .select("id")
+        .or(`artist_name.ilike.%${escapedTerm}%,album_title.ilike.%${escapedTerm}%`)
+        .limit(50);
+
+      const albumIds = (matchingAlbums || []).map(a => a.id);
+      let activityProfiles: PersonResult[] = [];
+      if (albumIds.length > 0) {
+        const { data: actUsers } = await supabase
+          .from("activities")
+          .select("user_id")
+          .in("album_id", albumIds)
+          .limit(200);
+        const uniqueUserIds = Array.from(new Set((actUsers || []).map(a => a.user_id)));
+        if (uniqueUserIds.length > 0) {
+          const { data } = await supabase
+            .from("profiles")
+            .select("id, username, first_name, last_name, avatar_url")
+            .in("id", uniqueUserIds)
+            .limit(40);
+          activityProfiles = data || [];
+        }
+      }
+
       if (currentRequestId !== requestIdRef.current) return;
-      setPeopleResults(peopleData || []);
+      const merged = new Map<string, PersonResult>();
+      (directProfiles || []).forEach(p => merged.set(p.id, p));
+      activityProfiles.forEach(p => { if (!merged.has(p.id)) merged.set(p.id, p); });
+      setPeopleResults(Array.from(merged.values()));
 
     } catch (error) {
       if (currentRequestId !== requestIdRef.current) return;
