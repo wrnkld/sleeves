@@ -96,7 +96,7 @@ export default function SearchPeopleTab({ loading, showSearchLoader, peopleResul
               </Avatar>
               <div className="min-w-0 flex-1">
                 {realName && <p className="text-sm font-medium truncate">{realName}</p>}
-                <p className="text-xs text-muted-foreground truncate">@{person.username}</p>
+                <p className="text-sm text-muted-foreground truncate">@{person.username}</p>
               </div>
               {showFollow && (
                 <Button
