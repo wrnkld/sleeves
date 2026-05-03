@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import ProfileTabsList from "@/components/ProfileTabsList";
 import FollowButton from "@/components/FollowButton";
-import { SlidersHorizontal, LogOut } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { getAvatarColor } from "@/lib/avatar-utils";
 
 interface Profile {
