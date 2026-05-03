@@ -96,14 +96,44 @@ const Search = () => {
         );
       }
 
-      const { data: peopleData } = await supabase
+      // 1. Direct profile name matches
+      const { data: directProfiles } = await supabase
         .from("profiles")
         .select("id, username, first_name, last_name, avatar_url")
         .or(`username.ilike.%${escapedTerm}%,first_name.ilike.%${escapedTerm}%,last_name.ilike.%${escapedTerm}%`)
         .limit(40);
 
+      // 2. People who have activity on matching albums (artist or album title match)
+      const { data: matchingAlbums } = await supabase
+        .from("albums")
+        .select("id")
+        .or(`artist_name.ilike.%${escapedTerm}%,album_title.ilike.%${escapedTerm}%`)
+        .limit(50);
+
+      const albumIds = (matchingAlbums || []).map(a => a.id);
+      let activityProfiles: PersonResult[] = [];
+      if (albumIds.length > 0) {
+        const { data: actUsers } = await supabase
+          .from("activities")
+          .select("user_id")
+          .in("album_id", albumIds)
+          .limit(200);
+        const uniqueUserIds = Array.from(new Set((actUsers || []).map(a => a.user_id)));
+        if (uniqueUserIds.length > 0) {
+          const { data } = await supabase
+            .from("profiles")
+            .select("id, username, first_name, last_name, avatar_url")
+            .in("id", uniqueUserIds)
+            .limit(40);
+          activityProfiles = data || [];
+        }
+      }
+
       if (currentRequestId !== requestIdRef.current) return;
-      setPeopleResults(peopleData || []);
+      const merged = new Map<string, PersonResult>();
+      (directProfiles || []).forEach(p => merged.set(p.id, p));
+      activityProfiles.forEach(p => { if (!merged.has(p.id)) merged.set(p.id, p); });
+      setPeopleResults(Array.from(merged.values()));
 
     } catch (error) {
       if (currentRequestId !== requestIdRef.current) return;
@@ -154,7 +184,7 @@ const Search = () => {
 
   if (!query.trim()) {
     return (
-      <div className="py-6">
+      <div>
         <h1 className="text-2xl font-bold mb-6">Search</h1>
         <div className="text-center text-muted-foreground py-8">Search for albums you love</div>
       </div>
@@ -162,11 +192,11 @@ const Search = () => {
   }
 
   return (
-    <div className="py-6">
+    <div>
       <Tabs value={currentTab} onValueChange={(value) => {
         setSearchParams(prev => { const next = new URLSearchParams(prev); next.set("tab", value); return next; });
       }}>
-        <div className="mb-6 flex flex-col items-center gap-4 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
+        <div className="mb-4 flex flex-col items-center gap-4 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
           <h1 className="text-2xl font-bold text-center md:text-left">Results for "{query}"</h1>
           <div className="md:justify-self-center">
             <TabsList>
@@ -179,19 +209,19 @@ const Search = () => {
           <div className="hidden md:block" aria-hidden="true" />
         </div>
 
-        <TabsContent value="albums" className="mt-6">
+        <TabsContent value="albums">
           <SearchAlbumsTab loading={loading} showSearchLoader={showSearchLoader} albumResults={albumResults} />
         </TabsContent>
-        <TabsContent value="artists" className="mt-6">
+        <TabsContent value="artists">
           <SearchArtistsTab loading={loading} showSearchLoader={showSearchLoader} artistResults={artistResults} onArtistClick={handleArtistClick} />
         </TabsContent>
-        <TabsContent value="lists" className="mt-6">
+        <TabsContent value="lists">
           <SearchListsTab loading={loading} showSearchLoader={showSearchLoader} listResults={listResults} onListClick={(listId, e) => {
             const list = listResults.find(l => l.id === listId);
             navigate(`/list/${list?.slug || listId}`);
           }} />
         </TabsContent>
-        <TabsContent value="people" className="mt-6">
+        <TabsContent value="people">
           <SearchPeopleTab loading={loading} showSearchLoader={showSearchLoader} peopleResults={peopleResults} currentUserId={userId} />
         </TabsContent>
       </Tabs>
