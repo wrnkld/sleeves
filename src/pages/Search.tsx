@@ -13,7 +13,16 @@ import { useStableLoading } from "@/hooks/useStableLoading";
 import SearchAlbumsTab from "@/components/search/SearchAlbumsTab";
 import SearchArtistsTab from "@/components/search/SearchArtistsTab";
 import SearchListsTab from "@/components/search/SearchListsTab";
+import SearchPeopleTab from "@/components/search/SearchPeopleTab";
+import { useAuth } from "@/contexts/AuthContext";
 
+interface PersonResult {
+  id: string;
+  username: string;
+  first_name: string | null;
+  last_name: string | null;
+  avatar_url: string | null;
+}
 
 interface ListResult {
   id: string;
@@ -33,9 +42,11 @@ const Search = () => {
   const navigate = useNavigate();
   const currentTab = searchParams.get("tab") || "albums";
 
+  const { userId } = useAuth();
   const [albumResults, setAlbumResults] = useState<AlbumSearchResult[]>([]);
   const [artistResults, setArtistResults] = useState<ArtistSearchResult[]>([]);
   const [listResults, setListResults] = useState<ListResult[]>([]);
+  const [peopleResults, setPeopleResults] = useState<PersonResult[]>([]);
   
   const [loading, setLoading] = useState(false);
   
