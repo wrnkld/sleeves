@@ -307,8 +307,6 @@ const Profile = () => {
           followerCount={followerCount}
           followingCount={followingCount}
           isFollowing={isFollowing}
-          onEditProfile={() => setEditSheetOpen(true)}
-          onSignOut={handleSignOut}
           onFollowersClick={() => { setFollowersModalType("followers"); setFollowersModalOpen(true); }}
           onFollowingClick={() => { setFollowersModalType("following"); setFollowersModalOpen(true); }}
           onFollowChange={refetchFollowState}
