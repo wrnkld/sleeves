@@ -267,6 +267,17 @@ const Landing = () => {
           <div className="flex flex-col items-center text-center">
             <div className="relative mb-6">
               <div className="absolute -inset-2 bg-primary/10 blur-xl rounded-full opacity-60" aria-hidden="true" />
+              {/* Vinyl record peeking out */}
+              <div
+                className="absolute inset-0 flex items-center justify-center pointer-events-none animate-record-peek origin-center"
+                aria-hidden="true"
+              >
+                <div className="w-[88%] h-[88%] rounded-full bg-zinc-900 shadow-md ring-1 ring-black/30 flex items-center justify-center">
+                  <div className="w-[78%] h-[78%] rounded-full border border-white/10" />
+                  <div className="absolute w-[28%] h-[28%] rounded-full bg-primary/90" />
+                  <div className="absolute w-[6%] h-[6%] rounded-full bg-zinc-900" />
+                </div>
+              </div>
               <img
                 src={logoSvg}
                 alt="Sleeves"
