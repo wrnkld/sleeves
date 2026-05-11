@@ -274,7 +274,7 @@ const Landing = () => {
               />
             </div>
             <h1 className="text-3xl font-bold tracking-tight mb-2">Sleeves</h1>
-            <p className="text-[15px] text-muted-foreground leading-snug max-w-[280px]">
+            <p className="text-sm text-muted-foreground leading-snug max-w-[280px]">
               {showCheckEmail
                 ? "Check your email to confirm your account."
                 : showForgotPassword
