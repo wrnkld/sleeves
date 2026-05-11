@@ -111,6 +111,19 @@ export default {
             transform: "translateY(0)",
           },
         },
+        "record-peek": {
+          "0%": {
+            transform: "translateX(0) rotate(0deg)",
+            opacity: "0",
+          },
+          "60%": {
+            opacity: "1",
+          },
+          "100%": {
+            transform: "translateX(38%) rotate(60deg)",
+            opacity: "1",
+          },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -118,6 +131,7 @@ export default {
         "pan": "pan 60s linear infinite",
         "spin-slow": "spin-slow 2s linear infinite",
         "fade-in-up": "fade-in-up 0.35s ease-out forwards",
+        "record-peek": "record-peek 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards",
       },
     },
   },
