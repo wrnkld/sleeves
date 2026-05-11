@@ -179,7 +179,7 @@ const ResetPassword = () => {
             />
             <div className="min-w-0 flex flex-col justify-center">
               <h1 className="text-xl font-bold tracking-tight leading-tight">Reset password</h1>
-              <p className="text-sm text-muted-foreground leading-tight mt-1">Enter your new password below.</p>
+              <p className="text-[13px] text-muted-foreground leading-tight mt-1 whitespace-nowrap">Enter your new password below.</p>
             </div>
           </div>
           
