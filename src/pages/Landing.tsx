@@ -264,9 +264,9 @@ const Landing = () => {
       {/* Center content box */}
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="bg-background border border-border rounded-md p-8 md:p-12 space-y-6 w-full max-w-[26rem] mx-4">
-          <div className="space-y-1 text-center">
-            <img src={logoSvg} alt="Sleeves" className="w-8 h-8 mx-auto rounded-[4px]" />
-            <h1 className="text-lg font-medium">Sleeves</h1>
+          <div className="text-center">
+            <img src={logoSvg} alt="Sleeves" className="w-8 h-8 mx-auto rounded-[4px] mb-4" />
+            <h1 className="text-lg font-medium mb-2">Sleeves</h1>
             <p className="text-sm text-muted-foreground">
               {showCheckEmail
                 ? "Check your email to confirm your account."
