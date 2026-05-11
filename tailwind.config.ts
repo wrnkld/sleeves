@@ -112,15 +112,18 @@ export default {
           },
         },
         "record-peek": {
-          "0%": {
+          "0%, 100%": {
             transform: "translateX(0) rotate(0deg)",
             opacity: "0",
           },
-          "60%": {
+          "20%": {
             opacity: "1",
           },
-          "100%": {
+          "50%": {
             transform: "translateX(38%) rotate(60deg)",
+            opacity: "1",
+          },
+          "80%": {
             opacity: "1",
           },
         },
