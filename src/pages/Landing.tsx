@@ -272,7 +272,7 @@ const Landing = () => {
             />
             <div className="min-w-0 flex flex-col justify-center">
               <h1 className="text-xl font-bold tracking-tight leading-tight">Sleeves</h1>
-              <p className="text-sm text-muted-foreground leading-tight mt-1">
+              <p className="text-[13px] text-muted-foreground leading-tight mt-1 whitespace-nowrap">
                 {showCheckEmail
                   ? "Check your email to confirm your account."
                   : showForgotPassword
