@@ -264,16 +264,24 @@ const Landing = () => {
       {/* Center content box */}
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="bg-background border border-border rounded-md p-8 md:p-12 space-y-6 w-full max-w-[26rem] mx-4">
-          <div className="text-center">
-            <img src={logoSvg} alt="Sleeves" className="w-8 h-8 mx-auto rounded-[4px] mb-4" />
-            <h1 className="text-lg font-medium mb-2">Sleeves</h1>
-            <p className="text-sm text-muted-foreground">
+          <div className="flex flex-col items-center text-center">
+            <div className="relative mb-6">
+              <div className="absolute -inset-2 bg-primary/10 blur-xl rounded-full opacity-60" aria-hidden="true" />
+              <img
+                src={logoSvg}
+                alt="Sleeves"
+                className="relative w-16 h-16 rounded-2xl shadow-[0_8px_24px_-6px_hsl(var(--foreground)/0.18)] ring-1 ring-border/40"
+              />
+            </div>
+            <h1 className="text-3xl font-bold tracking-tight mb-2">Sleeves</h1>
+            <p className="text-[15px] text-muted-foreground leading-snug max-w-[280px]">
               {showCheckEmail
                 ? "Check your email to confirm your account."
-                : showForgotPassword 
-                  ? "Enter your email to receive a reset link." 
+                : showForgotPassword
+                  ? "Enter your email to receive a reset link."
                   : "Track albums, make lists, and follow friends."}
             </p>
+            <div className="w-10 h-px bg-border rounded-full mt-7" aria-hidden="true" />
           </div>
           
           {!showCheckEmail && !showForgotPassword && (
