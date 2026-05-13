@@ -288,7 +288,7 @@ const Landing = () => {
                 className="relative w-14 h-14 rounded-2xl shadow-[0_8px_24px_-6px_hsl(var(--foreground)/0.18)] ring-1 ring-border/40"
               />
             </div>
-            <h1 className="text-2xl font-bold tracking-tight mb-2">Sleeves</h1>
+            <h1 className="text-2xl font-semibold tracking-tight mb-2">Sleeves</h1>
             <p className="text-sm text-muted-foreground leading-snug">
               {showCheckEmail
                 ? "Check your email to confirm your account."
