@@ -194,7 +194,7 @@ const ResetPassword = () => {
                 className="relative w-14 h-14 rounded-2xl shadow-[0_8px_24px_-6px_hsl(var(--foreground)/0.18)] ring-1 ring-border/40"
               />
             </div>
-            <h1 className="text-2xl font-bold tracking-tight mb-2">Reset password</h1>
+            <h1 className="text-2xl font-semibold tracking-tight mb-2">Reset password</h1>
             <p className="text-sm text-muted-foreground leading-snug">Enter your new password below.</p>
             <div className="w-10 h-px bg-border rounded-full mt-7" aria-hidden="true" />
           </div>
