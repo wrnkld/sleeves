@@ -296,7 +296,6 @@ const Landing = () => {
                   ? "Enter your email to receive a reset link."
                   : "Track albums, make lists, and follow friends."}
             </p>
-            <div className="w-10 h-px bg-border rounded-full mt-7" aria-hidden="true" />
           </div>
           
           {!showCheckEmail && !showForgotPassword && (
