@@ -9,7 +9,6 @@ import { CircleAlert, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useTheme } from "next-themes";
 import FullScreenLoader from "@/components/FullScreenLoader";
-import FullScreenLoader from "@/components/FullScreenLoader";
 
 // Curated classic album covers
 const albumCovers = [
