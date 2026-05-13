@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import logoSvg from "@/assets/logo.svg";
+import { Loader2 } from "lucide-react";
 
 // Curated classic album covers (same as Landing)
 const albumCovers = [
