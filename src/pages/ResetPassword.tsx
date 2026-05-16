@@ -170,7 +170,7 @@ const ResetPassword = () => {
 
       {/* Center content box */}
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="bg-background border border-border rounded-md p-8 md:p-12 space-y-6 w-full max-w-[26rem] mx-4">
+        <div className="bg-background border border-border rounded-md p-8 md:p-12 space-y-6 w-full max-w-[22rem] mx-4">
           <div className="flex flex-col items-center text-center">
             <div className="relative mb-5">
               <div className="absolute -inset-1 bg-primary/5 blur-md rounded-full opacity-50" aria-hidden="true" />
