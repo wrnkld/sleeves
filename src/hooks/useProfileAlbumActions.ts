@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { toggleStatus } from "@/lib/status-utils";
+import { toggleStatus, isCurrentExpired } from "@/lib/status-utils";
 
 interface AlbumStatus {
   albumId: string;
