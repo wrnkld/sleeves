@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { toggleStatus } from "@/lib/status-utils";
+import { toggleStatus, isCurrentExpired } from "@/lib/status-utils";
 
 interface AlbumStatus {
   albumId: string;
@@ -47,7 +47,7 @@ export function useProfileAlbumActions(albums: DbAlbum[]) {
 
       const { data: statusData } = await supabase
         .from("statuses")
-        .select("album_id, type")
+        .select("album_id, type, created_at")
         .eq("user_id", userId)
         .in("album_id", dbIds);
 
@@ -58,7 +58,7 @@ export function useProfileAlbumActions(albums: DbAlbum[]) {
       statusData?.forEach(s => {
         const existing = statusMap.get(s.album_id) || { favorite: false, current: false };
         if (s.type === "favorite") existing.favorite = true;
-        if (s.type === "current") existing.current = true;
+        if (s.type === "current" && !isCurrentExpired(s.created_at)) existing.current = true;
         statusMap.set(s.album_id, existing);
       });
 

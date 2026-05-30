@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { getAlbumDetails } from "@/lib/apple-music";
 import { fetchListDetails } from "@/lib/list-utils";
+import { currentsCutoffISO } from "@/lib/status-utils";
 import {
   getCachedAlbumDetails,
   setCachedAlbumDetails,
@@ -123,12 +124,13 @@ async function fetchAlbumLists(albumId: string): Promise<List[]> {
 }
 
 async function fetchStatusUsers(albumId: string, type: "current" | "favorite"): Promise<StatusUser[]> {
-  const { data } = await supabase
+  let query = supabase
     .from("statuses")
-    .select("user_id, profiles(id, username, first_name, last_name, avatar_url)")
+    .select("user_id, created_at, profiles(id, username, first_name, last_name, avatar_url)")
     .eq("album_id", albumId)
-    .eq("type", type)
-    .order("created_at", { ascending: false });
+    .eq("type", type);
+  if (type === "current") query = query.gte("created_at", currentsCutoffISO());
+  const { data } = await query.order("created_at", { ascending: false });
 
   if (!data) return [];
   return (data as unknown as StatusWithProfile[])
@@ -249,7 +251,7 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
       const [{ data: favoriteData }, { data: currentData }, { data: reviewData }] =
         await Promise.all([
           supabase.from("statuses").select("*").eq("user_id", userId).eq("album_id", albumId).eq("type", "favorite").maybeSingle(),
-          supabase.from("statuses").select("*").eq("user_id", userId).eq("album_id", albumId).eq("type", "current").maybeSingle(),
+          supabase.from("statuses").select("*").eq("user_id", userId).eq("album_id", albumId).eq("type", "current").gte("created_at", currentsCutoffISO()).maybeSingle(),
           supabase.from("reviews").select("*, profiles(username, avatar_url)").eq("user_id", userId).eq("album_id", albumId).maybeSingle(),
         ]);
 
