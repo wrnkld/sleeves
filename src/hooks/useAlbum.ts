@@ -249,7 +249,7 @@ export function useAlbum(albumSlug: string | undefined, reloadToken: number = 0)
       const [{ data: favoriteData }, { data: currentData }, { data: reviewData }] =
         await Promise.all([
           supabase.from("statuses").select("*").eq("user_id", userId).eq("album_id", albumId).eq("type", "favorite").maybeSingle(),
-          supabase.from("statuses").select("*").eq("user_id", userId).eq("album_id", albumId).eq("type", "current").maybeSingle(),
+          supabase.from("statuses").select("*").eq("user_id", userId).eq("album_id", albumId).eq("type", "current").gte("created_at", currentsCutoffISO()).maybeSingle(),
           supabase.from("reviews").select("*, profiles(username, avatar_url)").eq("user_id", userId).eq("album_id", albumId).maybeSingle(),
         ]);
 
