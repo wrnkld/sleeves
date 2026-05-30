@@ -124,12 +124,13 @@ async function fetchAlbumLists(albumId: string): Promise<List[]> {
 }
 
 async function fetchStatusUsers(albumId: string, type: "current" | "favorite"): Promise<StatusUser[]> {
-  const { data } = await supabase
+  let query = supabase
     .from("statuses")
-    .select("user_id, profiles(id, username, first_name, last_name, avatar_url)")
+    .select("user_id, created_at, profiles(id, username, first_name, last_name, avatar_url)")
     .eq("album_id", albumId)
-    .eq("type", type)
-    .order("created_at", { ascending: false });
+    .eq("type", type);
+  if (type === "current") query = query.gte("created_at", currentsCutoffISO());
+  const { data } = await query.order("created_at", { ascending: false });
 
   if (!data) return [];
   return (data as unknown as StatusWithProfile[])
