@@ -55,7 +55,7 @@ export function useQuickAlbumActions(albums: AlbumSearchResult[]) {
 
       const { data: statusData } = await supabase
         .from("statuses")
-        .select("album_id, type")
+        .select("album_id, type, created_at")
         .eq("user_id", userId)
         .in("album_id", dbIds);
 
@@ -64,7 +64,7 @@ export function useQuickAlbumActions(albums: AlbumSearchResult[]) {
       statusData?.forEach(s => {
         const existing = statusMap.get(s.album_id) || { favorite: false, current: false };
         if (s.type === "favorite") existing.favorite = true;
-        if (s.type === "current") existing.current = true;
+        if (s.type === "current" && !isCurrentExpired(s.created_at)) existing.current = true;
         statusMap.set(s.album_id, existing);
       });
 
