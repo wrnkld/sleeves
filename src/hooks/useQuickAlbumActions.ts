@@ -126,7 +126,7 @@ export function useQuickAlbumActions(albums: AlbumSearchResult[]) {
   }, [userId, ensureAlbumExists]);
 
   const toggleFavorite = useCallback(async (appleId: string): Promise<boolean> => {
-    if (!userId) { toast.error("Please sign in to add favorites"); return false; }
+    if (!userId) { toast.error("Please sign in to add to Favorites"); return false; }
     try {
       const dbId = await ensureAlbumExists(appleId);
       if (!dbId) { toast.error("Could not save album"); return false; }
@@ -137,13 +137,13 @@ export function useQuickAlbumActions(albums: AlbumSearchResult[]) {
       return true;
     } catch (error) {
       console.error("Error toggling favorite:", error);
-      toast.error("Failed to update favorite");
+      toast.error("Failed to update Favorites");
       return false;
     }
   }, [userId, statuses, ensureAlbumExists]);
 
   const toggleCurrent = useCallback(async (appleId: string): Promise<boolean> => {
-    if (!userId) { toast.error("Please sign in to add to currents"); return false; }
+    if (!userId) { toast.error("Please sign in to add to Currents"); return false; }
     try {
       const dbId = await ensureAlbumExists(appleId);
       if (!dbId) { toast.error("Could not save album"); return false; }
@@ -154,7 +154,7 @@ export function useQuickAlbumActions(albums: AlbumSearchResult[]) {
       return true;
     } catch (error) {
       console.error("Error toggling current:", error);
-      toast.error("Failed to update current");
+      toast.error("Failed to update Currents");
       return false;
     }
   }, [userId, statuses, ensureAlbumExists]);
