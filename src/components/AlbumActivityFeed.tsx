@@ -73,7 +73,7 @@ const AlbumActivityFeed = ({
         if (activity.type === "current" || activity.type === "favorite") {
           const { user } = activity;
           const isCurrentUser = user.id === currentUserId;
-          const actionText = activity.type === "current" ? "added to currents" : "added to favorites";
+          const actionText = activity.type === "current" ? "added to Currents" : "added to Favorites";
           const Icon = activity.type === "current" ? Headphones : Heart;
 
           return (
