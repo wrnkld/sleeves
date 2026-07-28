@@ -100,7 +100,7 @@ const AlbumCard = ({
     
     const success = await onToggleFavorite(id);
     if (success) {
-      toast.success(newState ? "Added to favorites" : "Removed from favorites");
+      toast.success(newState ? "Added to Favorites" : "Removed from Favorites");
     } else {
       setIsFavorite(previousState); // Revert on failure
     }
@@ -117,7 +117,7 @@ const AlbumCard = ({
     
     const success = await onToggleCurrent(id);
     if (success) {
-      toast.success(newState ? "Added to currents" : "Removed from currents");
+      toast.success(newState ? "Added to Currents" : "Removed from Currents");
     } else {
       setIsCurrent(previousState); // Revert on failure
     }

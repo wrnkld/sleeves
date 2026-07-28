@@ -79,7 +79,7 @@ export function useAlbumActions(
     setIsFavorite(!was);
     try {
       await toggleStatus(userId, album.id, "favorite", was);
-      toast.success(was ? "Removed from favorites" : "Added to favorites");
+      toast.success(was ? "Removed from Favorites" : "Added to Favorites");
     } catch (error) {
       setIsFavorite(was);
       console.error("Error toggling favorite:", error);
@@ -96,7 +96,7 @@ export function useAlbumActions(
     setIsCurrent(!was);
     try {
       await toggleStatus(userId, album.id, "current", was);
-      toast.success(was ? "Removed from current" : "Added to currents");
+      toast.success(was ? "Removed from Currents" : "Added to Currents");
     } catch (error) {
       setIsCurrent(was);
       console.error("Error toggling current:", error);
