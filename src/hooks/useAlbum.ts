@@ -124,13 +124,16 @@ async function fetchAlbumLists(albumId: string): Promise<List[]> {
 }
 
 async function fetchStatusUsers(albumId: string, type: "current" | "favorite"): Promise<StatusUser[]> {
-  let query = supabase
+  // Note: no expiry filter here — the album page Activity list is a permanent
+  // log, so older "current" entries stay visible even after they expire
+  // from feeds/profiles.
+  const { data } = await supabase
     .from("statuses")
     .select("user_id, created_at, profiles(id, username, first_name, last_name, avatar_url)")
     .eq("album_id", albumId)
-    .eq("type", type);
-  if (type === "current") query = query.gte("created_at", currentsCutoffISO());
-  const { data } = await query.order("created_at", { ascending: false });
+    .eq("type", type)
+    .order("created_at", { ascending: false });
+
 
   if (!data) return [];
   return (data as unknown as StatusWithProfile[])
