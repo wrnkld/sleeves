@@ -1,6 +1,6 @@
 # Sleeves
 
-A social music app for discovering, rating, reviewing, and sharing albums.
+Track albums, make lists, and follow friends.
 
 Built and shipped by Matthew Stevens.
 
