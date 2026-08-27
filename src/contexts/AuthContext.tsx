@@ -52,15 +52,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
-      if (event === "SIGNED_OUT") {
+      if (event === "SIGNED_OUT" || !session?.user) {
         setUser(null);
         setUsername("");
         setAvatarUrl("");
-      } else if (event === "SIGNED_IN") {
-        setUser(session?.user ?? null);
-        if (session?.user) loadProfile(session.user.id);
+        return;
+      }
+      // Covers SIGNED_IN, INITIAL_SESSION, TOKEN_REFRESHED and USER_UPDATED so
+      // a session that hydrates or refreshes late still reaches the app.
+      setUser((prev) => (prev?.id === session.user.id ? prev : session.user));
+      setIsLoading(false);
+      if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
+        loadProfile(session.user.id);
       }
     });
+
 
     return () => {
       mounted = false;
