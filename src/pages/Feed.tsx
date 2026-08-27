@@ -133,13 +133,27 @@ const Feed = () => {
   const { userId } = useAuth();
 
   useEffect(() => {
+    let cancelled = false;
+
     (async () => {
       if (!userId) { setLoading(false); return; }
 
-      const { data: followsData } = await supabase
-        .from("follows")
-        .select("following")
-        .eq("follower", userId);
+      // The follows table is readable only by the `authenticated` role, so a
+      // request that races session hydration comes back as an error rather than
+      // an empty set. Retry briefly instead of showing the empty state.
+      let followsData: { following: string }[] | null = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const { data, error } = await supabase
+          .from("follows")
+          .select("following")
+          .eq("follower", userId);
+
+        if (cancelled) return;
+        if (!error) { followsData = data ?? []; break; }
+        await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+      }
+
+      if (cancelled) return;
 
       if (!followsData || followsData.length === 0) {
         setHasFollows(false);
@@ -150,6 +164,7 @@ const Feed = () => {
       setHasFollows(true);
       const ids = followsData.map(f => f.following);
       setFollowingIds(ids);
+
 
       // Fetch all three tabs in parallel
       const [rawCurrents, rawFavorites, rawLists] = await Promise.all([
