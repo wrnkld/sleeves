@@ -189,7 +189,10 @@ const Feed = () => {
       });
       setLoading(false);
     })();
+
+    return () => { cancelled = true; };
   }, [fetchByTypes, userId]);
+
 
   const getActiveItems = () => {
     if (activeTab === "currents") return currents;
