@@ -1,5 +1,12 @@
 <svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="336" cy="256" r="144" fill="black"/>
-  <rect x="32" y="112" width="288" height="288" fill="white" stroke="black" stroke-width="16"/>
-  <circle cx="336" cy="256" r="12" fill="white"/>
+<g clip-path="url(#clip0_1_2)">
+<rect width="512" height="512" fill="white"/>
+<rect width="512" height="512" rx="56" fill="#E8AF78"/>
+<circle cx="255.5" cy="255.5" r="69.5" fill="#232323"/>
+</g>
+<defs>
+<clipPath id="clip0_1_2">
+<rect width="512" height="512" fill="white"/>
+</clipPath>
+</defs>
 </svg>
