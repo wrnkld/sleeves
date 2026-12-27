@@ -204,8 +204,10 @@ const Landing = () => {
     setLoading(true);
 
     try {
-      const { error } = await supabase.functions.invoke("request-password-reset", {
-        body: { email },
+      // Only the bare address is an allowed return address; it forwards to www with the link intact.
+      const origin = window.location.origin.replace("://www.", "://");
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${origin}/reset-password`,
       });
 
       if (error) throw error;
