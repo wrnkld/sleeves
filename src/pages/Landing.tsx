@@ -168,13 +168,8 @@ const Landing = () => {
         // Send the welcome email
         if (data.user) {
           try {
-            await supabase.functions.invoke("send-transactional-email", {
-              body: {
-                templateName: "welcome",
-                recipientEmail: email,
-                idempotencyKey: `welcome-${data.user.id}`,
-                templateData: { username: username.trim() },
-              },
+            await supabase.functions.invoke("send-account-email", {
+              body: { templateName: "welcome", recipientEmail: email },
             });
           } catch (emailError) {
             console.error("Failed to send welcome email:", emailError);
