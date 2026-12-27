@@ -165,14 +165,15 @@ const Landing = () => {
 
         if (error) throw error;
 
-        // Send welcome email via Resend
+        // Send the welcome email
         if (data.user) {
           try {
-            await supabase.functions.invoke("send-email", {
+            await supabase.functions.invoke("send-transactional-email", {
               body: {
-                to: email,
-                type: "welcome",
-                data: { username: username.trim() },
+                templateName: "welcome",
+                recipientEmail: email,
+                idempotencyKey: `welcome-${data.user.id}`,
+                templateData: { username: username.trim() },
               },
             });
           } catch (emailError) {
