@@ -20,3 +20,11 @@ verify_jwt = true
 
 [functions.share]
 verify_jwt = false
+[functions.email-worker]
+verify_jwt = false
+
+[functions.resend-webhook]
+verify_jwt = false
+
+[functions.email-unsubscribe]
+verify_jwt = false

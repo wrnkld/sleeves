@@ -129,6 +129,212 @@ export type Database = {
         }
         Relationships: []
       }
+      email_broadcasts: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          html: string
+          id: string
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          html: string
+          id: string
+          subject: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          html?: string
+          id?: string
+          subject?: string
+        }
+        Relationships: []
+      }
+      email_events: {
+        Row: {
+          created_at: string
+          detail: NonNullable<Json>
+          event: string
+          id: number
+          provider_event_id: string | null
+          queue_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          detail?: NonNullable<Json>
+          event: string
+          id?: never
+          provider_event_id?: string | null
+          queue_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          detail?: NonNullable<Json>
+          event?: string
+          id?: never
+          provider_event_id?: string | null
+          queue_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_events_queue_id_fkey"
+            columns: ["queue_id"]
+            isOneToOne: false
+            referencedRelation: "email_queue"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_queue: {
+        Row: {
+          attempts: number
+          category: string
+          created_at: string
+          delivery_status: string | null
+          delivery_updated_at: string | null
+          id: string
+          idempotency_key: string
+          last_error: string | null
+          locked_until: string | null
+          next_attempt_at: string
+          props: NonNullable<Json>
+          resend_id: string | null
+          sent_at: string | null
+          status: string
+          subject: string | null
+          template: string
+          to_email: string
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          category: string
+          created_at?: string
+          delivery_status?: string | null
+          delivery_updated_at?: string | null
+          id?: string
+          idempotency_key: string
+          last_error?: string | null
+          locked_until?: string | null
+          next_attempt_at?: string
+          props?: NonNullable<Json>
+          resend_id?: string | null
+          sent_at?: string | null
+          status?: string
+          subject?: string | null
+          template: string
+          to_email: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          attempts?: number
+          category?: string
+          created_at?: string
+          delivery_status?: string | null
+          delivery_updated_at?: string | null
+          id?: string
+          idempotency_key?: string
+          last_error?: string | null
+          locked_until?: string | null
+          next_attempt_at?: string
+          props?: NonNullable<Json>
+          resend_id?: string | null
+          sent_at?: string | null
+          status?: string
+          subject?: string | null
+          template?: string
+          to_email?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      email_settings: {
+        Row: {
+          broadcast_ttl_minutes: number
+          id: boolean
+          max_attempts: number
+          paused_until: string | null
+          send_delay_ms: number
+          transactional_ttl_minutes: number
+          updated_at: string
+          worker_token: string
+          worker_url: string
+        }
+        ComputedFields: never
+        Insert: {
+          broadcast_ttl_minutes?: number
+          id?: boolean
+          max_attempts?: number
+          paused_until?: string | null
+          send_delay_ms?: number
+          transactional_ttl_minutes?: number
+          updated_at?: string
+          worker_token?: string
+          worker_url: string
+        }
+        Update: {
+          broadcast_ttl_minutes?: number
+          id?: boolean
+          max_attempts?: number
+          paused_until?: string | null
+          send_delay_ms?: number
+          transactional_ttl_minutes?: number
+          updated_at?: string
+          worker_token?: string
+          worker_url?: string
+        }
+        Relationships: []
+      }
+      email_suppressions: {
+        Row: {
+          created_at: string
+          email: string
+          reason: string
+          source: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          reason: string
+          source?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          reason?: string
+          source?: string | null
+        }
+        Relationships: []
+      }
+      email_unsubscribe_links: {
+        Row: {
+          created_at: string
+          email: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          token?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          token?: string
+        }
+        Relationships: []
+      }
       follows: {
         Row: {
           created_at: string
@@ -411,6 +617,45 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_email_jobs: {
+        Args: { p_limit?: number }
+        Returns: {
+          attempts: number
+          category: string
+          created_at: string
+          delivery_status: string | null
+          delivery_updated_at: string | null
+          id: string
+          idempotency_key: string
+          last_error: string | null
+          locked_until: string | null
+          next_attempt_at: string
+          props: NonNullable<Json>
+          resend_id: string | null
+          sent_at: string | null
+          status: string
+          subject: string | null
+          template: string
+          to_email: string
+          updated_at: string
+          user_id: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "email_queue"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      email_queue_sleep: { Args: Record<PropertyKey, never>; Returns: boolean }
+      enqueue_broadcast: {
+        Args: { p_broadcast_id: string; p_user_ids?: string[] }
+        Returns: {
+          queued: number
+          recipients: number
+          suppressed: number
+        }[]
+      }
       generate_album_slug: {
         Args: { album_title: string; artist_name: string }
         Returns: string
@@ -419,6 +664,14 @@ export type Database = {
       generate_list_slug: {
         Args: { list_title: string; list_user_id: string }
         Returns: string
+      }
+      get_auth_user_by_email: {
+        Args: { p_email: string }
+        Returns: {
+          created_at: string
+          email: string
+          id: string
+        }[]
       }
       has_role: {
         Args: {

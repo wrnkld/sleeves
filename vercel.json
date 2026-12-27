@@ -1,5 +1,16 @@
 {
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/api/resend-webhook",
+      "destination": "https://gxfyocrbevpevjisesio.supabase.co/functions/v1/resend-webhook"
+    },
+    {
+      "source": "/api/email-unsubscribe",
+      "destination": "https://gxfyocrbevpevjisesio.supabase.co/functions/v1/email-unsubscribe"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ]
 }

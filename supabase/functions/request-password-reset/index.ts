@@ -1,133 +1,67 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-import { Resend } from "https://esm.sh/resend@2.0.0";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { z } from "npm:zod@3.23.8";
+import { adminClient, enqueueEmail, json, kickWorker, SITE_URL } from "../_shared/email/queue.ts";
+import { resetIdempotencyKey } from "../_shared/email/policy.ts";
 
-const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
+const BodySchema = z.object({ email: z.string().trim().email().max(320) });
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
-
-// Generate a secure random token
 function generateToken(): string {
   const array = new Uint8Array(32);
   crypto.getRandomValues(array);
-  return Array.from(array, byte => byte.toString(16).padStart(2, '0')).join('');
+  return Array.from(array, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-const handler = async (req: Request): Promise<Response> => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const { email } = await req.json();
+    const parsed = BodySchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return json({ error: "Email is required" }, 400, corsHeaders);
+    const { email } = parsed.data;
 
-    if (!email) {
-      return new Response(
-        JSON.stringify({ error: "Email is required" }),
-        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
+    const admin = adminClient();
+    // Never reveal whether an account exists: every path below answers success.
+    const ok = () => json({ success: true }, 200, corsHeaders);
+
+    const { data: rows, error: lookupError } = await admin.rpc("get_auth_user_by_email", { p_email: email });
+    if (lookupError) {
+      console.error("Account lookup failed:", lookupError.message);
+      return ok();
     }
+    const user = rows?.[0] as { id: string; email: string } | undefined;
+    if (!user) return ok();
 
-    console.log("Password reset requested for:", email);
-
-    // Create admin client to access auth.users
-    const supabaseAdmin = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-      { auth: { autoRefreshToken: false, persistSession: false } }
-    );
-
-    // Find user by email
-    const { data: users, error: userError } = await supabaseAdmin.auth.admin.listUsers();
-    
-    if (userError) {
-      console.error("Error fetching users:", userError);
-      // Don't reveal if user exists
-      return new Response(
-        JSON.stringify({ success: true }),
-        { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
-    }
-
-    const user = users.users.find(u => u.email?.toLowerCase() === email.toLowerCase());
-    
-    if (!user) {
-      console.log("User not found, returning success anyway for security");
-      // Don't reveal if user exists - still return success
-      return new Response(
-        JSON.stringify({ success: true }),
-        { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
-    }
-
-    // Generate reset token
     const token = generateToken();
-    const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour from now
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
 
-    // Invalidate any existing tokens for this user
-    await supabaseAdmin
+    const { error: insertError } = await admin
       .from("password_reset_tokens")
-      .delete()
-      .eq("user_id", user.id);
-
-    // Store the token
-    const { error: insertError } = await supabaseAdmin
-      .from("password_reset_tokens")
-      .insert({
-        user_id: user.id,
-        token,
-        expires_at: expiresAt.toISOString(),
-      });
-
+      .insert({ user_id: user.id, token, expires_at: expiresAt.toISOString() });
     if (insertError) {
       console.error("Error storing token:", insertError);
       throw new Error("Failed to create reset token");
     }
 
-    const resetLink = `https://sleeves.app/reset-password?token=${token}`;
-
-    // Send email via Resend
-    const emailResponse = await resend.emails.send({
-      from: "Sleeves <noreply@sleeves.app>",
-      to: [email],
-      subject: "Reset your password",
-      html: `
-        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; font-size: 16px;">
-          <p style="font-weight: 600; margin-bottom: 24px;">Reset your password</p>
-          <p style="line-height: 1.6; color: #374151; margin-bottom: 16px;">
-            We received a request to reset your password. Click the link below to choose a new one:
-          </p>
-          <p style="margin-bottom: 24px;">
-            <a href="${resetLink}" style="display: inline-block; background-color: #18181b; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 500;">
-              Reset password
-            </a>
-          </p>
-          <p style="line-height: 1.6; color: #6b7280; margin-bottom: 16px;">
-            This link expires in 1 hour. If you didn't request this, you can safely ignore this email.
-          </p>
-          <p style="color: #6b7280;">
-            — Sleeves
-          </p>
-        </div>
-      `,
+    const result = await enqueueEmail(admin, {
+      idempotencyKey: resetIdempotencyKey(user.id),
+      template: "password-reset",
+      props: { resetLink: `${SITE_URL}/reset-password?token=${token}` },
+      to: user.email,
+      userId: user.id,
     });
 
-    console.log("Password reset email sent:", emailResponse);
+    if (!result.queued) {
+      // A reset email for this account was queued moments ago; keep that link valid and drop this one.
+      await admin.from("password_reset_tokens").delete().eq("token", token);
+      return ok();
+    }
 
-    return new Response(
-      JSON.stringify({ success: true }),
-      { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
-    );
-  } catch (error: any) {
+    // Invalidate older links for this account.
+    await admin.from("password_reset_tokens").delete().eq("user_id", user.id).neq("token", token);
+    kickWorker(admin);
+    return ok();
+  } catch (error) {
     console.error("Error in request-password-reset:", error);
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
-    );
+    return json({ error: error instanceof Error ? error.message : "Unexpected error" }, 500, corsHeaders);
   }
-};
-
-serve(handler);
+});

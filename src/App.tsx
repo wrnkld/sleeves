@@ -7,6 +7,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { AuthProvider } from "@/contexts/AuthContext";
 import Landing from "./pages/Landing";
 import ResetPassword from "./pages/ResetPassword";
+import Unsubscribe from "./pages/Unsubscribe";
 
 import Feed from "./pages/Feed";
 import Search from "./pages/Search";
@@ -30,6 +31,7 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Landing />} />
               <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/unsubscribe" element={<Unsubscribe />} />
 
               {/* Authenticated routes share a single persistent Layout (prevents flash on navigation) */}
               <Route element={<Layout />}>

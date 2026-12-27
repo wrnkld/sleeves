@@ -1,116 +1,79 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { Resend } from "https://esm.sh/resend@2.0.0";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { z } from "npm:zod@3.23.8";
+import { adminClient, enqueueEmail, json, kickWorker, sha256Hex } from "../_shared/email/queue.ts";
+import { getCaller } from "../_shared/email/auth.ts";
+import { welcomeIdempotencyKey } from "../_shared/email/policy.ts";
 
-const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
+const BodySchema = z.object({
+  to: z.string().trim().email().max(320),
+  type: z.enum(["welcome", "onboarding", "custom"]),
+  data: z
+    .object({
+      username: z.string().max(60).optional(),
+      subject: z.string().min(1).max(200).optional(),
+      html: z.string().min(1).max(200_000).optional(),
+    })
+    .optional(),
+});
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+/** A welcome email can only be requested for an account created in the last 15 minutes. */
+const WELCOME_WINDOW_MS = 15 * 60_000;
 
-type EmailType = "welcome" | "onboarding" | "custom";
-
-interface EmailRequest {
-  to: string;
-  type: EmailType;
-  data?: {
-    username?: string;
-    subject?: string;
-    html?: string;
-  };
-}
-
-const emailTemplates = {
-  welcome: (username: string) => ({
-    subject: "Welcome to Sleeves",
-    html: `
-      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; font-size: 16px;">
-        <p style="font-weight: 600; margin-bottom: 24px;">Welcome to Sleeves</p>
-        <p style="line-height: 1.6; color: #374151; margin-bottom: 16px;">
-          Hey${username ? ` ${username}` : ""},
-        </p>
-        <p style="line-height: 1.6; color: #374151; margin-bottom: 16px;">
-          Thank you for joining Sleeves. Track albums, make lists, and follow friends.
-        </p>
-        <p style="line-height: 1.6; color: #374151; margin-bottom: 24px;">
-          Have fun!
-        </p>
-        <p style="color: #6b7280;">
-          — Sleeves
-        </p>
-      </div>
-    `,
-  }),
-
-  onboarding: (username: string) => ({
-    subject: "Getting started with Sleeves",
-    html: `
-      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; font-size: 16px;">
-        <p style="font-weight: 600; margin-bottom: 24px;">A few tips to get started</p>
-        <p style="line-height: 1.6; color: #374151; margin-bottom: 16px;">
-          Hey${username ? ` ${username}` : ""},
-        </p>
-        <p style="line-height: 1.6; color: #374151; margin-bottom: 16px;">
-          Here's how to make the most of Sleeves:
-        </p>
-        <ul style="line-height: 1.8; color: #374151; margin-bottom: 24px; padding-left: 20px;">
-          <li><strong>Rate albums</strong> — Rate and review albums you've listened to</li>
-          <li><strong>Mark as Current</strong> — Keep track of what you're spinning right now</li>
-          <li><strong>Create lists</strong> — Organize albums into themed collections</li>
-          <li><strong>Follow friends</strong> — See what others are listening to in your feed</li>
-        </ul>
-        <p style="color: #6b7280;">
-          — Sleeves
-        </p>
-      </div>
-    `,
-  }),
-};
-
-const handler = async (req: Request): Promise<Response> => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const { to, type, data }: EmailRequest = await req.json();
+    const parsed = BodySchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400, corsHeaders);
+    const { to, type, data } = parsed.data;
 
-    console.log(`Sending ${type} email to:`, to);
+    const admin = adminClient();
+    const caller = await getCaller(req, admin);
 
-    let subject: string;
-    let html: string;
-
-    if (type === "custom" && data?.subject && data?.html) {
-      subject = data.subject;
-      html = data.html;
-    } else if (type === "welcome" || type === "onboarding") {
-      const template = emailTemplates[type](data?.username || "");
-      subject = template.subject;
-      html = template.html;
-    } else {
-      throw new Error("Invalid email type or missing custom email data");
+    if (type === "custom") {
+      if (!caller?.isAdmin) return json({ error: "Forbidden: Admin access required" }, 403, corsHeaders);
+      if (!data?.subject || !data?.html) return json({ error: "Subject and html are required" }, 400, corsHeaders);
+      // Same content to the same address is only accepted once per 10 minutes.
+      const bucket = Math.floor(Date.now() / 600_000);
+      const hash = (await sha256Hex(`${to}\n${data.subject}\n${data.html}`)).slice(0, 32);
+      const result = await enqueueEmail(admin, {
+        idempotencyKey: `custom:${hash}:${bucket}`,
+        template: "custom",
+        props: { subject: data.subject, html: data.html },
+        to,
+      });
+      if (result.queued) kickWorker(admin);
+      return json({ queued: result.queued, id: result.id ?? null }, 200, corsHeaders);
     }
 
-    const emailResponse = await resend.emails.send({
-      from: "Sleeves <noreply@sleeves.app>",
-      to: [to],
-      subject,
-      html,
-    });
+    // welcome / onboarding only ever go to a real account's own address.
+    const { data: rows, error: lookupError } = await admin.rpc("get_auth_user_by_email", { p_email: to });
+    if (lookupError) throw new Error(`Account lookup failed: ${lookupError.message}`);
+    const account = rows?.[0] as { id: string; email: string; created_at: string } | undefined;
+    if (!account) return json({ queued: false }, 200, corsHeaders);
 
-    console.log("Email sent successfully:", emailResponse);
+    const isSelf = caller?.id === account.id;
+    if (type === "welcome") {
+      const isNew = Date.now() - new Date(account.created_at).getTime() < WELCOME_WINDOW_MS;
+      if (!isNew && !caller?.isAdmin) return json({ queued: false }, 200, corsHeaders);
+    } else if (!isSelf && !caller?.isAdmin) {
+      return json({ error: "Forbidden" }, 403, corsHeaders);
+    }
 
-    return new Response(JSON.stringify(emailResponse), {
-      status: 200,
-      headers: { "Content-Type": "application/json", ...corsHeaders },
+    const { data: profile } = await admin.from("profiles").select("username").eq("id", account.id).maybeSingle();
+    const username = profile?.username ?? data?.username ?? "";
+
+    const result = await enqueueEmail(admin, {
+      idempotencyKey: type === "welcome" ? welcomeIdempotencyKey(account.id) : `onboarding:${account.id}`,
+      template: type,
+      props: { username },
+      to: account.email,
+      userId: account.id,
     });
-  } catch (error: any) {
+    if (result.queued) kickWorker(admin);
+    return json({ queued: result.queued, id: result.id ?? null }, 200, corsHeaders);
+  } catch (error) {
     console.error("Error in send-email function:", error);
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { "Content-Type": "application/json", ...corsHeaders },
-    });
+    return json({ error: error instanceof Error ? error.message : "Unexpected error" }, 500, corsHeaders);
   }
-};
-
-serve(handler);
+});
