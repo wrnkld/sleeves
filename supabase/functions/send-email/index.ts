@@ -46,16 +46,18 @@ Deno.serve(async (req) => {
       return json({ queued: result.queued, id: result.id ?? null }, 200, corsHeaders);
     }
 
+    if (type === "onboarding" && !caller) return json({ error: "Unauthorized" }, 401, corsHeaders);
+
     // welcome / onboarding only ever go to a real account's own address.
     const { data: rows, error: lookupError } = await admin.rpc("get_auth_user_by_email", { p_email: to });
     if (lookupError) throw new Error(`Account lookup failed: ${lookupError.message}`);
     const account = rows?.[0] as { id: string; email: string; created_at: string } | undefined;
-    if (!account) return json({ queued: false }, 200, corsHeaders);
+    if (!account) return json(caller ? { queued: false } : { success: true }, 200, corsHeaders);
 
     const isSelf = caller?.id === account.id;
     if (type === "welcome") {
       const isNew = Date.now() - new Date(account.created_at).getTime() < WELCOME_WINDOW_MS;
-      if (!isNew && !caller?.isAdmin) return json({ queued: false }, 200, corsHeaders);
+      if (!isNew && !caller?.isAdmin) return json(caller ? { queued: false } : { success: true }, 200, corsHeaders);
     } else if (!isSelf && !caller?.isAdmin) {
       return json({ error: "Forbidden" }, 403, corsHeaders);
     }
@@ -71,7 +73,7 @@ Deno.serve(async (req) => {
       userId: account.id,
     });
     if (result.queued) kickWorker(admin);
-    return json({ queued: result.queued, id: result.id ?? null }, 200, corsHeaders);
+    return json(caller ? { queued: result.queued, id: result.id ?? null } : { success: true }, 200, corsHeaders);
   } catch (error) {
     console.error("Error in send-email function:", error);
     return json({ error: error instanceof Error ? error.message : "Unexpected error" }, 500, corsHeaders);

@@ -8,6 +8,20 @@
       "when": 1798382269399,
       "tag": "0000_email_queue_infrastructure",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798383941507,
+      "tag": "0001_email_atomic_delivery_and_leases",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798384086637,
+      "tag": "0002_email_atomic_enqueue",
+      "breakpoints": true
     }
   ]
 }

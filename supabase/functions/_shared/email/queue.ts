@@ -49,25 +49,12 @@ export async function enqueueEmail(
   const def = TEMPLATES[input.template];
   if (!def) throw new Error(`Unknown email template: ${input.template}`);
 
-  const { data, error } = await admin
-    .from("email_queue")
-    .upsert(
-      {
-        idempotency_key: input.idempotencyKey,
-        category: def.category,
-        template: input.template,
-        props: input.props ?? {},
-        to_email: input.to.trim().toLowerCase(),
-        user_id: input.userId ?? null,
-      },
-      { onConflict: "idempotency_key", ignoreDuplicates: true },
-    )
-    .select("id");
+  const { data: id, error } = await admin.rpc("enqueue_email_job", {
+    p_key: input.idempotencyKey, p_template: input.template, p_category: def.category,
+    p_props: input.props ?? {}, p_email: input.to.trim().toLowerCase(), p_user_id: input.userId ?? null,
+  });
   if (error) throw new Error(`Failed to queue email: ${error.message}`);
-
-  const id = data?.[0]?.id as string | undefined;
   if (!id) return { queued: false };
-  await logEvent(admin, id, "queued", { template: input.template });
   return { queued: true, id };
 }
 
@@ -98,6 +85,7 @@ interface Job {
   to_email: string;
   attempts: number;
   created_at: string;
+  rendered_payload?: Record<string, unknown> | null;
 }
 
 type JobResult = "sent" | "retry" | "dead" | "suppressed" | "rate_limited";
@@ -118,40 +106,53 @@ export async function processQueue(admin: SupabaseClient, budgetMs = 45_000): Pr
   const started = Date.now();
   const stats: QueueStats = { sent: 0, retry: 0, dead: 0, suppressed: 0, rate_limited: 0, paused: false, drained: false };
 
-  const { data: settings, error: settingsError } = await admin.from("email_settings").select("*").single();
-  if (settingsError || !settings) throw new Error(`email_settings unavailable: ${settingsError?.message}`);
+  const leaseId = crypto.randomUUID();
+  const { data: acquired, error: leaseError } = await admin.rpc("email_acquire_lease", { p_lease_id: leaseId });
+  if (leaseError) throw new Error(leaseError.message);
+  if (!acquired) return stats;
+  try {
+    const { data: settings, error: settingsError } = await admin.from("email_settings").select("*").single();
+    if (settingsError || !settings) throw new Error(`email_settings unavailable: ${settingsError?.message}`);
 
-  if (settings.paused_until && new Date(settings.paused_until).getTime() > Date.now()) {
-    stats.paused = true;
-    return stats;
-  }
-
-  while (Date.now() - started < budgetMs) {
-    const { data: jobs, error } = await admin.rpc("claim_email_jobs", { p_limit: 1 });
-    if (error) throw new Error(`claim_email_jobs failed: ${error.message}`);
-    const job = jobs?.[0] as Job | undefined;
-    if (!job) break;
-
-    let result: JobResult;
-    try {
-      result = await processJob(admin, settings as Settings, job);
-    } catch (err) {
-      // Unexpected failure: leave it for the next run rather than losing it.
-      console.error(`email ${job.id} crashed:`, err);
-      result = await applyOutcome(admin, settings as Settings, job, { status: 0, errorName: "worker_error", message: String(err) });
-    }
-    stats[result]++;
-
-    if (result === "rate_limited") {
+    if (settings.paused_until && new Date(settings.paused_until).getTime() > Date.now()) {
       stats.paused = true;
-      break;
+      return stats;
     }
-    if (result === "sent") await sleep((settings as Settings).send_delay_ms);
-  }
 
-  const { data: drained } = await admin.rpc("email_queue_sleep");
-  stats.drained = drained === true;
-  return stats;
+    while (Date.now() - started < budgetMs) {
+      const { data: jobs, error } = await admin.rpc("claim_email_jobs", { p_limit: 1 });
+      if (error) throw new Error(`claim_email_jobs failed: ${error.message}`);
+      const job = jobs?.[0] as Job | undefined;
+      if (!job) break;
+
+      let result: JobResult;
+      try {
+        result = await processJob(admin, settings as Settings, job);
+      } catch (err) {
+        // Unexpected failure: leave it for the next run rather than losing it.
+        console.error(`email ${job.id} crashed:`, err);
+        result = await applyOutcome(admin, settings as Settings, job, { status: 0, errorName: "worker_error", message: String(err) });
+      }
+      stats[result]++;
+
+      if (result === "rate_limited") {
+        stats.paused = true;
+        break;
+      }
+      if (result === "sent") await sleep((settings as Settings).send_delay_ms);
+    }
+
+    const { data: drained } = await admin.rpc("email_queue_sleep");
+    stats.drained = drained === true;
+    return stats;
+  } finally {
+    await admin.rpc("email_release_lease", { p_lease_id: leaseId });
+  }
+}
+
+async function transition(admin: SupabaseClient, job: Job, patch: Record<string, unknown>, event: string, detail: Record<string, unknown>): Promise<void> {
+  const { error } = await admin.rpc("email_transition", { p_id: job.id, p_patch: patch, p_event: event, p_detail: detail });
+  if (error) throw new Error(`Failed to persist email outcome: ${error.message}`);
 }
 
 async function finish(
@@ -162,13 +163,7 @@ async function finish(
   event: string,
   detail: Record<string, unknown>,
 ): Promise<void> {
-  const scrub = TEMPLATES[job.template]?.sensitive ? { props: {} } : {};
-  const { error } = await admin
-    .from("email_queue")
-    .update({ status, locked_until: null, updated_at: new Date().toISOString(), ...scrub, ...patch })
-    .eq("id", job.id);
-  if (error) console.error(`email ${job.id} update failed:`, error.message);
-  await logEvent(admin, job.id, event, detail);
+  await transition(admin, job, { status, locked_until: null, ...patch }, event, detail);
 }
 
 async function applyOutcome(
@@ -199,30 +194,21 @@ async function applyOutcome(
 
     case "rate_limited": {
       const until = new Date(Date.now() + outcome.pauseSeconds * 1000).toISOString();
-      await admin.from("email_settings").update({ paused_until: until, updated_at: new Date().toISOString() }).eq("id", true);
+      const { error: pauseError } = await admin.from("email_settings").update({ paused_until: until, updated_at: new Date().toISOString() }).eq("id", true);
+      if (pauseError) throw new Error(`Could not persist rate-limit pause: ${pauseError.message}`);
       // A rate limit is not the email's fault: hand the attempt back.
-      await admin.from("email_queue").update({
-        status: "pending",
-        attempts: Math.max(job.attempts - 1, 0),
-        next_attempt_at: until,
-        locked_until: null,
-        last_error: errorText,
-        updated_at: new Date().toISOString(),
-      }).eq("id", job.id);
-      await logEvent(admin, job.id, "rate_limited", { pausedUntil: until, error: errorText });
+      await transition(admin, job, {
+        status: "pending", attempts: Math.max(job.attempts - 1, 0), next_attempt_at: until,
+        locked_until: null, last_error: errorText,
+      }, "rate_limited", { pausedUntil: until, error: errorText });
       return "rate_limited";
     }
 
     case "retry": {
       const next = new Date(Date.now() + outcome.delaySeconds * 1000).toISOString();
-      await admin.from("email_queue").update({
-        status: "pending",
-        next_attempt_at: next,
-        locked_until: null,
-        last_error: errorText,
-        updated_at: new Date().toISOString(),
-      }).eq("id", job.id);
-      await logEvent(admin, job.id, "retry", { attempt: job.attempts, nextAttemptAt: next, error: errorText });
+      await transition(admin, job, {
+        status: "pending", next_attempt_at: next, locked_until: null, last_error: errorText,
+      }, "retry", { attempt: job.attempts, nextAttemptAt: next, error: errorText });
       return "retry";
     }
 
@@ -249,11 +235,12 @@ async function processJob(admin: SupabaseClient, settings: Settings, job: Job): 
     return "dead";
   }
 
-  const { data: suppression } = await admin
+  const { data: suppression, error: suppressionError } = await admin
     .from("email_suppressions")
     .select("reason")
     .eq("email", job.to_email)
     .maybeSingle();
+  if (suppressionError) throw new Error(`Suppression lookup failed: ${suppressionError.message}`);
   if (suppressionBlocks(suppression?.reason as SuppressionReason | undefined, job.category)) {
     await finish(admin, job, "suppressed", {}, "suppressed", { reason: suppression?.reason });
     return "suppressed";
@@ -297,6 +284,19 @@ async function processJob(admin: SupabaseClient, settings: Settings, job: Job): 
   const apiKey = Deno.env.get("RESEND_API_KEY");
   if (!apiKey) throw new Error("RESEND_API_KEY is not configured");
 
+  const payload = job.rendered_payload ?? {
+    from: FROM_ADDRESS, to: [job.to_email], ...rendered,
+    ...(Object.keys(headers).length ? { headers } : {}),
+    tags: [
+      { name: "category", value: job.category },
+      { name: "template", value: job.template.replace(/[^a-zA-Z0-9_-]/g, "_") },
+    ],
+  };
+  if (!job.rendered_payload) {
+    const { error } = await admin.from("email_queue").update({ rendered_payload: payload }).eq("id", job.id);
+    if (error) throw new Error(`Cannot freeze email payload: ${error.message}`);
+  }
+
   let status = 0;
   let retryAfter: string | null = null;
   let errorName: string | null = null;
@@ -312,18 +312,7 @@ async function processJob(admin: SupabaseClient, settings: Settings, job: Job): 
         // Resend drops a repeat of the same key, so a retry after a lost response cannot double-send.
         "Idempotency-Key": `sleeves-${job.id}`,
       },
-      body: JSON.stringify({
-        from: FROM_ADDRESS,
-        to: [job.to_email],
-        subject: rendered.subject,
-        html: rendered.html,
-        text: rendered.text,
-        ...(Object.keys(headers).length ? { headers } : {}),
-        tags: [
-          { name: "category", value: job.category },
-          { name: "template", value: job.template.replace(/[^a-zA-Z0-9_-]/g, "_") },
-        ],
-      }),
+      body: JSON.stringify(payload),
     });
     status = response.status;
     retryAfter = response.headers.get("retry-after");
@@ -335,7 +324,8 @@ async function processJob(admin: SupabaseClient, settings: Settings, job: Job): 
       message = raw.slice(0, 300);
     }
     if (response.ok) {
-      resendId = (body.id as string) ?? null;
+      resendId = typeof body.id === "string" ? body.id : null;
+      if (!resendId) { status = 0; errorName = "invalid_provider_response"; }
     } else {
       errorName = (body.name as string) ?? null;
       message = (body.message as string) ?? message;

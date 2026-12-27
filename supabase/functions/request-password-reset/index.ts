@@ -1,6 +1,6 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3.23.8";
-import { adminClient, enqueueEmail, json, kickWorker, SITE_URL } from "../_shared/email/queue.ts";
+import { adminClient, json, kickWorker, SITE_URL } from "../_shared/email/queue.ts";
 import { resetIdempotencyKey } from "../_shared/email/policy.ts";
 
 const BodySchema = z.object({ email: z.string().trim().email().max(320) });
@@ -32,32 +32,13 @@ Deno.serve(async (req) => {
     if (!user) return ok();
 
     const token = generateToken();
-    const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
-
-    const { error: insertError } = await admin
-      .from("password_reset_tokens")
-      .insert({ user_id: user.id, token, expires_at: expiresAt.toISOString() });
-    if (insertError) {
-      console.error("Error storing token:", insertError);
-      throw new Error("Failed to create reset token");
-    }
-
-    const result = await enqueueEmail(admin, {
-      idempotencyKey: resetIdempotencyKey(user.id),
-      template: "password-reset",
-      props: { resetLink: `${SITE_URL}/reset-password?token=${token}` },
-      to: user.email,
-      userId: user.id,
+    const { data: queued, error: queueError } = await admin.rpc("enqueue_password_reset", {
+      p_user_id: user.id, p_email: user.email, p_key: resetIdempotencyKey(user.id),
+      p_token: token, p_reset_link: `${SITE_URL}/reset-password?token=${token}`,
     });
+    if (queueError) throw new Error(`Could not queue reset: ${queueError.message}`);
+    if (!queued) return ok();
 
-    if (!result.queued) {
-      // A reset email for this account was queued moments ago; keep that link valid and drop this one.
-      await admin.from("password_reset_tokens").delete().eq("token", token);
-      return ok();
-    }
-
-    // Invalidate older links for this account.
-    await admin.from("password_reset_tokens").delete().eq("user_id", user.id).neq("token", token);
     kickWorker(admin);
     return ok();
   } catch (error) {

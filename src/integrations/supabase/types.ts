@@ -203,6 +203,7 @@ export type Database = {
           locked_until: string | null
           next_attempt_at: string
           props: NonNullable<Json>
+          rendered_payload: Json | null
           resend_id: string | null
           sent_at: string | null
           status: string
@@ -225,6 +226,7 @@ export type Database = {
           locked_until?: string | null
           next_attempt_at?: string
           props?: NonNullable<Json>
+          rendered_payload?: Json | null
           resend_id?: string | null
           sent_at?: string | null
           status?: string
@@ -246,6 +248,7 @@ export type Database = {
           locked_until?: string | null
           next_attempt_at?: string
           props?: NonNullable<Json>
+          rendered_payload?: Json | null
           resend_id?: string | null
           sent_at?: string | null
           status?: string
@@ -261,6 +264,8 @@ export type Database = {
         Row: {
           broadcast_ttl_minutes: number
           id: boolean
+          lease_id: string | null
+          lease_until: string | null
           max_attempts: number
           paused_until: string | null
           send_delay_ms: number
@@ -273,6 +278,8 @@ export type Database = {
         Insert: {
           broadcast_ttl_minutes?: number
           id?: boolean
+          lease_id?: string | null
+          lease_until?: string | null
           max_attempts?: number
           paused_until?: string | null
           send_delay_ms?: number
@@ -284,6 +291,8 @@ export type Database = {
         Update: {
           broadcast_ttl_minutes?: number
           id?: boolean
+          lease_id?: string | null
+          lease_until?: string | null
           max_attempts?: number
           paused_until?: string | null
           send_delay_ms?: number
@@ -617,6 +626,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_email_webhook: {
+        Args: {
+          p_detail: Json
+          p_event: string
+          p_event_id: string
+          p_recipients: string[]
+          p_resend_id: string
+          p_suppression: string
+        }
+        Returns: boolean
+      }
       claim_email_jobs: {
         Args: { p_limit?: number }
         Returns: {
@@ -631,6 +651,7 @@ export type Database = {
           locked_until: string | null
           next_attempt_at: string
           props: NonNullable<Json>
+          rendered_payload: Json | null
           resend_id: string | null
           sent_at: string | null
           status: string
@@ -647,7 +668,14 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      email_acquire_lease: { Args: { p_lease_id: string }; Returns: boolean }
+      email_delivery_rank: { Args: { p_status: string }; Returns: number }
       email_queue_sleep: { Args: Record<PropertyKey, never>; Returns: boolean }
+      email_release_lease: { Args: { p_lease_id: string }; Returns: undefined }
+      email_transition: {
+        Args: { p_detail: Json; p_event: string; p_id: string; p_patch: Json }
+        Returns: undefined
+      }
       enqueue_broadcast: {
         Args: { p_broadcast_id: string; p_user_ids?: string[] }
         Returns: {
@@ -655,6 +683,27 @@ export type Database = {
           recipients: number
           suppressed: number
         }[]
+      }
+      enqueue_email_job: {
+        Args: {
+          p_category: string
+          p_email: string
+          p_key: string
+          p_props: Json
+          p_template: string
+          p_user_id?: string
+        }
+        Returns: string
+      }
+      enqueue_password_reset: {
+        Args: {
+          p_email: string
+          p_key: string
+          p_reset_link: string
+          p_token: string
+          p_user_id: string
+        }
+        Returns: boolean
       }
       generate_album_slug: {
         Args: { album_title: string; artist_name: string }

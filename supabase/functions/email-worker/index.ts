@@ -22,9 +22,15 @@ Deno.serve(async (req) => {
       return json({ error: "Unauthorized" }, 401, corsHeaders);
     }
 
-    const stats = await processQueue(admin);
-    console.log("email queue run:", JSON.stringify(stats));
-    return json(stats, 200, corsHeaders);
+    const work = processQueue(admin).then(
+      (stats) => console.log("email queue run:", JSON.stringify(stats)),
+      (error) => console.error("Email worker failed:", error),
+    );
+    // Acknowledge the scheduled HTTP request promptly; processing has its own bounded background lifetime.
+    // deno-lint-ignore no-explicit-any
+    const runtime = (globalThis as any).EdgeRuntime;
+    if (runtime?.waitUntil) runtime.waitUntil(work); else await work;
+    return json({ accepted: true }, 202, corsHeaders);
   } catch (error) {
     console.error("Error in email-worker:", error);
     return json({ error: error instanceof Error ? error.message : "Unexpected error" }, 500, corsHeaders);
