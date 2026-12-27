@@ -84,23 +84,42 @@ const ResetPassword = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [ready, setReady] = useState(false);
   const [searchParams] = useSearchParams();
+  // Links from the earlier reset emails carry a token; newer links sign the person in instead.
+  const token = searchParams.get("token");
   const navigate = useNavigate();
   const { setTheme } = useTheme();
-  
-  const token = searchParams.get("token");
 
   // Always force light mode
   useEffect(() => {
     setTheme("light");
   }, [setTheme]);
 
+  // The emailed link signs the person in for a password change; without that there is nothing to reset.
   useEffect(() => {
-    if (!token) {
-      toast.error("Invalid reset link");
-      navigate("/");
+    if (token) {
+      setReady(true);
+      return;
     }
-  }, [token, navigate]);
+    let cancelled = false;
+    const linkFailed =
+      new URLSearchParams(window.location.hash.slice(1)).has("error") ||
+      new URLSearchParams(window.location.search).has("error");
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (cancelled) return;
+      if (data.session && !linkFailed) {
+        setReady(true);
+      } else {
+        toast.error(linkFailed ? "Invalid or expired reset link" : "Invalid reset link");
+        navigate("/");
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate, token]);
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,12 +137,16 @@ const ResetPassword = () => {
     setLoading(true);
 
     try {
-      const { data, error } = await supabase.functions.invoke("verify-reset-token", {
-        body: { token, newPassword: password },
-      });
-
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
+      if (token) {
+        const { data, error } = await supabase.functions.invoke("verify-reset-token", {
+          body: { token, newPassword: password },
+        });
+        if (error) throw error;
+        if (data?.error) throw new Error(data.error);
+      } else {
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+      }
 
       toast.success("Password updated successfully");
       navigate("/");
@@ -134,7 +157,7 @@ const ResetPassword = () => {
     }
   };
 
-  if (!token) {
+  if (!ready) {
     return null;
   }
 

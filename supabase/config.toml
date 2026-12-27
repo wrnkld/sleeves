@@ -1,33 +1,35 @@
 project_id = "gxfyocrbevpevjisesio"
 
-[functions.delete-user]
-verify_jwt = true
-
-[functions.apple-music]
-verify_jwt = false
-
-[functions.send-email]
-verify_jwt = true
-
-[functions.request-password-reset]
-verify_jwt = false
-
-[functions.verify-reset-token]
-verify_jwt = false
-
-[functions.broadcast-email]
-verify_jwt = true
-
-[functions.share]
-verify_jwt = false
-[functions.email-worker]
-verify_jwt = false
-
-[functions.resend-webhook]
-verify_jwt = false
-
-[functions.email-unsubscribe]
-verify_jwt = false
-
-[functions.process-email-queue]
-verify_jwt = true
+[functions]
+  [functions.apple-music]
+    verify_jwt = false
+  [functions.auth-email-hook]
+    verify_jwt = false
+  [functions.broadcast-email]
+    verify_jwt = true
+  [functions.delete-user]
+    verify_jwt = true
+  [functions.email-unsubscribe]
+    verify_jwt = false
+  [functions.email-worker]
+    verify_jwt = false
+  [functions.process-email-queue]
+    verify_jwt = true
+  [functions.request-password-reset]
+    verify_jwt = false
+  [functions.resend-webhook]
+    verify_jwt = false
+  [functions.send-email]
+    verify_jwt = true
+  [functions.share]
+    verify_jwt = false
+  [functions.verify-reset-token]
+    verify_jwt = false
+  [functions.send-transactional-email]
+    verify_jwt = true
+  [functions.preview-transactional-email]
+    verify_jwt = false
+  [functions.handle-email-unsubscribe]
+    verify_jwt = false
+  [functions.handle-email-suppression]
+    verify_jwt = false

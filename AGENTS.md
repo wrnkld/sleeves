@@ -2,6 +2,7 @@
 
 - Keep the authentication logo and SVG favicon identical, using the original tan sleeve artwork, so branding stays consistent.
 - Preserve the decorative grooved record animation behind the authentication logo, so the record peeks out and returns as intended.
-- Send every app email by queueing it with `enqueueEmail` (or the `enqueue_broadcast` database function); only `email-worker` calls Resend, so retries, duplicate protection, suppression and logging always apply.
-- Define each email as a React Email component registered in `supabase/functions/_shared/email/templates/registry.ts`, so templates stay in one place.
-- Keep email queue rules (retry, rate limit, suppression, duplicate keys) as pure functions in `supabase/functions/_shared/email/policy.ts` with Deno tests beside them; run them from a copy outside the project with `deno test --allow-all`, because the project's package.json blocks `npm:` imports in place.
+- Send account and app emails (welcome, getting-started tips, sign-in and reset) through Lovable email: app emails with `send-transactional-email` and templates registered in `supabase/functions/_shared/transactional-email-templates/registry.ts`, sign-in emails with `auth-email-hook` and `_shared/email-templates/`, because the owner wants the same native setup as their other project.
+- Send only admin announcements through the Resend queue (`enqueue_broadcast` → `email-worker`), because Lovable email does not send bulk mail; do not add other emails to it.
+- Build every email on `Layout` and `styles` from `supabase/functions/_shared/email/templates/layout.tsx`, so all emails keep one look.
+- Keep who may trigger an app email in `_shared/transactional-email-templates/recipient-policy.ts` and the announcement queue rules in `_shared/email/policy.ts`, both pure with Deno tests beside them; run them from a copy outside the project with `deno test --allow-all`, because the project's package.json blocks `npm:` imports in place.

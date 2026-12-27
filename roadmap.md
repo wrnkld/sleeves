@@ -1,11 +1,9 @@
-# Email reliability
+# Move to Lovable email
 
-- [x] Audit Resend functions, callers, secrets and existing tables.
-- [x] Queue, retry, rate-limit pause, dead-letter state, logs and duplicate protection.
-- [x] Centralize React Email templates while preserving sender and copy.
-- [x] Unsubscribe page and announcement-only suppression.
-- [x] Finish concurrency and webhook transaction tests; deploy final functions.
-- [ ] Delivery tracking activation and live webhook tests — waits for Resend webhook signing secret (setup skipped).
-- [ ] Real account sign-up/reset inbox test — waits for a designated test account; do not reset an existing person's password.
-- [ ] Authenticated broadcast invocation — waits for an authorized admin account (no admin role was assigned).
-- [ ] Public unsubscribe page and webhook rewrites — waits for the owner's GitHub/Vercel deployment.
+- [x] Sender domain notify.sleeves.app added; Lovable queue, retries, suppression and unsubscribe in place.
+- [x] Template build error fixed; welcome, getting-started and all sign-in emails rebuilt in the existing Sleeves design.
+- [x] New reset-password flow and /email-unsubscribe page built and tested in the app; earlier token reset links still work.
+- [ ] Confirm real sending from notify.sleeves.app (welcome + reset) — waits for the domain to finish verifying; sends are refused as "domain not verified" until then.
+- [ ] Switch sign-up welcome and "Forgot password" in `src/pages/Landing.tsx` to Lovable email — after sending is confirmed. Also confirm the reset link returns to sleeves.app/reset-password.
+- [ ] Remove the old Resend welcome/reset pieces (`send-email`, `request-password-reset`, `verify-reset-token`, reset tokens, the old welcome/onboarding/password-reset templates) — after the switch is verified.
+- [ ] Announcements stay on Resend. Delivery tracking for them still waits for the Resend webhook signing secret; a real announcement test waits for an admin account.
