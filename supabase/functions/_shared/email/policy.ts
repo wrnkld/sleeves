@@ -98,12 +98,3 @@ export function shouldAdvanceDelivery(current: string | null | undefined, next: 
   if (!n) return false;
   return n >= (DELIVERY_RANK[current ?? ""] ?? 0);
 }
-
-/** One reset email per account per minute. */
-export function resetIdempotencyKey(userId: string, nowMs: number = Date.now()): string {
-  return `reset:${userId}:${Math.floor(nowMs / 60_000)}`;
-}
-
-export function welcomeIdempotencyKey(userId: string): string {
-  return `welcome:${userId}`;
-}

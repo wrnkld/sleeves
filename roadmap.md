@@ -7,5 +7,5 @@
 - [x] Sign-up welcome switched to Lovable email in `src/pages/Landing.tsx`.
 - [x] Email sending updated to Lovable's current version: no queue of our own; welcome sends from `send-account-email`; Lovable hosts the unsubscribe page.
 - [x] "Forgot password" switched to Lovable email; a real reset link opened www.sleeves.app, changed the password and the new password signed in.
-- [ ] Remove the old Resend welcome/reset pieces (`send-email`, `request-password-reset`, `verify-reset-token`, reset tokens, the old welcome/onboarding/password-reset templates) — waits for the owner's Vercel deploy of the switch; the live site still calls `request-password-reset` until then, and reset links already emailed need `verify-reset-token` until they expire.
+- [x] Old Resend welcome/reset pieces removed (`send-email`, `request-password-reset`, `verify-reset-token`, their templates and queue helpers). The `password_reset_tokens` table is kept, marked deprecated, with 4 expired links.
 - [ ] Announcements stay on Resend. Delivery tracking for them still waits for the Resend webhook signing secret; a real announcement test waits for an admin account.

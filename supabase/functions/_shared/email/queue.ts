@@ -41,23 +41,6 @@ export async function logEvent(
   if (error) console.error("email_events insert failed:", error.message);
 }
 
-/** Add one email to the queue. Returns queued=false when the same email was already queued. */
-export async function enqueueEmail(
-  admin: SupabaseClient,
-  input: { idempotencyKey: string; template: string; props?: Record<string, unknown>; to: string; userId?: string | null },
-): Promise<{ queued: boolean; id?: string }> {
-  const def = TEMPLATES[input.template];
-  if (!def) throw new Error(`Unknown email template: ${input.template}`);
-
-  const { data: id, error } = await admin.rpc("enqueue_email_job", {
-    p_key: input.idempotencyKey, p_template: input.template, p_category: def.category,
-    p_props: input.props ?? {}, p_email: input.to.trim().toLowerCase(), p_user_id: input.userId ?? null,
-  });
-  if (error) throw new Error(`Failed to queue email: ${error.message}`);
-  if (!id) return { queued: false };
-  return { queued: true, id };
-}
-
 /** Send what is waiting right away, without holding up the response to the caller. */
 export function kickWorker(admin: SupabaseClient): void {
   const run = processQueue(admin).then(

@@ -811,27 +811,6 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
-      enqueue_email_job: {
-        Args: {
-          p_category: string
-          p_email: string
-          p_key: string
-          p_props: Json
-          p_template: string
-          p_user_id?: string
-        }
-        Returns: string
-      }
-      enqueue_password_reset: {
-        Args: {
-          p_email: string
-          p_key: string
-          p_reset_link: string
-          p_token: string
-          p_user_id: string
-        }
-        Returns: boolean
-      }
       generate_album_slug: {
         Args: { album_title: string; artist_name: string }
         Returns: string

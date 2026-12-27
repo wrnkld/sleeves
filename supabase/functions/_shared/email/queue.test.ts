@@ -1,10 +1,10 @@
 import { assertEquals, assert } from "jsr:@std/assert@1";
-import { processQueue, enqueueEmail } from "./queue.ts";
+import { processQueue } from "./queue.ts";
 
 function fakeAdmin(options: { template?: string; category?: string; reason?: string; ageMinutes?: number } = {}) {
   const job: Record<string, any> = {
-    id: "00000000-0000-4000-8000-000000000001", template: options.template ?? "welcome",
-    category: options.category ?? "transactional", props: { username: "qa" }, to_email: "delivered@resend.dev",
+    id: "00000000-0000-4000-8000-000000000001", template: options.template ?? "broadcast",
+    category: options.category ?? "broadcast", props: { broadcastId: "test" }, to_email: "delivered@resend.dev",
     attempts: 0, status: "pending", created_at: new Date(Date.now()-(options.ageMinutes ?? 0)*60000).toISOString(),
   };
   const settings = { send_delay_ms: 0, max_attempts: 5, transactional_ttl_minutes: 60, broadcast_ttl_minutes: 1380, paused_until: null as string|null };
@@ -35,11 +35,6 @@ function fakeAdmin(options: { template?: string; category?: string; reason?: str
       }; return query;
     },
     async rpc(name: string, args: any = {}) {
-      if (name === "enqueue_email_job") {
-        if (queued.some(q=>q.idempotency_key===args.p_key)) return {data:null,error:null};
-        queued.push({idempotency_key:args.p_key}); events.push({event:"queued"});
-        return {data:job.id,error:null};
-      }
       if (name === "email_acquire_lease") { const acquired=!leased; leased=true; return {data:acquired,error:null}; }
       if (name === "email_release_lease") { leased=false; claimed=false; return {data:null,error:null}; }
       if (name === "email_transition") { Object.assign(job,args.p_patch); events.push({event:args.p_event,detail:args.p_detail}); return {data:null,error:null}; }
@@ -67,17 +62,24 @@ async function withTransport(response: () => Response | Promise<Response>, run: 
   return calls;
 }
 
-Deno.test("queue sends all supported templates and records provider acceptance", async () => {
-  for(const template of ["welcome","onboarding","password-reset","custom","broadcast"]) {
-    const f=fakeAdmin({template,category:template==="broadcast"?"broadcast":"transactional"});
-    f.job.props={username:"qa",resetLink:"https://sleeves.app/reset-password?token=test",subject:"Test",html:"<p>Test</p>",broadcastId:"test"};
-    const calls=await withTransport(()=>Response.json({id:"provider-test"}),async()=>{
-      const result=await processQueue(f.admin);
-      assertEquals(result.sent,1); assertEquals(result.drained,true);
-      assertEquals(f.job.status,"sent"); assertEquals(f.job.resend_id,"provider-test");
-      assertEquals(f.events.some(e=>e.event==="sent"),true);
+Deno.test("queue sends an announcement and records provider acceptance", async () => {
+  const f=fakeAdmin();
+  const calls=await withTransport(()=>Response.json({id:"provider-test"}),async()=>{
+    const result=await processQueue(f.admin);
+    assertEquals(result.sent,1); assertEquals(result.drained,true);
+    assertEquals(f.job.status,"sent"); assertEquals(f.job.resend_id,"provider-test");
+    assertEquals(f.events.some(e=>e.event==="sent"),true);
+  });
+  assertEquals(calls.length,1); assertEquals(JSON.parse(calls[0].body).from,"Sleeves <noreply@sleeves.app>");
+});
+
+Deno.test("an email type the queue no longer sends is dead-lettered without contacting Resend", async () => {
+  for (const template of ["welcome","onboarding","password-reset","custom"]) {
+    const f=fakeAdmin({template,category:"transactional"});
+    const calls=await withTransport(()=>{throw new Error("must not send");},async()=>{
+      assertEquals((await processQueue(f.admin)).dead,1);
     });
-    assertEquals(calls.length,1); assertEquals(JSON.parse(calls[0].body).from,"Sleeves <noreply@sleeves.app>");
+    assertEquals(calls.length,0);
   }
 });
 
@@ -110,14 +112,7 @@ Deno.test("rate limit pauses the sender and refunds the attempt",async()=>{
 Deno.test("suppressed or expired jobs never contact Resend",async()=>{
   const calls=await withTransport(()=>{throw new Error("must not send");},async()=>{
     const bounce=fakeAdmin({reason:"bounce"}); assertEquals((await processQueue(bounce.admin)).suppressed,1);
-    const unsub=fakeAdmin({reason:"unsubscribe",category:"broadcast",template:"broadcast"}); assertEquals((await processQueue(unsub.admin)).suppressed,1);
-    const expired=fakeAdmin({ageMinutes:61}); assertEquals((await processQueue(expired.admin)).dead,1);
+    const unsub=fakeAdmin({reason:"unsubscribe"}); assertEquals((await processQueue(unsub.admin)).suppressed,1);
+    const expired=fakeAdmin({ageMinutes:1381}); assertEquals((await processQueue(expired.admin)).dead,1);
   }); assertEquals(calls.length,0);
-});
-
-Deno.test("enqueueing a duplicate inserts only one job and one queued log",async()=>{
-  const f=fakeAdmin(); const input={idempotencyKey:"welcome:test",template:"welcome",to:"delivered@resend.dev"};
-  assertEquals((await enqueueEmail(f.admin,input)).queued,true);
-  assertEquals((await enqueueEmail(f.admin,input)).queued,false);
-  assertEquals(f.queued.length,1); assertEquals(f.events.filter(e=>e.event==="queued").length,1);
 });

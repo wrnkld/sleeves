@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useTheme } from "next-themes";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -85,9 +85,6 @@ const ResetPassword = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
-  const [searchParams] = useSearchParams();
-  // Links from the earlier reset emails carry a token; newer links sign the person in instead.
-  const token = searchParams.get("token");
   const navigate = useNavigate();
   const { setTheme } = useTheme();
 
@@ -98,10 +95,6 @@ const ResetPassword = () => {
 
   // The emailed link signs the person in for a password change; without that there is nothing to reset.
   useEffect(() => {
-    if (token) {
-      setReady(true);
-      return;
-    }
     let cancelled = false;
     const linkFailed =
       new URLSearchParams(window.location.hash.slice(1)).has("error") ||
@@ -119,7 +112,7 @@ const ResetPassword = () => {
     return () => {
       cancelled = true;
     };
-  }, [navigate, token]);
+  }, [navigate]);
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -137,16 +130,8 @@ const ResetPassword = () => {
     setLoading(true);
 
     try {
-      if (token) {
-        const { data, error } = await supabase.functions.invoke("verify-reset-token", {
-          body: { token, newPassword: password },
-        });
-        if (error) throw error;
-        if (data?.error) throw new Error(data.error);
-      } else {
-        const { error } = await supabase.auth.updateUser({ password });
-        if (error) throw error;
-      }
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
 
       toast.success("Password updated successfully");
       navigate("/");

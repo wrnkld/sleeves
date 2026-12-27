@@ -3,11 +3,9 @@ import {
   backoffSeconds,
   classifySendResult,
   isExpired,
-  resetIdempotencyKey,
   shouldAdvanceDelivery,
   suppressionBlocks,
   suppressionForEvent,
-  welcomeIdempotencyKey,
 } from "./policy.ts";
 
 Deno.test("a successful send is final", () => {
@@ -65,12 +63,4 @@ Deno.test("delivery status never moves backwards", () => {
   assertEquals(shouldAdvanceDelivery("sent", "delivered"), true);
   assertEquals(shouldAdvanceDelivery(null, "bounced"), true);
   assertEquals(shouldAdvanceDelivery("delivered", "nonsense"), false);
-});
-
-Deno.test("duplicate keys: one welcome per account, one reset per account per minute", () => {
-  assertEquals(welcomeIdempotencyKey("u1"), welcomeIdempotencyKey("u1"));
-  const t = 1_800_000_000_000;
-  assertEquals(resetIdempotencyKey("u1", t), resetIdempotencyKey("u1", t + 20_000));
-  assertEquals(resetIdempotencyKey("u1", t) === resetIdempotencyKey("u1", t + 60_000), false);
-  assertEquals(resetIdempotencyKey("u1", t) === resetIdempotencyKey("u2", t), false);
 });

@@ -1,5 +1,7 @@
 # Sleeves email reliability
 
+> **Current scope:** this queue now sends admin announcements only. Welcome, getting-started, sign-in and password-reset emails moved to Lovable email (`send-account-email`, `auth-email-hook`), and `send-email`, `request-password-reset`, `verify-reset-token`, their templates and reset tokens were removed. Mentions of those below describe the earlier setup.
+
 ## Audit
 
 Before this upgrade, `send-email`, `request-password-reset` and `broadcast-email` sent synchronously through Resend's SDK. No email queue, retry state, event log or recipient suppression tables existed. The Resend API key and the existing send-email-hook secret were present. No secret values were read or changed.
